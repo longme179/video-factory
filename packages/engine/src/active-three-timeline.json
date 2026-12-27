@@ -362,6 +362,32 @@
           "scale": 1.05
         },
         {
+          "id": "spk1",
+          "kind": "spark_burst",
+          "pos_bl": [
+            25.18,
+            221.15,
+            0.55
+          ],
+          "start_s": 2.8,
+          "duration_s": 0.48,
+          "scale": 1.05,
+          "color": "#ffdf5c"
+        },
+        {
+          "id": "arc1",
+          "kind": "slash_arc",
+          "pos_bl": [
+            25.5,
+            221.5,
+            1.05
+          ],
+          "start_s": 2.55,
+          "duration_s": 0.95,
+          "scale": 1.05,
+          "color": "#48e2ff"
+        },
+        {
           "id": "spd1",
           "kind": "speedlines",
           "start_s": 2.52,
@@ -673,6 +699,19 @@
           "color": "#FFE066"
         },
         {
+          "id": "spk_fin",
+          "kind": "spark_burst",
+          "pos_bl": [
+            25.85,
+            221.2,
+            1.65
+          ],
+          "start_s": 11.6,
+          "duration_s": 0.58,
+          "scale": 1.15,
+          "color": "#ffe066"
+        },
+        {
           "id": "huss_fin",
           "kind": "huss",
           "pos_bl": [
@@ -684,7 +723,8 @@
           "duration_s": 0.95,
           "scale": 1.05
         }
-      ]
+      ],
+      "enable_confetti": true
     }
   ],
   "visemes": {

@@ -59,7 +59,14 @@ export interface StringLightSpec {
 
 export interface VfxSpec {
   id: string;
-  kind: "huss" | "exclamation" | "question" | "impact_flash" | "speedlines";
+  kind:
+    | "huss"
+    | "exclamation"
+    | "question"
+    | "impact_flash"
+    | "speedlines"
+    | "spark_burst"
+    | "slash_arc";
   pos_bl?: Vec3;
   start_s: number;
   duration_s: number;
@@ -112,6 +119,8 @@ export interface ShotEntry {
   disco_pos_bl?: Vec3;
   fog_density?: number;
   enable_motes?: boolean;
+  enable_confetti?: boolean;
+  film_grain?: number;
 }
 
 export interface ThreeCue {

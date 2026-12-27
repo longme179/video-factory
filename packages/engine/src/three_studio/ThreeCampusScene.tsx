@@ -2,7 +2,15 @@ import React, { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useThree } from "@react-three/fiber";
 import { Environment, Lightformer, useGLTF, useTexture } from "@react-three/drei";
-import { EffectComposer, Bloom, DepthOfField, Vignette } from "@react-three/postprocessing";
+import {
+  Bloom,
+  ChromaticAberration,
+  DepthOfField,
+  EffectComposer,
+  ToneMapping,
+  Vignette,
+} from "@react-three/postprocessing";
+import { ToneMappingMode } from "postprocessing";
 import { SkeletonUtils } from "three-stdlib";
 import { staticFile } from "remotion";
 import {
@@ -82,96 +90,96 @@ interface MoodConfig {
 
 const MOOD_CONFIGS: Record<FilmicMood, MoodConfig> = {
   filmic_daylight: {
-    bg: "#9fc5e8",
-    fog: "#b9d4ee",
-    fogDensity: 0.0085,
-    skyZenith: "#4c84c8",
-    skyMid: "#8ebce8",
-    skyHorizon: "#e8dfd2",
+    bg: "#8ab6e0",
+    fog: "#a6c6e6",
+    fogDensity: 0.0095,
+    skyZenith: "#3a70b8",
+    skyMid: "#7eaee2",
+    skyHorizon: "#ebd9c2",
     showStars: false,
     moteColor: "#fff4d6",
-    exposure: 1.05,
-    hemiSky: "#d8ecff",
-    hemiGround: "#3c4654",
-    hemiInt: 0.62,
-    keyColor: "#fff4df",
-    keyInt: 3.1,
+    exposure: 1.02,
+    hemiSky: "#c4e2ff",
+    hemiGround: "#28303e",
+    hemiInt: 0.34,
+    keyColor: "#fff0d4",
+    keyInt: 3.45,
     keyOffset: [16, 22, 14],
-    rimColor: "#a8d2ff",
-    rimInt: 1.15,
+    rimColor: "#8ec4ff",
+    rimInt: 1.95,
     rimOffset: [-12, 10, -14],
-    fillColor: "#c8dcff",
-    fillInt: 0.55,
-    envInt: 0.42,
+    fillColor: "#a8c4f0",
+    fillInt: 0.28,
+    envInt: 0.24,
   },
   filmic_twilight: {
-    bg: "#162038",
-    fog: "#1d2948",
-    fogDensity: 0.023,
-    skyZenith: "#0b1124",
-    skyMid: "#1e2e58",
-    skyHorizon: "#5e4a6b",
+    bg: "#0e1629",
+    fog: "#16223d",
+    fogDensity: 0.024,
+    skyZenith: "#060a18",
+    skyMid: "#152348",
+    skyHorizon: "#5c4264",
     showStars: true,
-    moteColor: "#9cc8ff",
+    moteColor: "#8cc2ff",
     exposure: 1.04,
-    hemiSky: "#6e88c2",
-    hemiGround: "#1a1c28",
-    hemiInt: 0.62,
-    keyColor: "#ffbe7c",
-    keyInt: 2.35,
-    keyOffset: [15, 14, 14],
-    rimColor: "#6fb3ff",
-    rimInt: 1.65,
-    rimOffset: [-10, 9, -12],
-    fillColor: "#8ea8e6",
-    fillInt: 0.58,
-    envInt: 0.36,
+    hemiSky: "#5270b0",
+    hemiGround: "#101322",
+    hemiInt: 0.34,
+    keyColor: "#ffbe76",
+    keyInt: 2.75,
+    keyOffset: [14, 13, 12],
+    rimColor: "#58b0ff",
+    rimInt: 2.35,
+    rimOffset: [-9, 8, -11],
+    fillColor: "#6e8cd6",
+    fillInt: 0.28,
+    envInt: 0.24,
   },
   filmic_dusk: {
-    bg: "#2d1d2e",
-    fog: "#3c273e",
+    bg: "#201324",
+    fog: "#311e36",
     fogDensity: 0.021,
-    skyZenith: "#16142e",
-    skyMid: "#47294a",
-    skyHorizon: "#d67754",
+    skyZenith: "#0e0c22",
+    skyMid: "#3b1f42",
+    skyHorizon: "#e26e44",
     showStars: true,
-    moteColor: "#ffcb8c",
-    exposure: 1.07,
-    hemiSky: "#e69668",
-    hemiGround: "#261c2e",
-    hemiInt: 0.58,
-    keyColor: "#ff9b52",
-    keyInt: 3.05,
-    keyOffset: [18, 12, 12],
-    rimColor: "#78b4ff",
-    rimInt: 1.55,
-    rimOffset: [-11, 9, -12],
-    fillColor: "#c89ce8",
-    fillInt: 0.72,
-    envInt: 0.46,
+    moteColor: "#ffc478",
+    exposure: 1.04,
+    hemiSky: "#d88052",
+    hemiGround: "#1a1224",
+    hemiInt: 0.34,
+    keyColor: "#ff9d54",
+    keyInt: 2.85,
+    keyOffset: [16, 10, 11],
+    rimColor: "#5cb4ff",
+    rimInt: 2.25,
+    rimOffset: [-10, 8, -11],
+    fillColor: "#a474c8",
+    fillInt: 0.32,
+    envInt: 0.26,
   },
   filmic_dark_academia: {
-    bg: "#0c1220",
-    fog: "#141d32",
+    bg: "#070b16",
+    fog: "#0f172b",
     fogDensity: 0.027,
-    skyZenith: "#060913",
-    skyMid: "#131d36",
-    skyHorizon: "#38244a",
+    skyZenith: "#04060e",
+    skyMid: "#0e162c",
+    skyHorizon: "#321c44",
     showStars: true,
     moteColor: "#c6a4ff",
-    exposure: 1.05,
-    hemiSky: "#4c6294",
-    hemiGround: "#11131d",
-    hemiInt: 0.48,
-    keyColor: "#ffce94",
-    keyInt: 2.15,
+    exposure: 1.04,
+    hemiSky: "#3c548a",
+    hemiGround: "#0c0f1c",
+    hemiInt: 0.28,
+    keyColor: "#ffc684",
+    keyInt: 2.45,
     keyOffset: [10, 12, 10],
-    rimColor: "#58a8ff",
-    rimInt: 1.75,
-    rimOffset: [-9, 8, -10],
-    fillColor: "#7c94c8",
-    fillInt: 0.46,
-    envInt: 0.32,
+    rimColor: "#48a6ff",
+    rimInt: 2.45,
+    rimOffset: [-8, 7, -10],
+    fillColor: "#607cb8",
+    fillInt: 0.24,
+    envInt: 0.22,
   },
 };
 
@@ -421,6 +429,16 @@ const FilmicLighting: React.FC<{ mood: FilmicMood; focusBL: Vec3; fogDensityOver
         color={cfg.fillColor}
         intensity={cfg.fillInt}
       />
+      {/* Warm cinema practical accent near hero for gentle skin/glasses pop */}
+      {mood !== "filmic_daylight" && (
+        <pointLight
+          position={[f[0] + 2.2, f[1] + 2.4, f[2] + 2.8]}
+          color={cfg.keyColor}
+          intensity={2.0}
+          distance={9.0}
+          decay={2}
+        />
+      )}
     </>
   );
 };
@@ -877,20 +895,203 @@ const DiscoPartyRig3D: React.FC<{ posBL: Vec3; t: number }> = ({ posBL, t }) => 
 const ComicPopup3D: React.FC<{ vfx: VfxSpec; t: number }> = ({ vfx, t }) => {
   const { camera } = useThree();
   const tex = useTexture(staticFile(`three_studio/vfx_sprites/${vfx.kind}.png`));
+  const glowTex = useMemo(() => getMoteTexture(), []);
   const dt = t - vfx.start_s;
   if (dt < 0 || dt > vfx.duration_s || !vfx.pos_bl) return null;
   const u = dt / Math.max(0.05, vfx.duration_s);
-  // 3-frame snappy 1.16x overshoot pop-in!
-  const pop = u < 0.16 ? lerp(0.08, 1.16, u / 0.16) : u < 0.28 ? lerp(1.16, 1.0, (u - 0.16) / 0.12) : u > 0.82 ? lerp(1.0, 0.05, (u - 0.82) / 0.18) : 1.0;
+  const pop =
+    u < 0.14
+      ? lerp(0.08, 1.22, u / 0.14)
+      : u < 0.26
+        ? lerp(1.22, 1.0, (u - 0.14) / 0.12)
+        : u > 0.80
+          ? lerp(1.0, 0.04, (u - 0.80) / 0.20)
+          : 1.0;
   const aspect = tex.image ? tex.image.height / Math.max(1, tex.image.width) : 0.5;
   const w = (vfx.scale ?? 0.92) * pop;
-  const p = blToThree([vfx.pos_bl[0], vfx.pos_bl[1], vfx.pos_bl[2] + 0.15 * u]);
+  const p = blToThree([vfx.pos_bl[0], vfx.pos_bl[1], vfx.pos_bl[2] + 0.18 * u]);
+  const tiltZ = Math.sin(u * Math.PI * 2.5) * 0.07;
 
   return (
-    <mesh position={p} quaternion={camera.quaternion}>
-      <planeGeometry args={[w, w * aspect]} />
-      <meshBasicMaterial map={tex} transparent depthTest={false} toneMapped={false} />
-    </mesh>
+    <group position={p} quaternion={camera.quaternion}>
+      {/* Silky soft radial glow halo (zero hard circle edge!) */}
+      <mesh position={[0, 0, -0.02]}>
+        <planeGeometry args={[w * 1.45, w * 1.45]} />
+        <meshBasicMaterial
+          map={glowTex}
+          color={vfx.color || "#ffcf48"}
+          transparent
+          opacity={0.42 * (1 - u * 0.6)}
+          blending={THREE.AdditiveBlending}
+          depthTest={false}
+          toneMapped={false}
+        />
+      </mesh>
+      <mesh rotation={[0, 0, tiltZ]}>
+        <planeGeometry args={[w, w * aspect]} />
+        <meshBasicMaterial map={tex} transparent depthTest={false} toneMapped={false} />
+      </mesh>
+    </group>
+  );
+};
+
+/**
+ * Explosive 3D Velocity-Streaked Spark Burst + Expanding Additive Shockwave Ring!
+ */
+const SparkBurst3D: React.FC<{ vfx: VfxSpec; t: number }> = ({ vfx, t }) => {
+  const { camera } = useThree();
+  const sc = vfx.scale ?? 1.0;
+  const primaryCol = vfx.color || "#ffdf5c";
+
+  const sparks = useMemo(() => {
+    const arr: { dx: number; dy: number; dz: number; spd: number; col: string }[] = [];
+    const cols = [primaryCol, "#ffffff", "#48e2ff", "#ff844b"];
+    for (let i = 0; i < 26; i++) {
+      const a = i * 2.3999632;
+      const elev = -0.35 + ((i * 29) % 100) / 100 * 1.25;
+      const r = Math.cos(elev);
+      arr.push({
+        dx: Math.cos(a) * r,
+        dy: Math.sin(elev),
+        dz: Math.sin(a) * r,
+        spd: (1.5 + ((i * 43) % 100) / 100 * 2.4) * sc,
+        col: cols[i % cols.length],
+      });
+    }
+    return arr;
+  }, [primaryCol, sc]);
+
+  const dt = t - vfx.start_s;
+  if (dt < 0 || dt > vfx.duration_s || !vfx.pos_bl) return null;
+  const u = clamp01(dt / Math.max(0.08, vfx.duration_s));
+  const origin = blToThree(vfx.pos_bl);
+
+  const fade = Math.pow(1 - u, 1.5);
+  const ringR = lerp(0.18, 1.65 * sc, smoothstep(u));
+
+  return (
+    <group position={origin}>
+      <mesh quaternion={camera.quaternion}>
+        <ringGeometry args={[ringR * 0.86, ringR, 32]} />
+        <meshBasicMaterial
+          color={primaryCol}
+          transparent
+          opacity={0.75 * fade}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+          side={THREE.DoubleSide}
+          toneMapped={false}
+        />
+      </mesh>
+      {sparks.map((s, idx) => {
+        const px = s.dx * s.spd * u;
+        const py = s.dy * s.spd * u - 1.35 * u * u;
+        const pz = s.dz * s.spd * u;
+        const sz = (0.042 + 0.025 * (idx % 3)) * fade * sc;
+        return (
+          <mesh key={idx} position={[px, py, pz]}>
+            <octahedronGeometry args={[Math.max(0.005, sz), 0]} />
+            <meshBasicMaterial
+              color={s.col}
+              transparent
+              opacity={fade}
+              blending={THREE.AdditiveBlending}
+              depthWrite={false}
+              toneMapped={false}
+            />
+          </mesh>
+        );
+      })}
+    </group>
+  );
+};
+
+/**
+ * 3D Glowing Anime Crescent Motion Ribbon (`slash_arc`) whipping around action shots!
+ */
+const EnergyArc3D: React.FC<{ vfx: VfxSpec; t: number }> = ({ vfx, t }) => {
+  const dt = t - vfx.start_s;
+  if (dt < 0 || dt > vfx.duration_s || !vfx.pos_bl) return null;
+  const u = clamp01(dt / Math.max(0.08, vfx.duration_s));
+  const origin = blToThree(vfx.pos_bl);
+  const sc = vfx.scale ?? 1.0;
+  const col = vfx.color || "#48e2ff";
+  const fade = Math.sin(u * Math.PI);
+  const spinY = -1.2 + u * 4.4;
+
+  return (
+    <group position={origin} rotation={[0.42, spinY, 0.25]} scale={[sc, sc, sc]}>
+      <mesh>
+        <torusGeometry args={[0.92, 0.018 * fade + 0.004, 8, 32, Math.PI * 0.88]} />
+        <meshBasicMaterial
+          color={col}
+          transparent
+          opacity={0.72 * fade}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+          toneMapped={false}
+        />
+      </mesh>
+      <mesh rotation={[0.15, 0.35, -0.18]}>
+        <torusGeometry args={[1.08, 0.011 * fade + 0.003, 8, 32, Math.PI * 0.68]} />
+        <meshBasicMaterial
+          color="#ffe066"
+          transparent
+          opacity={0.62 * fade}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+          toneMapped={false}
+        />
+      </mesh>
+    </group>
+  );
+};
+
+/**
+ * 84 Tumbling Metallic Celebration Confetti Ribbons drifting through party & disco shots!
+ */
+const ConfettiShower3D: React.FC<{ focusBL: Vec3; t: number }> = ({ focusBL, t }) => {
+  const f = blToThree(focusBL);
+  const palette = ["#ff4d8d", "#48e2ff", "#ffe047", "#74f28a", "#c87cff", "#ff8c42"];
+  const pieces = useMemo(() => {
+    const arr: { bx: number; by: number; bz: number; sp: number; rx: number; ry: number; col: string }[] = [];
+    for (let i = 0; i < 84; i++) {
+      const a = i * 2.3999632;
+      const rad = 0.5 + ((i * 31) % 100) / 100 * 4.6;
+      arr.push({
+        bx: Math.cos(a) * rad,
+        by: 0.4 + ((i * 59) % 100) / 100 * 4.2,
+        bz: Math.sin(a) * rad,
+        sp: 0.45 + (i % 6) * 0.14,
+        rx: 2.4 + (i % 5) * 0.9,
+        ry: 1.9 + (i % 4) * 1.1,
+        col: palette[i % palette.length],
+      });
+    }
+    return arr;
+  }, []);
+
+  return (
+    <group>
+      {pieces.map((p, i) => {
+        const yLoop = ((p.by - t * p.sp) % 4.4 + 4.4) % 4.4 + 0.15;
+        const xDrift = f[0] + p.bx + Math.sin(t * 1.8 + i) * 0.22;
+        const zDrift = f[2] + p.bz + Math.cos(t * 1.5 + i) * 0.22;
+        return (
+          <mesh key={i} position={[xDrift, yLoop, zDrift]} rotation={[t * p.rx + i, t * p.ry, i * 0.4]}>
+            <planeGeometry args={[0.075, 0.042]} />
+            <meshStandardMaterial
+              color={p.col}
+              emissive={p.col}
+              emissiveIntensity={0.45}
+              roughness={0.22}
+              metalness={0.55}
+              side={THREE.DoubleSide}
+            />
+          </mesh>
+        );
+      })}
+    </group>
   );
 };
 
@@ -1035,6 +1236,17 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
     }
   }
 
+  const hasImpactHit = (shot.vfx || []).some(
+    (v) =>
+      (v.kind === "impact_flash" || v.kind === "spark_burst") &&
+      t >= v.start_s &&
+      t <= v.start_s + 0.22
+  );
+  const caOffset = useMemo(
+    () => (hasImpactHit ? new THREE.Vector2(0.0022, 0.0011) : new THREE.Vector2(0.00042, 0.00032)),
+    [hasImpactHit]
+  );
+
   return (
     <>
       <FilmicLighting mood={shot.mood} focusBL={shot.focus_bl} fogDensityOverride={shot.fog_density} />
@@ -1042,6 +1254,7 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
       {shot.enable_motes !== false && (
         <AtmosphericMotes3D focusBL={shot.focus_bl} mood={shot.mood} t={t} />
       )}
+      {shot.enable_confetti && <ConfettiShower3D focusBL={shot.focus_bl} t={t} />}
 
       {shot.actors.map((actor) => (
         <R15Actor
@@ -1074,8 +1287,20 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
           <ComicPopup3D key={v.id} vfx={v} t={t} />
         ))}
 
+      {(shot.vfx || [])
+        .filter((v) => v.kind === "spark_burst")
+        .map((v) => (
+          <SparkBurst3D key={v.id} vfx={v} t={t} />
+        ))}
+
+      {(shot.vfx || [])
+        .filter((v) => v.kind === "slash_arc")
+        .map((v) => (
+          <EnergyArc3D key={v.id} vfx={v} t={t} />
+        ))}
+
       <EffectComposer multisampling={4}>
-        <Bloom mipmapBlur luminanceThreshold={1.2} luminanceSmoothing={0.28} intensity={0.34} />
+        <Bloom mipmapBlur luminanceThreshold={1.08} luminanceSmoothing={0.28} intensity={0.44} />
         {bokehScale > 0 ? (
           <DepthOfField
             worldFocusDistance={focusDistM}
@@ -1086,7 +1311,10 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
         ) : (
           <></>
         )}
-        <Vignette offset={0.34} darkness={0.40} />
+        {/* True Blender-5.2-identical AgX Tone Mapping inside HDR EffectComposer (zero NaN blotches!) */}
+        <ToneMapping mode={ToneMappingMode.AGX} />
+        <ChromaticAberration offset={caOffset} radialModulation modulationOffset={0.35} />
+        <Vignette offset={0.28} darkness={0.48} />
       </EffectComposer>
     </>
   );

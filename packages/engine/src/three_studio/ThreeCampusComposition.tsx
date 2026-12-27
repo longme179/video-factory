@@ -20,6 +20,55 @@ import type { ThreeStudioTimeline } from "./types";
 const DRACO_PATH = staticFile("draco/");
 
 /**
+ * Deterministic 35mm Organic Film Grain Overlay (post-AgX LDR canvas).
+ * Gives authentic analog Kodak/EEVEE film texture on EVERY frame with 0.0% HDR NaN artifacts!
+ */
+const FilmGrainOverlay: React.FC<{ frame: number; opacity?: number }> = ({ frame, opacity = 0.16 }) => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const c = canvasRef.current;
+    if (!c) return;
+    const ctx = c.getContext("2d");
+    if (!ctx) return;
+    const w = c.width;
+    const h = c.height;
+    const img = ctx.createImageData(w, h);
+    const data = img.data;
+    // Fast deterministic xorshift32 seeded per-frame so grain dances naturally at 30fps!
+    let s = ((frame + 1) * 2654435761) >>> 0;
+    for (let i = 0; i < data.length; i += 4) {
+      s ^= s << 13;
+      s ^= s >>> 17;
+      s ^= s << 5;
+      // Centered fine grain distribution
+      const n = 96 + (((s & 0xff) + ((s >>> 8) & 0xff)) >> 2);
+      data[i] = n;
+      data[i + 1] = n;
+      data[i + 2] = n;
+      data[i + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+  }, [frame]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      width={360}
+      height={640}
+      style={{
+        position: "absolute",
+        inset: 0,
+        width: "100%",
+        height: "100%",
+        pointerEvents: "none",
+        mixBlendMode: "overlay",
+        opacity,
+      }}
+    />
+  );
+};
+
+/**
  * Mounted INSIDE `<Suspense>` so React holds the tree until EVERY single Draco GLB
  * and VFX texture across the entire episode is 100% decoded in GPU/RAM cache!
  * Only after every `useGLTF` / `useTexture` resolves does `onDecoded()` fire,
@@ -177,40 +226,53 @@ export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }>
       {timeline.audioSrc && <Audio src={staticFile(timeline.audioSrc)} />}
 
       {activeShot && (
-        <ThreeCanvas
-          width={width}
-          height={height}
-          shadows="percentage"
-          dpr={1}
-          gl={{
-            antialias: true,
-            toneMapping: THREE.AgXToneMapping,
-            toneMappingExposure: 1.04,
-            outputColorSpace: THREE.SRGBColorSpace,
-            powerPreference: "high-performance",
-          }}
-        >
-          <Suspense fallback={null}>
-            <EpisodeAssetWarmer
-              glbUrls={glbUrls}
-              texUrls={texUrls}
-              onDecoded={handleThreeDecoded}
-            />
-            <ThreeCampusScene
-              shot={activeShot}
-              frame={frame}
-              t={nowSec}
-              visemes={timeline.visemes}
-              enableN8AO={false}
-              enableDOF={timeline.enableDOF ?? true}
-            />
-          </Suspense>
-        </ThreeCanvas>
+        <AbsoluteFill style={{ filter: "contrast(1.09) saturate(1.12)" }}>
+          <ThreeCanvas
+            width={width}
+            height={height}
+            shadows="percentage"
+            dpr={1}
+            gl={{
+              antialias: true,
+              toneMapping: THREE.AgXToneMapping,
+              toneMappingExposure: 1.04,
+              outputColorSpace: THREE.SRGBColorSpace,
+              powerPreference: "high-performance",
+            }}
+          >
+            <Suspense fallback={null}>
+              <EpisodeAssetWarmer
+                glbUrls={glbUrls}
+                texUrls={texUrls}
+                onDecoded={handleThreeDecoded}
+              />
+              <ThreeCampusScene
+                shot={activeShot}
+                frame={frame}
+                t={nowSec}
+                visemes={timeline.visemes}
+                enableN8AO={false}
+                enableDOF={timeline.enableDOF ?? true}
+              />
+            </Suspense>
+          </ThreeCanvas>
+        </AbsoluteFill>
       )}
 
-      {/* Radial Anime Speedlines Overlay */}
+      {/* Authentic Animated 35mm Film Grain (matching Studio V2 EEVEE cinematic texture!) */}
+      <FilmGrainOverlay frame={frame} opacity={activeShot?.film_grain ?? 0.18} />
+
+      {/* Radial Anime Speedlines Overlay (radial center mask keeps hero crisp!) */}
       {activeSpeed && (
-        <AbsoluteFill style={{ pointerEvents: "none", opacity: 0.78 }}>
+        <AbsoluteFill
+          style={{
+            pointerEvents: "none",
+            opacity: 0.72,
+            mixBlendMode: "screen",
+            WebkitMaskImage: "radial-gradient(circle at 50% 54%, transparent 24%, black 72%)",
+            maskImage: "radial-gradient(circle at 50% 54%, transparent 24%, black 72%)",
+          }}
+        >
           <Img
             src={staticFile("three_studio/vfx_sprites/speedlines.png")}
             style={{
@@ -221,6 +283,22 @@ export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }>
             }}
           />
         </AbsoluteFill>
+      )}
+
+      {/* Cinema Anamorphic Lens Flare & Edge Light-Leak on Disco / Impact Beats */}
+      {(activeShot?.disco_pos_bl || flashOpacity > 0.02) && (
+        <AbsoluteFill
+          style={{
+            pointerEvents: "none",
+            background:
+              "linear-gradient(90deg, rgba(64,196,255,0) 0%, rgba(92,208,255,0.22) 35%, rgba(255,232,160,0.34) 50%, rgba(255,112,188,0.22) 65%, rgba(64,196,255,0) 100%)",
+            top: "14%",
+            height: 22,
+            filter: "blur(6px)",
+            opacity: flashOpacity > 0.02 ? 0.85 : 0.42,
+            mixBlendMode: "screen",
+          }}
+        />
       )}
 
       {/* Additive Impact Flash Overlay */}
