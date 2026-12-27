@@ -1,4 +1,6 @@
-# Video Factory Toolkit (`@longme179`) — Studio V3.3 Turnkey Repo
+# VF Studio — Video Factory Studio (`@longme179`, V3.3 Turnkey Repo)
+
+> **Start here:** Read the unified **[VF Studio Master Production Bible](docs/VF_STUDIO_MASTER_BIBLE.md)** for all 10 locked visual, animation, audio, and storytelling laws.
 
 A Linux-native, audio-first vertical short-form video production studio (`1080×1920`, `30/60fps`, EBU R128 mastered) powered by **Three.js + Remotion Hardware WebGL2 (RTX `--gl=angle-egl`) + Blender 5.2 LTS & BlenderMCP Asset Forge + GPT-SoVITS v2 / Kokoro / Whisper + SoundCraft CLI**.
 
