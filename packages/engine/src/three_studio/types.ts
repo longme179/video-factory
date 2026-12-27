@@ -94,6 +94,7 @@ export interface ShotEntry {
   start_s: number;
   end_s: number;
   zone_glb:
+    | "campus_full"
     | "zone1_block_a_gate"
     | "zone2_lobbyb_canteen"
     | "zone3_gym"

@@ -81,7 +81,7 @@
       "id": "S01_Aerial_BlockA_Twilight",
       "start_s": 0.0,
       "end_s": 2.45,
-      "zone_glb": "zone1_block_a_gate",
+      "zone_glb": "campus_full",
       "mood": "filmic_twilight",
       "focus_bl": [
         76.5,
@@ -254,7 +254,7 @@
       "id": "S02_Leo_Court_HUSS",
       "start_s": 2.45,
       "end_s": 4.0,
-      "zone_glb": "zone5_sanm_court",
+      "zone_glb": "campus_full",
       "mood": "filmic_twilight",
       "focus_bl": [
         25.5,
@@ -373,7 +373,7 @@
       "id": "S03_Dialogue_Marcus_OTS",
       "start_s": 4.0,
       "end_s": 6.1,
-      "zone_glb": "zone5_sanm_court",
+      "zone_glb": "campus_full",
       "mood": "filmic_dusk",
       "focus_bl": [
         26.35,
@@ -443,7 +443,7 @@
       "id": "S04_Dialogue_Leo_ReverseCU",
       "start_s": 6.1,
       "end_s": 8.6,
-      "zone_glb": "zone5_sanm_court",
+      "zone_glb": "campus_full",
       "mood": "filmic_dusk",
       "focus_bl": [
         24.65,
@@ -509,7 +509,7 @@
       "id": "S05_Disco_Finale_LeoAndMilo",
       "start_s": 8.6,
       "end_s": 12.8,
-      "zone_glb": "zone5_sanm_court",
+      "zone_glb": "campus_full",
       "mood": "filmic_dark_academia",
       "focus_bl": [
         25.85,

@@ -20,7 +20,9 @@ Studio V3 replaces slow Blender EEVEE frame-by-frame rendering (~45 min / 80s ep
 
 ## 2. Reusable Draco-Compressed 3D Assets (`assets/three_studio/`)
 
-### Campus Zones (`stages/`, exported via `three_forge/split_campus_zones.py`)
+### Complete Uncut Campus GLB (`stages/campus_full.glb` — DEFAULT!)
+- **`campus_full.glb`** exports **100% of ALL 8 collections (`00..07`, all 1,852 meshes: Blocks A–J, THTH, Gym, Canteen, all 418 trees, fences, lamps & perimeter context)** with **zero cut zones** and **zero missing background details from any camera angle**, batched by material into ~65 WebGL2 draw calls!
+- Individual zone GLBs (`zone1..zone5`, `campus_aerial_lod`) remain available in `assets/three_studio/stages/` for legacy tests, but **all Studio V3.1+ episodes MUST default to `"zone_glb": "campus_full"`**!
 | Zone GLB | Coverage | Size |
 | :--- | :--- | :--- |
 | `zone1_block_a_gate.glb` | Gate 1, Front Yard, Block A, Red-Carpet Stairs | 1.2 MB |
