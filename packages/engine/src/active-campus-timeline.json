@@ -1,61 +1,676 @@
 {
-  "episode_id": "m2_dialogue_demo",
-  "title": "M2: SHOT/REVERSE-SHOT + 4-LAYER FACE + FILMIC GRADE",
+  "episode_id": "school02_everybody_parties",
+  "title": "In This School, Everybody Parties Except Me",
+  "series": "In This School... (HCMUE-in-3D Studio V2)",
   "fps": 24,
-  "duration_s": 12.409,
-  "total_frames": 298,
+  "duration_s": 81.434,
+  "total_frames": 1955,
+  "markers": {
+    "act1_start": 0.0,
+    "huss_1": 2.494,
+    "act2_start": 3.714,
+    "milo_bday": 9.621,
+    "act3_start": 15.729,
+    "huss_2": 23.705,
+    "grind_montage_start": 23.705,
+    "grind_montage_end": 26.836,
+    "act4_start": 26.836,
+    "marcus_taunt": 34.099,
+    "huss_3": 37.115,
+    "score_50": 40.057,
+    "dj_freeze_start": 40.077,
+    "dj_freeze_end": 41.337,
+    "dialogue_start": 43.784,
+    "punch_party": 48.68,
+    "act5_start": 50.034,
+    "huss_4": 57.71,
+    "maya_guitar": 59.01,
+    "marcus_karate": 60.889,
+    "cole_pushups": 63.271,
+    "act6_start": 69.4,
+    "lights_on": 72.328,
+    "milo_reveal": 73.894,
+    "milo_meow": 76.047,
+    "huss_5": 78.764
+  },
+  "silent_caption_windows": [
+    [
+      40.077,
+      41.337
+    ],
+    [
+      72.008,
+      72.528
+    ]
+  ],
+  "cues": [
+    {
+      "id": "c01_hook",
+      "role": "minh",
+      "speaker": "leo",
+      "style": "hook",
+      "text": "In this school, everybody parties... except me.",
+      "text_tts": "In this school, everybody parties, except me.",
+      "start": 0.35,
+      "end": 2.374,
+      "start_frame": 8,
+      "end_frame": 57
+    },
+    {
+      "id": "c02_huss1",
+      "role": "minh",
+      "speaker": "chant",
+      "style": "punch",
+      "text": "HUSS! HUSS! HUSS!",
+      "text_tts": "HUSS! HUSS! HUSS!",
+      "start": 2.494,
+      "end": 3.614,
+      "start_frame": 60,
+      "end_frame": 87
+    },
+    {
+      "id": "c03_every_night",
+      "role": "minh",
+      "speaker": "leo",
+      "style": "calm",
+      "text": "Every single night, there's a party somewhere on campus.",
+      "text_tts": "You see, every single night, there's a party somewhere on campus.",
+      "start": 3.834,
+      "end": 6.551,
+      "start_frame": 92,
+      "end_frame": 157
+    },
+    {
+      "id": "c04_kebab_disco",
+      "role": "minh",
+      "speaker": "leo",
+      "style": "calm",
+      "text": "Kebab parties at the canteen. Disco parties in Lobby B.",
+      "text_tts": "Kebab parties at the canteen. Disco parties in Lobby B.",
+      "start": 6.691,
+      "end": 9.461,
+      "start_frame": 161,
+      "end_frame": 227
+    },
+    {
+      "id": "c05_milo_bday",
+      "role": "minh",
+      "speaker": "leo",
+      "style": "warm",
+      "text": "Even a birthday party for the campus cat, Milo.",
+      "text_tts": "Even a birthday party for the campus cat, Milo.",
+      "start": 9.621,
+      "end": 11.847,
+      "start_frame": 231,
+      "end_frame": 284
+    },
+    {
+      "id": "c06_nobody",
+      "role": "minh",
+      "speaker": "leo",
+      "style": "calm",
+      "text": "Nobody here practices anything. Why would they? Always another party.",
+      "text_tts": "Nobody here practices anything. Why would they? There's always another party.",
+      "start": 12.207,
+      "end": 15.649,
+      "start_frame": 293,
+      "end_frame": 376
+    },
+    {
+      "id": "c07_maya",
+      "role": "minh",
+      "speaker": "leo",
+      "style": "calm",
+      "text": "My best friend Maya goes to every party.",
+      "text_tts": "My best friend Maya goes to every party.",
+      "start": 15.829,
+      "end": 17.876,
+      "start_frame": 380,
+      "end_frame": 429
+    },
+    {
+      "id": "c08_marcus",
+      "role": "minh",
+      "speaker": "leo",
+      "style": "calm",
+      "text": "My rival Marcus goes to every party.",
+      "text_tts": "My rival Marcus goes to every party.",
+      "start": 18.016,
+      "end": 19.941,
+      "start_frame": 432,
+      "end_frame": 479
+    },
+    {
+      "id": "c09_cole",
+      "role": "minh",
+      "speaker": "leo",
+      "style": "warm",
+      "text": "Even our principal, Mr. Cole, goes dancing on Tuesdays.",
+      "text_tts": "Even our principal, Mister Cole, goes dancing on Tuesdays.",
+      "start": 20.101,
+      "end": 22.806,
+      "start_frame": 482,
+      "end_frame": 547
+    },
+    {
+      "id": "c10_not_me",
+      "role": "minh",
+      "speaker": "leo",
+      "style": "hype",
+      "text": "But not me.",
+      "text_tts": "But not me.",
+      "start": 22.986,
+      "end": 23.605,
+      "start_frame": 552,
+      "end_frame": 567
+    },
+    {
+      "id": "c11_huss2",
+      "role": "minh",
+      "speaker": "chant",
+      "style": "punch",
+      "text": "HUSS! HUSS! HUSS!",
+      "text_tts": "HUSS! HUSS! HUSS!",
+      "start": 23.705,
+      "end": 24.825,
+      "start_frame": 569,
+      "end_frame": 596
+    },
+    {
+      "id": "c12_day_night",
+      "role": "minh",
+      "speaker": "leo",
+      "style": "hype",
+      "text": "Day after day. Night after night.",
+      "text_tts": "Day after day. Night after night.",
+      "start": 25.045,
+      "end": 26.566,
+      "start_frame": 601,
+      "end_frame": 638
+    },
+    {
+      "id": "c13_cup_intro",
+      "role": "minh",
+      "speaker": "leo",
+      "style": "calm",
+      "text": "Then came the biggest party of the year: Campus Party Basketball.",
+      "text_tts": "Then came the biggest party of the year: the Campus Party Basketball Game.",
+      "start": 26.986,
+      "end": 30.206,
+      "start_frame": 648,
+      "end_frame": 725
+    },
+    {
+      "id": "c14_party_hats",
+      "role": "minh",
+      "speaker": "leo",
+      "style": "calm",
+      "text": "Everybody wore party hats. When I stepped on court, Marcus laughed.",
+      "text_tts": "Everybody showed up in party hats. When I stepped onto the court, Marcus started laughing.",
+      "start": 30.346,
+      "end": 33.959,
+      "start_frame": 728,
+      "end_frame": 815
+    },
+    {
+      "id": "c15_marcus_taunt",
+      "role": "khai",
+      "speaker": "marcus",
+      "style": "taunt",
+      "text": "Hey! Who's the nerd with no party hat?",
+      "text_tts": "Hey! Who's the nerd with no party hat?",
+      "start": 34.099,
+      "end": 35.963,
+      "start_frame": 818,
+      "end_frame": 863
+    },
+    {
+      "id": "c16_got_ball",
+      "role": "minh",
+      "speaker": "leo",
+      "style": "hype",
+      "text": "Then I got the ball.",
+      "text_tts": "Then I got the ball.",
+      "start": 36.203,
+      "end": 37.015,
+      "start_frame": 869,
+      "end_frame": 888
+    },
+    {
+      "id": "c17_huss3",
+      "role": "minh",
+      "speaker": "chant",
+      "style": "punch",
+      "text": "HUSS! HUSS! HUSS!",
+      "text_tts": "HUSS! HUSS! HUSS!",
+      "start": 37.115,
+      "end": 38.235,
+      "start_frame": 891,
+      "end_frame": 918
+    },
+    {
+      "id": "c18_fifty_pts",
+      "role": "minh",
+      "speaker": "leo",
+      "style": "hype",
+      "text": "50 points. All by myself.",
+      "text_tts": "Fifty points. All by myself.",
+      "start": 38.435,
+      "end": 40.037,
+      "start_frame": 922,
+      "end_frame": 961
+    },
+    {
+      "id": "c19_music_stopped",
+      "role": "minh",
+      "speaker": "leo",
+      "style": "calm",
+      "text": "The music stopped. The whole court went silent.",
+      "text_tts": "The music stopped. The whole court went silent.",
+      "start": 41.387,
+      "end": 43.624,
+      "start_frame": 993,
+      "end_frame": 1047
+    },
+    {
+      "id": "c20_marcus_walk",
+      "role": "minh",
+      "speaker": "leo",
+      "style": "calm",
+      "text": "Marcus walked straight up to me and asked...",
+      "text_tts": "Marcus walked straight up to me and asked...",
+      "start": 43.784,
+      "end": 45.687,
+      "start_frame": 1051,
+      "end_frame": 1096
+    },
+    {
+      "id": "c21_marcus_ask",
+      "role": "khai",
+      "speaker": "marcus",
+      "style": "shout",
+      "text": "Bro... when did you get so good?",
+      "text_tts": "Bro... when did you get so good?",
+      "start": 45.847,
+      "end": 47.364,
+      "start_frame": 1100,
+      "end_frame": 1137
+    },
+    {
+      "id": "c22_truth",
+      "role": "minh",
+      "speaker": "leo",
+      "style": "calm",
+      "text": "I told him the truth.",
+      "text_tts": "I told him the truth.",
+      "start": 47.584,
+      "end": 48.52,
+      "start_frame": 1142,
+      "end_frame": 1164
+    },
+    {
+      "id": "c23_punch_party",
+      "role": "minh",
+      "speaker": "leo",
+      "style": "punch",
+      "text": "While you were out partying.",
+      "text_tts": "While you were out partying.",
+      "start": 48.68,
+      "end": 49.704,
+      "start_frame": 1168,
+      "end_frame": 1193
+    },
+    {
+      "id": "c24_next_night",
+      "role": "minh",
+      "speaker": "leo",
+      "style": "calm",
+      "text": "The next night, I walked across campus... something felt wrong.",
+      "text_tts": "The next night, I walked across campus, and something felt wrong.",
+      "start": 50.284,
+      "end": 53.217,
+      "start_frame": 1207,
+      "end_frame": 1277
+    },
+    {
+      "id": "c25_no_music",
+      "role": "minh",
+      "speaker": "leo",
+      "style": "calm",
+      "text": "No music. No party lights. Nothing.",
+      "text_tts": "No music. No party lights. Nothing.",
+      "start": 53.397,
+      "end": 55.264,
+      "start_frame": 1282,
+      "end_frame": 1326
+    },
+    {
+      "id": "c26_windows",
+      "role": "minh",
+      "speaker": "leo",
+      "style": "hype",
+      "text": "Then I heard it echoing from every single window.",
+      "text_tts": "Then I heard it echoing from every single window.",
+      "start": 55.484,
+      "end": 57.61,
+      "start_frame": 1332,
+      "end_frame": 1383
+    },
+    {
+      "id": "c27_huss4",
+      "role": "minh",
+      "speaker": "chant",
+      "style": "punch",
+      "text": "HUSS! HUSS! HUSS!",
+      "text_tts": "HUSS! HUSS! HUSS!",
+      "start": 57.71,
+      "end": 58.83,
+      "start_frame": 1385,
+      "end_frame": 1412
+    },
+    {
+      "id": "c28_maya_guitar",
+      "role": "minh",
+      "speaker": "leo",
+      "style": "calm",
+      "text": "Maya was practicing electric guitar.",
+      "text_tts": "Maya was practicing electric guitar.",
+      "start": 59.01,
+      "end": 60.729,
+      "start_frame": 1416,
+      "end_frame": 1458
+    },
+    {
+      "id": "c29_marcus_karate",
+      "role": "minh",
+      "speaker": "leo",
+      "style": "calm",
+      "text": "Marcus was training karate on a heavy bag.",
+      "text_tts": "Marcus was training karate on a heavy bag.",
+      "start": 60.889,
+      "end": 63.111,
+      "start_frame": 1461,
+      "end_frame": 1515
+    },
+    {
+      "id": "c30_cole_pushups",
+      "role": "minh",
+      "speaker": "leo",
+      "style": "warm",
+      "text": "Even Mr. Cole was doing push-ups in his office.",
+      "text_tts": "Even Mister Cole was doing push-ups in his office.",
+      "start": 63.271,
+      "end": 65.575,
+      "start_frame": 1519,
+      "end_frame": 1574
+    },
+    {
+      "id": "c31_grinding",
+      "role": "minh",
+      "speaker": "leo",
+      "style": "warm",
+      "text": "Nobody parties anymore. The whole school is grinding. Which is great...",
+      "text_tts": "Nobody goes to parties anymore. The whole school is grinding. Which is great...",
+      "start": 65.775,
+      "end": 69.2,
+      "start_frame": 1579,
+      "end_frame": 1661
+    },
+    {
+      "id": "c32_friday_free",
+      "role": "minh",
+      "speaker": "leo",
+      "style": "calm",
+      "text": "Except now I'm the only one free on a Friday night.",
+      "text_tts": "Except now I'm the only one free on a Friday night.",
+      "start": 69.58,
+      "end": 71.958,
+      "start_frame": 1670,
+      "end_frame": 1727
+    },
+    {
+      "id": "c33_threw_party",
+      "role": "minh",
+      "speaker": "leo",
+      "style": "warm",
+      "text": "So I threw my own party.",
+      "text_tts": "So I threw my own party.",
+      "start": 72.608,
+      "end": 73.714,
+      "start_frame": 1743,
+      "end_frame": 1769
+    },
+    {
+      "id": "c34_only_guest",
+      "role": "minh",
+      "speaker": "leo",
+      "style": "warm",
+      "text": "The only guest was Milo, the campus cat.",
+      "text_tts": "The only guest was Milo, the campus cat.",
+      "start": 73.894,
+      "end": 75.967,
+      "start_frame": 1773,
+      "end_frame": 1823
+    },
+    {
+      "id": "c35_best_dancer",
+      "role": "minh",
+      "speaker": "leo",
+      "style": "punch",
+      "text": "Honestly? Best dancer in school.",
+      "text_tts": "Honestly? Best dancer in school.",
+      "start": 76.617,
+      "end": 78.624,
+      "start_frame": 1839,
+      "end_frame": 1887
+    },
+    {
+      "id": "c36_huss5",
+      "role": "minh",
+      "speaker": "chant",
+      "style": "punch",
+      "text": "HUSS! HUSS! HUSS!",
+      "text_tts": "HUSS! HUSS! HUSS!",
+      "start": 78.764,
+      "end": 79.884,
+      "start_frame": 1890,
+      "end_frame": 1917
+    }
+  ],
+  "audio_report": {
+    "engine_used": "soundcraft_cli",
+    "loudness": {
+      "I_lufs": -11.7,
+      "LRA_lu": 2.0,
+      "true_peak_dbfs": -1.1
+    },
+    "meets_spec": {
+      "lufs_near_target": true,
+      "true_peak_safe": true
+    },
+    "sfx_count": 35,
+    "leo_wer_checks": [
+      {
+        "id": "c01_hook",
+        "wer": 0.0,
+        "heard": "In this school, everybody parties except me.",
+        "text": "In this school, everybody parties, except me."
+      },
+      {
+        "id": "c03_every_night",
+        "wer": 0.0,
+        "heard": "You see, every single night, there's a party somewhere on campus.",
+        "text": "You see, every single night, there's a party somewhere on campus."
+      },
+      {
+        "id": "c04_kebab_disco",
+        "wer": 0.1,
+        "heard": "Kabbat parties at the canteen, disco parties in lobby B",
+        "text": "Kebab parties at the canteen. Disco parties in Lobby B."
+      },
+      {
+        "id": "c05_milo_bday",
+        "wer": 0.0,
+        "heard": "Even a birthday party for the campus cat Milo.",
+        "text": "Even a birthday party for the campus cat, Milo."
+      },
+      {
+        "id": "c06_nobody",
+        "wer": 0.0,
+        "heard": "Nobody here practices anything. Why would they? There's always another party.",
+        "text": "Nobody here practices anything. Why would they? There's always another party."
+      },
+      {
+        "id": "c07_maya",
+        "wer": 0.0,
+        "heard": "My best friend Maya goes to every party.",
+        "text": "My best friend Maya goes to every party."
+      },
+      {
+        "id": "c08_marcus",
+        "wer": 0.0,
+        "heard": "My rival Marcus goes to every party.",
+        "text": "My rival Marcus goes to every party."
+      },
+      {
+        "id": "c09_cole",
+        "wer": 0.111,
+        "heard": "Even our principal, Mr. Cole, goes dancing on Tuesdays.",
+        "text": "Even our principal, Mister Cole, goes dancing on Tuesdays."
+      },
+      {
+        "id": "c10_not_me",
+        "wer": 0.0,
+        "heard": "but not me.",
+        "text": "But not me."
+      },
+      {
+        "id": "c12_day_night",
+        "wer": 0.0,
+        "heard": "Day after day, night after night.",
+        "text": "Day after day. Night after night."
+      },
+      {
+        "id": "c13_cup_intro",
+        "wer": 0.0,
+        "heard": "Then came the biggest party of the year the campus party basketball game.",
+        "text": "Then came the biggest party of the year: the Campus Party Basketball Game."
+      },
+      {
+        "id": "c14_party_hats",
+        "wer": 0.0,
+        "heard": "Everybody showed up in party hats, when I stepped onto the court, Marcus started laughing.",
+        "text": "Everybody showed up in party hats. When I stepped onto the court, Marcus started laughing."
+      },
+      {
+        "id": "c16_got_ball",
+        "wer": 0.0,
+        "heard": "Then I got the ball.",
+        "text": "Then I got the ball."
+      },
+      {
+        "id": "c18_fifty_pts",
+        "wer": 0.2,
+        "heard": "50 points, all by myself.",
+        "text": "Fifty points. All by myself."
+      },
+      {
+        "id": "c19_music_stopped",
+        "wer": 0.0,
+        "heard": "The music stopped, the whole court went silent.",
+        "text": "The music stopped. The whole court went silent."
+      },
+      {
+        "id": "c20_marcus_walk",
+        "wer": 0.0,
+        "heard": "Marcus walked straight up to me and asked.",
+        "text": "Marcus walked straight up to me and asked..."
+      },
+      {
+        "id": "c22_truth",
+        "wer": 0.0,
+        "heard": "I told him the truth.",
+        "text": "I told him the truth."
+      },
+      {
+        "id": "c23_punch_party",
+        "wer": 0.0,
+        "heard": "while you were out partying.",
+        "text": "While you were out partying."
+      },
+      {
+        "id": "c24_next_night",
+        "wer": 0.0,
+        "heard": "The next night, I walked across campus and something felt wrong.",
+        "text": "The next night, I walked across campus, and something felt wrong."
+      },
+      {
+        "id": "c25_no_music",
+        "wer": 0.0,
+        "heard": "No music, no party lights, nothing.",
+        "text": "No music. No party lights. Nothing."
+      },
+      {
+        "id": "c26_windows",
+        "wer": 0.0,
+        "heard": "Then I heard it echoing from every single window.",
+        "text": "Then I heard it echoing from every single window."
+      },
+      {
+        "id": "c28_maya_guitar",
+        "wer": 0.0,
+        "heard": "Maya was practicing electric guitar.",
+        "text": "Maya was practicing electric guitar."
+      },
+      {
+        "id": "c29_marcus_karate",
+        "wer": 0.0,
+        "heard": "Marcus was training karate on a heavy bag.",
+        "text": "Marcus was training karate on a heavy bag."
+      },
+      {
+        "id": "c30_cole_pushups",
+        "wer": 0.1,
+        "heard": "Even Mr. Cole was doing push-ups in his office.",
+        "text": "Even Mister Cole was doing push-ups in his office."
+      },
+      {
+        "id": "c31_grinding",
+        "wer": 0.0,
+        "heard": "Nobody goes to parties anymore. The whole school is grinding, which is great.",
+        "text": "Nobody goes to parties anymore. The whole school is grinding. Which is great..."
+      },
+      {
+        "id": "c32_friday_free",
+        "wer": 0.091,
+        "heard": "Except now and the only one free on a Friday night.",
+        "text": "Except now I'm the only one free on a Friday night."
+      },
+      {
+        "id": "c33_threw_party",
+        "wer": 0.0,
+        "heard": "So I threw my own party.",
+        "text": "So I threw my own party."
+      },
+      {
+        "id": "c34_only_guest",
+        "wer": 0.0,
+        "heard": "The only guest was Milo, the campus cat.",
+        "text": "The only guest was Milo, the campus cat."
+      },
+      {
+        "id": "c35_best_dancer",
+        "wer": 0.0,
+        "heard": "Honestly, best dancer in school.",
+        "text": "Honestly? Best dancer in school."
+      }
+    ]
+  },
   "width": 1080,
   "height": 1920,
   "videoSrc": "active_campus/footage_1080p.mp4",
   "audioSrc": "active_campus/mix_master.wav",
   "fontSrc": "active_campus/Montserrat-900.ttf",
   "channelHandle": "@longme179",
-  "showWatermark": true,
-  "markers": {
-    "line1_start": 0.45,
-    "line1_end": 3.596,
-    "line2_start": 3.946,
-    "line2_end": 7.679,
-    "line3_start": 8.079,
-    "line3_end": 10.759,
-    "shock_reaction": 11.009
-  },
-  "silent_caption_windows": [
-    [
-      10.909,
-      12.409
-    ]
-  ],
-  "cues": [
-    {
-      "id": "leo_01",
-      "role": "minh",
-      "style": "hype",
-      "text": "Wait\u2014did you really think you could swap lives with me and walk away?",
-      "start": 0.45,
-      "end": 3.596,
-      "start_frame": 11,
-      "end_frame": 86
-    },
-    {
-      "id": "marcus_02",
-      "role": "khai",
-      "style": "taunt",
-      "text": "Relax, Leo. One step closer, and your whole scholarship is mine.",
-      "start": 3.946,
-      "end": 7.679,
-      "start_frame": 95,
-      "end_frame": 184
-    },
-    {
-      "id": "leo_03",
-      "role": "minh",
-      "style": "punch",
-      "text": "Wrong. Look down at who's standing behind your shadow.",
-      "start": 8.079,
-      "end": 10.759,
-      "start_frame": 194,
-      "end_frame": 258
-    }
-  ]
+  "showWatermark": true
 }

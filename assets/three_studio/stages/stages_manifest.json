@@ -1,0 +1,36 @@
+{
+  "source": "/home/kimhoanglong/video-factory/tools/worlds/HCMUE-in-3D/models/hcmue_campus_3d.blend",
+  "yup": true,
+  "zones": {
+    "zone1_block_a_gate": {
+      "file": "zone1_block_a_gate.glb",
+      "objects": 742,
+      "size_mb": 1.19
+    },
+    "zone2_lobbyb_canteen": {
+      "file": "zone2_lobbyb_canteen.glb",
+      "objects": 648,
+      "size_mb": 0.94
+    },
+    "zone3_gym": {
+      "file": "zone3_gym.glb",
+      "objects": 129,
+      "size_mb": 0.41
+    },
+    "zone4_baobab_libg": {
+      "file": "zone4_baobab_libg.glb",
+      "objects": 207,
+      "size_mb": 0.79
+    },
+    "zone5_sanm_court": {
+      "file": "zone5_sanm_court.glb",
+      "objects": 200,
+      "size_mb": 0.54
+    },
+    "campus_aerial_lod": {
+      "file": "campus_aerial_lod.glb",
+      "objects": 1271,
+      "size_mb": 3.02
+    }
+  }
+}

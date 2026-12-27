@@ -1,0 +1,133 @@
+export type Vec3 = [number, number, number];
+
+export type FilmicMood =
+  | "filmic_daylight"
+  | "filmic_twilight"
+  | "filmic_dusk"
+  | "filmic_dark_academia";
+
+export interface FaceStateSpec {
+  brow?: "neutral" | "happy" | "worried" | "angry" | "smug" | "shock" | "sad" | "deadpan";
+  lid?: "open" | "half_smug" | "half_tired" | "closed_blink" | "happy_crescent";
+  mouth?: "closed" | "A" | "E" | "I" | "O" | "U" | "F" | "M" | "smile" | "smirk" | "frown" | "shock_O";
+  pupil?: "normal" | "tiny";
+  fx?: "blush" | "sweat" | "none";
+  fx_strength?: number;
+  speaking_role?: string;
+}
+
+export interface ActorSpec {
+  id: string;
+  preset: "leo" | "marcus" | "maya" | "mr_cole" | "chef_sam" | "milo";
+  pos_bl: Vec3;
+  end_pos_bl?: Vec3;
+  rot_z_deg: number;
+  action: string;
+  action_speed?: number;
+  action_loop?: boolean;
+  look_at_bl?: Vec3;
+  face?: FaceStateSpec;
+  party_hat?: "party_hat_blue" | "party_hat_orange" | "party_hat_mini_gold" | null;
+}
+
+export interface PropSpec {
+  id: string;
+  glb: string;
+  pos_bl: Vec3;
+  end_pos_bl?: Vec3;
+  rot_deg?: Vec3;
+  scale?: number;
+  bounce_amp?: number;
+  bounce_hz?: number;
+}
+
+export interface StringLightSpec {
+  start_bl: Vec3;
+  end_bl: Vec3;
+  count?: number;
+  sag?: number;
+  colors?: string[];
+}
+
+export interface VfxSpec {
+  id: string;
+  kind: "huss" | "exclamation" | "question" | "impact_flash" | "speedlines";
+  pos_bl?: Vec3;
+  start_s: number;
+  duration_s: number;
+  scale?: number;
+  color?: string;
+}
+
+export interface CameraShotSpec {
+  mode: "custom" | "aerial_dive" | "profile_90" | "ots" | "closeup" | "prop_insert";
+  // Custom / aerial_dive params (Blender Z-up coordinates)
+  loc_bl?: Vec3;
+  end_loc_bl?: Vec3;
+  target_bl?: Vec3;
+  end_target_bl?: Vec3;
+  // 180-deg directing presets
+  speaker_id?: string;
+  listener_id?: string;
+  cam_side?: 1 | -1;
+  // Prop insert
+  prop_pos_bl?: Vec3;
+  approach_xy?: [number, number];
+  dist_m?: number;
+  // Lens & FX
+  lens_mm: number;
+  punch_lens_mm?: number;
+  fstop?: number;
+  shake_amp?: number;
+}
+
+export interface ShotEntry {
+  id: string;
+  start_s: number;
+  end_s: number;
+  zone_glb:
+    | "zone1_block_a_gate"
+    | "zone2_lobbyb_canteen"
+    | "zone3_gym"
+    | "zone4_baobab_libg"
+    | "zone5_sanm_court"
+    | "campus_aerial_lod";
+  mood: FilmicMood;
+  focus_bl: Vec3;
+  camera: CameraShotSpec;
+  actors: ActorSpec[];
+  props?: PropSpec[];
+  string_lights?: StringLightSpec[];
+  vfx?: VfxSpec[];
+  disco_pos_bl?: Vec3;
+}
+
+export interface ThreeCue {
+  id: string;
+  role: "minh" | "khai" | "linh" | "hung" | "chu_nam";
+  speaker: string;
+  style: "hook" | "calm" | "authority" | "shout" | "taunt" | "hype" | "warm" | "punch";
+  text: string;
+  start: number;
+  end: number;
+}
+
+export interface ThreeStudioTimeline {
+  episode_id: string;
+  title: string;
+  fps: number;
+  duration_s: number;
+  total_frames: number;
+  width: number;
+  height: number;
+  audioSrc?: string;
+  fontSrc?: string;
+  channelHandle: string;
+  showWatermark: boolean;
+  enableN8AO?: boolean;
+  enableDOF?: boolean;
+  silent_caption_windows?: [number, number][];
+  cues: ThreeCue[];
+  visemes?: Record<string, Record<string, string>>;
+  shots: ShotEntry[];
+}

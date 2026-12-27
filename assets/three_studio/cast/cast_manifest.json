@@ -1,0 +1,45 @@
+{
+  "skeleton": "R15_TPose_21Bones",
+  "characters": {
+    "leo": {
+      "file": "leo.glb",
+      "size_kb": 90.8,
+      "eye_palette": "teal",
+      "style": "hoodie_backpack",
+      "bones": 20
+    },
+    "marcus": {
+      "file": "marcus.glb",
+      "size_kb": 77.9,
+      "eye_palette": "amber",
+      "style": "varsity_jacket",
+      "bones": 20
+    },
+    "maya": {
+      "file": "maya.glb",
+      "size_kb": 79.6,
+      "eye_palette": "warm_brown",
+      "style": "sweater_skirt",
+      "bones": 20
+    },
+    "mr_cole": {
+      "file": "mr_cole.glb",
+      "size_kb": 72.5,
+      "eye_palette": "steel",
+      "style": "principal_blazer",
+      "bones": 20
+    },
+    "chef_sam": {
+      "file": "chef_sam.glb",
+      "size_kb": 76.7,
+      "eye_palette": "gold",
+      "style": "chef_apron",
+      "bones": 20
+    },
+    "milo": {
+      "file": "milo.glb",
+      "size_kb": 58.0,
+      "bones": 11
+    }
+  }
+}

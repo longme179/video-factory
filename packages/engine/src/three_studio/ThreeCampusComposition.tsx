@@ -1,0 +1,299 @@
+import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import * as THREE from "three";
+import { useGLTF, useTexture } from "@react-three/drei";
+import { ThreeCanvas } from "@remotion/three";
+import {
+  AbsoluteFill,
+  Audio,
+  continueRender,
+  delayRender,
+  Img,
+  spring,
+  staticFile,
+  useCurrentFrame,
+  useVideoConfig,
+} from "remotion";
+import { preloadAllFaceSprites } from "./faceRig4Layer";
+import { ThreeCampusScene } from "./ThreeCampusScene";
+import type { ThreeStudioTimeline } from "./types";
+
+const DRACO_PATH = staticFile("draco/");
+
+/**
+ * Mounted INSIDE `<Suspense>` so React holds the tree until EVERY single Draco GLB
+ * and VFX texture across the entire episode is 100% decoded in GPU/RAM cache!
+ * Only after every `useGLTF` / `useTexture` resolves does `onDecoded()` fire,
+ * releasing Remotion's `delayRender` handle — guaranteeing ZERO black/blank frames!
+ */
+const EpisodeAssetWarmer: React.FC<{
+  glbUrls: string[];
+  texUrls: string[];
+  onDecoded: () => void;
+}> = ({ glbUrls, texUrls, onDecoded }) => {
+  for (const url of glbUrls) {
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    useGLTF(url, DRACO_PATH);
+  }
+  for (const url of texUrls) {
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    useTexture(url);
+  }
+  useEffect(() => {
+    // Wait 2 animation frames so R3F finishes compiling shaders & initial draw!
+    const r1 = requestAnimationFrame(() => {
+      requestAnimationFrame(() => onDecoded());
+    });
+    return () => cancelAnimationFrame(r1);
+  }, [onDecoded]);
+  return null;
+};
+
+export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }> = ({ timeline }) => {
+  const frame = useCurrentFrame();
+  const { fps, width, height } = useVideoConfig();
+  const nowSec = frame / (fps || timeline.fps || 30);
+
+  const { glbUrls, texUrls } = useMemo(() => {
+    const glbs = new Set<string>([
+      staticFile("three_studio/actions_humanoid_v3.glb"),
+      staticFile("three_studio/actions_cat_v3.glb"),
+      staticFile("three_studio/props/party_hat_blue.glb"),
+    ]);
+    const texs = new Set<string>();
+    for (const s of timeline.shots) {
+      glbs.add(staticFile(`three_studio/stages/${s.zone_glb}.glb`));
+      for (const a of s.actors) {
+        glbs.add(staticFile(`three_studio/cast/${a.preset}.glb`));
+        if (a.party_hat) glbs.add(staticFile(`three_studio/props/${a.party_hat}.glb`));
+      }
+      for (const p of s.props || []) {
+        glbs.add(staticFile(`three_studio/props/${p.glb}.glb`));
+      }
+      for (const v of s.vfx || []) {
+        if (v.kind === "huss" || v.kind === "exclamation" || v.kind === "question") {
+          texs.add(staticFile(`three_studio/vfx_sprites/${v.kind}.png`));
+        }
+      }
+    }
+    return { glbUrls: Array.from(glbs), texUrls: Array.from(texs) };
+  }, [timeline.shots]);
+
+  // Hold Remotion frame capture until BOTH 39 face sprites AND all decoded GLBs/textures are ready!
+  const [facesReady, setFacesReady] = useState(false);
+  const [threeReady, setThreeReady] = useState(false);
+  const [handle] = useState(() => delayRender("Decoding Studio V3 GLB + Face Assets"));
+  const releasedRef = useRef(false);
+
+  useEffect(() => {
+    preloadAllFaceSprites()
+      .then(() => setFacesReady(true))
+      .catch(() => setFacesReady(true));
+  }, []);
+
+  const handleThreeDecoded = useCallback(() => {
+    setThreeReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (facesReady && threeReady && !releasedRef.current) {
+      releasedRef.current = true;
+      continueRender(handle);
+    }
+  }, [facesReady, threeReady, handle]);
+
+  const activeShot = useMemo(() => {
+    return (
+      timeline.shots.find((s) => nowSec >= s.start_s && nowSec < s.end_s) ||
+      timeline.shots[timeline.shots.length - 1]
+    );
+  }, [timeline.shots, nowSec]);
+
+  const isSilentWindow = useMemo(() => {
+    const wins = timeline.silent_caption_windows || [];
+    return wins.some(([s, e]) => nowSec >= s && nowSec <= e);
+  }, [timeline.silent_caption_windows, nowSec]);
+
+  const activeCue = useMemo(() => {
+    if (isSilentWindow) return null;
+    return (timeline.cues || []).find((c) => nowSec >= c.start - 0.03 && nowSec <= c.end + 0.1) || null;
+  }, [timeline.cues, nowSec, isSilentWindow]);
+
+  const visiblePhrase = useMemo(() => {
+    if (!activeCue) return "";
+    const words = activeCue.text.split(/\s+/).filter(Boolean);
+    if (words.length <= 7) return activeCue.text;
+    const progress = Math.max(
+      0,
+      Math.min(0.999, (nowSec - activeCue.start) / Math.max(0.2, activeCue.end - activeCue.start))
+    );
+    if (words.length <= 14) {
+      const mid = Math.ceil(words.length / 2);
+      return progress < 0.5 ? words.slice(0, mid).join(" ") : words.slice(mid).join(" ");
+    }
+    const c1 = Math.ceil(words.length / 3);
+    const c2 = Math.ceil((words.length * 2) / 3);
+    if (progress < 0.333) return words.slice(0, c1).join(" ");
+    if (progress < 0.667) return words.slice(c1, c2).join(" ");
+    return words.slice(c2).join(" ");
+  }, [activeCue, nowSec]);
+
+  const cuePop = activeCue
+    ? spring({
+        frame: Math.max(0, Math.round((nowSec - activeCue.start) * fps)),
+        fps,
+        config: { damping: 15, stiffness: 280, mass: 0.48 },
+      })
+    : 0;
+
+  // Active 2D overlays (Impact Flash + Radial Speedlines from shot.vfx!)
+  const activeFlash = (activeShot?.vfx || []).find(
+    (v) => v.kind === "impact_flash" && nowSec >= v.start_s && nowSec <= v.start_s + v.duration_s
+  );
+  const flashOpacity = activeFlash
+    ? Math.pow(1 - (nowSec - activeFlash.start_s) / Math.max(0.05, activeFlash.duration_s), 2) * 0.72
+    : 0;
+
+  const activeSpeed = (activeShot?.vfx || []).find(
+    (v) => v.kind === "speedlines" && nowSec >= v.start_s && nowSec <= v.start_s + v.duration_s
+  );
+
+  const isHook = activeCue?.style === "hook";
+  const isIntense = activeCue?.style === "shout" || activeCue?.style === "taunt" || activeCue?.style === "hype";
+  const scale = isIntense ? 0.94 + 0.09 * cuePop : 0.96 + 0.05 * cuePop;
+
+  const textColor =
+    activeCue?.role === "khai"
+      ? "#FF9EB0"
+      : activeCue?.role === "hung" && activeCue?.style === "authority"
+        ? "#FFE066"
+        : activeCue?.role === "linh"
+          ? "#FFE57F"
+          : activeCue?.style === "punch"
+            ? "#FFEE75"
+            : "#FFFFFF";
+
+  return (
+    <AbsoluteFill style={{ backgroundColor: "#060810", overflow: "hidden" }}>
+      {timeline.audioSrc && <Audio src={staticFile(timeline.audioSrc)} />}
+
+      {activeShot && (
+        <ThreeCanvas
+          width={width}
+          height={height}
+          shadows="percentage"
+          dpr={1}
+          gl={{
+            antialias: true,
+            toneMapping: THREE.AgXToneMapping,
+            toneMappingExposure: 1.04,
+            outputColorSpace: THREE.SRGBColorSpace,
+            powerPreference: "high-performance",
+          }}
+        >
+          <Suspense fallback={null}>
+            <EpisodeAssetWarmer
+              glbUrls={glbUrls}
+              texUrls={texUrls}
+              onDecoded={handleThreeDecoded}
+            />
+            <ThreeCampusScene
+              shot={activeShot}
+              frame={frame}
+              t={nowSec}
+              visemes={timeline.visemes}
+              enableN8AO={false}
+              enableDOF={timeline.enableDOF ?? true}
+            />
+          </Suspense>
+        </ThreeCanvas>
+      )}
+
+      {/* Radial Anime Speedlines Overlay */}
+      {activeSpeed && (
+        <AbsoluteFill style={{ pointerEvents: "none", opacity: 0.78 }}>
+          <Img
+            src={staticFile("three_studio/vfx_sprites/speedlines.png")}
+            style={{
+              width: "100%",
+              height: "100%",
+              objectFit: "cover",
+              transform: `rotate(${((frame * 19) % 360)}deg) scale(1.22)`,
+            }}
+          />
+        </AbsoluteFill>
+      )}
+
+      {/* Additive Impact Flash Overlay */}
+      {flashOpacity > 0.01 && (
+        <AbsoluteFill
+          style={{
+            pointerEvents: "none",
+            background: `radial-gradient(circle at 50% 45%, ${activeFlash?.color || "#FFE066"} 0%, rgba(255,220,110,0) 78%)`,
+            opacity: flashOpacity,
+            mixBlendMode: "screen",
+          }}
+        />
+      )}
+
+      {/* Channel Watermark (@longme179) */}
+      {timeline.showWatermark && (
+        <div
+          style={{
+            position: "absolute",
+            top: 236,
+            right: 44,
+            fontFamily: "'JetBrains Mono', monospace",
+            fontWeight: 700,
+            fontSize: 22,
+            letterSpacing: 1.4,
+            color: "rgba(255, 255, 255, 0.58)",
+            textShadow: "0 2px 8px rgba(0,0,0,0.88), 0 0 2px rgba(0,0,0,0.95)",
+            pointerEvents: "none",
+          }}
+        >
+          {timeline.channelHandle}
+        </div>
+      )}
+
+      {/* Bold Montserrat-900 Sans-Serif Captions (Studio V2/V3 Golden Standard!) */}
+      {activeCue && visiblePhrase && (
+        <div
+          style={{
+            position: "absolute",
+            left: 56,
+            right: 56,
+            ...(isHook ? { top: 268 } : { bottom: 448 }),
+            display: "flex",
+            justifyContent: "center",
+            pointerEvents: "none",
+          }}
+        >
+          <div
+            style={{
+              transform: `scale(${scale.toFixed(3)})`,
+              backgroundColor: "rgba(10, 12, 20, 0.64)",
+              padding: "14px 28px",
+              borderRadius: 22,
+              border: "2px solid rgba(255, 255, 255, 0.14)",
+              boxShadow: "0 10px 28px rgba(0, 0, 0, 0.55)",
+              maxWidth: 940,
+              textAlign: "center",
+              fontFamily: "'Montserrat', sans-serif",
+              fontWeight: 900,
+              fontSize: isIntense ? 48 : 44,
+              lineHeight: 1.22,
+              letterSpacing: 0.4,
+              textWrap: "balance" as const,
+              color: textColor,
+              WebkitTextStroke: "2.4px #090B12",
+              paintOrder: "stroke fill",
+              textShadow: "0 4px 12px rgba(0,0,0,0.95)",
+            }}
+          >
+            {visiblePhrase}
+          </div>
+        </div>
+      )}
+    </AbsoluteFill>
+  );
+};

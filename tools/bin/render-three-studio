@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# Studio V3 — RTX 4050 Hardware WebGL2 (ANGLE-EGL) Three.js Remotion Renderer
+# Usage:
+#   tools/bin/render-three-studio <timeline.json> <output.mp4> [concurrency=4] [crf=18]
+# ==============================================================================
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+TIMELINE_SRC="$(realpath -m "${1:-$REPO_ROOT/packages/engine/src/active-three-timeline.json}")"
+OUT_MP4="$(realpath -m "${2:-$REPO_ROOT/demo_outputs/studio_v3_benchmark/StudioV3_ThreeJS_Benchmark_1080x1920_30fps.mp4}")"
+CONCURRENCY="${3:-4}"
+CRF="${4:-18}"
+
+if [[ ! -f "$TIMELINE_SRC" ]]; then
+  echo "[render-three-studio] ERROR: timeline JSON not found: $TIMELINE_SRC" >&2
+  exit 1
+fi
+
+# 1. Zero-copy hardlink stage assets into Remotion public/ (Remotion blocks external symlinks)
+PUB_STUDIO="$REPO_ROOT/packages/engine/public/three_studio"
+PUB_DRACO="$REPO_ROOT/packages/engine/public/draco"
+mkdir -p "$PUB_STUDIO" "$PUB_DRACO"
+
+cp -alf "$REPO_ROOT/assets/three_studio/"* "$PUB_STUDIO/" 2>/dev/null || true
+if [[ -d "$REPO_ROOT/assets/campus_studio/face_layers" ]]; then
+  mkdir -p "$PUB_STUDIO/face_layers"
+  cp -alf "$REPO_ROOT/assets/campus_studio/face_layers/"* "$PUB_STUDIO/face_layers/"
+fi
+if [[ -d "$REPO_ROOT/assets/campus_studio/vfx_sprites" ]]; then
+  mkdir -p "$PUB_STUDIO/vfx_sprites"
+  cp -alf "$REPO_ROOT/assets/campus_studio/vfx_sprites/"* "$PUB_STUDIO/vfx_sprites/"
+fi
+if [[ ! -f "$PUB_DRACO/draco_decoder.wasm" ]]; then
+  cp -f "$REPO_ROOT/node_modules/three/examples/jsm/libs/draco/gltf/"* "$PUB_DRACO/"
+fi
+
+# 2. Activate timeline JSON if different from active-three-timeline.json
+ACTIVE_TL="$REPO_ROOT/packages/engine/src/active-three-timeline.json"
+if [[ "$(realpath "$TIMELINE_SRC")" != "$(realpath "$ACTIVE_TL")" ]]; then
+  cp -f "$TIMELINE_SRC" "$ACTIVE_TL"
+fi
+
+mkdir -p "$(dirname "$OUT_MP4")"
+
+echo "[render-three-studio] Rendering $OUT_MP4 (RTX 4050 ANGLE-EGL, concurrency=$CONCURRENCY, crf=$CRF)..."
+cd "$REPO_ROOT/packages/engine"
+exec env \
+  __NV_PRIME_RENDER_OFFLOAD=1 \
+  __GLX_VENDOR_LIBRARY_NAME=nvidia \
+  __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/10_nvidia.json \
+  npx remotion render ThreeCampusStudio "$OUT_MP4" \
+    --gl=angle-egl \
+    --concurrency="$CONCURRENCY" \
+    --crf="$CRF" \
+    --log=info

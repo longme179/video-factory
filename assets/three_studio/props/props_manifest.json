@@ -1,0 +1,54 @@
+{
+  "props": {
+    "basketball": {
+      "file": "basketball.glb",
+      "objects": 5,
+      "size_mb": 0.01
+    },
+    "party_hat_blue": {
+      "file": "party_hat_blue.glb",
+      "objects": 4,
+      "size_mb": 0.01
+    },
+    "party_hat_orange": {
+      "file": "party_hat_orange.glb",
+      "objects": 4,
+      "size_mb": 0.01
+    },
+    "party_hat_mini_gold": {
+      "file": "party_hat_mini_gold.glb",
+      "objects": 4,
+      "size_mb": 0.01
+    },
+    "round_table": {
+      "file": "round_table.glb",
+      "objects": 3,
+      "size_mb": 0.0
+    },
+    "dj_deck": {
+      "file": "dj_deck.glb",
+      "objects": 10,
+      "size_mb": 0.02
+    },
+    "wooden_bench": {
+      "file": "wooden_bench.glb",
+      "objects": 5,
+      "size_mb": 0.0
+    },
+    "electric_guitar": {
+      "file": "electric_guitar.glb",
+      "objects": 5,
+      "size_mb": 0.0
+    },
+    "punching_bag": {
+      "file": "punching_bag.glb",
+      "objects": 5,
+      "size_mb": 0.01
+    },
+    "birthday_cake": {
+      "file": "birthday_cake.glb",
+      "objects": 9,
+      "size_mb": 0.02
+    }
+  }
+}

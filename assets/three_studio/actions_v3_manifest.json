@@ -1,0 +1,97 @@
+{
+  "fps": 30,
+  "humanoid": {
+    "file": "actions_humanoid_v3.glb",
+    "fps": 30,
+    "size_kb": 168.2,
+    "clips": [
+      {
+        "name": "act_idle_breathe",
+        "frames": 60,
+        "duration_s": 2.0
+      },
+      {
+        "name": "act_walk_natural",
+        "frames": 30,
+        "duration_s": 1.0
+      },
+      {
+        "name": "act_sprint_urgent",
+        "frames": 20,
+        "duration_s": 0.667
+      },
+      {
+        "name": "act_victory_groove",
+        "frames": 48,
+        "duration_s": 1.6
+      },
+      {
+        "name": "act_party_hop",
+        "frames": 30,
+        "duration_s": 1.0
+      },
+      {
+        "name": "act_point_accuse",
+        "frames": 30,
+        "duration_s": 1.0
+      },
+      {
+        "name": "act_shock_recoil",
+        "frames": 30,
+        "duration_s": 1.0
+      },
+      {
+        "name": "act_smug_lean",
+        "frames": 60,
+        "duration_s": 2.0
+      },
+      {
+        "name": "act_dribble_ball",
+        "frames": 30,
+        "duration_s": 1.0
+      },
+      {
+        "name": "act_throw_overhand",
+        "frames": 24,
+        "duration_s": 0.8
+      },
+      {
+        "name": "act_slap_swat",
+        "frames": 24,
+        "duration_s": 0.8
+      },
+      {
+        "name": "act_sit_bench",
+        "frames": 48,
+        "duration_s": 1.6
+      }
+    ]
+  },
+  "cat": {
+    "file": "actions_cat_v3.glb",
+    "fps": 30,
+    "size_kb": 36.6,
+    "clips": [
+      {
+        "name": "cat_idle_breathe",
+        "frames": 48,
+        "duration_s": 1.6
+      },
+      {
+        "name": "cat_trot",
+        "frames": 24,
+        "duration_s": 0.8
+      },
+      {
+        "name": "cat_beg_paw",
+        "frames": 30,
+        "duration_s": 1.0
+      },
+      {
+        "name": "cat_pounce_leap",
+        "frames": 30,
+        "duration_s": 1.0
+      }
+    ]
+  }
+}

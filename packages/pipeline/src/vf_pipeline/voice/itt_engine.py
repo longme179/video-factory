@@ -48,3 +48,26 @@ def synth_itt_line(
         if line.startswith("{") and line.endswith("}"):
             return json.loads(line)
     return {"output": str(out_wav), "style": style}
+
+
+def synth_itt_batch(jobs: list[dict], timeout: int = 900) -> dict[str, dict]:
+    """Synthesize a batch of ITT lines in ONE GPU model load with Whisper WER quality gates."""
+    if not jobs:
+        return {}
+    import tempfile
+
+    with tempfile.TemporaryDirectory(prefix="itt_batch_") as td:
+        in_p = Path(td) / "jobs.json"
+        out_p = Path(td) / "results.json"
+        in_p.write_text(json.dumps(jobs, indent=2), encoding="utf-8")
+        subprocess.run(
+            [
+                str(GSV_PYTHON),
+                str(SYNTH_SCRIPT),
+                "--batch", str(in_p),
+                "--batch-out", str(out_p),
+            ],
+            timeout=timeout,
+            check=True,
+        )
+        return json.loads(out_p.read_text(encoding="utf-8"))

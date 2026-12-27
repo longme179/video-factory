@@ -36,6 +36,8 @@ episodes/*/lookdev/
 episodes/*/*_thumbnail.png
 episodes/*/*_qa_sheet.jpg
 packages/engine/public/active_*/
+packages/engine/public/three_studio/
+packages/engine/public/draco/
 
 # One-off reference analysis & generated archives
 analysis/

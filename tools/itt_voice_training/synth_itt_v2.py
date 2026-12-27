@@ -280,6 +280,8 @@ def run_demo() -> None:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--demo", action="store_true")
+    ap.add_argument("--batch", type=str, default="")
+    ap.add_argument("--batch-out", type=str, default="")
     ap.add_argument("--text", type=str, default="")
     ap.add_argument("--style", type=str, default="viral")
     ap.add_argument("--output", type=str, default="")
@@ -287,12 +289,30 @@ def main() -> None:
     args = ap.parse_args()
     if args.demo:
         run_demo()
+    elif args.batch:
+        jobs = json.loads(Path(args.batch).read_text(encoding="utf-8"))
+        eng = ITTVoiceV2()
+        results = {}
+        for job in jobs:
+            jid = job["id"]
+            out_p = Path(job["output"])
+            print(f"\n[ITT BATCH {jid} ({job.get('style', 'viral')})]: {job['text']}", flush=True)
+            res = eng.synthesize_verified(
+                job["text"],
+                out_p,
+                style=job.get("style", "viral"),
+                speed=float(job.get("speed", 1.02)),
+            )
+            results[jid] = res
+        if args.batch_out:
+            Path(args.batch_out).write_text(json.dumps(results, indent=2), encoding="utf-8")
+        print(json.dumps({"count": len(results), "batch_out": args.batch_out}))
     elif args.text and args.output:
         eng = ITTVoiceV2()
         res = eng.synthesize_verified(args.text, Path(args.output), style=args.style, speed=args.speed)
         print(json.dumps(res))
     else:
-        ap.error("Provide --demo or both --text and --output")
+        ap.error("Provide --demo, --batch, or both --text and --output")
 
 
 if __name__ == "__main__":

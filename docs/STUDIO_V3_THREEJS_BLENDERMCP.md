@@ -1,0 +1,55 @@
+# Studio V3 — Blender MCP Asset Forge + Three.js Remotion Engine (30fps)
+
+Studio V3 replaces slow Blender EEVEE frame-by-frame rendering (~45 min / 80s episode) with a **hybrid production pipeline**:
+- **Asset Forge (`ahujasid/blender-mcp` + Headless Python scripts):** Author, sculpt, rig, and Draco-compress 3D campus zones, R15 Vinyl-Pixar characters, props, and 30fps skeletal animations in Blender 5.2.6 LTS.
+- **Real-Time Scene & Render Engine (`@remotion/three` + Three.js + RTX 4050 `--gl=angle-egl`):** Assemble declarative JSON timelines with `THREE.AgXToneMapping`, offline procedural Studio IBL (`<Lightformer>`), 2048px `PCFSoftShadowMap`, selective `Bloom`, real `DepthOfField`, 4-layer `CanvasTexture` dynamic faces + Look-At Gaze, 180° OTS/CU cinematography, comic VFX, and bold `Montserrat-900` captions at **~26.5 FPS** (~33× faster than Blender EEVEE — 384 frames `1080×1920 @ 30fps` in `14.5s` render / `20.3s` wall!).
+
+---
+
+## 1. Blender MCP Setup (`mcp-for-blender`)
+
+- **Addon installed & enabled in Blender 5.2 userprefs:** `tools/blender_mcp/addon.py` (`~/.config/blender/5.2/scripts/addons/blender_mcp.py`)
+- **MCP Server registered in Antigravity:** `/home/kimhoanglong/.gemini/config/mcp_config.json` (`"blender": { "command": "uvx", "args": ["mcp-for-blender"] }`)
+- **Launch Blender GUI with MCP on RTX 4050:**
+  ```bash
+  tools/bin/blender-mcp-gui
+  ```
+  Then press `N` → **BlenderMCP** tab → click **Connect to Claude / MCP** (localhost port `9876`). After restarting Antigravity, the agent can sculpt/edit props, materials, and scenes directly inside live Blender!
+
+---
+
+## 2. Reusable Draco-Compressed 3D Assets (`assets/three_studio/`)
+
+### Campus Zones (`stages/`, exported via `three_forge/split_campus_zones.py`)
+| Zone GLB | Coverage | Size |
+| :--- | :--- | :--- |
+| `zone1_block_a_gate.glb` | Gate 1, Front Yard, Block A, Red-Carpet Stairs | 1.2 MB |
+| `zone2_lobbyb_canteen.glb` | Block B, Lobby B, Canteen & Courtyard | 959 KB |
+| `zone3_gym.glb` | Indoor Basketball Gym & Bleachers | 420 KB |
+| `zone4_baobab_libg.glb` | Baobab Plaza, Library, Block G | 806 KB |
+| `zone5_sanm_court.glb` | Outdoor Sân M Basketball Court & Block H | 558 KB |
+| `campus_aerial_lod.glb` | Full HCMUE Campus Aerial Establishing Stage | 3.1 MB |
+
+### R15 Vinyl-Pixar Cast (`cast/`, exported via `three_forge/build_r15_cast.py`)
+- **True Horizontal T-Pose 20-bone Mixamo/CMU-compatible skeleton** (`Hips → Spine → Chest → Neck → Head`, `Shoulder/UpperArm/LowerArm/Hand`, `Thigh/Shin/Foot`) — zero arm-in-torso clipping!
+- **6 Cast Members (`58–91 KB` each):** `leo.glb`, `marcus.glb`, `maya.glb`, `mr_cole.glb`, `chef_sam.glb`, `milo.glb` (11-bone quadruped).
+- **Curved UV-mapped `FaceCanvasMat`** bound at runtime to `faceRig4Layer.ts` (512×512 live HTML5 Canvas compositing all 39 Studio V2 RGBA eye/lid/brow/mouth/FX sprites + deterministic natural blinking + audio lip-sync visemes).
+
+### 30fps Action Libraries (`three_forge/build_actions_v3.py`)
+- `actions_humanoid_v3.glb` (12 zero-clipping clips: `act_idle_breathe`, `act_walk_natural`, `act_sprint_urgent`, `act_victory_groove`, `act_party_hop`, `act_point_accuse`, `act_shock_recoil`, `act_smug_lean`, `act_dribble_ball`, `act_throw_overhand`, `act_slap_swat`, `act_sit_bench`)
+- `actions_cat_v3.glb` (4 Milo clips: `cat_idle`, `cat_trot`, `cat_beg_paw`, `cat_pounce`)
+
+---
+
+## 3. Rendering Any Studio V3 Episode on RTX 4050
+
+Always use the wrapper (automatically hardlinks `assets/three_studio/` into `packages/engine/public/three_studio/` and configures NVIDIA ANGLE-EGL):
+```bash
+tools/bin/render-three-studio episodes/<ep_id>/build/three_timeline.json \
+  episodes/<ep_id>/<ep_id>_FINAL_1080x1920_30fps.mp4 4 18
+```
+
+### Critical Linux / RTX 4050 Rules
+1. **Use `--gl=angle-egl` (never `--gl=angle`):** Headless Chromium on Fedora requires `__EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/10_nvidia.json` + `--gl=angle-egl` for hardware WebGL2.
+2. **Never use symlinks outside `packages/engine/public/`:** Remotion's static server returns `404` on out-of-root symlinks; `render-three-studio` uses zero-copy hardlinks (`cp -alf`).
+3. **Zero-Suspense Guarantee:** `ThreeCampusComposition.tsx` mounts `<EpisodeAssetWarmer>` inside `<Suspense>` and uses offline procedural `<Lightformer>` IBL (never remote `<Environment preset=... />`), ensuring zero black/blank frames across parallel Remotion workers.

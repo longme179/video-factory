@@ -15,10 +15,14 @@ from __future__ import annotations
 import math
 from typing import Any
 
-import bpy
-from mathutils import Vector
-
-from vf_pipeline.cinematic3d.materials import setup_hdri_world
+try:
+    import bpy
+    from mathutils import Vector
+    from vf_pipeline.cinematic3d.materials import setup_hdri_world
+except ImportError:
+    bpy = None  # Allow calling pure-Python helpers like `ffmpeg_filmic_grade_filter()` outside Blender
+    Vector = None
+    setup_hdri_world = None
 
 # ---------------------------------------------------------------------------
 # 1. Filmic Lighting Mood Presets (3.5:1 to 5:1 Key:Fill Ratio)

@@ -14,6 +14,8 @@ import { CloudAcademyComposition } from "./cloud/CloudAcademyComposition";
 import type { CloudAcademyTimeline } from "./cloud/CloudAcademyComposition";
 import { CampusStoryComposition } from "./campus/CampusStoryComposition";
 import type { CampusStoryTimeline } from "./campus/CampusStoryComposition";
+import { ThreeCampusComposition } from "./three_studio/ThreeCampusComposition";
+import type { ThreeStudioTimeline } from "./three_studio/types";
 import { EpisodeComposition } from "./EpisodeComposition";
 import { LabSimComposition } from "./lab/LabSimComposition";
 import type { LabTimeline } from "./lab/types";
@@ -25,6 +27,7 @@ import activeWealthTimeline from "./active-wealth-timeline.json";
 import activeBlocky3DTimeline from "./active-blocky3d-timeline.json";
 import activeCloudTimeline from "./active-cloud-timeline.json";
 import activeCampusTimeline from "./active-campus-timeline.json";
+import activeThreeTimeline from "./active-three-timeline.json";
 
 const timelineData = activeTimeline as unknown as ResolvedTimeline;
 const labTimelineData = activeLabTimeline as unknown as LabTimeline;
@@ -32,6 +35,7 @@ const wealthTimelineData = activeWealthTimeline as unknown as WealthTimeline;
 const blocky3DTimelineData = activeBlocky3DTimeline as unknown as Blocky3DTimeline;
 const cloudTimelineData = activeCloudTimeline as unknown as CloudAcademyTimeline;
 const campusTimelineData = activeCampusTimeline as unknown as CampusStoryTimeline;
+const threeTimelineData = activeThreeTimeline as unknown as ThreeStudioTimeline;
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -100,6 +104,17 @@ export const RemotionRoot: React.FC = () => {
         height={campusTimelineData.height || 1920}
         defaultProps={{
           timeline: campusTimelineData,
+        }}
+      />
+      <Composition
+        id="ThreeCampusStudio"
+        component={ThreeCampusComposition as unknown as React.ComponentType<Record<string, unknown>>}
+        durationInFrames={Math.max(30, threeTimelineData.total_frames || 300)}
+        fps={threeTimelineData.fps || 30}
+        width={threeTimelineData.width || 1080}
+        height={threeTimelineData.height || 1920}
+        defaultProps={{
+          timeline: threeTimelineData,
         }}
       />
       <Still id="PfpObsidianEmblem" component={PfpObsidianEmblem} width={1080} height={1080} />

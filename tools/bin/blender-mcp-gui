@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+echo "Launching Blender 5.2.6 LTS (RTX 4050) with BlenderMCP addon enabled..."
+echo "Tip: Press N in Blender -> 'BlenderMCP' tab -> click 'Connect to Claude/MCP'."
+exec "$ROOT/tools/bin/blender-rtx" "$@"
