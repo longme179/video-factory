@@ -1,0 +1,54 @@
+{
+  "episode_id": "school_template_v3",
+  "title": "In This School... (Studio V3.3 Template)",
+  "fps": 30,
+  "duration_s": 6.0,
+  "total_frames": 180,
+  "width": 1080,
+  "height": 1920,
+  "channelHandle": "@longme179",
+  "showWatermark": true,
+  "enableN8AO": false,
+  "enableDOF": true,
+  "cues": [
+    {
+      "id": "c01_hook",
+      "role": "minh",
+      "speaker": "leo",
+      "style": "hook",
+      "text": "In this school, everybody breaks the rules... except me.",
+      "start": 0.25,
+      "end": 2.65
+    }
+  ],
+  "shots": [
+    {
+      "id": "S01_BlockA_Aerial_Twilight",
+      "start_s": 0.0,
+      "end_s": 6.0,
+      "zone_glb": "campus_full",
+      "mood": "filmic_twilight",
+      "focus_bl": [76.5, 7.6, 1.4],
+      "camera": {
+        "mode": "aerial_dive",
+        "loc_bl": [64.0, -6.5, 14.5],
+        "end_loc_bl": [73.5, 0.2, 4.6],
+        "target_bl": [76.5, 10.5, 2.4],
+        "end_target_bl": [76.5, 7.5, 1.4],
+        "lens_mm": 28,
+        "fstop": 3.2
+      },
+      "actors": [
+        {
+          "id": "leo",
+          "preset": "leo",
+          "pos_bl": [76.5, 7.4, 0.0],
+          "rot_z_deg": 0,
+          "action": "act_smug_lean",
+          "look_at_bl": [73.5, 0.2, 2.0],
+          "face": { "brow": "smug", "lid": "half_smug", "mouth": "smirk", "speaking_role": "leo" }
+        }
+      ]
+    }
+  ]
+}

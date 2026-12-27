@@ -44,7 +44,10 @@ analysis/
 products/*/*.zip
 
 # Heavy external tools, ML models, & cloned 3rd-party repos (restored by scripts/bootstrap.sh)
-models/
+models/*
+!models/itt_gptsovits/
+models/itt_gptsovits/*
+!models/itt_gptsovits/prompts/
 tools/blender/
 tools/voicestudio/
 tools/roblox_blender/

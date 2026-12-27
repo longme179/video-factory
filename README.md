@@ -1,82 +1,74 @@
-# Video Factory Toolkit (`@longme179`)
+# Video Factory Toolkit (`@longme179`) — Studio V3.3 Turnkey Repo
 
-A Linux-native, audio-first vertical short-form video production toolkit (`1080×1920`, `30/60fps`, EBU R128 mastered) built on **Python DSP + Remotion + Blender 5.2 LTS (NVIDIA RTX) + VoiceStudio / Kokoro / Whisper**.
+A Linux-native, audio-first vertical short-form video production studio (`1080×1920`, `30/60fps`, EBU R128 mastered) powered by **Three.js + Remotion Hardware WebGL2 (RTX `--gl=angle-egl`) + Blender 5.2 LTS & BlenderMCP Asset Forge + GPT-SoVITS v2 / Kokoro / Whisper + SoundCraft CLI**.
+
+Clone this repository on any fresh Linux machine, run `./scripts/bootstrap.sh`, open the folder in **Antigravity**, and every skill, rule, production bible, 3D campus/cast/animation library, 97 real WAV SFX library, and render CLI is immediately ready.
 
 ---
 
-## 4 Supported Video Categories
+## 6 Supported Video Categories
 
-| Category | Engine | Style & Audio Spec | CLI Commands |
+| Category | Engine | Style & Audio Spec | Render Command |
 | :--- | :--- | :--- | :--- |
-| **1. `narrative`** | Remotion 2D Editorial + Python MIDI/SFX | 6-beat DreadLore-style vector storytelling (`60fps`, `-9.8 LUFS`, `bm_george`) | `vf build-audio <dir>` → `vf render <dir>` |
-| **2. `lab-sim`** | Remotion Analog Oscilloscope + 3-Layer Physics DSP | Zero-VO acoustic/physics experiments (`60fps`, `-11.0 LUFS`, `0.000ms` drift) | `vf build-lab <dir>` → `vf render <dir>` |
-| **3. `wealth-machine`** | Remotion Obsidian Swiss Vault + Coin Physics | High-RPM finance shorts (`>62s` CRP-ready, `60fps`, `-10.5 LUFS`) + Bio Digital Product | `vf build-wealth <dir>` → `vf render <dir>` |
-| **4. `blocky-3d` / Roblox** | Blender 5.2.6 LTS RTX + Remotion + Native Roblox Suite | *"In This Town..."* vertical Roblox R6/R15 animation (`30fps`, `-10.0 LUFS`) | `vf build-blocky3d-audio <dir>` → `tools/bin/blender-rtx ...` → `vf render <dir>` |
+| **1. `narrative`** | Remotion 2D Editorial + Python DSP | 6-beat DreadLore vector storytelling (`60fps`, `-9.8 LUFS`) | `vf build-audio <dir>` → `vf render <dir>` |
+| **2. `lab-sim`** | Remotion Analog Oscilloscope + Physics DSP | Zero-VO acoustic/physics lab (`60fps`, `-11.0 LUFS`, `0.000ms` drift) | `vf build-lab <dir>` → `vf render <dir>` |
+| **3. `wealth-machine`** | Remotion Swiss Vault + Coin Physics | High-RPM finance shorts (`>62s`, `60fps`, `-10.5 LUFS`) | `vf build-wealth <dir>` → `vf render <dir>` |
+| **4. `blocky-3d`** | Blender 5.2 RTX + Native Roblox Engines | *"In This Town..."* R6/R15 shorts (`30fps`, `-10.0 LUFS`) | `tools/bin/town-story` / `roblox-director` / `roblox-reels-build` |
+| **5. Studio V2 (EEVEE)** | Blender 5.2 EEVEE Filmic AgX + SoundCraft | Reference offline 3D *"In This School..."* (`24fps`, `-11.5 LUFS`) | `tools/bin/blender-rtx -b --python ...` |
+| **6. Studio V3.3 (DEFAULT!)** | **Blender MCP Asset Forge + Three.js Remotion 30fps** | **~14× faster (~3 min/80s ep!)**, 100% uncut `campus_full.glb`, Analytical 2-Bone Leg IK (18 actions), 4-Layer Lip-Sync Face Rig, AgX + 35mm Film Grain + Pro 3D/2D VFX | **`tools/bin/render-three-studio <timeline.json> <out.mp4> 4 18`** |
 
 ---
 
-## Repository Structure
+## Everything Bundled in This Repo (Ready Out of the Box)
 
 ```text
 video-factory/
-├── packages/
-│   ├── pipeline/          # Python CLI (`vf`), TTS providers (VoiceStudio/Kokoro/Edge), Whisper, DSP, Blender 3D scripts
-│   ├── engine/            # Remotion compositions (EpisodeVideo, LabSimVideo, WealthMachineVideo, Blocky3DVideo, PFPs)
-│   └── schema/            # Shared TypeScript timeline schemas
+├── .agents/
+│   ├── rules/studio-v3.md              # Always-on Antigravity Studio V3.3 workspace rules
+│   └── skills/video-factory/SKILL.md   # Full authoring & production skill (+ bootstrapped Roblox skills)
+├── docs/                               # Complete Production Bibles & Viral Databases
+│   ├── STUDIO_V3_THREEJS_BLENDERMCP.md # Studio V3.3 Three.js + BlenderMCP + Analytical Leg IK Bible
+│   ├── GOLDEN_STANDARD_STUDIO_V2.md    # Filmic AgX, 4-Layer Face Rig, Voice Contract & 180° Directing
+│   ├── MOTION_CAMERA_VFX_BIBLE.md      # Frame-accurate action timing, camera grammar & VFX recipes
+│   ├── MOTION_PATTERNS.json            # Machine-readable motion/camera pattern presets
+│   ├── TIKTOK_STORYTELLING_FRAMEWORK.md# Measured viral retention architecture & pacing laws
+│   └── VIRAL_SCRIPT_DATABASE.json      # Structured viral hook/twist database
 ├── assets/
-│   ├── voices/            # Reusable VoiceStudio multi-mood profiles (InThisTown_Viral, Hype, Punchline: .voice + ref.wav/txt)
-│   ├── blocky3d_textures/ # Reusable 2D Roblox face decals, $1 bill, retro LCD textures
-│   ├── branding/          # Channel PFP assets (@longme179)
-│   ├── audio/             # Common SFX / BGM library
-│   └── fonts/             # Local typography assets
-├── templates/             # Clean starter specs for all 4 categories (cat1..cat4)
-├── episodes/              # Lightweight reference specs & scripts only (all MP4/build outputs gitignored)
-├── products/              # Companion bio digital product toolkit (Wealth Machine Simulator Pro)
+│   ├── three_studio/                   # Studio V3.3 Draco GLBs:
+│   │   ├── stages/campus_full.glb      #   100% uncut HCMUE campus (2.7 MB, all 1,852 meshes batched)
+│   │   ├── cast/*.glb                  #   6 ball-jointed R15 Vinyl-Pixar T-Pose cast (Leo..Milo)
+│   │   ├── props/*.glb                 #   10 reusable Draco 3D props
+│   │   └── actions_{humanoid,cat}_v3.glb # 18 IK-verified 30fps humanoid + 4 cat animations
+│   ├── campus_studio/                  # 39 RGBA 4-layer face sprites, VFX sprites, actions_lib.blend
+│   ├── sfx_library/                    # 97 curated 48 kHz real WAV SFX + manifest.json
+│   ├── voices/                         # Bundled multi-mood VoiceStudio profiles (.voice + ref WAVs)
+│   └── branding/                       # @longme179 channel PFPs & assets
+├── models/itt_gptsovits/prompts/       # 5 clean Leo reference WAV prompts (weights in GitHub Release v3.3-models)
+├── packages/
+│   ├── engine/src/three_studio/        # Declarative <ThreeCampusStudio /> WebGL2 AgX + Grain + VFX engine
+│   └── pipeline/src/vf_pipeline/       # Python CLI (`vf`), three_forge (IK/GLB/visemes), campus_studio, voice
 ├── tools/
-│   └── bin/               # Portable Linux launchers (blender-rtx, town-story, roblox-director, roblox-reels-build, vs-speak)
-├── scripts/
-│   └── bootstrap.sh       # One-command setup on any fresh Linux machine (restores Blender, Kokoro, Roblox repos, voices)
-├── docs/                  # Architecture & design specifications
-└── .agents/skills/        # AI coding agent skills (video-factory + bootstrapped Roblox craft skills)
+│   ├── bin/                            # Turnkey CLI wrappers (render-three-studio, blender-mcp-gui, blender-rtx, soundcraft-cli, ...)
+│   ├── blender_mcp/addon.py            # Official ahujasid/blender-mcp Blender 5.2 addon
+│   └── itt_voice_training/             # GPT-SoVITS v2 training & batch GPU inference scripts
+├── templates/                          # Clean starter specs for cat1..cat6 (including cat6_studio_v3)
+└── scripts/bootstrap.sh                # One-command fresh-machine + Antigravity restorer
 ```
 
 ---
 
-## Fresh Machine Setup (Linux)
+## Fresh Machine + Antigravity Setup (3 Commands)
 
-1. **Prerequisites:** Node.js `20+`, Python `3.11+`, `uv`, `ffmpeg`, `git`.
-2. **Run bootstrap:**
+1. **Prerequisites:** Linux `x86_64` (NVIDIA GPU recommended), Node.js `20+`, Python `3.11+`, `uv`, `ffmpeg`, `git`.
+2. **Clone & Bootstrap Everything:**
    ```bash
-   ./scripts/bootstrap.sh
+   git clone https://github.com/longme179/video-factory.git
+   cd video-factory
+   ./scripts/bootstrap.sh --gptsovits
    ```
-   This installs npm/Python dependencies, downloads Kokoro ONNX (`models/kokoro/`), installs portable **Blender 5.2.6 LTS** (`tools/blender/`), fetches verified Roblox Blender rigs + 4 Linux-native Roblox story engines (`town-story-engine`, `roblox-style-video`, `roblox-reels-skill`, `laSenu/roblox-in-this-town`), and wires relative `.agents/skills/` links.
-3. **Restore bundled VoiceStudio voices (`InThisTown_Viral`, `InThisTown_Hype`, `InThisTown_Punchline`):**
-   - Place the Linux `VoiceStudio` AppImage at `tools/voicestudio/VoiceStudio`, run it once to complete GUI model setup (e.g. `k2-fsa/OmniVoice`), then run:
+   This installs Node/Python packages, Kokoro ONNX, portable **Blender 5.2.6 LTS**, auto-enables **BlenderMCP** in Blender 5.2 & registers `"blender"` (`uvx mcp-for-blender`) in `~/.gemini/config/mcp_config.json`, downloads **SoundCraft CLI**, clones **HCMUE-in-3D**, hardlinks `packages/engine/public/three_studio/`, downloads **Leo's fine-tuned GPT-SoVITS v2 weights** from GitHub Release `v3.3-models`, and links `.agents/skills/`.
+3. **Open in Antigravity & Verify Render:**
    ```bash
-   ./scripts/bootstrap.sh --voices
+   tools/bin/render-three-studio packages/engine/src/active-three-timeline.json /tmp/test_v3.mp4 4 18
    ```
-
----
-
-## Quick Usage
-
-### Speak with Saved Cloned Voices
-```bash
-tools/bin/vs-speak out.wav "In this town, every price tag floats above your head." InThisTown_Viral 1.04
-tools/bin/vs-speak hype.wav "Check his pockets, Sheriff!" InThisTown_Hype 1.04
-tools/bin/vs-speak twist.wav "Nice try, boss." InThisTown_Punchline 1.00
-```
-
-### Start a New Episode from Templates
-```bash
-cp -r templates/cat4_blocky3d episodes/itt03_my_story
-packages/pipeline/.venv/bin/vf build-blocky3d-audio episodes/itt03_my_story
-packages/pipeline/.venv/bin/vf render episodes/itt03_my_story --concurrency 6
-```
-
-### Native Linux Roblox Story Engines
-```bash
-tools/bin/town-story cast                        # 33 bundled real Roblox avatars + Blender RTX spring engine
-tools/bin/roblox-director director.mjs --help    # Node.js + FFmpeg director, 41 faces, 55 chars, story_arc.svg
-tools/bin/roblox-reels-build                     # Three.js + Remotion toon 3D pipeline (hardware ANGLE GL)
-```
+   *(Optional live 3D sculpting: run `tools/bin/blender-mcp-gui`, press `N` → **BlenderMCP** → **Connect**.)*
