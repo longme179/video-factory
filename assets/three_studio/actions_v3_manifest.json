@@ -3,7 +3,7 @@
   "humanoid": {
     "file": "actions_humanoid_v3.glb",
     "fps": 30,
-    "size_kb": 168.2,
+    "size_kb": 315.6,
     "clips": [
       {
         "name": "act_idle_breathe",
@@ -29,6 +29,36 @@
         "name": "act_party_hop",
         "frames": 30,
         "duration_s": 1.0
+      },
+      {
+        "name": "act_dance_disco_point",
+        "frames": 48,
+        "duration_s": 1.6
+      },
+      {
+        "name": "act_dance_shuffle_step",
+        "frames": 36,
+        "duration_s": 1.2
+      },
+      {
+        "name": "act_dance_hype_jump",
+        "frames": 30,
+        "duration_s": 1.0
+      },
+      {
+        "name": "act_dance_twist_groove",
+        "frames": 40,
+        "duration_s": 1.333
+      },
+      {
+        "name": "act_dance_wave_sway",
+        "frames": 48,
+        "duration_s": 1.6
+      },
+      {
+        "name": "act_talk_animated",
+        "frames": 48,
+        "duration_s": 1.6
       },
       {
         "name": "act_point_accuse",
@@ -73,7 +103,7 @@
     "size_kb": 36.6,
     "clips": [
       {
-        "name": "cat_idle_breathe",
+        "name": "cat_idle",
         "frames": 48,
         "duration_s": 1.6
       },
@@ -84,13 +114,13 @@
       },
       {
         "name": "cat_beg_paw",
-        "frames": 30,
-        "duration_s": 1.0
+        "frames": 36,
+        "duration_s": 1.2
       },
       {
-        "name": "cat_pounce_leap",
-        "frames": 30,
-        "duration_s": 1.0
+        "name": "cat_pounce",
+        "frames": 24,
+        "duration_s": 0.8
       }
     ]
   }

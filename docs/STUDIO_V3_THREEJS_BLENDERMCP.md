@@ -35,9 +35,11 @@ Studio V3 replaces slow Blender EEVEE frame-by-frame rendering (~45 min / 80s ep
 - **6 Cast Members (`58–91 KB` each):** `leo.glb`, `marcus.glb`, `maya.glb`, `mr_cole.glb`, `chef_sam.glb`, `milo.glb` (11-bone quadruped).
 - **Curved UV-mapped `FaceCanvasMat`** bound at runtime to `faceRig4Layer.ts` (512×512 live HTML5 Canvas compositing all 39 Studio V2 RGBA eye/lid/brow/mouth/FX sprites + deterministic natural blinking + audio lip-sync visemes).
 
-### 30fps Action Libraries (`three_forge/build_actions_v3.py`)
-- `actions_humanoid_v3.glb` (12 zero-clipping clips: `act_idle_breathe`, `act_walk_natural`, `act_sprint_urgent`, `act_victory_groove`, `act_party_hop`, `act_point_accuse`, `act_shock_recoil`, `act_smug_lean`, `act_dribble_ball`, `act_throw_overhand`, `act_slap_swat`, `act_sit_bench`)
+### 30fps Action Libraries (`three_forge/build_actions_v3.py`) & Audio Lip-Sync (`three_forge/audio_visemes.py`)
+- `actions_humanoid_v3.glb` (**18 zero-clipping full-body clips @ 30fps**, including **7 distinct high-energy dances** with alternating knee drives, kicks, ankle flex & hip pops: `act_victory_groove`, `act_party_hop`, `act_dance_disco_point`, `act_dance_shuffle_step`, `act_dance_hype_jump`, `act_dance_twist_groove`, `act_dance_wave_sway`, plus `act_talk_animated`, `act_idle_breathe`, `act_walk_natural`, `act_sprint_urgent`, `act_point_accuse`, `act_shock_recoil`, `act_smug_lean`, `act_dribble_ball`, `act_throw_overhand`, `act_slap_swat`, `act_sit_bench`)
 - `actions_cat_v3.glb` (4 Milo clips: `cat_idle`, `cat_trot`, `cat_beg_paw`, `cat_pounce`)
+- **30fps WAV Lip-Sync (`audio_visemes.py`):** Extracts frame-accurate visemes (`A/E/I/O/U/F/M/closed`) into `timeline.visemes` + drives subtle speaking head micro-nods in `ThreeCampusScene.tsx`.
+- **Cinematic Atmosphere & Physical DOF (V3.1):** Exponential atmospheric fog (`THREE.FogExp2`), procedural gradient sky dome + twilight stars, floating dust motes, glossy `PartyBalloons3D`, Fresnel-feathered volumetric disco light cones, per-actor soft ground contact shadows, and physical meter-accurate `DepthOfField` (`worldFocusDistance` + `worldFocusRange`).
 
 ---
 

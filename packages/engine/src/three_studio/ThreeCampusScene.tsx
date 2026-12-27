@@ -26,6 +26,7 @@ import {
 } from "./faceRig4Layer";
 import type {
   ActorSpec,
+  BalloonSpec,
   FilmicMood,
   PropSpec,
   ShotEntry,
@@ -58,8 +59,12 @@ const SEED_OFFSETS: Record<string, number> = {
 interface MoodConfig {
   bg: string;
   fog: string;
-  fogNear: number;
-  fogFar: number;
+  fogDensity: number;
+  skyZenith: string;
+  skyMid: string;
+  skyHorizon: string;
+  showStars: boolean;
+  moteColor: string;
   exposure: number;
   hemiSky: string;
   hemiGround: string;
@@ -72,16 +77,19 @@ interface MoodConfig {
   rimOffset: Vec3;
   fillColor: string;
   fillInt: number;
-  envPreset: "sunset" | "dawn" | "night" | "park" | "city";
   envInt: number;
 }
 
 const MOOD_CONFIGS: Record<FilmicMood, MoodConfig> = {
   filmic_daylight: {
     bg: "#9fc5e8",
-    fog: "#b4d0ea",
-    fogNear: 42,
-    fogFar: 185,
+    fog: "#b9d4ee",
+    fogDensity: 0.0085,
+    skyZenith: "#4c84c8",
+    skyMid: "#8ebce8",
+    skyHorizon: "#e8dfd2",
+    showStars: false,
+    moteColor: "#fff4d6",
     exposure: 1.05,
     hemiSky: "#d8ecff",
     hemiGround: "#3c4654",
@@ -94,15 +102,18 @@ const MOOD_CONFIGS: Record<FilmicMood, MoodConfig> = {
     rimOffset: [-12, 10, -14],
     fillColor: "#c8dcff",
     fillInt: 0.55,
-    envPreset: "park",
     envInt: 0.42,
   },
   filmic_twilight: {
-    bg: "#1a2338",
-    fog: "#1d2740",
-    fogNear: 34,
-    fogFar: 155,
-    exposure: 1.02,
+    bg: "#162038",
+    fog: "#1d2948",
+    fogDensity: 0.023,
+    skyZenith: "#0b1124",
+    skyMid: "#1e2e58",
+    skyHorizon: "#5e4a6b",
+    showStars: true,
+    moteColor: "#9cc8ff",
+    exposure: 1.04,
     hemiSky: "#6e88c2",
     hemiGround: "#1a1c28",
     hemiInt: 0.62,
@@ -110,56 +121,217 @@ const MOOD_CONFIGS: Record<FilmicMood, MoodConfig> = {
     keyInt: 2.35,
     keyOffset: [15, 14, 14],
     rimColor: "#6fb3ff",
-    rimInt: 1.55,
+    rimInt: 1.65,
     rimOffset: [-10, 9, -12],
     fillColor: "#8ea8e6",
     fillInt: 0.58,
-    envPreset: "dawn",
     envInt: 0.36,
   },
   filmic_dusk: {
-    bg: "#342230",
-    fog: "#3a2634",
-    fogNear: 34,
-    fogFar: 155,
-    exposure: 1.06,
+    bg: "#2d1d2e",
+    fog: "#3c273e",
+    fogDensity: 0.021,
+    skyZenith: "#16142e",
+    skyMid: "#47294a",
+    skyHorizon: "#d67754",
+    showStars: true,
+    moteColor: "#ffcb8c",
+    exposure: 1.07,
     hemiSky: "#e69668",
     hemiGround: "#261c2e",
-    hemiInt: 0.55,
+    hemiInt: 0.58,
     keyColor: "#ff9b52",
-    keyInt: 3.15,
+    keyInt: 3.05,
     keyOffset: [18, 12, 12],
     rimColor: "#78b4ff",
-    rimInt: 1.45,
+    rimInt: 1.55,
     rimOffset: [-11, 9, -12],
     fillColor: "#c89ce8",
     fillInt: 0.72,
-    envPreset: "sunset",
-    envInt: 0.48,
+    envInt: 0.46,
   },
   filmic_dark_academia: {
-    bg: "#0e1320",
-    fog: "#101624",
-    fogNear: 26,
-    fogFar: 120,
-    exposure: 1.04,
+    bg: "#0c1220",
+    fog: "#141d32",
+    fogDensity: 0.027,
+    skyZenith: "#060913",
+    skyMid: "#131d36",
+    skyHorizon: "#38244a",
+    showStars: true,
+    moteColor: "#c6a4ff",
+    exposure: 1.05,
     hemiSky: "#4c6294",
     hemiGround: "#11131d",
-    hemiInt: 0.46,
+    hemiInt: 0.48,
     keyColor: "#ffce94",
     keyInt: 2.15,
     keyOffset: [10, 12, 10],
     rimColor: "#58a8ff",
-    rimInt: 1.65,
+    rimInt: 1.75,
     rimOffset: [-9, 8, -10],
     fillColor: "#7c94c8",
-    fillInt: 0.42,
-    envPreset: "night",
-    envInt: 0.30,
+    fillInt: 0.46,
+    envInt: 0.32,
   },
 };
 
-const FilmicLighting: React.FC<{ mood: FilmicMood; focusBL: Vec3 }> = ({ mood, focusBL }) => {
+// Cached soft radial CanvasTextures for ground contact shadows & atmospheric dust motes
+let _contactShadowTex: THREE.CanvasTexture | null = null;
+function getContactShadowTexture(): THREE.CanvasTexture {
+  if (_contactShadowTex) return _contactShadowTex;
+  const c = document.createElement("canvas");
+  c.width = 128;
+  c.height = 128;
+  const ctx = c.getContext("2d")!;
+  const g = ctx.createRadialGradient(64, 64, 8, 64, 64, 60);
+  g.addColorStop(0, "rgba(8, 10, 22, 0.56)");
+  g.addColorStop(0.55, "rgba(8, 10, 22, 0.24)");
+  g.addColorStop(1, "rgba(8, 10, 22, 0.0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 128, 128);
+  _contactShadowTex = new THREE.CanvasTexture(c);
+  return _contactShadowTex;
+}
+
+let _moteTex: THREE.CanvasTexture | null = null;
+function getMoteTexture(): THREE.CanvasTexture {
+  if (_moteTex) return _moteTex;
+  const c = document.createElement("canvas");
+  c.width = 64;
+  c.height = 64;
+  const ctx = c.getContext("2d")!;
+  const g = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+  g.addColorStop(0, "rgba(255, 255, 255, 1.0)");
+  g.addColorStop(0.35, "rgba(255, 255, 255, 0.55)");
+  g.addColorStop(1, "rgba(255, 255, 255, 0.0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 64, 64);
+  _moteTex = new THREE.CanvasTexture(c);
+  return _moteTex;
+}
+
+const AtmosphericSkyDome: React.FC<{ mood: FilmicMood; centerThree: Vec3 }> = ({ mood, centerThree }) => {
+  const cfg = MOOD_CONFIGS[mood];
+  const mat = useMemo(() => {
+    return new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      depthWrite: false,
+      fog: false,
+      uniforms: {
+        uZenith: { value: new THREE.Color(cfg.skyZenith) },
+        uMid: { value: new THREE.Color(cfg.skyMid) },
+        uHorizon: { value: new THREE.Color(cfg.skyHorizon) },
+        uStars: { value: cfg.showStars ? 1.0 : 0.0 },
+      },
+      vertexShader: `
+        varying vec3 vDir;
+        void main() {
+          vDir = normalize(position);
+          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uZenith;
+        uniform vec3 uMid;
+        uniform vec3 uHorizon;
+        uniform float uStars;
+        varying vec3 vDir;
+        float hash(vec3 p) {
+          p = fract(p * 0.3183099 + vec3(0.1, 0.2, 0.3));
+          p *= 17.0;
+          return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+        }
+        void main() {
+          float h = clamp(vDir.y, 0.0, 1.0);
+          vec3 col = mix(uHorizon, uMid, smoothstep(0.0, 0.28, h));
+          col = mix(col, uZenith, smoothstep(0.22, 0.82, h));
+          if (uStars > 0.5 && h > 0.14) {
+            vec3 cell = floor(vDir * 140.0);
+            float n = hash(cell);
+            if (n > 0.9945) {
+              float tw = smoothstep(0.9945, 0.9995, n) * smoothstep(0.14, 0.45, h);
+              col += vec3(0.88, 0.94, 1.0) * tw * 0.85;
+            }
+          }
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+    });
+  }, [cfg.skyZenith, cfg.skyMid, cfg.skyHorizon, cfg.showStars]);
+
+  useEffect(() => () => mat.dispose(), [mat]);
+
+  return (
+    <mesh position={centerThree} material={mat}>
+      <sphereGeometry args={[165, 24, 16]} />
+    </mesh>
+  );
+};
+
+const AtmosphericMotes3D: React.FC<{ focusBL: Vec3; mood: FilmicMood; t: number }> = ({
+  focusBL,
+  mood,
+  t,
+}) => {
+  const cfg = MOOD_CONFIGS[mood];
+  const f = blToThree(focusBL);
+  const count = 72;
+
+  const { geom, seeds } = useMemo(() => {
+    const g = new THREE.BufferGeometry();
+    const pos = new Float32Array(count * 3);
+    const sd: { bx: number; by: number; bz: number; sp: number; ph: number }[] = [];
+    for (let i = 0; i < count; i++) {
+      // Deterministic golden-ratio spread around focus
+      const a = i * 2.3999632;
+      const rad = 0.8 + ((i * 37) % 100) / 100 * 8.5;
+      const bx = Math.cos(a) * rad;
+      const bz = Math.sin(a) * rad;
+      const by = 0.45 + ((i * 53) % 100) / 100 * 5.2;
+      sd.push({ bx, by, bz, sp: 0.45 + (i % 7) * 0.12, ph: i * 1.13 });
+      pos[i * 3] = bx;
+      pos[i * 3 + 1] = by;
+      pos[i * 3 + 2] = bz;
+    }
+    g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    return { geom: g, seeds: sd };
+  }, []);
+
+  // Deterministic drift at time t
+  const attr = geom.getAttribute("position") as THREE.BufferAttribute;
+  for (let i = 0; i < count; i++) {
+    const s = seeds[i];
+    attr.setXYZ(
+      i,
+      f[0] + s.bx + Math.sin(t * s.sp + s.ph) * 0.35,
+      Math.max(0.2, s.by + Math.cos(t * s.sp * 0.8 + s.ph) * 0.28),
+      f[2] + s.bz + Math.cos(t * s.sp * 0.6 + s.ph) * 0.35
+    );
+  }
+  attr.needsUpdate = true;
+
+  const tex = useMemo(() => getMoteTexture(), []);
+  return (
+    <points geometry={geom}>
+      <pointsMaterial
+        map={tex}
+        color={cfg.moteColor}
+        size={0.14}
+        transparent
+        opacity={0.52}
+        depthWrite={false}
+        blending={THREE.AdditiveBlending}
+        sizeAttenuation
+      />
+    </points>
+  );
+};
+
+const FilmicLighting: React.FC<{ mood: FilmicMood; focusBL: Vec3; fogDensityOverride?: number }> = ({
+  mood,
+  focusBL,
+  fogDensityOverride,
+}) => {
   const { gl, scene } = useThree();
   const cfg = MOOD_CONFIGS[mood];
   const f = blToThree(focusBL);
@@ -170,8 +342,8 @@ const FilmicLighting: React.FC<{ mood: FilmicMood; focusBL: Vec3 }> = ({ mood, f
     gl.toneMapping = THREE.AgXToneMapping;
     gl.toneMappingExposure = cfg.exposure;
     scene.background = new THREE.Color(cfg.bg);
-    scene.fog = new THREE.Fog(cfg.fog, cfg.fogNear, cfg.fogFar);
-  }, [gl, scene, cfg]);
+    scene.fog = new THREE.FogExp2(cfg.fog, fogDensityOverride ?? cfg.fogDensity);
+  }, [gl, scene, cfg, fogDensityOverride]);
 
   useEffect(() => {
     keyTarget.position.set(f[0], f[1], f[2]);
@@ -185,6 +357,7 @@ const FilmicLighting: React.FC<{ mood: FilmicMood; focusBL: Vec3 }> = ({ mood, f
   return (
     <>
       <primitive object={keyTarget} />
+      <AtmosphericSkyDome mood={mood} centerThree={f} />
       {/* 100% Offline, Zero-Suspense Studio IBL using procedural Lightformers */}
       <Environment resolution={128} frames={1} environmentIntensity={cfg.envInt}>
         <Lightformer
@@ -228,14 +401,15 @@ const FilmicLighting: React.FC<{ mood: FilmicMood; focusBL: Vec3 }> = ({ mood, f
         intensity={cfg.keyInt}
         castShadow
         shadow-mapSize={[2048, 2048]}
+        shadow-radius={4}
         shadow-bias={-0.0005}
-        shadow-normalBias={0.035}
-        shadow-camera-left={-18}
-        shadow-camera-right={18}
-        shadow-camera-top={18}
-        shadow-camera-bottom={-18}
+        shadow-normalBias={0.032}
+        shadow-camera-left={-13}
+        shadow-camera-right={13}
+        shadow-camera-top={13}
+        shadow-camera-bottom={-13}
         shadow-camera-near={1}
-        shadow-camera-far={75}
+        shadow-camera-far={70}
       />
       <directionalLight
         position={[f[0] + cfg.rimOffset[0], f[1] + cfg.rimOffset[1], f[2] + cfg.rimOffset[2]]}
@@ -436,7 +610,8 @@ const R15Actor: React.FC<R15ActorProps> = ({ spec, shotTimeS, shotProgressU, fra
     act.reset();
     act.play();
     const speed = spec.action_speed ?? 1.0;
-    const rawT = Math.max(0, shotTimeS * speed);
+    const phaseOff = spec.phase_offset_s ?? 0.0;
+    const rawT = Math.max(0, (shotTimeS + phaseOff) * speed);
     const evalT =
       spec.action_loop === false
         ? Math.min(clip.duration - 0.001, rawT)
@@ -444,7 +619,16 @@ const R15Actor: React.FC<R15ActorProps> = ({ spec, shotTimeS, shotProgressU, fra
     mixer.setTime(evalT);
   }
 
-  // 2. Anatomical Head/Neck/Eye Look-At Gaze (`Neck 35% + Head 65% + EyeLook`)
+  // Resolve 30fps Audio Lip-Sync Viseme (checks speaking_role, actor.id, and preset!)
+  const fs = spec.face || {};
+  const speakingKey = fs.speaking_role;
+  const activeViseme =
+    (speakingKey && visemes?.[speakingKey]?.[String(frame)]) ||
+    (speakingKey && visemes?.[spec.id]?.[String(frame)]) ||
+    undefined;
+  const isSpeakingNow = Boolean(activeViseme && activeViseme !== "closed");
+
+  // 2. Anatomical Head/Neck/Eye Look-At Gaze (`Neck 35% + Head 65% + EyeLook`) + Speaking Micro-Nods!
   if (!isCat && spec.look_at_bl) {
     const headWorldBL: Vec3 = [curPosBL[0], curPosBL[1], curPosBL[2] + 1.48];
     const dx = spec.look_at_bl[0] - headWorldBL[0];
@@ -460,29 +644,30 @@ const R15Actor: React.FC<R15ActorProps> = ({ spec, shotTimeS, shotProgressU, fra
 
       const neckBone = cloned.getObjectByName("Neck");
       const headBone = cloned.getObjectByName("Head");
+      const speakNod = isSpeakingNow ? Math.sin(frame * 0.72) * 0.048 : 0;
+      const speakTilt = isSpeakingNow ? Math.cos(frame * 0.41) * 0.032 : 0;
       // In Three.js Y-up (front = +Z): +rotY turns left (+X), -rotX pitches nose UP!
       if (neckBone) {
-        neckBone.rotation.x += (-headPitch * 0.35 * Math.PI) / 180;
+        neckBone.rotation.x += (-headPitch * 0.35 * Math.PI) / 180 + speakNod * 0.35;
         neckBone.rotation.y += (headYaw * 0.35 * Math.PI) / 180;
       }
       if (headBone) {
-        headBone.rotation.x += (-headPitch * 0.65 * Math.PI) / 180;
+        headBone.rotation.x += (-headPitch * 0.65 * Math.PI) / 180 + speakNod * 0.65;
         headBone.rotation.y += (headYaw * 0.65 * Math.PI) / 180;
+        headBone.rotation.z += speakTilt;
       }
       lookX = Math.max(-1, Math.min(1, (relYaw - headYaw) / 28));
       lookY = Math.max(-1, Math.min(1, (relPitch - headPitch) / 22));
     }
   }
 
-  // 3. Update 4-Layer CanvasTexture Face Rig (Lip-Sync Visemes + Automatic Blink + Pupils!)
+  // 3. Update 4-Layer CanvasTexture Face Rig (30fps WAV Lip-Sync Visemes + Automatic Blink + Pupils!)
   if (faceRig) {
-    const fs = spec.face || {};
     const baseLid = fs.lid || "open";
     const lid = naturalBlinkLid(frame, SEED_OFFSETS[spec.preset] || 11, baseLid);
     let mouth = fs.mouth || "closed";
-    if (fs.speaking_role && visemes?.[fs.speaking_role]) {
-      const v = visemes[fs.speaking_role][String(frame)];
-      if (v && v !== "closed") mouth = v as typeof mouth;
+    if (activeViseme && activeViseme !== "closed") {
+      mouth = activeViseme as typeof mouth;
     }
     drawFaceCanvas(faceRig.ctx, 512, {
       eyePalette: EYE_PALETTES[spec.preset] || "teal",
@@ -498,9 +683,16 @@ const R15Actor: React.FC<R15ActorProps> = ({ spec, shotTimeS, shotProgressU, fra
     faceRig.texture.needsUpdate = true;
   }
 
+  const contactTex = useMemo(() => getContactShadowTexture(), []);
+
   return (
     <group position={posThree} rotation={[0, rotYRad, 0]}>
       <primitive object={cloned} />
+      {/* Soft grounded ambient contact shadow directly beneath feet */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.018, 0]}>
+        <circleGeometry args={[isCat ? 0.24 : 0.44, 24]} />
+        <meshBasicMaterial map={contactTex} transparent depthWrite={false} opacity={0.85} />
+      </mesh>
     </group>
   );
 };
@@ -582,18 +774,102 @@ const StringLights3D: React.FC<{ spec: StringLightSpec }> = ({ spec }) => {
   );
 };
 
+const PartyBalloons3D: React.FC<{ balloons: BalloonSpec[]; t: number }> = ({ balloons, t }) => {
+  const palette = ["#ff5c8a", "#48dcff", "#ffd447", "#7cf08f", "#c07cff", "#ff844b"];
+  return (
+    <group>
+      {balloons.map((b, i) => {
+        const ph = b.bob_phase ?? i * 1.17;
+        const bob = Math.sin(t * 2.1 + ph) * 0.14;
+        const sway = Math.cos(t * 1.4 + ph) * 0.08;
+        const p = blToThree([b.pos_bl[0] + sway, b.pos_bl[1], b.pos_bl[2] + bob]);
+        const col = b.color || palette[i % palette.length];
+        const sc = b.scale ?? 1.0;
+        return (
+          <group key={i} position={p} scale={[sc, sc, sc]}>
+            <mesh scale={[0.88, 1.08, 0.88]} castShadow>
+              <sphereGeometry args={[0.24, 18, 14]} />
+              <meshPhysicalMaterial color={col} roughness={0.2} metalness={0.05} clearcoat={0.85} clearcoatRoughness={0.12} />
+            </mesh>
+            <mesh position={[0, -0.27, 0]}>
+              <coneGeometry args={[0.032, 0.055, 8]} />
+              <meshStandardMaterial color={col} roughness={0.3} />
+            </mesh>
+            <mesh position={[0, -0.78, 0]}>
+              <cylinderGeometry args={[0.005, 0.005, 1.0, 5]} />
+              <meshBasicMaterial color="#d8dce8" transparent opacity={0.55} />
+            </mesh>
+          </group>
+        );
+      })}
+    </group>
+  );
+};
+
 const DiscoPartyRig3D: React.FC<{ posBL: Vec3; t: number }> = ({ posBL, t }) => {
   const p = blToThree(posBL);
-  const ang = t * 3.2;
+  const ang = t * 3.0;
+  const beamColors = ["#ff38a8", "#28e2ff", "#ffde38"];
+  const beamMats = useMemo(() => {
+    return beamColors.map(
+      (col) =>
+        new THREE.ShaderMaterial({
+          transparent: true,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+          blending: THREE.AdditiveBlending,
+          uniforms: { uColor: { value: new THREE.Color(col) } },
+          vertexShader: `
+            varying vec2 vUv;
+            varying vec3 vNormalView;
+            varying vec3 vViewDir;
+            void main() {
+              vUv = uv;
+              vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+              vNormalView = normalize(normalMatrix * normal);
+              vViewDir = normalize(-mvPos.xyz);
+              gl_Position = projectionMatrix * mvPos;
+            }
+          `,
+          fragmentShader: `
+            uniform vec3 uColor;
+            varying vec2 vUv;
+            varying vec3 vNormalView;
+            varying vec3 vViewDir;
+            void main() {
+              float edgeSoft = pow(abs(dot(vNormalView, vViewDir)), 1.65);
+              float vertFade = smoothstep(0.0, 0.42, vUv.y) * smoothstep(1.0, 0.72, vUv.y);
+              float alpha = edgeSoft * vertFade * 0.22;
+              gl_FragColor = vec4(uColor, alpha);
+            }
+          `,
+        })
+    );
+  }, []);
+  useEffect(() => () => beamMats.forEach((m) => m.dispose()), [beamMats]);
+
   return (
     <group position={p}>
       <mesh rotation={[0, ang, 0]}>
-        <icosahedronGeometry args={[0.24, 1]} />
-        <meshStandardMaterial color="#e6eeff" metalness={0.95} roughness={0.08} emissive="#90c2ff" emissiveIntensity={0.45} />
+        <icosahedronGeometry args={[0.26, 1]} />
+        <meshStandardMaterial color="#e6eeff" metalness={0.95} roughness={0.08} emissive="#90c2ff" emissiveIntensity={0.55} />
       </mesh>
-      <pointLight position={[Math.cos(ang) * 1.4, -0.8, Math.sin(ang) * 1.4]} color="#ff38a8" intensity={7.5} distance={7.5} decay={2} />
-      <pointLight position={[Math.cos(ang + 2.1) * 1.4, -0.8, Math.sin(ang + 2.1) * 1.4]} color="#28e2ff" intensity={7.5} distance={7.5} decay={2} />
-      <pointLight position={[Math.cos(ang + 4.2) * 1.4, -0.8, Math.sin(ang + 4.2) * 1.4]} color="#ffde38" intensity={6.5} distance={7.5} decay={2} />
+      {/* Silky Fresnel-Feathered Volumetric Disco Light Beams */}
+      {beamMats.map((mat, idx) => {
+        const a = ang + idx * 2.094;
+        return (
+          <group key={idx} rotation={[0, a, 0]}>
+            <group rotation={[0.42, 0, 0]} position={[0, -0.1, 0]}>
+              <mesh position={[0, -1.9, 0]} material={mat}>
+                <coneGeometry args={[1.22, 3.8, 24, 1, true]} />
+              </mesh>
+            </group>
+          </group>
+        );
+      })}
+      <pointLight position={[Math.cos(ang) * 1.4, -0.8, Math.sin(ang) * 1.4]} color="#ff38a8" intensity={7.5} distance={8.5} decay={2} />
+      <pointLight position={[Math.cos(ang + 2.1) * 1.4, -0.8, Math.sin(ang + 2.1) * 1.4]} color="#28e2ff" intensity={7.5} distance={8.5} decay={2} />
+      <pointLight position={[Math.cos(ang + 4.2) * 1.4, -0.8, Math.sin(ang + 4.2) * 1.4]} color="#ffde38" intensity={6.5} distance={8.5} decay={2} />
     </group>
   );
 };
@@ -742,12 +1018,30 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
     pcam.updateProjectionMatrix();
   }
 
-  const bokehScale = enableDOF && fstop <= 2.3 ? Math.max(1.2, (2.8 - fstop) * 2.2) : 0;
+  // True Physical Depth-of-Field using worldFocusDistance & worldFocusRange (meters!)
+  const focusDistM = camPos3.distanceTo(focusPos3);
+  let bokehScale = 0;
+  let worldFocusRange = 3.0;
+  if (enableDOF && fstop <= 2.8) {
+    if (fstop <= 2.15) {
+      bokehScale = 6.2;
+      worldFocusRange = 1.65;
+    } else if (fstop <= 2.45) {
+      bokehScale = 4.6;
+      worldFocusRange = 2.4;
+    } else {
+      bokehScale = 2.8;
+      worldFocusRange = 4.0;
+    }
+  }
 
   return (
     <>
-      <FilmicLighting mood={shot.mood} focusBL={shot.focus_bl} />
+      <FilmicLighting mood={shot.mood} focusBL={shot.focus_bl} fogDensityOverride={shot.fog_density} />
       <ZoneStage zoneGlb={shot.zone_glb} />
+      {shot.enable_motes !== false && (
+        <AtmosphericMotes3D focusBL={shot.focus_bl} mood={shot.mood} t={t} />
+      )}
 
       {shot.actors.map((actor) => (
         <R15Actor
@@ -768,6 +1062,10 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
         <StringLights3D key={`${shot.id}_sl_${i}`} spec={sl} />
       ))}
 
+      {shot.balloons && shot.balloons.length > 0 && (
+        <PartyBalloons3D balloons={shot.balloons} t={t} />
+      )}
+
       {shot.disco_pos_bl && <DiscoPartyRig3D posBL={shot.disco_pos_bl} t={t} />}
 
       {(shot.vfx || [])
@@ -777,13 +1075,18 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
         ))}
 
       <EffectComposer multisampling={4}>
-        <Bloom mipmapBlur luminanceThreshold={1.25} luminanceSmoothing={0.25} intensity={0.28} />
+        <Bloom mipmapBlur luminanceThreshold={1.2} luminanceSmoothing={0.28} intensity={0.34} />
         {bokehScale > 0 ? (
-          <DepthOfField target={focusPos3} focalLength={0.04} bokehScale={bokehScale} height={480} />
+          <DepthOfField
+            worldFocusDistance={focusDistM}
+            worldFocusRange={worldFocusRange}
+            bokehScale={bokehScale}
+            resolutionScale={0.5}
+          />
         ) : (
           <></>
         )}
-        <Vignette offset={0.34} darkness={0.38} />
+        <Vignette offset={0.34} darkness={0.40} />
       </EffectComposer>
     </>
   );

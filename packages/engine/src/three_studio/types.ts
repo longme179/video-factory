@@ -25,9 +25,17 @@ export interface ActorSpec {
   action: string;
   action_speed?: number;
   action_loop?: boolean;
+  phase_offset_s?: number;
   look_at_bl?: Vec3;
   face?: FaceStateSpec;
   party_hat?: "party_hat_blue" | "party_hat_orange" | "party_hat_mini_gold" | null;
+}
+
+export interface BalloonSpec {
+  pos_bl: Vec3;
+  color?: string;
+  scale?: number;
+  bob_phase?: number;
 }
 
 export interface PropSpec {
@@ -98,8 +106,11 @@ export interface ShotEntry {
   actors: ActorSpec[];
   props?: PropSpec[];
   string_lights?: StringLightSpec[];
+  balloons?: BalloonSpec[];
   vfx?: VfxSpec[];
   disco_pos_bl?: Vec3;
+  fog_density?: number;
+  enable_motes?: boolean;
 }
 
 export interface ThreeCue {
