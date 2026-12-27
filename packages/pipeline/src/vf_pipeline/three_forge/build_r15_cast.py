@@ -291,14 +291,18 @@ def build_tpose_armature(name: str = "R15_Armature") -> bpy.types.Object:
     _b("Forearm.R", (-0.45, 0.0, 1.20), (-0.67, 0.0, 1.20), "UpperArm.R")
     _b("Hand.R", (-0.67, 0.0, 1.20), (-0.78, 0.0, 1.20), "Forearm.R")
 
-    # Articulated Legs
-    _b("Thigh.L", (0.115, 0.0, 0.78), (0.115, 0.0, 0.42), "Hips")
-    _b("Shin.L", (0.115, 0.0, 0.42), (0.115, 0.0, 0.09), "Thigh.L")
+    # Articulated Legs (1.2cm anatomical forward knee pre-bend for clean IK/retargeting plane!)
+    _b("Thigh.L", (0.115, 0.0, 0.78), (0.115, -0.012, 0.42), "Hips")
+    _b("Shin.L", (0.115, -0.012, 0.42), (0.115, 0.0, 0.09), "Thigh.L")
     _b("Foot.L", (0.115, 0.0, 0.09), (0.115, -0.15, 0.02), "Shin.L")
 
-    _b("Thigh.R", (-0.115, 0.0, 0.78), (-0.115, 0.0, 0.42), "Hips")
-    _b("Shin.R", (-0.115, 0.0, 0.42), (-0.115, 0.0, 0.09), "Thigh.R")
+    _b("Thigh.R", (-0.115, 0.0, 0.78), (-0.115, -0.012, 0.42), "Hips")
+    _b("Shin.R", (-0.115, -0.012, 0.42), (-0.115, 0.0, 0.09), "Thigh.R")
     _b("Foot.R", (-0.115, 0.0, 0.09), (-0.115, -0.15, 0.02), "Shin.R")
+
+    # Lock consistent zero bone roll on legs so +X is strictly the pure horizontal knee hinge!
+    for bn in ("Thigh.L", "Shin.L", "Foot.L", "Thigh.R", "Shin.R", "Foot.R"):
+        eb[bn].roll = 0.0
 
     bpy.ops.object.mode_set(mode="OBJECT")
     for pb in arm_obj.pose.bones:
@@ -517,20 +521,27 @@ def build_r15_character(key: str) -> dict[str, Any]:
         add(make_sphere_part(f"{nm}_Thumb_{side}", (0.028, 0.024, 0.024), m_skin, loc=(sx * 0.705, -0.052, 1.205)), f"Hand.{side}")
 
     # -----------------------------------------------------------------------
-    # 3. ARTICULATED R15 LEGS & MULTI-PART CHUNKY SNEAKERS / SHOES
+    # 3. ANATOMICAL BALL-JOINTED R15 LEGS & CHUNKY SNEAKERS (Zero Cracked Gaps!)
     # -----------------------------------------------------------------------
     m_leg_skin = m_skin if style == "sweater_skirt" else m_bot
     m_sock = make_pbr_mat(f"{nm}_Sock", (0.77, 0.75, 0.72), rough=0.55)
+    m_shin = m_sock if style == "sweater_skirt" else m_bot
     for side, sx in (("L", 1.0), ("R", -1.0)):
-        # Beveled R15 Thigh (sleek chamfered Roblox-Pixar silhouette!)
-        add(make_bevel_box(f"{nm}_Thigh_{side}", (0.155, 0.162, 0.365), m_leg_skin, loc=(sx * 0.112, 0.0, 0.60), bevel=0.022), f"Thigh.{side}")
-        add(make_sphere_part(f"{nm}_Knee_{side}", (0.064, 0.066, 0.064), m_leg_skin, loc=(sx * 0.112, 0.0, 0.42)), f"Shin.{side}")
-        # Beveled R15 Shin (or knee sock for Maya!)
-        add(make_bevel_box(f"{nm}_Shin_{side}", (0.145, 0.150, 0.335), m_sock if style == "sweater_skirt" else m_bot, loc=(sx * 0.112, 0.0, 0.255), bevel=0.020), f"Shin.{side}")
-        # Sleek Chunky Sneaker / Shoe (matched sole & toe cap!)
-        add(make_bevel_box(f"{nm}_ShoeSole_{side}", (0.148, 0.242, 0.038), m_sole, loc=(sx * 0.112, -0.042, 0.019), bevel=0.012), f"Foot.{side}")
-        add(make_bevel_box(f"{nm}_ShoeUpper_{side}", (0.144, 0.228, 0.078), m_shoe, loc=(sx * 0.112, -0.036, 0.072), bevel=0.024), f"Foot.{side}")
-        add(make_sphere_part(f"{nm}_ToeCap_{side}", (0.064, 0.052, 0.032), m_sole if style != "principal_blazer" else m_shoe, loc=(sx * 0.112, -0.132, 0.052)), f"Foot.{side}")
+        lx = sx * 0.115
+        # Full-diameter overlapping Hip ball-joint (seamless pelvis-to-thigh silhouette at high kicks!)
+        add(make_sphere_part(f"{nm}_HipJoint_{side}", (0.079, 0.082, 0.078), m_leg_skin, loc=(lx, 0.0, 0.78)), f"Thigh.{side}")
+        # Slightly tapered beveled R15 Thigh overlapping hip & knee caps cleanly
+        add(make_bevel_box(f"{nm}_Thigh_{side}", (0.146, 0.152, 0.375), m_leg_skin, loc=(lx, -0.006, 0.60), bevel=0.032, taper_top_xy=(1.08, 1.07)), f"Thigh.{side}")
+        # Full-diameter overlapping Knee ball-joint (zero V-notch cracks even at 120 deg deep bend!)
+        add(make_sphere_part(f"{nm}_Knee_{side}", (0.074, 0.076, 0.074), m_leg_skin, loc=(lx, -0.012, 0.42)), f"Shin.{side}")
+        # Tapered beveled R15 Shin (calf wider at top, sleeker at ankle)
+        add(make_bevel_box(f"{nm}_Shin_{side}", (0.128, 0.132, 0.340), m_shin, loc=(lx, -0.006, 0.255), bevel=0.028, taper_top_xy=(1.12, 1.12)), f"Shin.{side}")
+        # Overlapping Ankle ball-joint (smooth sock/pant cuff meeting shoe collar!)
+        add(make_sphere_part(f"{nm}_Ankle_{side}", (0.064, 0.066, 0.056), m_shin, loc=(lx, 0.0, 0.095)), f"Shin.{side}")
+        # Sleek Chunky Sneaker / Shoe (centered cleanly under ankle at Z=0.000!)
+        add(make_bevel_box(f"{nm}_ShoeSole_{side}", (0.146, 0.240, 0.038), m_sole, loc=(lx, -0.042, 0.019), bevel=0.012), f"Foot.{side}")
+        add(make_bevel_box(f"{nm}_ShoeUpper_{side}", (0.142, 0.224, 0.078), m_shoe, loc=(lx, -0.036, 0.072), bevel=0.024), f"Foot.{side}")
+        add(make_sphere_part(f"{nm}_ToeCap_{side}", (0.063, 0.052, 0.032), m_sole if style != "principal_blazer" else m_shoe, loc=(lx, -0.132, 0.052)), f"Foot.{side}")
 
     # -----------------------------------------------------------------------
     # 4. STYLIZED VINYL-PIXAR HEAD, EARS, SCULPTED HAIR & ACCESSORIES
