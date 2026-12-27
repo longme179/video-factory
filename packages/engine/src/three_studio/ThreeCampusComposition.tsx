@@ -232,6 +232,7 @@ export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }>
             height={height}
             shadows="percentage"
             dpr={1}
+            camera={{ near: 0.25, far: 220, fov: 50 }}
             gl={{
               antialias: true,
               toneMapping: THREE.AgXToneMapping,

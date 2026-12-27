@@ -1219,31 +1219,47 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
     pcam.updateProjectionMatrix();
   }
 
-  // True Physical Depth-of-Field using worldFocusDistance & worldFocusRange (meters!)
-  const focusDistM = camPos3.distanceTo(focusPos3);
+  // Precision-Locked Physical Depth-of-Field (100% tack-sharp hero, zero accidental lens blur!)
+  // Enable shallow bokeh ONLY on true Close-Up / OTS dialogue lenses (`fstop <= 2.25`),
+  // keeping wide aerial, fast action & full-body disco shots 100% razor-sharp!
+  const dofRef = useRef<any>(null);
+  // Bias focus plane 0.25m toward camera so hands/hat/nose NEVER fall into near-field blur!
+  const focusDistM = Math.max(0.6, camPos3.distanceTo(focusPos3) - 0.25);
+  const camNear = 0.25;
+  const camFar = 220;
   let bokehScale = 0;
-  let worldFocusRange = 3.0;
-  if (enableDOF && fstop <= 2.8) {
-    if (fstop <= 2.15) {
-      bokehScale = 6.2;
-      worldFocusRange = 1.65;
-    } else if (fstop <= 2.45) {
-      bokehScale = 4.6;
-      worldFocusRange = 2.4;
+  let worldFocusRange = 5.5;
+  if (enableDOF && fstop <= 2.15) {
+    if (fstop <= 2.02) {
+      // Tight Close-Up portrait: razor-sharp face/shoulders (~3.8m deep zone), creamy far bokeh
+      bokehScale = 2.6;
+      worldFocusRange = 3.8;
     } else {
-      bokehScale = 2.8;
-      worldFocusRange = 4.0;
+      // OTS dialogue: entire speaker (hat + face + raised hands) tack-sharp, far campus softly blurred
+      bokehScale = 1.8;
+      worldFocusRange = 5.5;
     }
+  }
+
+  // Exact normalized orthographic depth matching `postprocessing` CircleOfConfusionMaterial!
+  const normFocusDist = clamp01((focusDistM - camNear) / (camFar - camNear));
+  const normFocusRange = clamp01(worldFocusRange / (camFar - camNear));
+
+  // Force-sync DOF uniforms deterministically on EVERY frame (never lags 1 frame behind shot cuts!)
+  if (dofRef.current && dofRef.current.cocMaterial) {
+    dofRef.current.cocMaterial.focusDistance = normFocusDist;
+    dofRef.current.cocMaterial.focusRange = normFocusRange;
+    dofRef.current.bokehScale = bokehScale;
   }
 
   const hasImpactHit = (shot.vfx || []).some(
     (v) =>
       (v.kind === "impact_flash" || v.kind === "spark_burst") &&
       t >= v.start_s &&
-      t <= v.start_s + 0.22
+      t <= v.start_s + 0.14
   );
   const caOffset = useMemo(
-    () => (hasImpactHit ? new THREE.Vector2(0.0022, 0.0011) : new THREE.Vector2(0.00042, 0.00032)),
+    () => (hasImpactHit ? new THREE.Vector2(0.0014, 0.0007) : new THREE.Vector2(0.00022, 0.00016)),
     [hasImpactHit]
   );
 
@@ -1300,21 +1316,22 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
         ))}
 
       <EffectComposer multisampling={4}>
-        <Bloom mipmapBlur luminanceThreshold={1.08} luminanceSmoothing={0.28} intensity={0.44} />
+        <Bloom mipmapBlur luminanceThreshold={1.38} luminanceSmoothing={0.25} intensity={0.34} />
         {bokehScale > 0 ? (
           <DepthOfField
-            worldFocusDistance={focusDistM}
-            worldFocusRange={worldFocusRange}
+            ref={dofRef}
+            focusDistance={normFocusDist}
+            focalLength={normFocusRange}
             bokehScale={bokehScale}
-            resolutionScale={0.5}
+            resolutionScale={1.0}
           />
         ) : (
           <></>
         )}
         {/* True Blender-5.2-identical AgX Tone Mapping inside HDR EffectComposer (zero NaN blotches!) */}
         <ToneMapping mode={ToneMappingMode.AGX} />
-        <ChromaticAberration offset={caOffset} radialModulation modulationOffset={0.35} />
-        <Vignette offset={0.28} darkness={0.48} />
+        <ChromaticAberration offset={caOffset} radialModulation modulationOffset={0.45} />
+        <Vignette offset={0.28} darkness={0.46} />
       </EffectComposer>
     </>
   );
