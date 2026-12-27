@@ -1,0 +1,794 @@
+{
+  "episodeId": "itt02_the_one_dollar_tag",
+  "category": "blocky-3d",
+  "series": "IN THIS TOWN",
+  "episodeNumber": 2,
+  "title": "The One-Dollar Tag",
+  "channelHandle": "@longme179",
+  "showWatermark": true,
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "durationSec": 36.9699,
+  "durationInFrames": 1109,
+  "audioSrc": "active_blocky3d/master_audio.mp3",
+  "videoSrc": "active_blocky3d/ep02_3d_base.mp4",
+  "captionTheme": {
+    "primaryColor": "#FFFFFF",
+    "ruleAccentColor": "#39FF14",
+    "twistAccentColor": "#FFD700",
+    "ruleWords": [
+      "price",
+      "tag",
+      "five",
+      "hundred",
+      "two",
+      "one",
+      "dollar",
+      "backflips",
+      "cash",
+      "mayor",
+      "mowing"
+    ],
+    "twistWords": [
+      "ten",
+      "million",
+      "slapped",
+      "control",
+      "bucks",
+      "stacking"
+    ]
+  },
+  "textures": {
+    "tag_45": "assets/blocky3d_textures/tag_45.png",
+    "tag_120": "assets/blocky3d_textures/tag_120.png",
+    "tag_18": "assets/blocky3d_textures/tag_18.png",
+    "tag_75": "assets/blocky3d_textures/tag_75.png",
+    "tag_30": "assets/blocky3d_textures/tag_30.png",
+    "tag_500": "assets/blocky3d_textures/tag_500.png",
+    "tag_500_ctrl": "assets/blocky3d_textures/tag_500_ctrl.png",
+    "tag_2": "assets/blocky3d_textures/tag_2.png",
+    "tag_1_dim": "assets/blocky3d_textures/tag_1_dim.png",
+    "tag_1_flicker": "assets/blocky3d_textures/tag_1_flicker.png",
+    "tag_10m": "assets/blocky3d_textures/tag_10m.png",
+    "jar_498": "assets/blocky3d_textures/jar_498.png",
+    "jar_499": "assets/blocky3d_textures/jar_499.png",
+    "jar_500": "assets/blocky3d_textures/jar_500.png",
+    "face_deadpan": "assets/blocky3d_textures/face_deadpan.png",
+    "face_smug_grin": "assets/blocky3d_textures/face_smug_grin.png",
+    "face_mayor_smug": "assets/blocky3d_textures/face_mayor_smug.png",
+    "face_mayor_shock": "assets/blocky3d_textures/face_mayor_shock.png",
+    "face_mayor_miserable": "assets/blocky3d_textures/face_mayor_miserable.png",
+    "face_laugh": "assets/blocky3d_textures/face_laugh.png",
+    "face_barber_dizzy": "assets/blocky3d_textures/face_barber_dizzy.png",
+    "dollar_1": "assets/blocky3d_textures/dollar_1.png"
+  },
+  "beats": {
+    "t_tag_pulse": 1.14,
+    "t_five_hundred_1": 7.7208,
+    "t_backflips": 12.4,
+    "t_one_dollar": 16.34,
+    "t_498": 25.7675,
+    "t_499": 26.2275,
+    "t_five_hundred_2": 26.6875,
+    "t_city_hall": 28.56,
+    "t_slapped": 29.6,
+    "t_new_tag": 34.08,
+    "t_ten_million": 35.44,
+    "t_ten_million_frame": 1063,
+    "smash_cut_black": false,
+    "smash_cut_frame": 1119,
+    "vignetteStrength": 0.14
+  },
+  "shots": [
+    {
+      "id": "shot1_main_street",
+      "startSec": 0.0,
+      "endSec": 6.9708,
+      "startFrame": 0,
+      "endFrame": 209
+    },
+    {
+      "id": "shot2a_mayor_500",
+      "startSec": 6.9708,
+      "endSec": 9.2906,
+      "startFrame": 209,
+      "endFrame": 279
+    },
+    {
+      "id": "shot2b_barber_2",
+      "startSec": 9.2906,
+      "endSec": 13.2205,
+      "startFrame": 279,
+      "endFrame": 397
+    },
+    {
+      "id": "shot3_stuck_1",
+      "startSec": 13.2205,
+      "endSec": 17.1599,
+      "startFrame": 397,
+      "endFrame": 515
+    },
+    {
+      "id": "shot4a_mowing",
+      "startSec": 17.1599,
+      "endSec": 19.2408,
+      "startFrame": 515,
+      "endFrame": 577
+    },
+    {
+      "id": "shot4b_bricks",
+      "startSec": 19.2408,
+      "endSec": 20.3154,
+      "startFrame": 577,
+      "endFrame": 609
+    },
+    {
+      "id": "shot4c_dogs",
+      "startSec": 20.3154,
+      "endSec": 22.5353,
+      "startFrame": 609,
+      "endFrame": 676
+    },
+    {
+      "id": "shot5_mason_jar",
+      "startSec": 22.5353,
+      "endSec": 27.3775,
+      "startFrame": 676,
+      "endFrame": 821
+    },
+    {
+      "id": "shot6a_city_hall_doors",
+      "startSec": 27.3775,
+      "endSec": 29.08,
+      "startFrame": 821,
+      "endFrame": 872
+    },
+    {
+      "id": "shot6b_desk_slam",
+      "startSec": 29.08,
+      "endSec": 31.9798,
+      "startFrame": 872,
+      "endFrame": 959
+    },
+    {
+      "id": "shot7_ten_million",
+      "startSec": 31.9798,
+      "endSec": 36.9699,
+      "startFrame": 959,
+      "endFrame": 1109
+    }
+  ],
+  "words": [
+    {
+      "word": "In",
+      "start": 0.0,
+      "end": 0.2,
+      "confidence": 0.5800039768218994
+    },
+    {
+      "word": "this",
+      "start": 0.2,
+      "end": 0.38,
+      "confidence": 0.9888590574264526
+    },
+    {
+      "word": "town,",
+      "start": 0.38,
+      "end": 0.78,
+      "confidence": 0.9934999346733093
+    },
+    {
+      "word": "a",
+      "start": 1.08,
+      "end": 1.14,
+      "confidence": 0.9808650612831116
+    },
+    {
+      "word": "glowing",
+      "start": 1.14,
+      "end": 1.4,
+      "confidence": 0.9774277806282043
+    },
+    {
+      "word": "price",
+      "start": 1.4,
+      "end": 1.84,
+      "confidence": 0.9716924428939819
+    },
+    {
+      "word": "tag",
+      "start": 1.84,
+      "end": 2.2,
+      "confidence": 0.996650755405426
+    },
+    {
+      "word": "floats",
+      "start": 2.2,
+      "end": 2.56,
+      "confidence": 0.9919770359992981
+    },
+    {
+      "word": "over",
+      "start": 2.56,
+      "end": 2.88,
+      "confidence": 0.9962254762649536
+    },
+    {
+      "word": "your",
+      "start": 2.88,
+      "end": 3.06,
+      "confidence": 0.9953515529632568
+    },
+    {
+      "word": "head,",
+      "start": 3.06,
+      "end": 3.36,
+      "confidence": 0.9981410503387451
+    },
+    {
+      "word": "pay",
+      "start": 3.72,
+      "end": 3.96,
+      "confidence": 0.9555453062057495
+    },
+    {
+      "word": "it,",
+      "start": 3.96,
+      "end": 4.16,
+      "confidence": 0.9978991746902466
+    },
+    {
+      "word": "and",
+      "start": 4.52,
+      "end": 4.62,
+      "confidence": 0.9905558228492737
+    },
+    {
+      "word": "you",
+      "start": 4.62,
+      "end": 4.74,
+      "confidence": 0.9906304478645325
+    },
+    {
+      "word": "control",
+      "start": 4.74,
+      "end": 5.14,
+      "confidence": 0.9641807675361633
+    },
+    {
+      "word": "that",
+      "start": 5.14,
+      "end": 5.38,
+      "confidence": 0.9965303540229797
+    },
+    {
+      "word": "person",
+      "start": 5.38,
+      "end": 5.8,
+      "confidence": 0.9975401163101196
+    },
+    {
+      "word": "for",
+      "start": 5.8,
+      "end": 5.98,
+      "confidence": 0.9975966811180115
+    },
+    {
+      "word": "five",
+      "start": 5.98,
+      "end": 6.26,
+      "confidence": 0.5932376980781555
+    },
+    {
+      "word": "minutes.",
+      "start": 6.26,
+      "end": 6.62,
+      "confidence": 0.9982540011405945
+    },
+    {
+      "word": "The",
+      "start": 7.0,
+      "end": 7.06,
+      "confidence": 0.9710469841957092
+    },
+    {
+      "word": "mayor",
+      "start": 7.06,
+      "end": 7.28,
+      "confidence": 0.7367082238197327
+    },
+    {
+      "word": "costs",
+      "start": 7.28,
+      "end": 7.7,
+      "confidence": 0.9839437007904053
+    },
+    {
+      "word": "500",
+      "start": 7.7,
+      "end": 8.38,
+      "confidence": 0.6117304563522339
+    },
+    {
+      "word": "bucks.",
+      "start": 8.38,
+      "end": 8.92,
+      "confidence": 0.9858347773551941
+    },
+    {
+      "word": "The",
+      "start": 9.28,
+      "end": 9.38,
+      "confidence": 0.990688681602478
+    },
+    {
+      "word": "barber",
+      "start": 9.38,
+      "end": 9.6,
+      "confidence": 0.9579579830169678
+    },
+    {
+      "word": "costs",
+      "start": 9.6,
+      "end": 10.04,
+      "confidence": 0.9915751814842224
+    },
+    {
+      "word": "two,",
+      "start": 10.04,
+      "end": 10.46,
+      "confidence": 0.7147533893585205
+    },
+    {
+      "word": "so",
+      "start": 10.8,
+      "end": 10.98,
+      "confidence": 0.9955102205276489
+    },
+    {
+      "word": "kids",
+      "start": 10.98,
+      "end": 11.28,
+      "confidence": 0.9923036098480225
+    },
+    {
+      "word": "keep",
+      "start": 11.28,
+      "end": 11.54,
+      "confidence": 0.9982092380523682
+    },
+    {
+      "word": "paying",
+      "start": 11.54,
+      "end": 11.84,
+      "confidence": 0.9966917037963867
+    },
+    {
+      "word": "him",
+      "start": 11.84,
+      "end": 12.08,
+      "confidence": 0.9981275200843811
+    },
+    {
+      "word": "to",
+      "start": 12.08,
+      "end": 12.24,
+      "confidence": 0.9989670515060425
+    },
+    {
+      "word": "do",
+      "start": 12.24,
+      "end": 12.4,
+      "confidence": 0.9983976483345032
+    },
+    {
+      "word": "backflips.",
+      "start": 12.4,
+      "end": 12.94,
+      "confidence": 0.9245414336522421
+    },
+    {
+      "word": "Everyone",
+      "start": 13.2,
+      "end": 13.5,
+      "confidence": 0.9609790444374084
+    },
+    {
+      "word": "laughs",
+      "start": 13.5,
+      "end": 13.96,
+      "confidence": 0.9924348592758179
+    },
+    {
+      "word": "at",
+      "start": 13.96,
+      "end": 14.16,
+      "confidence": 0.9993045330047607
+    },
+    {
+      "word": "my",
+      "start": 14.16,
+      "end": 14.3,
+      "confidence": 0.9990807771682739
+    },
+    {
+      "word": "tag",
+      "start": 14.3,
+      "end": 14.74,
+      "confidence": 0.996891438961029
+    },
+    {
+      "word": "because",
+      "start": 14.74,
+      "end": 15.3,
+      "confidence": 0.6016263365745544
+    },
+    {
+      "word": "it's",
+      "start": 15.3,
+      "end": 15.56,
+      "confidence": 0.9888734221458435
+    },
+    {
+      "word": "been",
+      "start": 15.56,
+      "end": 15.74,
+      "confidence": 0.9945917725563049
+    },
+    {
+      "word": "stuck",
+      "start": 15.74,
+      "end": 16.08,
+      "confidence": 0.9969131946563721
+    },
+    {
+      "word": "at",
+      "start": 16.08,
+      "end": 16.34,
+      "confidence": 0.9969594478607178
+    },
+    {
+      "word": "one",
+      "start": 16.34,
+      "end": 16.58,
+      "confidence": 0.43897876143455505
+    },
+    {
+      "word": "dollar.",
+      "start": 16.58,
+      "end": 16.9,
+      "confidence": 0.9923682808876038
+    },
+    {
+      "word": "All",
+      "start": 17.14,
+      "end": 17.32,
+      "confidence": 0.9863259196281433
+    },
+    {
+      "word": "year,",
+      "start": 17.32,
+      "end": 17.6,
+      "confidence": 0.9977082014083862
+    },
+    {
+      "word": "I've",
+      "start": 17.96,
+      "end": 18.04,
+      "confidence": 0.9888635277748108
+    },
+    {
+      "word": "been",
+      "start": 18.04,
+      "end": 18.16,
+      "confidence": 0.9987230896949768
+    },
+    {
+      "word": "mowing",
+      "start": 18.16,
+      "end": 18.42,
+      "confidence": 0.9977487921714783
+    },
+    {
+      "word": "lawns,",
+      "start": 18.42,
+      "end": 19.16,
+      "confidence": 0.9966239333152771
+    },
+    {
+      "word": "hauling",
+      "start": 19.24,
+      "end": 19.6,
+      "confidence": 0.9782274067401886
+    },
+    {
+      "word": "bricks,",
+      "start": 19.6,
+      "end": 19.92,
+      "confidence": 0.9977104663848877
+    },
+    {
+      "word": "and",
+      "start": 20.28,
+      "end": 20.42,
+      "confidence": 0.9965492486953735
+    },
+    {
+      "word": "walking",
+      "start": 20.42,
+      "end": 20.64,
+      "confidence": 0.9967268705368042
+    },
+    {
+      "word": "dogs",
+      "start": 20.64,
+      "end": 21.12,
+      "confidence": 0.9966703057289124
+    },
+    {
+      "word": "for",
+      "start": 21.12,
+      "end": 21.48,
+      "confidence": 0.9862731099128723
+    },
+    {
+      "word": "pocket",
+      "start": 21.48,
+      "end": 21.74,
+      "confidence": 0.9958101511001587
+    },
+    {
+      "word": "change.",
+      "start": 21.74,
+      "end": 22.2,
+      "confidence": 0.9976073503494263
+    },
+    {
+      "word": "Nobody",
+      "start": 22.52,
+      "end": 22.82,
+      "confidence": 0.9904922842979431
+    },
+    {
+      "word": "noticed",
+      "start": 22.82,
+      "end": 23.22,
+      "confidence": 0.9985719919204712
+    },
+    {
+      "word": "I",
+      "start": 23.22,
+      "end": 23.76,
+      "confidence": 0.8896625638008118
+    },
+    {
+      "word": "wasn't",
+      "start": 23.76,
+      "end": 24.08,
+      "confidence": 0.9984537661075592
+    },
+    {
+      "word": "spending",
+      "start": 24.08,
+      "end": 24.42,
+      "confidence": 0.9993925094604492
+    },
+    {
+      "word": "a",
+      "start": 24.42,
+      "end": 24.66,
+      "confidence": 0.9994767308235168
+    },
+    {
+      "word": "dime.",
+      "start": 24.66,
+      "end": 24.94,
+      "confidence": 0.9999603033065796
+    },
+    {
+      "word": "I",
+      "start": 25.42,
+      "end": 25.56,
+      "confidence": 0.9986602067947388
+    },
+    {
+      "word": "was",
+      "start": 25.56,
+      "end": 25.68,
+      "confidence": 0.9986752867698669
+    },
+    {
+      "word": "stacking",
+      "start": 25.68,
+      "end": 25.96,
+      "confidence": 0.9907352924346924
+    },
+    {
+      "word": "up",
+      "start": 25.96,
+      "end": 26.22,
+      "confidence": 0.9995567202568054
+    },
+    {
+      "word": "to",
+      "start": 26.22,
+      "end": 26.42,
+      "confidence": 0.9987103939056396
+    },
+    {
+      "word": "500.",
+      "start": 26.42,
+      "end": 26.78,
+      "confidence": 0.9293754696846008
+    },
+    {
+      "word": "This",
+      "start": 26.78,
+      "end": 27.46,
+      "confidence": 0.34022530913352966
+    },
+    {
+      "word": "morning",
+      "start": 27.46,
+      "end": 27.78,
+      "confidence": 0.9969828724861145
+    },
+    {
+      "word": "I",
+      "start": 27.78,
+      "end": 28.1,
+      "confidence": 0.6696338653564453
+    },
+    {
+      "word": "walked",
+      "start": 28.1,
+      "end": 28.34,
+      "confidence": 0.9924700260162354
+    },
+    {
+      "word": "into",
+      "start": 28.34,
+      "end": 28.56,
+      "confidence": 0.9846748113632202
+    },
+    {
+      "word": "City",
+      "start": 28.56,
+      "end": 28.84,
+      "confidence": 0.6367862224578857
+    },
+    {
+      "word": "Hall",
+      "start": 28.84,
+      "end": 29.14,
+      "confidence": 0.9878722429275513
+    },
+    {
+      "word": "and",
+      "start": 29.14,
+      "end": 29.6,
+      "confidence": 0.916087806224823
+    },
+    {
+      "word": "slapped",
+      "start": 29.6,
+      "end": 29.9,
+      "confidence": 0.9727233052253723
+    },
+    {
+      "word": "the",
+      "start": 29.9,
+      "end": 30.12,
+      "confidence": 0.9912181496620178
+    },
+    {
+      "word": "cash",
+      "start": 30.12,
+      "end": 30.42,
+      "confidence": 0.9809452295303345
+    },
+    {
+      "word": "on",
+      "start": 30.42,
+      "end": 30.84,
+      "confidence": 0.9934844374656677
+    },
+    {
+      "word": "the",
+      "start": 30.84,
+      "end": 30.98,
+      "confidence": 0.9835827946662903
+    },
+    {
+      "word": "mayor's",
+      "start": 30.98,
+      "end": 31.34,
+      "confidence": 0.7583472430706024
+    },
+    {
+      "word": "desk.",
+      "start": 31.34,
+      "end": 31.7,
+      "confidence": 0.9993404746055603
+    },
+    {
+      "word": "Now",
+      "start": 32.02,
+      "end": 32.22,
+      "confidence": 0.9762337803840637
+    },
+    {
+      "word": "he's",
+      "start": 32.22,
+      "end": 32.58,
+      "confidence": 0.9417966604232788
+    },
+    {
+      "word": "mowing",
+      "start": 32.58,
+      "end": 32.9,
+      "confidence": 0.9938965439796448
+    },
+    {
+      "word": "my",
+      "start": 32.9,
+      "end": 33.22,
+      "confidence": 0.9960590600967407
+    },
+    {
+      "word": "lawn",
+      "start": 33.22,
+      "end": 33.54,
+      "confidence": 0.9997984766960144
+    },
+    {
+      "word": "and",
+      "start": 33.54,
+      "end": 33.94,
+      "confidence": 0.3442401885986328
+    },
+    {
+      "word": "my",
+      "start": 33.94,
+      "end": 34.08,
+      "confidence": 0.9959469437599182
+    },
+    {
+      "word": "new",
+      "start": 34.08,
+      "end": 34.3,
+      "confidence": 0.9866522550582886
+    },
+    {
+      "word": "price",
+      "start": 34.3,
+      "end": 34.58,
+      "confidence": 0.9772940278053284
+    },
+    {
+      "word": "tag",
+      "start": 34.58,
+      "end": 34.96,
+      "confidence": 0.9961583018302917
+    },
+    {
+      "word": "says",
+      "start": 34.96,
+      "end": 35.44,
+      "confidence": 0.9924241304397583
+    },
+    {
+      "word": "10",
+      "start": 35.44,
+      "end": 35.74,
+      "confidence": 0.6706129908561707
+    },
+    {
+      "word": "million.",
+      "start": 35.74,
+      "end": 36.06,
+      "confidence": 0.9338768720626831
+    }
+  ]
+}

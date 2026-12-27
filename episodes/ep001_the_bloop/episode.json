@@ -1,0 +1,360 @@
+{
+  "id": "ep001_the_bloop",
+  "title": "The Sound From 11,000 Meters Down (The Bloop)",
+  "subtitle": "UNIDENTIFIED ACOUSTIC ANOMALY",
+  "channelHandle": "@longme179",
+  "theme": "dark-science",
+  "mascotSkin": "deep-sea-researcher",
+  "fps": 60,
+  "width": 1080,
+  "height": 1920,
+  "introLeadSec": 2.4,
+  "outroTailSec": 2.6,
+  "tts": {
+    "provider": "kokoro",
+    "voice": "bm_george",
+    "speed": 1.12
+  },
+  "scenes": [
+    {
+      "id": "s01_hook_abyss",
+      "archetype": "parallax-exterior",
+      "startSec": 0.0,
+      "transitionIn": "cut",
+      "props": {
+        "mode": "abyss-midnight",
+        "showSubmersible": true,
+        "showLeviathan": true,
+        "leviathanStartX": 780,
+        "leviathanEndX": 540,
+        "leviathanY": 670,
+        "leviathanScale": 1.45,
+        "leviathanOpacity": 0.92,
+        "subStartX": 290,
+        "subEndX": 400,
+        "subStartY": 1040,
+        "subEndY": 1060,
+        "subScale": 0.95,
+        "showDepthHud": true,
+        "depthStart": 10912,
+        "depthEnd": 11020,
+        "cameraZoomFrom": 1.0,
+        "cameraZoomTo": 1.09
+      }
+    },
+    {
+      "id": "s02_split_volcano_warship",
+      "archetype": "action-insert",
+      "startTrigger": { "phrase": "A volcano", "occurrence": 1, "offsetSec": -0.2 },
+      "transitionIn": "black-flash",
+      "props": {
+        "variant": "split-volcano-warship"
+      }
+    },
+    {
+      "id": "s03_dossier_card",
+      "archetype": "dossier-card",
+      "startTrigger": { "phrase": "frequency curve", "occurrence": 1, "offsetSec": -0.35 },
+      "transitionIn": "black-flash",
+      "props": {
+        "title": "THE BLOOP",
+        "subtitle": "[ UNIDENTIFIED ACOUSTIC ANOMALY ]",
+        "meterLabel": "ACOUSTIC ANOMALY LEVEL",
+        "meterVerdict": "EXTREME · UNEXPLAINED",
+        "meterSegmentsFilled": 16,
+        "footerLine1": "SOUTH PACIFIC · 50°S 100°W",
+        "footerLine2": "HEARD 5,000 KM ACROSS THE OCEAN"
+      }
+    },
+    {
+      "id": "s04_tactical_map",
+      "archetype": "tactical-geo-map",
+      "startTrigger": { "phrase": "loneliest stretch", "occurrence": 1, "offsetSec": -0.55 },
+      "transitionIn": "crossfade",
+      "props": {
+        "regionTitle": "SOUTH PACIFIC",
+        "regionSubtitle": "50°S · 100°W · POINT NEMO SECTOR",
+        "centerLonLat": [-95, -34],
+        "scale": 480,
+        "highlightCountries": ["Chile", "Antarctica", "Argentina", "Peru"],
+        "pins": [
+          { "label": "ORIGIN 50°S, 100°W", "lonLat": [-100, -50], "isOrigin": true },
+          { "label": "STATION A · CHILE", "lonLat": [-73, -38] },
+          { "label": "STATION B · EASTER ISL.", "lonLat": [-109.3, -27.1] },
+          { "label": "STATION C · EQUATOR", "lonLat": [-110, -8] }
+        ]
+      }
+    },
+    {
+      "id": "s05_dive_exterior",
+      "archetype": "parallax-exterior",
+      "startTrigger": { "phrase": "years later", "occurrence": 1, "offsetSec": -0.45 },
+      "transitionIn": "dip-to-black",
+      "props": {
+        "mode": "surface-dusk",
+        "transitionToMode": "twilight-descent",
+        "showSubmersible": true,
+        "showLeviathan": false,
+        "subStartX": 260,
+        "subEndX": 580,
+        "subStartY": 620,
+        "subEndY": 960,
+        "subScale": 1.08,
+        "showDepthHud": true,
+        "depthStart": 240,
+        "depthEnd": 4800,
+        "cameraZoomFrom": 1.0,
+        "cameraZoomTo": 1.08
+      }
+    },
+    {
+      "id": "s06_cabin_three_guns",
+      "archetype": "cutaway-stage",
+      "startTrigger": { "phrase": "Inside the titanium", "occurrence": 1, "offsetSec": -0.15 },
+      "transitionIn": "crossfade",
+      "props": {
+        "mode": "interior",
+        "initialExpression": "curious",
+        "initialEngineerExpression": "calm",
+        "initialPressure": 0.28,
+        "initialSonarAlert": false,
+        "cameraPanFrom": -36,
+        "cameraPanTo": 36,
+        "zoomFrom": 1.0,
+        "zoomTo": 1.06,
+        "actionCues": [
+          { "id": "c_hydro", "trigger": { "phrase": "hydrophone scope", "occurrence": 1 }, "expression": "curious", "highlightInstrument": "hydrophone" },
+          { "id": "c_press", "trigger": { "phrase": "pressure gauge", "occurrence": 1 }, "pressureLevel": 0.52, "highlightInstrument": "pressure" },
+          { "id": "c_sonar", "trigger": { "phrase": "active sonar", "occurrence": 1 }, "expression": "determined", "highlightInstrument": "sonar" }
+        ]
+      }
+    },
+    {
+      "id": "s07_archive_lore",
+      "archetype": "archive-flashback",
+      "startTrigger": { "phrase": "Back in the Cold War", "occurrence": 1, "offsetSec": -0.1 },
+      "transitionIn": "dip-to-black",
+      "props": {
+        "style": "sonar-blueprint",
+        "headerTag": "DECLASSIFIED ARCHIVE // NOAA-SOSUS",
+        "beats": [
+          {
+            "id": "b1_sosus",
+            "visual": "hydrophone-network",
+            "title": "COLD WAR LISTENING GRID",
+            "startTrigger": { "phrase": "Back in the Cold War", "occurrence": 1 }
+          },
+          {
+            "id": "b2_spectrogram",
+            "visual": "spectrogram",
+            "title": "60-SECOND ORGANIC ROAR",
+            "startTrigger": { "phrase": "Instead, they caught", "occurrence": 1 }
+          },
+          {
+            "id": "b3_scale",
+            "visual": "scale-comparison",
+            "title": "ACOUSTIC SCALE COMPARISON",
+            "startTrigger": { "phrase": "A blue whale", "occurrence": 1 }
+          },
+          {
+            "id": "b4_icequake",
+            "visual": "icequake-fracture",
+            "title": "NOAA 2005 EXPLANATION",
+            "startTrigger": { "phrase": "In 2005", "occurrence": 1 }
+          }
+        ]
+      }
+    },
+    {
+      "id": "s08_abyss_descent",
+      "archetype": "parallax-exterior",
+      "startTrigger": { "phrase": "Until last night", "occurrence": 1, "offsetSec": -0.15 },
+      "transitionIn": "black-flash",
+      "props": {
+        "mode": "twilight-descent",
+        "transitionToMode": "abyss-midnight",
+        "transitionTrigger": { "phrase": "Then the hydrophone", "occurrence": 1 },
+        "showSubmersible": true,
+        "showLeviathan": false,
+        "subStartX": 250,
+        "subEndX": 540,
+        "subStartY": 740,
+        "subEndY": 960,
+        "subScale": 1.08,
+        "showDepthHud": true,
+        "depthStart": 9420,
+        "depthEnd": 10380,
+        "cameraZoomFrom": 1.0,
+        "cameraZoomTo": 1.08
+      }
+    },
+    {
+      "id": "s09_false_relief_cabin",
+      "archetype": "cutaway-stage",
+      "startTrigger": { "phrase": "minutes later", "occurrence": 1, "offsetSec": -0.35 },
+      "transitionIn": "crossfade",
+      "props": {
+        "mode": "interior",
+        "initialExpression": "neutral",
+        "initialEngineerExpression": "calm",
+        "initialPressure": 0.62,
+        "initialSonarAlert": false,
+        "cameraPanFrom": 0,
+        "cameraPanTo": -20,
+        "zoomFrom": 1.0,
+        "zoomTo": 1.05,
+        "actionCues": [
+          { "id": "c_good", "trigger": { "phrase": "I thought, good", "occurrence": 1 }, "expression": "neutral", "engineerExpression": "calm" }
+        ]
+      }
+    },
+    {
+      "id": "s10_radar_keel_reveal",
+      "archetype": "action-insert",
+      "startTrigger": { "phrase": "sonar screen lit up", "occurrence": 1, "offsetSec": -0.25 },
+      "transitionIn": "black-flash",
+      "props": {
+        "variant": "radar-keel-reveal"
+      }
+    },
+    {
+      "id": "s11_viewport_pov",
+      "archetype": "cutaway-stage",
+      "startTrigger": { "phrase": "Through the thick acrylic", "occurrence": 1, "offsetSec": -0.12 },
+      "transitionIn": "black-flash",
+      "props": {
+        "mode": "viewport-pov",
+        "initialSonarAlert": true
+      }
+    },
+    {
+      "id": "s12_gauge_crack_ecu",
+      "archetype": "action-insert",
+      "startTrigger": { "phrase": "The hull groaned", "occurrence": 1, "offsetSec": -0.1 },
+      "transitionIn": "black-flash",
+      "props": {
+        "variant": "gauge-crack"
+      }
+    },
+    {
+      "id": "s13_switch_slam_ecu",
+      "archetype": "action-insert",
+      "startTrigger": { "phrase": "I slammed the active", "occurrence": 1, "offsetSec": -0.12 },
+      "transitionIn": "black-flash",
+      "props": {
+        "variant": "switch-slam"
+      }
+    },
+    {
+      "id": "s14_emergency_ascent",
+      "archetype": "action-insert",
+      "startTrigger": { "phrase": "massive recoiled", "occurrence": 1, "offsetSec": -0.25 },
+      "transitionIn": "black-flash",
+      "props": {
+        "variant": "emergency-ascent"
+      }
+    },
+    {
+      "id": "s15_sunrise_deck",
+      "archetype": "parallax-exterior",
+      "startTrigger": { "phrase": "By sunrise", "occurrence": 1, "offsetSec": -0.15 },
+      "transitionIn": "dip-to-black",
+      "props": {
+        "mode": "morning-calm",
+        "showSubmersible": false,
+        "showMascotOnDeck": true,
+        "showEngineerOnDeck": true,
+        "mascotExpression": "neutral",
+        "engineerDeckExpression": "laughing",
+        "showLeviathan": false,
+        "cameraZoomFrom": 1.0,
+        "cameraZoomTo": 1.06
+      }
+    },
+    {
+      "id": "s16_tape_twist_ecu",
+      "archetype": "action-insert",
+      "startTrigger": { "phrase": "printed last night's", "occurrence": 1, "offsetSec": -0.35 },
+      "transitionIn": "crossfade",
+      "props": {
+        "variant": "tape-comparison"
+      }
+    },
+    {
+      "id": "s17_midnight_deck",
+      "archetype": "parallax-exterior",
+      "startTrigger": { "phrase": "midnight now", "occurrence": 1, "offsetSec": -0.35 },
+      "transitionIn": "dip-to-black",
+      "props": {
+        "mode": "abyss-midnight",
+        "transitionToMode": "abyss-midnight",
+        "transitionLocalFrame": 0,
+        "showSubmersible": false,
+        "showMascotOnDeck": true,
+        "showEngineerOnDeck": true,
+        "mascotExpression": "worried",
+        "engineerDeckExpression": "shocked",
+        "showLeviathan": false,
+        "cameraZoomFrom": 1.02,
+        "cameraZoomTo": 1.09,
+        "actionCues": [
+          { "id": "c_silent", "trigger": { "phrase": "dead silent", "occurrence": 1 }, "expression": "shocked" }
+        ]
+      }
+    },
+    {
+      "id": "s18_under_hull_loop",
+      "archetype": "action-insert",
+      "startTrigger": { "phrase": "something just pinged back", "occurrence": 1, "offsetSec": -0.35 },
+      "transitionIn": "black-flash",
+      "props": {
+        "variant": "hull-underneath-loop"
+      }
+    }
+  ],
+  "bgmSegments": [
+    { "id": "bgm_hook", "mood": "abyss-drone", "startSec": 0.0, "gainDb": -9.5, "fadeInSec": 0.35, "fadeOutSec": 0.5 },
+    { "id": "bgm_setup", "mood": "curious-pulse", "startTrigger": { "phrase": "years later", "occurrence": 1, "offsetSec": -0.4 }, "gainDb": -10.5, "fadeInSec": 0.7, "fadeOutSec": 0.6 },
+    { "id": "bgm_archive", "mood": "cold-war-tension", "startTrigger": { "phrase": "Back in the Cold War", "occurrence": 1 }, "gainDb": -10.0, "fadeInSec": 0.7, "fadeOutSec": 0.5 },
+    { "id": "bgm_encounter_silence", "mood": "abyss-drone", "startTrigger": { "phrase": "Until last night", "occurrence": 1 }, "gainDb": -13.5, "fadeInSec": 0.4, "fadeOutSec": 0.3 },
+    { "id": "bgm_dread", "mood": "dread-heartbeat", "startTrigger": { "phrase": "sonar screen lit up", "occurrence": 1 }, "gainDb": -9.0, "fadeInSec": 0.3, "fadeOutSec": 0.25 },
+    { "id": "bgm_climax", "mood": "climax-alarm", "startTrigger": { "phrase": "I slammed the active", "occurrence": 1 }, "gainDb": -8.5, "fadeInSec": 0.2, "fadeOutSec": 0.45 },
+    { "id": "bgm_sunrise_relief", "mood": "false-relief", "startTrigger": { "phrase": "By sunrise", "occurrence": 1 }, "gainDb": -10.0, "fadeInSec": 0.7, "fadeOutSec": 0.5 },
+    { "id": "bgm_outro_twist", "mood": "dissonant-outro", "startTrigger": { "phrase": "went pale", "occurrence": 1 }, "gainDb": -9.5, "fadeInSec": 0.4, "fadeOutSec": 1.0 }
+  ],
+  "sfxCues": [
+    { "id": "sfx_intro_ping", "sound": "sonar_ping", "atSec": 0.22, "gainDb": 0.0, "distance": 0.30 },
+    { "id": "sfx_intro_bloop", "sound": "bloop_groan", "atSec": 0.90, "gainDb": 0.5, "distance": 0.48 },
+    { "id": "sfx_volcano", "sound": "volcano_rumble", "trigger": { "phrase": "A volcano", "occurrence": 1, "offsetSec": -0.1 }, "gainDb": -2.0, "distance": 0.3 },
+    { "id": "sfx_warship", "sound": "warship_sonar", "trigger": { "phrase": "a warship", "occurrence": 1, "offsetSec": -0.05 }, "gainDb": -1.5, "distance": 0.25 },
+    { "id": "sfx_louder_boom", "sound": "impact_boom", "trigger": { "phrase": "louder than both", "occurrence": 1, "offsetSec": -0.15 }, "gainDb": 0.0, "distance": 0.2 },
+    { "id": "sfx_card_boom", "sound": "impact_boom", "trigger": { "phrase": "frequency curve", "occurrence": 1, "offsetSec": -0.3 }, "gainDb": -1.5, "distance": 0.2 },
+    { "id": "sfx_map_whoosh", "sound": "whoosh_reveal", "trigger": { "phrase": "loneliest stretch", "occurrence": 1, "offsetSec": -0.5 }, "gainDb": -3.0, "distance": 0.2 },
+    { "id": "sfx_map_ping", "sound": "sonar_ping", "trigger": { "phrase": "south", "occurrence": 2, "offsetSec": 0.0 }, "gainDb": -2.5, "distance": 0.5 },
+    { "id": "sfx_dive_whoosh", "sound": "whoosh_reveal", "trigger": { "phrase": "years later", "occurrence": 1, "offsetSec": -0.4 }, "gainDb": -3.5, "distance": 0.2 },
+    { "id": "sfx_gun1_click", "sound": "pressure_click", "trigger": { "phrase": "hydrophone scope", "occurrence": 1, "offsetSec": -0.05 }, "gainDb": -2.0, "distance": 0.1 },
+    { "id": "sfx_gun2_click", "sound": "pressure_click", "trigger": { "phrase": "pressure gauge", "occurrence": 1, "offsetSec": -0.05 }, "gainDb": -2.0, "distance": 0.1 },
+    { "id": "sfx_gun3_click", "sound": "switch_slam", "trigger": { "phrase": "active sonar", "occurrence": 1, "offsetSec": -0.05 }, "gainDb": -4.0, "distance": 0.2 },
+    { "id": "sfx_sosus_static", "sound": "static_burst", "trigger": { "phrase": "SOSUS", "occurrence": 1, "offsetSec": -0.1 }, "gainDb": -3.0, "distance": 0.2 },
+    { "id": "sfx_archive_bloop", "sound": "bloop_groan", "trigger": { "phrase": "roar that pinned", "occurrence": 1, "offsetSec": -0.15 }, "gainDb": -1.5, "distance": 0.55 },
+    { "id": "sfx_ice_crack", "sound": "ice_crack", "trigger": { "phrase": "Antarctic icequake", "occurrence": 1, "offsetSec": 0.1 }, "gainDb": -1.0, "distance": 0.35 },
+    { "id": "sfx_night_ping", "sound": "sonar_ping", "trigger": { "phrase": "Until last night", "occurrence": 1, "offsetSec": -0.05 }, "gainDb": -1.5, "distance": 0.35 },
+    { "id": "sfx_spike_bloop", "sound": "bloop_groan", "trigger": { "phrase": "spiked below", "occurrence": 1, "offsetSec": 0.1 }, "gainDb": -2.0, "distance": 0.65 },
+    { "id": "sfx_softer_ping", "sound": "sonar_ping", "trigger": { "phrase": "softer still", "occurrence": 1, "offsetSec": 0.05 }, "gainDb": -5.5, "distance": 0.80 },
+    { "id": "sfx_alert_beep", "sound": "alarm_beep", "trigger": { "phrase": "sonar screen lit up", "occurrence": 1, "offsetSec": -0.1 }, "gainDb": -2.0, "distance": 0.12 },
+    { "id": "sfx_keel_boom", "sound": "impact_boom", "trigger": { "phrase": "beneath our keel", "occurrence": 1, "offsetSec": 0.25 }, "gainDb": 0.0, "distance": 0.2 },
+    { "id": "sfx_hull_groan", "sound": "hull_creak", "trigger": { "phrase": "The hull groaned", "occurrence": 1, "offsetSec": 0.0 }, "gainDb": -0.5, "distance": 0.1 },
+    { "id": "sfx_glass_crack", "sound": "glass_crack", "trigger": { "phrase": "Click", "occurrence": 1, "offsetSec": -0.05 }, "gainDb": 0.5, "distance": 0.05 },
+    { "id": "sfx_click_1", "sound": "pressure_click", "trigger": { "phrase": "Click", "occurrence": 1, "offsetSec": 0.0 }, "gainDb": 0.5, "distance": 0.05 },
+    { "id": "sfx_click_2", "sound": "pressure_click", "trigger": { "phrase": "Click", "occurrence": 2, "offsetSec": 0.0 }, "gainDb": 0.5, "distance": 0.05 },
+    { "id": "sfx_switch_slam", "sound": "switch_slam", "trigger": { "phrase": "I slammed the active", "occurrence": 1, "offsetSec": 0.15 }, "gainDb": 1.0, "distance": 0.05 },
+    { "id": "sfx_climax_ping", "sound": "sonar_ping", "trigger": { "phrase": "blinding acoustic ping", "occurrence": 1, "offsetSec": -0.05 }, "gainDb": 1.5, "distance": 0.05 },
+    { "id": "sfx_climax_bloop", "sound": "bloop_groan", "trigger": { "phrase": "massive recoiled", "occurrence": 1, "offsetSec": 0.0 }, "gainDb": 0.5, "distance": 0.18 },
+    { "id": "sfx_thrusters", "sound": "thruster_roar", "trigger": { "phrase": "Emergency thrusters", "occurrence": 1, "offsetSec": 0.0 }, "gainDb": -1.5, "distance": 0.2 },
+    { "id": "sfx_printer", "sound": "printer_zip", "trigger": { "phrase": "printed last night's", "occurrence": 1, "offsetSec": -0.1 }, "gainDb": -1.5, "distance": 0.1 },
+    { "id": "sfx_mug_drop", "sound": "mug_clatter", "trigger": { "phrase": "went pale", "occurrence": 1, "offsetSec": 0.25 }, "gainDb": -1.5, "distance": 0.15 },
+    { "id": "sfx_power_silence", "sound": "power_down", "trigger": { "phrase": "dead silent", "occurrence": 1, "offsetSec": -0.05 }, "gainDb": -1.5, "distance": 0.12 },
+    { "id": "sfx_final_ping", "sound": "sonar_ping", "trigger": { "phrase": "something just pinged back", "occurrence": 1, "offsetSec": 0.50 }, "gainDb": 1.0, "distance": 0.12 },
+    { "id": "sfx_final_bloop", "sound": "bloop_groan", "trigger": { "phrase": "something just pinged back", "occurrence": 1, "offsetSec": 1.10 }, "gainDb": 0.5, "distance": 0.30 }
+  ]
+}

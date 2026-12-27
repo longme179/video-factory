@@ -1,0 +1,26 @@
+{
+  "id": "cat4_starter_in_this_town",
+  "category": "blocky-3d",
+  "series": "IN THIS TOWN",
+  "episodeNumber": 3,
+  "title": "Starter Roblox Story Short",
+  "channelHandle": "@longme179",
+  "showWatermark": true,
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "targetLufs": -10.0,
+  "targetLra": 6.0,
+  "tts": {
+    "provider": "voicestudio",
+    "voice": "InThisTown_Viral",
+    "speed": 1.04
+  },
+  "captionTheme": {
+    "primaryColor": "#FFFFFF",
+    "ruleAccentColor": "#39FF14",
+    "twistAccentColor": "#FFD700",
+    "ruleWords": ["town", "midnight", "hundred", "zero"],
+    "twistWords": ["never", "frozen", "million"]
+  }
+}

@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Portable launcher for playlikemen/roblox-reels-skill (Three.js + Remotion + Kokoro/Whisper)
+set -euo pipefail
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+export PYTHON="$REPO_ROOT/packages/pipeline/.venv/bin/python"
+export GL_MODE="${GL_MODE:-angle}"
+exec bash "$REPO_ROOT/tools/roblox_native/roblox-reels-skill/skills/roblox-reels/scripts/build.sh" "$@"

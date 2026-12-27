@@ -1,0 +1,17 @@
+{
+  "id": "lab002_rhythm_to_chord",
+  "category": "lab-sim",
+  "experiment": "polyrhythm-chords",
+  "title": "Why Does a Rhythm Turn Into a Chord?",
+  "hookBanner": "WHY DOES A RHYTHM TURN INTO A CHORD?",
+  "accentColor": "#2563EB",
+  "accentGlow": "#38D9F5",
+  "channelHandle": "@longme179",
+  "fps": 60,
+  "width": 1080,
+  "height": 1920,
+  "durationSec": 64.0,
+  "targetLufs": -11.0,
+  "targetLra": 6.2,
+  "thumbnailSec": 48.2
+}

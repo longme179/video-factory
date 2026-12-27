@@ -1,0 +1,26 @@
+{
+  "id": "itt01_the_fifth_step",
+  "category": "blocky-3d",
+  "series": "IN THIS TOWN",
+  "episodeNumber": 1,
+  "title": "The Fifth Step",
+  "channelHandle": "@longme179",
+  "showWatermark": true,
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "targetLufs": -10.0,
+  "targetLra": 6.5,
+  "tts": {
+    "provider": "kokoro",
+    "voice": "bm_george",
+    "speed": 1.08
+  },
+  "captionTheme": {
+    "primaryColor": "#FFFFFF",
+    "ruleAccentColor": "#7CFF9B",
+    "twistAccentColor": "#FF3B47",
+    "ruleWords": ["midnight", "four", "11:59", "12:01", "one", "two", "three", "ten", "miller"],
+    "twistWords": ["never", "fifth", "died", "whispered", "keep", "counting", "almost", "mine"]
+  }
+}

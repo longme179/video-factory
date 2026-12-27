@@ -1,0 +1,67 @@
+# ==============================================================================
+# video-factory Personal Toolkit — .gitignore
+# Keeps Git lightweight (<15 MB): tracks code, templates, docs, skills,
+# portable wrappers, and reusable common assets (voices, textures, SFX, branding).
+# Excludes all rendered videos, build caches, heavy ML models, & 3rd-party binaries.
+# Run `./scripts/bootstrap.sh` on any fresh Linux machine to restore heavy tools.
+# ==============================================================================
+
+# Dependencies & virtual environments
+node_modules/
+.venv/
+packages/pipeline/.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+dist/
+out/
+.remotion/
+
+# Secrets & local environment
+.env
+.env.local
+keys.env
+
+# Rendered videos, episode builds, thumbnails, and raw VO drafts (kept locally, never in Git)
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.avi
+*.m4a
+episodes/*/build/
+episodes/*/output/
+episodes/*/audio/
+packages/engine/public/active_*/
+
+# One-off reference analysis & generated archives
+analysis/
+products/*/*.zip
+
+# Heavy external tools, ML models, & cloned 3rd-party repos (restored by scripts/bootstrap.sh)
+models/
+tools/blender/
+tools/voicestudio/
+tools/roblox_blender/
+tools/roblox_native/
+tools/audio/
+*.onnx
+*.bin
+*.blend
+*.blend1
+*.fbx
+*.rbxm
+*.AppImage
+*.tar.xz
+*.tar.gz
+
+# Generated symlinks to cloned external skills (restored by scripts/bootstrap.sh)
+.agents/skills/roblox-in-this-town
+.agents/skills/roblox-reels
+.agents/skills/roblox-style-video
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*.log
+*.tmp

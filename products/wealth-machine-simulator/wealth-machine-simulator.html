@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Obsidian Vault — Interactive Wealth Machine Simulator</title>
+  <style>
+    :root {
+      --bg: #0b0d11;
+      --panel: #12161f;
+      --panel-2: #171c27;
+      --border: rgba(212, 175, 55, 0.26);
+      --brass: #d4af37;
+      --brass-soft: #f2d27a;
+      --emerald: #22c58b;
+      --emerald-soft: #4df0b3;
+      --crimson: #e04f45;
+      --text: #f3f1ea;
+      --muted: rgba(235, 240, 245, 0.62);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(ellipse at 50% 0%, #171c29 0%, #0b0d11 55%, #050608 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      min-height: 100vh;
+      padding: 24px 16px 56px;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 14px; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 24px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .dot { width: 11px; height: 11px; border-radius: 50%; background: var(--brass); box-shadow: 0 0 12px var(--brass); }
+    h1 { font-size: 20px; letter-spacing: 2.2px; text-transform: uppercase; color: var(--brass-soft); }
+    .sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+    .tabs { display: flex; gap: 8px; }
+    .tab {
+      background: var(--panel); border: 1px solid var(--border); color: var(--muted);
+      padding: 9px 16px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 13px;
+      letter-spacing: 0.8px; transition: all 0.18s;
+    }
+    .tab.active {
+      background: linear-gradient(135deg, rgba(212,175,55,0.22), rgba(34,197,139,0.16));
+      color: var(--brass-soft); border-color: var(--brass);
+    }
+    .grid { display: grid; grid-template-columns: 340px 1fr; gap: 20px; }
+    @media (max-width: 880px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
+      padding: 20px; box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+    }
+    .card h2 {
+      font-size: 12px; letter-spacing: 2px; text-transform: uppercase; color: var(--brass);
+      margin-bottom: 16px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .ctrl { margin-bottom: 16px; }
+    .ctrl-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+    .ctrl-val { font-family: ui-monospace, Menlo, monospace; font-weight: 800; color: var(--brass-soft); }
+    input[type="range"] {
+      width: 100%; accent-color: var(--brass); cursor: pointer; height: 6px;
+      background: #1f2634; border-radius: 4px;
+    }
+    .presets { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+    .preset-btn {
+      background: var(--panel-2); border: 1px solid rgba(255,255,255,0.12); color: var(--text);
+      padding: 6px 10px; border-radius: 6px; font-size: 11px; cursor: pointer; font-weight: 600;
+    }
+    .preset-btn:hover { border-color: var(--brass); color: var(--brass-soft); }
+    .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+    @media (max-width: 640px) { .kpis { grid-template-columns: 1fr; } }
+    .kpi {
+      background: #0d1017; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; padding: 14px;
+    }
+    .kpi-label { font-size: 11px; letter-spacing: 1.4px; color: var(--muted); text-transform: uppercase; font-family: ui-monospace, monospace; }
+    .kpi-num { font-size: 25px; font-weight: 800; font-family: ui-monospace, Menlo, monospace; margin-top: 6px; }
+    .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .red { color: var(--crimson); }
+    .green { color: var(--emerald-soft); }
+    .gold { color: var(--brass-soft); }
+    .vaults { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+    .vault {
+      background: #090b10; border: 1px solid rgba(212,175,55,0.22); border-radius: 12px; padding: 14px;
+      position: relative; overflow: hidden; min-height: 170px; display: flex; flex-direction: column; justify-content: space-between;
+    }
+    .vault-title { font-size: 11px; letter-spacing: 1.8px; font-weight: 800; color: var(--brass); text-transform: uppercase; }
+    .coin-grid { display: flex; flex-wrap: wrap-reverse; gap: 4px; align-content: flex-start; min-height: 92px; margin-top: 10px; }
+    .coin {
+      width: 14px; height: 14px; border-radius: 50%; display: inline-block; transition: all 0.25s;
+    }
+    .coin.gold { background: #b8922e; border: 1.5px solid #f3d98b; }
+    .coin.ox { background: #6b5644; border: 1.5px solid #e04f45; }
+    .coin.em { background: #178c61; border: 1.5px solid #4df0b3; }
+    .chart-box { background: #090b10; border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 14px; margin-bottom: 18px; }
+    svg#chart { width: 100%; height: 220px; display: block; }
+    .table-wrap { max-height: 290px; overflow-y: auto; border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; font-family: ui-monospace, Menlo, monospace; }
+    th, td { padding: 9px 12px; text-align: right; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    th { position: sticky; top: 0; background: #141822; color: var(--brass); font-size: 11px; letter-spacing: 1px; text-transform: uppercase; }
+    th:first-child, td:first-child { text-align: left; }
+    .actions { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      background: linear-gradient(135deg, #d4af37, #b8922e); color: #0b0d11; border: none;
+      padding: 10px 18px; border-radius: 8px; font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+    .btn:hover { filter: brightness(1.08); }
+    .hidden { display: none; }
+    footer { text-align: center; margin-top: 28px; color: var(--muted); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="brand"><span class="dot"></span><h1>Obsidian Wealth Machine Simulator</h1></div>
+        <div class="sub">Interactive Inflation Erosion vs. Compound Interest Engine · Offline Edition</div>
+      </div>
+      <div class="tabs">
+        <button class="tab active" id="tabMain" onclick="setMode('main')">Vault vs. Turbine</button>
+        <button class="tab" id="tabDelay" onclick="setMode('delay')">Cost of Waiting 10 Yrs</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- LEFT CONTROLS -->
+      <div class="card">
+        <h2>Simulation Parameters</h2>
+        <div class="ctrl">
+          <div class="ctrl-head"><span>Starting Principal</span><span class="ctrl-val" id="vPrincipal">$10,000</span></div>
+          <input type="range" id="principal" min="1000" max="250000" step="1000" value="10000" oninput="recalc()" />
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><span>Monthly Contribution</span><span class="ctrl-val" id="vMonthly">$0</span></div>
+          <input type="range" id="monthly" min="0" max="5000" step="50" value="0" oninput="recalc()" />
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><span>Annual Return (Compounding)</span><span class="ctrl-val" id="vReturn">8.0%</span></div>
+          <input type="range" id="rate" min="2" max="14" step="0.5" value="8" oninput="recalc()" />
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><span>Annual Inflation Rate</span><span class="ctrl-val" id="vInf">3.2%</span></div>
+          <input type="range" id="inf" min="0" max="7" step="0.2" value="3.2" oninput="recalc()" />
+        </div>
+        <div class="ctrl">
+          <div class="ctrl-head"><span>Time Horizon (Years)</span><span class="ctrl-val" id="vYears">30 yrs</span></div>
+          <input type="range" id="years" min="5" max="45" step="1" value="30" oninput="recalc()" />
+        </div>
+
+        <h2 style="margin-top:20px">Quick Scenarios</h2>
+        <div class="presets">
+          <button class="preset-btn" onclick="applyPreset(10000,0,8,3.2,30)">Video #1 ($10K · 30Y)</button>
+          <button class="preset-btn" onclick="applyPreset(5000,300,8,3.2,35)">$300/mo Builder</button>
+          <button class="preset-btn" onclick="applyPreset(25000,1000,8.5,3.2,25)">$1K/mo FIRE</button>
+          <button class="preset-btn" onclick="applyPreset(100000,0,7.5,3.5,20)">$100K Windfall</button>
+        </div>
+      </div>
+
+      <!-- RIGHT OUTPUTS -->
+      <div class="card">
+        <div class="kpis">
+          <div class="kpi">
+            <div class="kpi-label" id="k1Label">Cash Real Power</div>
+            <div class="kpi-num red" id="k1Val">$3,887</div>
+            <div class="kpi-sub" id="k1Sub">-61.1% lost to inflation</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label" id="k2Label">Turbine Nominal</div>
+            <div class="kpi-num green" id="k2Val">$100,627</div>
+            <div class="kpi-sub" id="k2Sub">Real power: $39,113</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label" id="k3Label">Real Wealth Gap</div>
+            <div class="kpi-num gold" id="k3Val">10.1×</div>
+            <div class="kpi-sub" id="k3Sub">+$35,226 real advantage</div>
+          </div>
+        </div>
+
+        <div class="vaults">
+          <div class="vault">
+            <div class="vault-title" id="vLeftTitle">Cash Vault (Inflation Furnace)</div>
+            <div class="coin-grid" id="coinsLeft"></div>
+          </div>
+          <div class="vault">
+            <div class="vault-title" id="vRightTitle">Compound Turbine (Growth)</div>
+            <div class="coin-grid" id="coinsRight"></div>
+          </div>
+        </div>
+
+        <div class="chart-box">
+          <svg id="chart" viewBox="0 0 700 220"></svg>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Year</th>
+                <th>Total Deposited</th>
+                <th id="thA">Cash Real Power</th>
+                <th id="thB">Turbine Nominal</th>
+                <th id="thC">Turbine Real Power</th>
+              </tr>
+            </thead>
+            <tbody id="ledger"></tbody>
+          </table>
+        </div>
+
+        <div class="actions">
+          <span class="sub">All calculations run 100% locally in your browser · Educational simulator, not financial advice.</span>
+          <button class="btn" onclick="exportCSV()">Export CSV Ledger</button>
+        </div>
+      </div>
+    </div>
+
+    <footer>Obsidian Swiss Vault · Interactive Wealth Machine Simulator</footer>
+  </div>
+
+  <script>
+    let mode = "main";
+    let lastRows = [];
+    const fmt = (n) => "$" + Math.round(n).toLocaleString("en-US");
+
+    function setMode(m) {
+      mode = m;
+      document.getElementById("tabMain").classList.toggle("active", m === "main");
+      document.getElementById("tabDelay").classList.toggle("active", m === "delay");
+      recalc();
+    }
+
+    function applyPreset(p, mo, r, inf, y) {
+      document.getElementById("principal").value = p;
+      document.getElementById("monthly").value = mo;
+      document.getElementById("rate").value = r;
+      document.getElementById("inf").value = inf;
+      document.getElementById("years").value = y;
+      recalc();
+    }
+
+    function computeSeries(P, M, r, inf, Y, delayYears = 0) {
+      const rows = [];
+      let cashNom = P;
+      let compNom = delayYears === 0 ? P : 0;
+      let delayedNom = 0;
+      let deposited = P;
+      const rM = r / 12;
+
+      for (let yr = 0; yr <= Y; yr++) {
+        const deflator = Math.pow(1 + inf, yr);
+        rows.push({
+          yr,
+          deposited,
+          cashReal: cashNom / deflator,
+          compNom,
+          compReal: compNom / deflator,
+          delayedNom,
+          delayedReal: delayedNom / deflator,
+        });
+        // Advance 12 months
+        for (let m = 0; m < 12; m++) {
+          cashNom += M;
+          deposited += M;
+          compNom = compNom * (1 + rM) + M;
+          if (yr >= delayYears) {
+            if (yr === delayYears && m === 0) delayedNom += P;
+            delayedNom = delayedNom * (1 + rM) + M;
+          }
+        }
+      }
+      return rows;
+    }
+
+    function renderCoins(elId, count, cls, scale = 1) {
+      const el = document.getElementById(elId);
+      const clamped = Math.max(2, Math.min(84, Math.round(count)));
+      let html = "";
+      for (let i = 0; i < clamped; i++) {
+        const s = Math.max(8, Math.round(14 * scale));
+        html += `<span class="coin ${cls}" style="width:${s}px;height:${s}px"></span>`;
+      }
+      el.innerHTML = html;
+    }
+
+    function renderChart(rows) {
+      const svg = document.getElementById("chart");
+      const W = 700, H = 220, padL = 56, padR = 16, padT = 18, padB = 28;
+      const maxVal = Math.max(...rows.map(d => Math.max(d.compNom, d.cashReal, d.delayedNom)), 1000) * 1.08;
+      const xOf = (yr) => padL + (yr / Math.max(1, rows.length - 1)) * (W - padL - padR);
+      const yOf = (v) => H - padB - (v / maxVal) * (H - padT - padB);
+
+      const lineA = rows.map(d => `${xOf(d.yr).toFixed(1)},${yOf(mode === "main" ? d.cashReal : d.delayedNom).toFixed(1)}`).join(" ");
+      const lineB = rows.map(d => `${xOf(d.yr).toFixed(1)},${yOf(d.compNom).toFixed(1)}`).join(" ");
+      const lineC = rows.map(d => `${xOf(d.yr).toFixed(1)},${yOf(d.compReal).toFixed(1)}`).join(" ");
+
+      let grid = "";
+      for (let i = 0; i <= 4; i++) {
+        const v = (maxVal / 4) * i;
+        const y = yOf(v);
+        grid += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(255,255,255,0.07)"/>`;
+        grid += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" fill="rgba(235,240,245,0.45)" font-size="10" font-family="monospace">${v >= 1000 ? "$" + Math.round(v/1000) + "K" : "$" + Math.round(v)}</text>`;
+      }
+      svg.innerHTML = `
+        ${grid}
+        ${mode === "main" ? `<polyline points="${lineC}" fill="none" stroke="#4df0b3" stroke-width="1.6" stroke-dasharray="5 5" opacity="0.65"/>` : ""}
+        <polyline points="${lineB}" fill="none" stroke="#22c58b" stroke-width="3" stroke-linecap="round"/>
+        <polyline points="${lineA}" fill="none" stroke="#e04f45" stroke-width="2.6" stroke-linecap="round"/>
+        <text x="${W - padR}" y="14" text-anchor="end" fill="#4df0b3" font-size="11" font-family="monospace">● ${mode === "main" ? "Compound Nominal (Solid) / Real (Dashed)" : "Start Today"}</text>
+        <text x="${padL + 6}" y="14" text-anchor="start" fill="#e04f45" font-size="11" font-family="monospace">● ${mode === "main" ? "Cash Real Purchasing Power" : "Wait 10 Years"}</text>
+      `;
+    }
+
+    function recalc() {
+      const P = Number(document.getElementById("principal").value);
+      const M = Number(document.getElementById("monthly").value);
+      const r = Number(document.getElementById("rate").value) / 100;
+      const inf = Number(document.getElementById("inf").value) / 100;
+      const Y = Number(document.getElementById("years").value);
+
+      document.getElementById("vPrincipal").textContent = fmt(P);
+      document.getElementById("vMonthly").textContent = fmt(M) + "/mo";
+      document.getElementById("vReturn").textContent = (r * 100).toFixed(1) + "%";
+      document.getElementById("vInf").textContent = (inf * 100).toFixed(1) + "%";
+      document.getElementById("vYears").textContent = Y + " yrs";
+
+      const rows = computeSeries(P, M, r, inf, Y, 10);
+      lastRows = rows;
+      const last = rows[rows.length - 1];
+
+      if (mode === "main") {
+        const lossPct = Math.round((1 - last.cashReal / Math.max(1, last.deposited)) * 100);
+        const mult = last.compReal / Math.max(1, last.cashReal);
+        document.getElementById("k1Label").textContent = "Cash Real Power";
+        document.getElementById("k1Val").textContent = fmt(last.cashReal);
+        document.getElementById("k1Sub").textContent = `-${lossPct}% purchasing power eroded`;
+        document.getElementById("k2Label").textContent = "Turbine Nominal";
+        document.getElementById("k2Val").textContent = fmt(last.compNom);
+        document.getElementById("k2Sub").textContent = `Real power: ${fmt(last.compReal)}`;
+        document.getElementById("k3Label").textContent = "Real Wealth Gap";
+        document.getElementById("k3Val").textContent = mult.toFixed(1) + "×";
+        document.getElementById("k3Sub").textContent = `+${fmt(last.compReal - last.cashReal)} real gain`;
+        document.getElementById("vLeftTitle").textContent = "Cash Vault (Inflation Furnace)";
+        document.getElementById("vRightTitle").textContent = "Compound Turbine (Growth)";
+        document.getElementById("thA").textContent = "Cash Real Power";
+        document.getElementById("thB").textContent = "Turbine Nominal";
+        document.getElementById("thC").textContent = "Turbine Real Power";
+
+        const shrink = Math.max(0.52, Math.sqrt(last.cashReal / Math.max(1, last.deposited)));
+        renderCoins("coinsLeft", 24, "ox", shrink);
+        renderCoins("coinsRight", Math.min(84, 18 + Math.round(mult * 6)), "em", 1.0);
+      } else {
+        const costOfWaiting = Math.max(0, last.compNom - last.delayedNom);
+        document.getElementById("k1Label").textContent = "If You Wait 10 Yrs";
+        document.getElementById("k1Val").textContent = fmt(last.delayedNom);
+        document.getElementById("k1Sub").textContent = `Real power: ${fmt(last.delayedReal)}`;
+        document.getElementById("k2Label").textContent = "If You Start Today";
+        document.getElementById("k2Val").textContent = fmt(last.compNom);
+        document.getElementById("k2Sub").textContent = `Real power: ${fmt(last.compReal)}`;
+        document.getElementById("k3Label").textContent = "Cost of Waiting";
+        document.getElementById("k3Val").textContent = fmt(costOfWaiting);
+        document.getElementById("k3Sub").textContent = `Lost forever by waiting 10 yrs`;
+        document.getElementById("vLeftTitle").textContent = "Delayed Start (+10 Years)";
+        document.getElementById("vRightTitle").textContent = "Started Today (Full Horizon)";
+        document.getElementById("thA").textContent = "Wait 10 Yrs";
+        document.getElementById("thB").textContent = "Start Today";
+        document.getElementById("thC").textContent = "Cost of Waiting";
+
+        const ratio = last.delayedNom / Math.max(1, last.compNom);
+        renderCoins("coinsLeft", Math.max(4, Math.round(ratio * 64)), "gold", 0.9);
+        renderCoins("coinsRight", 68, "em", 1.0);
+      }
+
+      renderChart(rows);
+
+      const tbody = document.getElementById("ledger");
+      tbody.innerHTML = rows.map(d => mode === "main"
+        ? `<tr><td>Year ${d.yr}</td><td>${fmt(d.deposited)}</td><td class="red">${fmt(d.cashReal)}</td><td class="green">${fmt(d.compNom)}</td><td class="gold">${fmt(d.compReal)}</td></tr>`
+        : `<tr><td>Year ${d.yr}</td><td>${fmt(d.deposited)}</td><td class="red">${fmt(d.delayedNom)}</td><td class="green">${fmt(d.compNom)}</td><td class="gold">${fmt(Math.max(0, d.compNom - d.delayedNom))}</td></tr>`
+      ).join("");
+    }
+
+    function exportCSV() {
+      const header = "Year,Total_Deposited,Cash_Real_Power,Compound_Nominal,Compound_Real_Power,Delayed_10Yr_Nominal\n";
+      const body = lastRows.map(d => [d.yr, Math.round(d.deposited), Math.round(d.cashReal), Math.round(d.compNom), Math.round(d.compReal), Math.round(d.delayedNom)].join(",")).join("\n");
+      const blob = new Blob([header + body], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "obsidian_wealth_simulation.csv";
+      a.click();
+    }
+
+    recalc();
+  </script>
+</body>
+</html>

@@ -1,0 +1,33 @@
+{
+  "id": "cat1_starter_episode",
+  "title": "Starter Narrative Episode",
+  "channelHandle": "@longme179",
+  "fps": 60,
+  "width": 1080,
+  "height": 1920,
+  "bpm": 86,
+  "audioEngine": "midi-studio",
+  "introLeadSec": 2.4,
+  "outroTailSec": 1.6,
+  "tts": {
+    "provider": "kokoro",
+    "voice": "bm_george",
+    "speed": 1.0
+  },
+  "theme": {
+    "bgPrimary": "#090D16",
+    "accent": "#F0A500",
+    "danger": "#E04F45"
+  },
+  "scenes": [
+    {
+      "id": "scene_01_hook",
+      "archetype": "parallax-exterior",
+      "transitionIn": "cut",
+      "props": {
+        "timeOfDay": "midnight",
+        "cameraZoom": "slow-in"
+      }
+    }
+  ]
+}

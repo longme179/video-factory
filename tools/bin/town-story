@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Portable launcher for CocajolaOffical/town-story-engine (33 Roblox avatars + Blender RTX)
+set -euo pipefail
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+export BLENDER="$REPO_ROOT/tools/bin/blender-rtx"
+cd "$REPO_ROOT/tools/roblox_native/town-story-engine"
+exec "$REPO_ROOT/packages/pipeline/.venv/bin/python" make_video.py "$@"

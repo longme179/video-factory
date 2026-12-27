@@ -1,0 +1,15 @@
+{
+  "id": "lab001_why_sirens_sound_scary",
+  "category": "lab-sim",
+  "experiment": "siren-acoustics",
+  "title": "Why Do Sirens Sound So Scary?",
+  "hookBanner": "WHY DO SIRENS SOUND SO SCARY?",
+  "channelHandle": "@longme179",
+  "fps": 60,
+  "width": 1080,
+  "height": 1920,
+  "durationSec": 66.0,
+  "targetLufs": -11.0,
+  "targetLra": 6.5,
+  "thumbnailSec": 45.2
+}

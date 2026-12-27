@@ -1,0 +1,126 @@
+{
+  "id": "ep003_platform_zero",
+  "title": "Night Shift at Platform 0 — The 3 Rules of the 03:17 AM Train",
+  "subtitle": "NIGHT SHIFT RULES",
+  "channelHandle": "@longme179",
+  "theme": "warm-editorial",
+  "mascotSkin": "lab-engineer",
+  "fps": 60,
+  "width": 1080,
+  "height": 1920,
+  "bpm": 116.0,
+  "audioEngine": "midi-studio",
+  "introLeadSec": 2.3,
+  "outroTailSec": 2.4,
+  "tts": {
+    "provider": "kokoro",
+    "voice": "bm_george",
+    "speed": 0.98
+  },
+  "scenes": [
+    {
+      "id": "s01_platform0_hook",
+      "archetype": "subway-platform",
+      "startSec": 0.0,
+      "transitionIn": "cut",
+      "props": {
+        "mode": "clock-platform-hook",
+        "bpm": 116,
+        "zoomFrom": 1.0,
+        "zoomTo": 1.07
+      }
+    },
+    {
+      "id": "s02_signature_specimen_card",
+      "archetype": "dossier-card",
+      "startTrigger": { "phrase": "station manager", "occurrence": 1, "offsetSec": -0.5 },
+      "transitionIn": "black-flash",
+      "props": {
+        "portraitType": "platform-0",
+        "title": "PLATFORM 0",
+        "subtitle": "03:17 AM EXPRESS · RULES LOG",
+        "meterVerdict": "NIGHT SHIFT",
+        "footerLine1": "SUBWAY LINE ZERO · 03:17 AM",
+        "footerLine2": "COUNT FOUR WINDOWS · WAIT FOR FOUR NOTES",
+        "archiveStamp": "TAPE #003 · 03:17 AM",
+        "bpm": 116
+      }
+    },
+    {
+      "id": "s03_clipboard_three_rules",
+      "archetype": "subway-platform",
+      "startTrigger": { "phrase": "clipboard with", "occurrence": 1, "offsetSec": -0.2 },
+      "transitionIn": "crossfade",
+      "props": {
+        "mode": "clipboard-rules",
+        "bpm": 116
+      }
+    },
+    {
+      "id": "s04_train_window_count",
+      "archetype": "subway-platform",
+      "startTrigger": { "phrase": "Last night", "occurrence": 1, "offsetSec": -0.2 },
+      "transitionIn": "dip-to-black",
+      "props": {
+        "mode": "train-window-count",
+        "bpm": 116
+      }
+    },
+    {
+      "id": "s05_watch_glass_tap",
+      "archetype": "subway-platform",
+      "startTrigger": { "phrase": "Tap tap tap", "occurrence": 1, "offsetSec": -0.2 },
+      "transitionIn": "black-flash",
+      "props": {
+        "mode": "watch-glass-tap",
+        "bpm": 116
+      }
+    },
+    {
+      "id": "s06_broken_chime_bars",
+      "archetype": "subway-platform",
+      "startTrigger": { "phrase": "overhead speaker", "occurrence": 1, "offsetSec": -0.25 },
+      "transitionIn": "black-flash",
+      "props": {
+        "mode": "broken-chime-bars",
+        "bpm": 116
+      }
+    },
+    {
+      "id": "s07_reflection_rule4_twist",
+      "archetype": "subway-platform",
+      "startTrigger": { "phrase": "doors slid open", "occurrence": 1, "offsetSec": -0.35 },
+      "transitionIn": "black-flash",
+      "props": {
+        "mode": "reflection-rule4-reveal",
+        "bpm": 116,
+        "zoomFrom": 1.0,
+        "zoomTo": 1.09
+      }
+    }
+  ],
+  "bgmSegments": [
+    { "id": "bgm_hook", "mood": "dark-felt-piano", "startSec": 0.0, "gainDb": -9.5, "fadeInSec": 0.25, "fadeOutSec": 0.5 },
+    { "id": "bgm_rules", "mood": "dark-rules-pulse", "startTrigger": { "phrase": "Rule one", "occurrence": 1, "offsetSec": -0.2 }, "gainDb": -10.0, "fadeInSec": 0.45, "fadeOutSec": 0.5 },
+    { "id": "bgm_arrival", "mood": "dark-felt-piano", "startTrigger": { "phrase": "Last night", "occurrence": 1, "offsetSec": -0.15 }, "gainDb": -9.5, "fadeInSec": 0.4, "fadeOutSec": 0.4 },
+    { "id": "bgm_tension", "mood": "dark-cello-dread", "startTrigger": { "phrase": "Tap tap tap", "occurrence": 1, "offsetSec": -0.15 }, "gainDb": -8.5, "fadeInSec": 0.35, "fadeOutSec": 0.25 },
+    { "id": "bgm_chime_silence", "mood": "silence", "startTrigger": { "phrase": "departure chime began", "occurrence": 1, "offsetSec": 0.35 }, "gainDb": -30.0, "fadeInSec": 0.05, "fadeOutSec": 0.05 },
+    { "id": "bgm_twist_drop", "mood": "dark-twist-chord", "startTrigger": { "phrase": "my own reflection", "occurrence": 1, "offsetSec": -0.25 }, "gainDb": -8.0, "fadeInSec": 0.12, "fadeOutSec": 0.7 },
+    { "id": "bgm_loop_outro", "mood": "dark-loop-outro", "startTrigger": { "phrase": "Do not let him out", "occurrence": 1, "offsetSec": 1.9 }, "gainDb": -9.0, "fadeInSec": 0.4, "fadeOutSec": 0.9 }
+  ],
+  "sfxCues": [
+    { "id": "sfx_intro_clock", "sound": "flip_clock_clack", "atSec": 0.55, "gainDb": 1.0, "distance": 0.05 },
+    { "id": "sfx_intro_chime", "sound": "chime_4note", "atSec": 0.85, "gainDb": -0.5, "distance": 0.15 },
+    { "id": "sfx_card_riser", "sound": "whoosh_riser", "trigger": { "phrase": "station manager", "occurrence": 1, "offsetSec": -1.4 }, "gainDb": -3.0, "distance": 0.2 },
+    { "id": "sfx_card_drop", "sound": "sub_drop", "trigger": { "phrase": "station manager", "occurrence": 1, "offsetSec": -0.5 }, "gainDb": -0.5, "distance": 0.15 },
+    { "id": "sfx_rule3_chime", "sound": "chime_4note", "trigger": { "phrase": "all four notes", "occurrence": 1, "offsetSec": -0.3 }, "gainDb": -3.0, "distance": 0.35 },
+    { "id": "sfx_train_brake", "sound": "train_brake_hiss", "trigger": { "phrase": "Last night", "occurrence": 1, "offsetSec": 0.15 }, "gainDb": -1.5, "distance": 0.2 },
+    { "id": "sfx_fifth_boom", "sound": "sub_drop", "trigger": { "phrase": "fifth window", "occurrence": 1, "offsetSec": -0.1 }, "gainDb": 0.5, "distance": 0.15 },
+    { "id": "sfx_tap_glass", "sound": "glass_tap_3", "trigger": { "phrase": "Tap tap tap", "occurrence": 1, "offsetSec": -0.05 }, "gainDb": 1.5, "distance": 0.05 },
+    { "id": "sfx_broken_chime", "sound": "chime_3note_broken", "trigger": { "phrase": "departure chime began", "occurrence": 1, "offsetSec": 0.45 }, "gainDb": 1.0, "distance": 0.1 },
+    { "id": "sfx_doors_open", "sound": "door_slide_open", "trigger": { "phrase": "doors slid open", "occurrence": 1, "offsetSec": -0.15 }, "gainDb": 0.5, "distance": 0.1 },
+    { "id": "sfx_twist_drop", "sound": "sub_drop", "trigger": { "phrase": "my own reflection", "occurrence": 1, "offsetSec": -0.25 }, "gainDb": 1.0, "distance": 0.1 },
+    { "id": "sfx_final_note4", "sound": "chime_note4_final", "trigger": { "phrase": "Do not let him out", "occurrence": 1, "offsetSec": 2.0 }, "gainDb": 1.0, "distance": 0.15 },
+    { "id": "sfx_final_clock", "sound": "flip_clock_clack", "trigger": { "phrase": "Do not let him out", "occurrence": 1, "offsetSec": 3.1 }, "gainDb": 1.0, "distance": 0.05 }
+  ]
+}

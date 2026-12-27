@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# Portable Linux RTX GPU wrapper for Official Portable Blender 5.2.6 LTS (AgX + CUDA/OptiX)
+set -euo pipefail
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+export __NV_PRIME_RENDER_OFFLOAD="${__NV_PRIME_RENDER_OFFLOAD:-1}"
+export __GLX_VENDOR_LIBRARY_NAME="${__GLX_VENDOR_LIBRARY_NAME:-nvidia}"
+exec "$REPO_ROOT/tools/blender/blender" "$@"

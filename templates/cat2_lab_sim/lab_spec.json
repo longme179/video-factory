@@ -1,0 +1,14 @@
+{
+  "id": "cat2_starter_lab",
+  "category": "lab-sim",
+  "experiment": "polyrhythm-chords",
+  "title": "Starter Acoustic Physics Lab",
+  "hookBanner": "WHAT HAPPENS WHEN RHYTHM BECOMES A CHORD?",
+  "channelHandle": "@longme179",
+  "fps": 60,
+  "width": 1080,
+  "height": 1920,
+  "durationSec": 64.0,
+  "thumbnailSec": 42.0,
+  "targetLufs": -11.0
+}

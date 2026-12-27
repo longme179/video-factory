@@ -1,0 +1,190 @@
+{
+  "id": "ep002_the_18_9hz_room",
+  "title": "The 18.9 Hz Room — Why An Empty Lab Made Engineers See A Ghost",
+  "subtitle": "THE GHOST FREQUENCY",
+  "channelHandle": "@longme179",
+  "theme": "warm-editorial",
+  "mascotSkin": "lab-engineer",
+  "fps": 60,
+  "width": 1080,
+  "height": 1920,
+  "bpm": 114.0,
+  "audioEngine": "midi-studio",
+  "introLeadSec": 2.1,
+  "outroTailSec": 2.4,
+  "tts": {
+    "provider": "qwen3",
+    "voice": "Ryan",
+    "speed": 1.0
+  },
+  "scenes": [
+    {
+      "id": "s01_foil_hook",
+      "archetype": "editorial-lab",
+      "startSec": 0.0,
+      "transitionIn": "cut",
+      "props": {
+        "mode": "foil-hook",
+        "bpm": 114,
+        "zoomFrom": 1.0,
+        "zoomTo": 1.08
+      }
+    },
+    {
+      "id": "s02_dossier_card",
+      "archetype": "dossier-card",
+      "startTrigger": { "phrase": "silent gray figure", "occurrence": 1, "offsetSec": -0.35 },
+      "transitionIn": "black-flash",
+      "props": {
+        "portraitType": "shadow-18hz",
+        "title": "18.9 HZ",
+        "subtitle": "[ THE GHOST FREQUENCY ]",
+        "meterLabel": "OPTICAL RESONANCE RISK",
+        "meterVerdict": "VERIFIED CASE",
+        "meterSegmentsFilled": 15,
+        "leftLabel": "INFRASOUND",
+        "rightLabel": "18.9 HZ",
+        "footerLine1": "COVENTRY, UK · MEDICAL LAB 04",
+        "footerLine2": "SILENT TO EARS · VISIBLE TO EYES",
+        "archiveStamp": "COVENTRY-1980s"
+      }
+    },
+    {
+      "id": "s03_uk_map",
+      "archetype": "tactical-geo-map",
+      "startTrigger": { "phrase": "turned to look", "occurrence": 1, "offsetSec": -0.45 },
+      "transitionIn": "crossfade",
+      "props": {
+        "regionTitle": "UNITED KINGDOM",
+        "regionSubtitle": "52.4°N · 1.5°W · COVENTRY MEDICAL LAB",
+        "rangeBadge": "COVENTRY · 1980s",
+        "centerLonLat": [-2.0, 53.5],
+        "scale": 1950,
+        "highlightCountries": ["United Kingdom", "Ireland"],
+        "pins": [
+          { "label": "COVENTRY LAB 04", "lonLat": [-1.51, 52.41], "isOrigin": true },
+          { "label": "LONDON", "lonLat": [-0.12, 51.5] },
+          { "label": "MANCHESTER", "lonLat": [-2.24, 53.48] }
+        ]
+      }
+    },
+    {
+      "id": "s04_warm_workshop_setup",
+      "archetype": "editorial-lab",
+      "startTrigger": { "phrase": "One night", "occurrence": 1, "offsetSec": -0.2 },
+      "transitionIn": "dip-to-black",
+      "props": {
+        "mode": "lab-wide",
+        "bpm": 114,
+        "initialNightMix": 0.0,
+        "targetNightMix": 0.0,
+        "fanSpinning": true,
+        "showShadowMan": false,
+        "mascotExpression": "curious",
+        "panFrom": -24,
+        "panTo": 24,
+        "zoomFrom": 1.0,
+        "zoomTo": 1.06
+      }
+    },
+    {
+      "id": "s05_night_cold_dread",
+      "archetype": "editorial-lab",
+      "startTrigger": { "phrase": "room went cold", "occurrence": 1, "offsetSec": -0.25 },
+      "transitionIn": "crossfade",
+      "props": {
+        "mode": "lab-wide",
+        "bpm": 114,
+        "initialNightMix": 0.15,
+        "targetNightMix": 1.0,
+        "transitionLocalFrame": 10,
+        "fanSpinning": true,
+        "showShadowMan": true,
+        "mascotExpression": "worried",
+        "mascotX": 380,
+        "panFrom": 18,
+        "panTo": -14,
+        "zoomFrom": 1.02,
+        "zoomTo": 1.09
+      }
+    },
+    {
+      "id": "s06_glasses_peripheral_pov",
+      "archetype": "editorial-lab",
+      "startTrigger": { "phrase": "corner of his glasses", "occurrence": 1, "offsetSec": -0.3 },
+      "transitionIn": "black-flash",
+      "props": {
+        "mode": "glasses-peripheral-pov",
+        "bpm": 114
+      }
+    },
+    {
+      "id": "s07_shivering_blade_macro",
+      "archetype": "editorial-lab",
+      "startTrigger": { "phrase": "steel blade", "occurrence": 1, "offsetSec": -0.25 },
+      "transitionIn": "black-flash",
+      "props": {
+        "mode": "foil-hook",
+        "bpm": 114,
+        "zoomFrom": 1.06,
+        "zoomTo": 1.15
+      }
+    },
+    {
+      "id": "s08_eyeball_resonance_climb",
+      "archetype": "editorial-lab",
+      "startTrigger": { "phrase": "frequency meter", "occurrence": 1, "offsetSec": -0.35 },
+      "transitionIn": "black-flash",
+      "props": {
+        "mode": "eyeball-resonance-science",
+        "bpm": 114
+      }
+    },
+    {
+      "id": "s09_fan_switch_chord_drop",
+      "archetype": "editorial-lab",
+      "startTrigger": { "phrase": "traced the wave", "occurrence": 1, "offsetSec": -0.25 },
+      "transitionIn": "black-flash",
+      "props": {
+        "mode": "fan-switch-climax",
+        "bpm": 114,
+        "switchFlipTrigger": { "phrase": "switch off", "occurrence": 1, "offsetSec": 0.1 }
+      }
+    },
+    {
+      "id": "s10_bedroom_ac_outro",
+      "archetype": "editorial-lab",
+      "startTrigger": { "phrase": "next time you feel", "occurrence": 1, "offsetSec": -0.3 },
+      "transitionIn": "dip-to-black",
+      "props": {
+        "mode": "bedroom-ac-outro",
+        "bpm": 114,
+        "zoomFrom": 1.0,
+        "zoomTo": 1.08
+      }
+    }
+  ],
+  "bgmSegments": [
+    { "id": "bgm_hook", "mood": "bitwonder-hook", "startSec": 0.0, "gainDb": -9.0, "fadeInSec": 0.25, "fadeOutSec": 0.35 },
+    { "id": "bgm_workshop", "mood": "bitwonder-workshop", "startTrigger": { "phrase": "One night", "occurrence": 1, "offsetSec": -0.2 }, "gainDb": -10.5, "fadeInSec": 0.45, "fadeOutSec": 0.45 },
+    { "id": "bgm_dread", "mood": "bitwonder-dread", "startTrigger": { "phrase": "room went cold", "occurrence": 1, "offsetSec": -0.2 }, "gainDb": -9.5, "fadeInSec": 0.4, "fadeOutSec": 0.3 },
+    { "id": "bgm_arp_climb", "mood": "bitwonder-arp-climb", "startTrigger": { "phrase": "frequency meter", "occurrence": 1, "offsetSec": -0.25 }, "gainDb": -9.5, "fadeInSec": 0.35, "fadeOutSec": 0.2 },
+    { "id": "bgm_dead_silence", "mood": "silence", "startTrigger": { "phrase": "switch off", "occurrence": 1, "offsetSec": 0.1 }, "gainDb": -30.0, "fadeInSec": 0.05, "fadeOutSec": 0.05 },
+    { "id": "bgm_chord_drop", "mood": "bitwonder-chord-drop", "startTrigger": { "phrase": "Instant silence", "occurrence": 1, "offsetSec": 0.55 }, "gainDb": -8.0, "fadeInSec": 0.08, "fadeOutSec": 0.6 },
+    { "id": "bgm_outro", "mood": "bitwonder-outro", "startTrigger": { "phrase": "next time you feel", "occurrence": 1, "offsetSec": -0.25 }, "gainDb": -10.0, "fadeInSec": 0.6, "fadeOutSec": 1.0 }
+  ],
+  "sfxCues": [
+    { "id": "sfx_intro_foil", "sound": "foil_vibrate", "atSec": 0.15, "gainDb": -1.0, "distance": 0.15 },
+    { "id": "sfx_card_riser", "sound": "whoosh_riser", "trigger": { "phrase": "silent gray figure", "occurrence": 1, "offsetSec": -1.4 }, "gainDb": -3.5, "distance": 0.2 },
+    { "id": "sfx_card_drop", "sound": "sub_drop", "trigger": { "phrase": "silent gray figure", "occurrence": 1, "offsetSec": -0.35 }, "gainDb": -1.0, "distance": 0.15 },
+    { "id": "sfx_map_whoosh", "sound": "whoosh_reveal", "trigger": { "phrase": "turned to look", "occurrence": 1, "offsetSec": -0.45 }, "gainDb": -3.5, "distance": 0.2 },
+    { "id": "sfx_night_drop", "sound": "sub_drop", "trigger": { "phrase": "room went cold", "occurrence": 1, "offsetSec": -0.2 }, "gainDb": -2.0, "distance": 0.2 },
+    { "id": "sfx_blade_vibrate2", "sound": "foil_vibrate", "trigger": { "phrase": "steel blade", "occurrence": 1, "offsetSec": -0.15 }, "gainDb": -0.5, "distance": 0.1 },
+    { "id": "sfx_climb_riser", "sound": "whoosh_riser", "trigger": { "phrase": "frequency meter", "occurrence": 1, "offsetSec": -1.1 }, "gainDb": -3.0, "distance": 0.2 },
+    { "id": "sfx_switch_clack", "sound": "switch_clack", "trigger": { "phrase": "switch off", "occurrence": 1, "offsetSec": 0.1 }, "gainDb": 1.5, "distance": 0.05 },
+    { "id": "sfx_fan_winddown", "sound": "fan_wind_down", "trigger": { "phrase": "switch off", "occurrence": 1, "offsetSec": 0.15 }, "gainDb": -1.5, "distance": 0.1 },
+    { "id": "sfx_drop_sub", "sound": "sub_drop", "trigger": { "phrase": "Instant silence", "occurrence": 1, "offsetSec": 0.55 }, "gainDb": 0.5, "distance": 0.1 },
+    { "id": "sfx_drop_sparkle", "sound": "chime_sparkle", "trigger": { "phrase": "Instant silence", "occurrence": 1, "offsetSec": 0.58 }, "gainDb": -1.5, "distance": 0.1 },
+    { "id": "sfx_final_foil", "sound": "foil_vibrate", "trigger": { "phrase": "Listen to the fan", "occurrence": 1, "offsetSec": 0.6 }, "gainDb": -2.5, "distance": 0.4 }
+  ]
+}

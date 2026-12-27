@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Portable CLI wrapper for VoiceStudio saved voices (InThisTown_Viral / InThisTown_Hype / InThisTown_Punchline)
+# Usage: tools/bin/vs-speak <out.wav> "<text>" [voice_name] [speed]
+set -euo pipefail
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+OUT="${1:?Usage: vs-speak <out.wav> \"<text>\" [voice_name] [speed]}"
+TEXT="${2:?Usage: vs-speak <out.wav> \"<text>\" [voice_name] [speed]}"
+VOICE="${3:-InThisTown_Viral}"
+SPEED="${4:-1.04}"
+exec "$REPO_ROOT/tools/voicestudio/VoiceStudio" speak \
+  --voice "$VOICE" \
+  --language English \
+  --speed "$SPEED" \
+  --overwrite \
+  -o "$OUT" \
+  "$TEXT"

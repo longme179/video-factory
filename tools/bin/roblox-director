@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+# Portable launcher for yuzhang-zhong/roblox-style-video (Node.js + FFmpeg + optional Blender RTX)
+# Usage: tools/bin/roblox-director <script.mjs> [args...]
+set -euo pipefail
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+export BLENDER_BIN="$REPO_ROOT/tools/bin/blender-rtx"
+SCRIPT="${1:?Pass script name e.g. director.mjs, render_preview.mjs, publish_kit.mjs, shot_compiler.mjs}"
+shift
+cd "$REPO_ROOT/tools/roblox_native/roblox-style-video"
+exec node "scripts/${SCRIPT}" "$@"

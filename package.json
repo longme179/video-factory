@@ -1,0 +1,16 @@
+{
+  "name": "video-factory",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Programmatic 2D Vector Storytelling Video Factory (Remotion 60fps + Audio-First Python Pipeline)",
+  "workspaces": [
+    "packages/schema",
+    "packages/engine"
+  ],
+  "scripts": {
+    "studio": "npm --workspace @vf/engine run studio",
+    "typecheck": "npm --workspace @vf/engine run typecheck",
+    "ensure-browser": "npm --workspace @vf/engine run ensure-browser",
+    "render:ep": "node packages/engine/scripts/render-episode.mjs"
+  }
+}

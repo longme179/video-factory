@@ -1,0 +1,26 @@
+{
+  "id": "fin001_10k_inflation_vs_compound",
+  "category": "wealth-machine",
+  "experiment": "inflation-vs-compound",
+  "title": "Why Saving $10,000 Quietly Destroys Half Your Money",
+  "hookHeader": "$10,000 · 30 YEARS",
+  "ctaLabel": "RUN YOUR OWN NUMBERS · LINK IN BIO",
+  "channelHandle": "@longme179",
+  "fps": 60,
+  "width": 1080,
+  "height": 1920,
+  "targetLufs": -10.5,
+  "targetLra": 5.5,
+  "thumbnailSec": 54.5,
+  "tts": {
+    "provider": "kokoro",
+    "voice": "bm_george",
+    "speed": 0.96
+  },
+  "params": {
+    "principal": 10000,
+    "years": 30,
+    "inflationRate": 0.032,
+    "compoundRate": 0.08
+  }
+}

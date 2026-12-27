@@ -1,0 +1,26 @@
+{
+  "id": "itt02_the_one_dollar_tag",
+  "category": "blocky-3d",
+  "series": "IN THIS TOWN",
+  "episodeNumber": 2,
+  "title": "The One-Dollar Tag",
+  "channelHandle": "@longme179",
+  "showWatermark": true,
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "targetLufs": -10.0,
+  "targetLra": 6.0,
+  "tts": {
+    "provider": "kokoro",
+    "voice": "bm_george",
+    "speed": 1.08
+  },
+  "captionTheme": {
+    "primaryColor": "#FFFFFF",
+    "ruleAccentColor": "#39FF14",
+    "twistAccentColor": "#FFD700",
+    "ruleWords": ["price", "tag", "five", "hundred", "two", "one", "dollar", "backflips", "cash", "mayor", "mowing"],
+    "twistWords": ["ten", "million", "slapped", "control", "bucks", "stacking"]
+  }
+}

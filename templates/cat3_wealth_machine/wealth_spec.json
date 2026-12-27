@@ -1,0 +1,17 @@
+{
+  "id": "cat3_starter_wealth",
+  "category": "wealth-machine",
+  "experiment": "inflation-vs-compound",
+  "title": "Starter Obsidian Vault Finance Short",
+  "channelHandle": "@longme179",
+  "fps": 60,
+  "width": 1080,
+  "height": 1920,
+  "thumbnailSec": 45.0,
+  "targetLufs": -10.5,
+  "tts": {
+    "provider": "kokoro",
+    "voice": "bm_george",
+    "speed": 1.02
+  }
+}
