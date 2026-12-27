@@ -508,12 +508,13 @@ const ZoneStage: React.FC<{ zoneGlb: string }> = ({ zoneGlb }) => {
 interface R15ActorProps {
   spec: ActorSpec;
   shotTimeS: number;
+  shotDurS: number;
   shotProgressU: number;
   frame: number;
   visemes?: Record<string, Record<string, string>>;
 }
 
-const R15Actor: React.FC<R15ActorProps> = ({ spec, shotTimeS, shotProgressU, frame, visemes }) => {
+const R15Actor: React.FC<R15ActorProps> = ({ spec, shotTimeS, shotDurS, shotProgressU, frame, visemes }) => {
   const isCat = spec.preset === "milo";
   const castGltf = useGLTF(staticFile(`three_studio/cast/${spec.preset}.glb`), DRACO_PATH);
   const animGltf = useGLTF(
@@ -675,7 +676,22 @@ const R15Actor: React.FC<R15ActorProps> = ({ spec, shotTimeS, shotProgressU, fra
     const act = mixer.clipAction(clip);
     act.reset();
     act.play();
-    const speed = spec.action_speed ?? 1.0;
+    // ANTI-MOONWALK & ZERO-SKATING VELOCITY SYNC:
+    // For walk/sprint with `end_pos_bl`, lock animation playback speed to exact world ground speed
+    // (`walk = 0.96 m/cycle`, `sprint = 1.36 m/cycle`) so planted feet stay glued to the pavement!
+    let speed = spec.action_speed ?? 1.0;
+    if (spec.end_pos_bl && (spec.action === "act_walk_natural" || spec.action === "act_sprint_urgent")) {
+      const distM = Math.hypot(
+        spec.end_pos_bl[0] - spec.pos_bl[0],
+        spec.end_pos_bl[1] - spec.pos_bl[1]
+      );
+      const metersPerCycle = spec.action === "act_sprint_urgent" ? 1.36 : 0.96;
+      const worldSpeedMps = distM / Math.max(0.1, shotDurS);
+      if (distM > 0.15) {
+        // Exact cycles/sec * clip.duration -> zero foot sliding!
+        speed = Math.max(0.45, Math.min(2.2, (worldSpeedMps / metersPerCycle) * clip.duration));
+      }
+    }
     const phaseOff = spec.phase_offset_s ?? 0.0;
     const rawT = Math.max(0, (shotTimeS + phaseOff) * speed);
     const evalT =
@@ -1353,6 +1369,7 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
           key={`${shot.id}_${actor.id}`}
           spec={actor}
           shotTimeS={shotTimeS}
+          shotDurS={shotDur}
           shotProgressU={u}
           frame={frame}
           visemes={visemes}

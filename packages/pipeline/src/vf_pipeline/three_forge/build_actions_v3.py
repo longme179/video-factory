@@ -208,19 +208,25 @@ def _validate_clip_biomechanics(
     clip_name: str,
     n_frames: int,
     allow_airborne: bool = False,
+    check_forward_gait: bool = False,
 ) -> dict[str, float]:
     """
-    Automated 4-Point Biomechanical Sanity Validator:
-      1. Zero backward/ostrich knees (`knee_fwd_proj >= -0.005`)
-      2. Zero sideways knee hinge twist (`dot(Thigh.X, Shin.X) > 0.998`)
-      3. Zero underground floor clipping (`min_ankle_z >= 0.068`)
-      4. Zero accidental floating on grounded animations (`min_grounded_ankle_z <= 0.115`)
+    Automated 5-Point Biomechanical Sanity Validator:
+      1. Zero backward/ostrich knees (`knee_fwd_proj >= -0.008`)
+      2. Zero sideways knee hinge twist (`dot(Thigh.X, Shin.X) > 0.995`)
+      3. Zero underground floor clipping (`min_ankle_z >= 0.065`)
+      4. Zero accidental floating on grounded animations (`max_support_ankle_z <= 0.125`)
+      5. ANTI-MOONWALK GAIT CHECK (for walk/sprint): swing foot MUST move FORWARD (-Y),
+         stance foot MUST push BACKWARD (+Y) relative to hips!
     """
     pb = rig.pose.bones
     worst_knee_fwd = 999.0
     worst_hinge_dot = 1.0
     min_ankle_z = 999.0
     max_support_ankle_z = 0.0
+    prev_ank_y: dict[str, float] = {}
+    swing_fwd_sum = 0.0
+    stance_back_sum = 0.0
 
     for f in range(0, n_frames + 1):
         bpy.context.scene.frame_set(f)
@@ -237,6 +243,15 @@ def _validate_clip_biomechanics(
             ank_p = ft.head.copy()
             frame_ankles.append(ank_p.z)
             min_ankle_z = min(min_ankle_z, ank_p.z)
+
+            if check_forward_gait and side in prev_ank_y:
+                # Forward motion in Blender is -Y (so dy_fwd = -(ank_p.y - prev_y))
+                dy_fwd = -(ank_p.y - prev_ank_y[side])
+                if ank_p.z > ANKLE_GROUND_Z + 0.025:
+                    swing_fwd_sum += dy_fwd
+                elif ank_p.z <= ANKLE_GROUND_Z + 0.008:
+                    stance_back_sum += (-dy_fwd)
+            prev_ank_y[side] = ank_p.y
 
             mid = 0.5 * (hip_p + ank_p)
             knee_fwd = (knee_p - mid).dot(hips_fwd)
@@ -256,12 +271,18 @@ def _validate_clip_biomechanics(
         raise RuntimeError(f"[BIOMECH FAIL] {clip_name}: foot sunk underground (ankle_z={min_ankle_z:.3f}m)!")
     if not allow_airborne and max_support_ankle_z > 0.125:
         raise RuntimeError(f"[BIOMECH FAIL] {clip_name}: floating character (support ankle_z={max_support_ankle_z:.3f}m)!")
+    if check_forward_gait and (swing_fwd_sum <= 0.15 or stance_back_sum <= 0.15):
+        raise RuntimeError(
+            f"[MOONWALK FAIL] {clip_name}: swing_fwd={swing_fwd_sum:+.3f}m, stance_back={stance_back_sum:+.3f}m! Feet are moving backwards!"
+        )
 
     return {
         "min_knee_fwd_m": round(worst_knee_fwd, 4),
         "min_hinge_dot": round(worst_hinge_dot, 5),
         "min_ankle_z": round(min_ankle_z, 3),
         "max_support_z": round(max_support_ankle_z, 3),
+        "swing_fwd_m": round(swing_fwd_sum, 3),
+        "stance_back_m": round(stance_back_sum, 3),
     }
 
 
@@ -272,6 +293,7 @@ def _new_nla_action(
     pose_fn,
     allow_airborne: bool = False,
     validate: bool = True,
+    check_forward_gait: bool = False,
 ) -> tuple[bpy.types.Action, dict[str, float]]:
     if rig.animation_data is None:
         rig.animation_data_create()
@@ -285,7 +307,13 @@ def _new_nla_action(
         pose_fn(rig.pose.bones, u)
         _key_all(rig, f)
 
-    stats = _validate_clip_biomechanics(rig, name, n_frames, allow_airborne=allow_airborne) if validate else {}
+    stats = (
+        _validate_clip_biomechanics(
+            rig, name, n_frames, allow_airborne=allow_airborne, check_forward_gait=check_forward_gait
+        )
+        if validate
+        else {}
+    )
 
     tr = rig.animation_data.nla_tracks.new()
     tr.name = name
@@ -327,10 +355,45 @@ def build_humanoid_actions_glb() -> dict[str, Any]:
 
     clips_meta: list[dict[str, Any]] = []
 
-    def add_clip(name: str, frames: int, fn, allow_airborne: bool = False):
-        _, stats = _new_nla_action(rig, name, frames, fn, allow_airborne=allow_airborne, validate=True)
+    def add_clip(name: str, frames: int, fn, allow_airborne: bool = False, check_forward_gait: bool = False):
+        _, stats = _new_nla_action(
+            rig, name, frames, fn, allow_airborne=allow_airborne, validate=True, check_forward_gait=check_forward_gait
+        )
         clips_meta.append({"name": name, "frames": frames, "duration_s": round(frames / float(FPS), 3), "biomech": stats})
-        print(f"    [OK IK] {name:24s} | knee_fwd>={stats['min_knee_fwd_m']:+.3f}m | hinge={stats['min_hinge_dot']:.4f} | sole_z={stats['min_ankle_z']-ANKLE_GROUND_Z:+.3f}m", flush=True)
+        extra = f" | gait_fwd={stats['swing_fwd_m']:+.2f}m" if check_forward_gait else ""
+        print(f"    [OK IK] {name:24s} | knee_fwd>={stats['min_knee_fwd_m']:+.3f}m | hinge={stats['min_hinge_dot']:.4f} | sole_z={stats['min_ankle_z']-ANKLE_GROUND_Z:+.3f}m{extra}", flush=True)
+
+    def _gait_foot_curve(u_phase: float, stride: float, lift_h: float) -> tuple[float, float, float]:
+        """
+        TRUE ANTI-MOONWALK GAIT CURVE (Blender Front = -Y):
+          - Phase [0.0 .. 0.5] = SWING (airborne): foot lifts off from BACK (+stride) and
+            swings smoothly FORWARD to (-stride) with natural heel-strike toe-up at landing!
+          - Phase [0.5 .. 1.0] = STANCE (planted flat on floor Z=ANKLE_GROUND_Z): foot glides
+            LINEARLY at constant world velocity from FRONT (-stride) -> BACK (+stride),
+            guaranteeing ZERO moonwalking and ZERO foot skating when synced to world speed!
+        """
+        p = u_phase % 1.0
+        if p < 0.5:
+            # Swing phase: BACK (+stride) -> FRONT (-stride)
+            k = p / 0.5
+            sm = k * k * (3.0 - 2.0 * k)  # smoothstep acceleration/deceleration in air
+            y = stride * (1.0 - 2.0 * sm)
+            z = ANKLE_GROUND_Z + lift_h * math.sin(k * math.pi)
+            # Toe-off plantarflex (-18 deg) early swing -> heel-strike dorsiflex (+14 deg) approaching landing!
+            pitch = -18.0 * (1.0 - k) + 14.0 * k
+        else:
+            # Stance phase: CONSTANT LINEAR VELOCITY FRONT (-stride) -> BACK (+stride), flat sole!
+            k = (p - 0.5) / 0.5
+            y = -stride + 2.0 * stride * k
+            z = ANKLE_GROUND_Z
+            # Subtle natural heel-to-toe roll only at very start/end of stance
+            if k < 0.14:
+                pitch = 10.0 * (1.0 - k / 0.14)
+            elif k > 0.86:
+                pitch = -14.0 * ((k - 0.86) / 0.14)
+            else:
+                pitch = 0.0
+        return y, z, pitch
 
     # 1. Natural Idle Breathe (60f = 2.0s) — shoulder-width planted feet, subtle hip weight shift!
     def p_idle(pb, u):
@@ -343,40 +406,36 @@ def build_humanoid_actions_glb() -> dict[str, Any]:
         _torso(pb, ch_x=-1.5 * s, ch_y=-2.5 * s)
         _arms(pb, -68.0 + 3.0 * s, -68.0 - 3.0 * s, -10.0, 10.0, -18.0, 18.0)
 
-    # 2. Natural Campus Walk (30f = 1.0s) — true foot-locked stance + high-clearance swing arc!
+    # 2. Natural Campus Walk (30f = 1.0s, 0.96m/cycle) — TRUE ANTI-MOONWALK linear stance + forward swing!
     def p_walk(pb, u):
         ph = 2.0 * math.pi * u
-        s, c = math.sin(ph), math.cos(ph)
-        # Left foot swings during u in [0, 0.5], planted flat on floor during [0.5, 1.0]
-        stride = 0.24
-        l_y = -stride * math.cos(ph)
-        l_z = ANKLE_GROUND_Z + 0.095 * max(0.0, s)
-        l_pitch = -18.0 * max(0.0, -c) if l_z > ANKLE_GROUND_Z + 0.01 else 0.0
-        r_y = stride * math.cos(ph)
-        r_z = ANKLE_GROUND_Z + 0.095 * max(0.0, -s)
-        r_pitch = -18.0 * max(0.0, c) if r_z > ANKLE_GROUND_Z + 0.01 else 0.0
+        c = math.cos(ph)
+        ly, lz, lp = _gait_foot_curve(u, stride=0.24, lift_h=0.10)
+        ry, rz, rp = _gait_foot_curve(u + 0.5, stride=0.24, lift_h=0.10)
+        fl = (0.125, ly, lz)
+        fr = (-0.125, ry, rz)
+        # Double-frequency vertical walk bob (highest at mid-stance u=0.25/0.75, lowest at contact u=0/0.5!)
+        bob = abs(math.sin(ph))
+        ik.set_hips_world((0.024 * math.sin(ph), 0.0, -0.068 + 0.036 * bob), pitch_fwd_deg=5.0, roll_left_deg=-2.5 * math.sin(ph), yaw_ccw_deg=7.5 * c)
+        ik.solve_leg("L", fl, foot_pitch_deg=lp, foot_yaw_deg=4.0)
+        ik.solve_leg("R", fr, foot_pitch_deg=rp, foot_yaw_deg=-4.0)
+        _torso(pb, sp_x=3.0, ch_x=2.0, ch_y=-9.0 * c)
+        # Natural contralateral arm swing: when LEFT leg swings forward (u=0.5, c=-1), RIGHT arm swings forward (+rz on R)!
+        _arms(pb, -66.0, -66.0, 28.0 * c, 28.0 * c, -22.0 - 14.0 * max(0.0, -c), 22.0 + 14.0 * max(0.0, c))
 
-        fl = (0.125, l_y, l_z)
-        fr = (-0.125, r_y, r_z)
-        bob = abs(s)
-        ik.set_hips_world((0.026 * c, 0.0, -0.055 + 0.032 * bob), pitch_fwd_deg=5.0, roll_left_deg=-3.0 * c, yaw_ccw_deg=-8.0 * c)
-        ik.solve_leg("L", fl, foot_pitch_deg=l_pitch, foot_yaw_deg=4.0)
-        ik.solve_leg("R", fr, foot_pitch_deg=r_pitch, foot_yaw_deg=-4.0)
-        _torso(pb, sp_x=3.0, ch_x=2.0, ch_y=10.0 * c)
-        _arms(pb, -66.0, -66.0, -30.0 * c, -30.0 * c, -22.0 - 14.0 * max(0.0, c), 22.0 + 14.0 * max(0.0, -c))
-
-    # 3. Urgent Sprint (20f = 0.67s) — deep forward lean + explosive stride!
+    # 3. Urgent Sprint (20f = 0.67s, 1.36m/cycle) — TRUE ANTI-MOONWALK forward drive + explosive stride!
     def p_sprint(pb, u):
         ph = 2.0 * math.pi * u
-        s, c = math.sin(ph), math.cos(ph)
-        stride = 0.34
-        fl = (0.125, -stride * c, ANKLE_GROUND_Z + 0.17 * max(0.0, s))
-        fr = (-0.125, stride * c, ANKLE_GROUND_Z + 0.17 * max(0.0, -s))
-        ik.set_hips_world((0.030 * c, -0.03, -0.095 + 0.055 * abs(s)), pitch_fwd_deg=15.0, roll_left_deg=-4.0 * c, yaw_ccw_deg=-12.0 * c)
-        ik.solve_leg("L", fl, foot_pitch_deg=-22.0 * max(0.0, s))
-        ik.solve_leg("R", fr, foot_pitch_deg=-22.0 * max(0.0, -s))
-        _torso(pb, sp_x=6.0, ch_x=6.0, ch_y=14.0 * c)
-        _arms(pb, -56.0, -56.0, -48.0 * c, -48.0 * c, -74.0, 74.0)
+        c = math.cos(ph)
+        ly, lz, lp = _gait_foot_curve(u, stride=0.34, lift_h=0.175)
+        ry, rz, rp = _gait_foot_curve(u + 0.5, stride=0.34, lift_h=0.175)
+        fl = (0.125, ly, lz)
+        fr = (-0.125, ry, rz)
+        ik.set_hips_world((0.028 * math.sin(ph), -0.03, -0.105 + 0.055 * abs(math.sin(ph))), pitch_fwd_deg=15.0, roll_left_deg=-4.0 * math.sin(ph), yaw_ccw_deg=12.0 * c)
+        ik.solve_leg("L", fl, foot_pitch_deg=lp)
+        ik.solve_leg("R", fr, foot_pitch_deg=rp)
+        _torso(pb, sp_x=6.0, ch_x=6.0, ch_y=-14.0 * c)
+        _arms(pb, -56.0, -56.0, 48.0 * c, 48.0 * c, -74.0, 74.0)
 
     # 4. Victory Party Groove (48f = 1.6s) — grounded side-step bounce with alternating heel taps!
     def p_groove(pb, u):
@@ -645,10 +704,10 @@ def build_humanoid_actions_glb() -> dict[str, Any]:
         _torso(pb, sp_x=8.0 + 2.0 * s, ch_x=8.0)
         _arms(pb, -62.0, -62.0, -24.0, 24.0, -42.0, 42.0)
 
-    print("  [IK VALIDATION] Verifying all 18 full-body R15 animations (zero backward knees / zero twist / grounded):")
+    print("  [IK VALIDATION] Verifying all 18 full-body R15 animations (5-point biomech + anti-moonwalk):")
     add_clip("act_idle_breathe", 60, p_idle)
-    add_clip("act_walk_natural", 30, p_walk)
-    add_clip("act_sprint_urgent", 20, p_sprint)
+    add_clip("act_walk_natural", 30, p_walk, check_forward_gait=True)
+    add_clip("act_sprint_urgent", 20, p_sprint, check_forward_gait=True)
     add_clip("act_victory_groove", 48, p_groove)
     add_clip("act_party_hop", 30, p_hop, allow_airborne=True)
     add_clip("act_dance_disco_point", 48, p_disco_point)

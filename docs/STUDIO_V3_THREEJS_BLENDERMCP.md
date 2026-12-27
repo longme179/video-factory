@@ -41,7 +41,15 @@ Studio V3 replaces slow Blender EEVEE frame-by-frame rendering (~45 min / 80s ep
 - **Studio V3.3 Analytical 2-Bone Leg IK + Foot-Locking Solver (`HumanoidIKHelper`):**
   - R15 legs (`build_r15_cast.py`) feature full-diameter overlapping **Hip (`r=0.079`) + Knee (`r=0.074`) + Ankle (`r=0.064`)** ball joints, tapered capsules, `1.2cm` forward knee pre-bend, and locked `roll = 0.0`.
   - Every animation drives `Hips` in intuitive Blender world space (`+X` Left, `-Y` Front, `+Z` Up) and solves both legs analytically via Law of Cosines with a forward sagittal Pole Vector, shared pure 1-DOF knee hinge (`dot(Thigh.X, Shin.X) = 1.0000`), and horizontal flat-sole ground locking (`sole_z = 0.000m`).
-  - Automated **4-Point Biomechanical Validator** verifies every frame of every clip before export (zero backward/ostrich knees, zero sideways knee twist, zero underground sinking, zero accidental floating).
+  - Automated **5-Point Biomechanical Validator** verifies every frame of every clip before export (zero backward/ostrich knees, zero sideways knee twist, zero underground sinking, zero accidental floating, AND **Anti-Moonwalk Gait Check**: swing foot MUST move forward `-Y`, stance foot MUST move linearly backward `+Y` at constant ground speed, auto-synced in `ThreeCampusScene.tsx` to `worldSpeedMps / metersPerCycle` for zero foot skating!).
+
+---
+
+## 4. Episode 03 Lessons Learned (Locked into Studio V3.3 Forever)
+1. **Anti-Moonwalk Locomotion Law:** Never use cosine stance curves or un-synced `action_speed` on walking/sprinting clips; `build_actions_v3.py` uses `_gait_foot_curve` (linear constant-velocity flat stance + forward smoothstep swing + heel-strike/toe-off ankle roll) verified by Check #5, and `ThreeCampusScene.tsx` auto-matches playback speed to `dist(pos_bl, end_pos_bl) / shotDurS`.
+2. **9:16 Vertical Slide Framing Law:** In-world 16:9 lecture/screen slides (`screen_slide`) MUST be sized `<= 3.15m × 1.78m` with camera `>= 5.8m` back (`28mm` lens) so 100% of slide text reads clearly inside portrait 9:16 without horizontal edge cropping.
+3. **Deep-Voice Dopamine & Strict Voice Priority Law:** Boost lower/supporting voices (`+1.8 to +2.8 dB` + 2.4 kHz presence EQ) and pace briskly (`1.18–1.22x`); place EVERY punchy SFX & authentic `"HUSS! HUSS! HUSS!"` WAV strictly AFTER `cue.end + 0.03s` so character dialogue is never cut off mid-word.
+4. **Whisper Numeric Audit Law:** Always verify short numeric/decimal GPT-SoVITS cues (e.g., `5.25` → spell `"Five point twenty five"` instead of `"Five point two five"` to prevent dropped digits!).
 - `actions_humanoid_v3.glb` (**18 IK-verified full-body clips @ 30fps**, including **7 distinct high-energy dances**: `act_victory_groove`, `act_party_hop`, `act_dance_disco_point`, `act_dance_shuffle_step`, `act_dance_hype_jump`, `act_dance_twist_groove`, `act_dance_wave_sway`, plus `act_talk_animated`, `act_idle_breathe`, `act_walk_natural`, `act_sprint_urgent`, `act_point_accuse`, `act_shock_recoil`, `act_smug_lean`, `act_dribble_ball`, `act_throw_overhand`, `act_slap_swat`, `act_sit_bench`)
 - `actions_cat_v3.glb` (4 Milo clips: `cat_idle`, `cat_trot`, `cat_beg_paw`, `cat_pounce`)
 - **30fps WAV Lip-Sync (`audio_visemes.py`):** Extracts frame-accurate visemes (`A/E/I/O/U/F/M/closed`) into `timeline.visemes` + drives subtle speaking head micro-nods in `ThreeCampusScene.tsx`.

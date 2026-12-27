@@ -4,7 +4,7 @@
   "humanoid": {
     "file": "actions_humanoid_v3.glb",
     "fps": 30,
-    "size_kb": 333.4,
+    "size_kb": 333.2,
     "clips": [
       {
         "name": "act_idle_breathe",
@@ -14,7 +14,9 @@
           "min_knee_fwd_m": 0.0491,
           "min_hinge_dot": 1.0,
           "min_ankle_z": 0.09,
-          "max_support_z": 0.09
+          "max_support_z": 0.09,
+          "swing_fwd_m": 0.0,
+          "stance_back_m": 0.0
         }
       },
       {
@@ -22,10 +24,12 @@
         "frames": 30,
         "duration_s": 1.0,
         "biomech": {
-          "min_knee_fwd_m": 0.0456,
+          "min_knee_fwd_m": 0.0906,
           "min_hinge_dot": 1.0,
           "min_ankle_z": 0.09,
-          "max_support_z": 0.09
+          "max_support_z": 0.09,
+          "swing_fwd_m": 0.901,
+          "stance_back_m": 0.948
         }
       },
       {
@@ -33,10 +37,12 @@
         "frames": 20,
         "duration_s": 0.667,
         "biomech": {
-          "min_knee_fwd_m": 0.0388,
+          "min_knee_fwd_m": 0.0537,
           "min_hinge_dot": 1.0,
           "min_ankle_z": 0.09,
-          "max_support_z": 0.095
+          "max_support_z": 0.09,
+          "swing_fwd_m": 1.322,
+          "stance_back_m": 1.322
         }
       },
       {
@@ -47,7 +53,9 @@
           "min_knee_fwd_m": 0.1313,
           "min_hinge_dot": 1.0,
           "min_ankle_z": 0.09,
-          "max_support_z": 0.09
+          "max_support_z": 0.09,
+          "swing_fwd_m": 0.0,
+          "stance_back_m": 0.0
         }
       },
       {
@@ -58,7 +66,9 @@
           "min_knee_fwd_m": 0.041,
           "min_hinge_dot": 1.0,
           "min_ankle_z": 0.09,
-          "max_support_z": 0.229
+          "max_support_z": 0.229,
+          "swing_fwd_m": 0.0,
+          "stance_back_m": 0.0
         }
       },
       {
@@ -69,7 +79,9 @@
           "min_knee_fwd_m": 0.1277,
           "min_hinge_dot": 1.0,
           "min_ankle_z": 0.09,
-          "max_support_z": 0.09
+          "max_support_z": 0.09,
+          "swing_fwd_m": 0.0,
+          "stance_back_m": 0.0
         }
       },
       {
@@ -80,7 +92,9 @@
           "min_knee_fwd_m": 0.0982,
           "min_hinge_dot": 1.0,
           "min_ankle_z": 0.09,
-          "max_support_z": 0.09
+          "max_support_z": 0.09,
+          "swing_fwd_m": 0.0,
+          "stance_back_m": 0.0
         }
       },
       {
@@ -91,7 +105,9 @@
           "min_knee_fwd_m": 0.0952,
           "min_hinge_dot": 1.0,
           "min_ankle_z": 0.09,
-          "max_support_z": 0.369
+          "max_support_z": 0.369,
+          "swing_fwd_m": 0.0,
+          "stance_back_m": 0.0
         }
       },
       {
@@ -102,7 +118,9 @@
           "min_knee_fwd_m": 0.1553,
           "min_hinge_dot": 1.0,
           "min_ankle_z": 0.09,
-          "max_support_z": 0.09
+          "max_support_z": 0.09,
+          "swing_fwd_m": 0.0,
+          "stance_back_m": 0.0
         }
       },
       {
@@ -113,7 +131,9 @@
           "min_knee_fwd_m": 0.1469,
           "min_hinge_dot": 1.0,
           "min_ankle_z": 0.09,
-          "max_support_z": 0.09
+          "max_support_z": 0.09,
+          "swing_fwd_m": 0.0,
+          "stance_back_m": 0.0
         }
       },
       {
@@ -124,7 +144,9 @@
           "min_knee_fwd_m": 0.0948,
           "min_hinge_dot": 1.0,
           "min_ankle_z": 0.09,
-          "max_support_z": 0.09
+          "max_support_z": 0.09,
+          "swing_fwd_m": 0.0,
+          "stance_back_m": 0.0
         }
       },
       {
@@ -135,7 +157,9 @@
           "min_knee_fwd_m": 0.0978,
           "min_hinge_dot": 1.0,
           "min_ankle_z": 0.09,
-          "max_support_z": 0.09
+          "max_support_z": 0.09,
+          "swing_fwd_m": 0.0,
+          "stance_back_m": 0.0
         }
       },
       {
@@ -146,7 +170,9 @@
           "min_knee_fwd_m": 0.0932,
           "min_hinge_dot": 1.0,
           "min_ankle_z": 0.09,
-          "max_support_z": 0.09
+          "max_support_z": 0.09,
+          "swing_fwd_m": 0.0,
+          "stance_back_m": 0.0
         }
       },
       {
@@ -157,7 +183,9 @@
           "min_knee_fwd_m": 0.094,
           "min_hinge_dot": 1.0,
           "min_ankle_z": 0.09,
-          "max_support_z": 0.09
+          "max_support_z": 0.09,
+          "swing_fwd_m": 0.0,
+          "stance_back_m": 0.0
         }
       },
       {
@@ -168,7 +196,9 @@
           "min_knee_fwd_m": 0.1463,
           "min_hinge_dot": 1.0,
           "min_ankle_z": 0.09,
-          "max_support_z": 0.09
+          "max_support_z": 0.09,
+          "swing_fwd_m": 0.0,
+          "stance_back_m": 0.0
         }
       },
       {
@@ -179,7 +209,9 @@
           "min_knee_fwd_m": 0.0403,
           "min_hinge_dot": 1.0,
           "min_ankle_z": 0.09,
-          "max_support_z": 0.369
+          "max_support_z": 0.369,
+          "swing_fwd_m": 0.0,
+          "stance_back_m": 0.0
         }
       },
       {
@@ -190,7 +222,9 @@
           "min_knee_fwd_m": 0.1396,
           "min_hinge_dot": 1.0,
           "min_ankle_z": 0.09,
-          "max_support_z": 0.09
+          "max_support_z": 0.09,
+          "swing_fwd_m": 0.0,
+          "stance_back_m": 0.0
         }
       },
       {
@@ -201,7 +235,9 @@
           "min_knee_fwd_m": 0.16,
           "min_hinge_dot": 1.0,
           "min_ankle_z": 0.09,
-          "max_support_z": 0.09
+          "max_support_z": 0.09,
+          "swing_fwd_m": 0.0,
+          "stance_back_m": 0.0
         }
       }
     ]
