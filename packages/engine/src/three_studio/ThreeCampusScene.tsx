@@ -46,6 +46,8 @@ import type {
 
 const DRACO_PATH = staticFile("draco/");
 
+const ONE_SHOT_CLIPS = new Set(["act_shock_recoil", "act_throw_overhand"]);
+
 const EYE_PALETTES: Record<string, string> = {
   leo: "teal",
   marcus: "amber",
@@ -694,10 +696,10 @@ const R15Actor: React.FC<R15ActorProps> = ({ spec, shotTimeS, shotDurS, shotProg
     }
     const phaseOff = spec.phase_offset_s ?? 0.0;
     const rawT = Math.max(0, (shotTimeS + phaseOff) * speed);
-    const evalT =
-      spec.action_loop === false
-        ? Math.min(clip.duration - 0.001, rawT)
-        : rawT % Math.max(0.01, clip.duration);
+    const shouldLoop = spec.action_loop ?? !ONE_SHOT_CLIPS.has(spec.action);
+    const evalT = !shouldLoop
+      ? Math.min(clip.duration - 0.001, rawT)
+      : rawT % Math.max(0.01, clip.duration);
     mixer.setTime(evalT);
   }
 
@@ -726,8 +728,8 @@ const R15Actor: React.FC<R15ActorProps> = ({ spec, shotTimeS, shotDurS, shotProg
 
       const neckBone = cloned.getObjectByName("Neck");
       const headBone = cloned.getObjectByName("Head");
-      const speakNod = isSpeakingNow ? Math.sin(frame * 0.72) * 0.048 : 0;
-      const speakTilt = isSpeakingNow ? Math.cos(frame * 0.41) * 0.032 : 0;
+      const speakNod = isSpeakingNow ? Math.sin(frame * 0.36) * 0.032 : 0;
+      const speakTilt = isSpeakingNow ? Math.cos(frame * 0.24) * 0.022 : 0;
       // In Three.js Y-up (front = +Z): +rotY turns left (+X), -rotX pitches nose UP!
       if (neckBone) {
         neckBone.rotation.x += (-headPitch * 0.35 * Math.PI) / 180 + speakNod * 0.35;

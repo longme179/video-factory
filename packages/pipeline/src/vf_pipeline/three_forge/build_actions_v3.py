@@ -209,15 +209,19 @@ def _validate_clip_biomechanics(
     n_frames: int,
     allow_airborne: bool = False,
     check_forward_gait: bool = False,
+    is_oneshot: bool = False,
 ) -> dict[str, float]:
     """
-    Automated 5-Point Biomechanical Sanity Validator:
+    Automated 6-Point Biomechanical + Anti-Moonwalk + Anti-Glitch Validator:
       1. Zero backward/ostrich knees (`knee_fwd_proj >= -0.008`)
       2. Zero sideways knee hinge twist (`dot(Thigh.X, Shin.X) > 0.995`)
       3. Zero underground floor clipping (`min_ankle_z >= 0.065`)
       4. Zero accidental floating on grounded animations (`max_support_ankle_z <= 0.125`)
       5. ANTI-MOONWALK GAIT CHECK (for walk/sprint): swing foot MUST move FORWARD (-Y),
          stance foot MUST push BACKWARD (+Y) relative to hips!
+      6. ANTI-GLITCH CONTINUITY & SEAMLESS LOOP CHECK:
+         - Zero 1-frame teleport/snap discontinuities (`max_hips_step <= 0.055m`, `max_bone_rot_step <= 28.0 deg`)
+         - Looping clips (`is_oneshot=False`) MUST match frame 0 == frame N (`seam_pos <= 0.005m`, `seam_rot <= 2.5 deg`)!
     """
     pb = rig.pose.bones
     worst_knee_fwd = 999.0
@@ -228,10 +232,40 @@ def _validate_clip_biomechanics(
     swing_fwd_sum = 0.0
     stance_back_sum = 0.0
 
+    # Continuity & seamless-loop tracking
+    max_hips_step = 0.0
+    max_bone_rot_step = 0.0
+    worst_step_bone = ""
+    prev_hips_pos: Vector | None = None
+    first_hips_pos: Vector | None = None
+    prev_quats: dict[str, Any] = {}
+    first_quats: dict[str, Any] = {}
+
     for f in range(0, n_frames + 1):
         bpy.context.scene.frame_set(f)
         bpy.context.view_layer.update()
         m_hips = pb["Hips"].matrix
+        hips_pos = m_hips.translation.copy()
+        if first_hips_pos is None:
+            first_hips_pos = hips_pos.copy()
+        if prev_hips_pos is not None:
+            step_m = (hips_pos - prev_hips_pos).length
+            if step_m > max_hips_step:
+                max_hips_step = step_m
+        prev_hips_pos = hips_pos
+
+        for b in pb:
+            q = b.matrix_basis.to_quaternion().normalized()
+            if b.name not in first_quats:
+                first_quats[b.name] = q.copy()
+            if b.name in prev_quats:
+                dot = max(0.0, min(1.0, abs(q.dot(prev_quats[b.name]))))
+                deg = math.degrees(2.0 * math.acos(dot))
+                if deg > max_bone_rot_step:
+                    max_bone_rot_step = deg
+                    worst_step_bone = f"{b.name}@f{f}"
+            prev_quats[b.name] = q.copy()
+
         hips_fwd = (m_hips.to_3x3() @ Vector((0.0, 0.0, 1.0))).normalized()
         frame_ankles = []
         for side in ("L", "R"):
@@ -263,6 +297,16 @@ def _validate_clip_biomechanics(
 
         max_support_ankle_z = max(max_support_ankle_z, min(frame_ankles))
 
+    seam_hips_m = (prev_hips_pos - first_hips_pos).length if (prev_hips_pos and first_hips_pos) else 0.0
+    seam_rot_deg = 0.0
+    seam_rot_bone = ""
+    for bname, q_end in prev_quats.items():
+        dot = max(0.0, min(1.0, abs(q_end.dot(first_quats[bname]))))
+        deg = math.degrees(2.0 * math.acos(dot))
+        if deg > seam_rot_deg:
+            seam_rot_deg = deg
+            seam_rot_bone = bname
+
     if worst_knee_fwd < -0.008:
         raise RuntimeError(f"[BIOMECH FAIL] {clip_name}: backward knee detected ({worst_knee_fwd:.4f}m)!")
     if worst_hinge_dot < 0.995:
@@ -275,6 +319,14 @@ def _validate_clip_biomechanics(
         raise RuntimeError(
             f"[MOONWALK FAIL] {clip_name}: swing_fwd={swing_fwd_sum:+.3f}m, stance_back={stance_back_sum:+.3f}m! Feet are moving backwards!"
         )
+    if max_hips_step > 0.055 or max_bone_rot_step > 28.0:
+        raise RuntimeError(
+            f"[GLITCH FAIL] {clip_name}: mid-clip 1-frame snap detected! hips_step={max_hips_step:.3f}m, bone_step={max_bone_rot_step:.1f}deg ({worst_step_bone})"
+        )
+    if not is_oneshot and (seam_hips_m > 0.005 or seam_rot_deg > 2.5):
+        raise RuntimeError(
+            f"[LOOP SEAM FAIL] {clip_name}: non-seamless loop! seam_hips={seam_hips_m:.3f}m, seam_rot={seam_rot_deg:.1f}deg ({seam_rot_bone})"
+        )
 
     return {
         "min_knee_fwd_m": round(worst_knee_fwd, 4),
@@ -283,6 +335,8 @@ def _validate_clip_biomechanics(
         "max_support_z": round(max_support_ankle_z, 3),
         "swing_fwd_m": round(swing_fwd_sum, 3),
         "stance_back_m": round(stance_back_sum, 3),
+        "max_step_deg": round(max_bone_rot_step, 1),
+        "seam_deg": round(seam_rot_deg, 2),
     }
 
 
@@ -294,6 +348,7 @@ def _new_nla_action(
     allow_airborne: bool = False,
     validate: bool = True,
     check_forward_gait: bool = False,
+    is_oneshot: bool = False,
 ) -> tuple[bpy.types.Action, dict[str, float]]:
     if rig.animation_data is None:
         rig.animation_data_create()
@@ -309,7 +364,12 @@ def _new_nla_action(
 
     stats = (
         _validate_clip_biomechanics(
-            rig, name, n_frames, allow_airborne=allow_airborne, check_forward_gait=check_forward_gait
+            rig,
+            name,
+            n_frames,
+            allow_airborne=allow_airborne,
+            check_forward_gait=check_forward_gait,
+            is_oneshot=is_oneshot,
         )
         if validate
         else {}
@@ -355,13 +415,28 @@ def build_humanoid_actions_glb() -> dict[str, Any]:
 
     clips_meta: list[dict[str, Any]] = []
 
-    def add_clip(name: str, frames: int, fn, allow_airborne: bool = False, check_forward_gait: bool = False):
+    def add_clip(
+        name: str,
+        frames: int,
+        fn,
+        allow_airborne: bool = False,
+        check_forward_gait: bool = False,
+        is_oneshot: bool = False,
+    ):
         _, stats = _new_nla_action(
-            rig, name, frames, fn, allow_airborne=allow_airborne, validate=True, check_forward_gait=check_forward_gait
+            rig,
+            name,
+            frames,
+            fn,
+            allow_airborne=allow_airborne,
+            validate=True,
+            check_forward_gait=check_forward_gait,
+            is_oneshot=is_oneshot,
         )
-        clips_meta.append({"name": name, "frames": frames, "duration_s": round(frames / float(FPS), 3), "biomech": stats})
+        clips_meta.append({"name": name, "frames": frames, "duration_s": round(frames / float(FPS), 3), "is_oneshot": is_oneshot, "biomech": stats})
         extra = f" | gait_fwd={stats['swing_fwd_m']:+.2f}m" if check_forward_gait else ""
-        print(f"    [OK IK] {name:24s} | knee_fwd>={stats['min_knee_fwd_m']:+.3f}m | hinge={stats['min_hinge_dot']:.4f} | sole_z={stats['min_ankle_z']-ANKLE_GROUND_Z:+.3f}m{extra}", flush=True)
+        tag = "ONESHOT" if is_oneshot else f"seam={stats['seam_deg']:.1f}deg"
+        print(f"    [OK IK] {name:24s} | knee>={stats['min_knee_fwd_m']:+.3f}m | step<={stats['max_step_deg']:4.1f}deg | {tag}{extra}", flush=True)
 
     def _gait_foot_curve(u_phase: float, stride: float, lift_h: float) -> tuple[float, float, float]:
         """
@@ -379,16 +454,16 @@ def build_humanoid_actions_glb() -> dict[str, Any]:
             sm = k * k * (3.0 - 2.0 * k)  # smoothstep acceleration/deceleration in air
             y = stride * (1.0 - 2.0 * sm)
             z = ANKLE_GROUND_Z + lift_h * math.sin(k * math.pi)
-            # Toe-off plantarflex (-18 deg) early swing -> heel-strike dorsiflex (+14 deg) approaching landing!
-            pitch = -18.0 * (1.0 - k) + 14.0 * k
+            # Exact C0 continuity at p=0.0 (-14 deg) and p=0.5 (+11 deg)!
+            pitch = -14.0 * (1.0 - k) + 11.0 * k
         else:
             # Stance phase: CONSTANT LINEAR VELOCITY FRONT (-stride) -> BACK (+stride), flat sole!
             k = (p - 0.5) / 0.5
             y = -stride + 2.0 * stride * k
             z = ANKLE_GROUND_Z
-            # Subtle natural heel-to-toe roll only at very start/end of stance
+            # Subtle natural heel-to-toe roll matching swing endpoints exactly!
             if k < 0.14:
-                pitch = 10.0 * (1.0 - k / 0.14)
+                pitch = 11.0 * (1.0 - k / 0.14)
             elif k > 0.86:
                 pitch = -14.0 * ((k - 0.86) / 0.14)
             else:
@@ -521,29 +596,40 @@ def build_humanoid_actions_glb() -> dict[str, Any]:
         _torso(pb, sp_x=4.0, ch_x=4.0, ch_y=16.0 * c, hd_x=4.0 * bounce)
         _arms(pb, -34.0 + 24.0 * s, -34.0 - 24.0 * s, -34.0 * c - 12.0, -34.0 * c + 12.0, -68.0, 68.0)
 
-    # 8. Concert Hype Jump (30f = 1.0s) — deep athletic crouch -> explosive mid-air knee tuck!
+    # 8. Concert Hype Jump (36f = 1.2s) — 100% C1-continuous crouch -> takeoff -> mid-air tuck -> soft landing!
     def p_hype_jump(pb, u):
-        if u < 0.30:
-            k = math.sin((u / 0.30) * math.pi * 0.5)
-            fl = (0.17, 0.0, ANKLE_GROUND_Z)
-            fr = (-0.17, 0.0, ANKLE_GROUND_Z)
-            ik.set_hips_world((0.0, 0.03 * k, -0.17 * k - 0.03), pitch_fwd_deg=14.0 * k, grounded_feet=[fl, fr])
-            ik.solve_leg("L", fl, pole_dir_world=(0.22, -1.0, 0.0), foot_yaw_deg=10.0)
-            ik.solve_leg("R", fr, pole_dir_world=(-0.22, -1.0, 0.0), foot_yaw_deg=-10.0)
-            _torso(pb, sp_x=6.0 * k, ch_x=6.0 * k)
-            _arms(pb, -52.0, -52.0, 26.0 * k, -26.0 * k, -52.0 * k, 52.0 * k)
+        # Three smooth zero-at-boundary bell envelopes so u=0.0, 0.34, 0.84, 1.0 have ZERO snap!
+        if u < 0.34:
+            crouch = math.sin((u / 0.34) * math.pi)
+            arc = 0.0
+        elif u < 0.84:
+            crouch = 0.0
+            arc = math.sin(((u - 0.34) / 0.50) * math.pi)
         else:
-            ju = (u - 0.30) / 0.70
-            arc = math.sin(ju * math.pi)
-            hip_z = 0.24 * arc - 0.05 * (1.0 - arc)
-            # In mid-air: knees tuck forward & feet lift cleanly behind/underneath!
-            fl = (0.17, 0.08 * arc, ANKLE_GROUND_Z + 0.36 * arc)
-            fr = (-0.17, 0.04 * arc, ANKLE_GROUND_Z + 0.28 * arc)
-            ik.set_hips_world((0.0, 0.0, hip_z), pitch_fwd_deg=-6.0 * arc)
-            ik.solve_leg("L", fl, pole_dir_world=(0.22, -1.0, 0.0), foot_pitch_deg=-28.0 * arc, foot_yaw_deg=10.0)
-            ik.solve_leg("R", fr, pole_dir_world=(-0.22, -1.0, 0.0), foot_pitch_deg=-28.0 * arc, foot_yaw_deg=-10.0)
-            _torso(pb, ch_x=-5.0 * arc)
-            _arms(pb, -30.0 + 90.0 * arc, -30.0 + 90.0 * arc, -18.0, 18.0, -24.0, 24.0)
+            crouch = 0.62 * math.sin(((u - 0.84) / 0.16) * math.pi)
+            arc = 0.0
+
+        hip_z = -0.045 - 0.135 * crouch + 0.23 * arc
+        hip_y = 0.025 * crouch
+        fl = (0.17, 0.06 * arc, ANKLE_GROUND_Z + 0.30 * arc)
+        fr = (-0.17, 0.03 * arc, ANKLE_GROUND_Z + 0.24 * arc)
+        ik.set_hips_world(
+            (0.0, hip_y, hip_z),
+            pitch_fwd_deg=12.0 * crouch - 5.0 * arc,
+            grounded_feet=[fl, fr] if arc < 0.01 else None,
+        )
+        ik.solve_leg("L", fl, pole_dir_world=(0.22, -1.0, 0.0), foot_pitch_deg=-24.0 * arc, foot_yaw_deg=10.0)
+        ik.solve_leg("R", fr, pole_dir_world=(-0.22, -1.0, 0.0), foot_pitch_deg=-24.0 * arc, foot_yaw_deg=-10.0)
+        _torso(pb, sp_x=5.0 * crouch, ch_x=5.0 * crouch - 4.0 * arc)
+        _arms(
+            pb,
+            -38.0 - 14.0 * crouch + 86.0 * arc,
+            -38.0 - 14.0 * crouch + 86.0 * arc,
+            -16.0 + 30.0 * crouch,
+            16.0 - 30.0 * crouch,
+            -26.0 - 24.0 * crouch,
+            26.0 + 24.0 * crouch,
+        )
 
     # 9. Rhythmic Twist Groove (40f = 1.33s) — BOTH feet planted firmly on floor, swiveling pelvis & bouncy knees!
     def p_twist_groove(pb, u):
@@ -596,26 +682,63 @@ def build_humanoid_actions_glb() -> dict[str, Any]:
         _torso(pb, ch_x=4.0 + 3.0 * g, ch_y=6.0 * s, hd_x=3.5 * g)
         _arms(pb, -44.0 + 14.0 * g, -42.0 - 12.0 * g, -32.0 - 10.0 * s, 36.0 - 10.0 * s, -52.0, 56.0)
 
-    # 12. Snappy Point Accuse / Taunt (30f = 1.0s) — grounded forward lunge stance!
+    # 12. Authoritative Point Accuse / Emphasis (60f = 2.0s) — 100% SEAMLESS planted stance, ZERO teleport/glitch!
     def p_point(pb, u):
-        if u < 0.18:
-            k = u / 0.18
-            fl = (0.16, -0.08 * k, ANKLE_GROUND_Z)
-            fr = (-0.16, 0.10 * k, ANKLE_GROUND_Z)
-            ik.set_hips_world((0.0, 0.04 * k, -0.06 * k - 0.03), pitch_fwd_deg=-4.0 * k, yaw_ccw_deg=10.0 * k, grounded_feet=[fl, fr])
-            ik.solve_leg("L", fl, foot_yaw_deg=6.0)
-            ik.solve_leg("R", fr, foot_yaw_deg=-12.0)
-            _torso(pb, ch_y=10.0 * k)
-            _arms(pb, -68.0, -56.0 + 20.0 * k, -10.0, -14.0 * k, -18.0, 38.0 * k)
-        else:
-            pulse = math.sin((u - 0.18) * 14.0) * 4.0
-            fl = (0.16, -0.15, ANKLE_GROUND_Z)
-            fr = (-0.16, 0.14, ANKLE_GROUND_Z)
-            ik.set_hips_world((0.0, -0.05, -0.085), pitch_fwd_deg=8.0, yaw_ccw_deg=-10.0, grounded_feet=[fl, fr])
-            ik.solve_leg("L", fl, foot_yaw_deg=6.0)
-            ik.solve_leg("R", fr, foot_yaw_deg=-14.0)
-            _torso(pb, ch_x=6.0, ch_y=-14.0)
-            _arms(pb, -64.0, -10.0 + pulse, -14.0, 74.0, -24.0, 8.0)
+        ph = 2.0 * math.pi * u
+        s = math.sin(ph)
+        b = math.sin(ph * 2.0)
+        # Feet stay solidly grounded in a confident forward pointing stance (zero foot sliding!)
+        fl = (0.165, -0.11, ANKLE_GROUND_Z)
+        fr = (-0.165, 0.11, ANKLE_GROUND_Z)
+        ik.set_hips_world(
+            (0.015 * s, -0.035 - 0.018 * s, -0.072 - 0.012 * abs(s)),
+            pitch_fwd_deg=6.5 + 2.5 * s,
+            roll_left_deg=1.5 * s,
+            yaw_ccw_deg=-8.0 - 3.5 * s,
+            grounded_feet=[fl, fr],
+        )
+        ik.solve_leg("L", fl, pole_dir_world=(0.18, -1.0, 0.0), foot_yaw_deg=6.0)
+        ik.solve_leg("R", fr, pole_dir_world=(-0.18, -1.0, 0.0), foot_yaw_deg=-12.0)
+        _torso(pb, sp_x=2.5 + 1.5 * s, ch_x=4.5 + 2.5 * s, ch_y=-10.0 - 4.0 * s, hd_x=2.0 * b)
+        # Right arm stays raised in an emphatic accusing/pointing beat (smooth harmonic pulse, zero 90-deg snap!)
+        _arms(
+            pb,
+            -64.0 + 4.0 * s,
+            -12.0 + 9.0 * s + 4.0 * b,
+            -14.0 - 4.0 * s,
+            66.0 + 8.0 * s,
+            -24.0,
+            12.0 + 6.0 * b,
+        )
+
+    # 12b. Strict Professor / Board Lecturing (60f = 2.0s) — 100% SEAMLESS upright teaching gesture!
+    def p_lecture_strict(pb, u):
+        ph = 2.0 * math.pi * u
+        s = math.sin(ph)
+        c = math.cos(ph)
+        g = math.sin(ph * 2.0)
+        fl = (0.155, -0.04, ANKLE_GROUND_Z)
+        fr = (-0.155, 0.04, ANKLE_GROUND_Z)
+        ik.set_hips_world(
+            (0.022 * s, -0.01 * c, -0.036 - 0.008 * abs(g)),
+            pitch_fwd_deg=3.5 + 1.5 * g,
+            roll_left_deg=1.8 * s,
+            yaw_ccw_deg=-6.0 * s,
+            grounded_feet=[fl, fr],
+        )
+        ik.solve_leg("L", fl, foot_yaw_deg=8.0)
+        ik.solve_leg("R", fr, foot_yaw_deg=-8.0)
+        _torso(pb, sp_x=2.0, ch_x=3.0 + 2.0 * g, ch_y=8.0 * s, hd_x=2.5 * g, hd_y=-4.0 * s)
+        # Left arm poised sternly; right arm holding pen/ruler sweeps & taps smoothly on beats!
+        _arms(
+            pb,
+            -62.0 + 4.0 * s,
+            -24.0 + 14.0 * s + 6.0 * g,
+            -18.0,
+            44.0 + 16.0 * c,
+            -38.0,
+            34.0 + 12.0 * g,
+        )
 
     # 13. Snappy Shock Recoil (30f = 1.0s) — staggered grounded step-back!
     def p_shock(pb, u):
@@ -662,25 +785,31 @@ def build_humanoid_actions_glb() -> dict[str, Any]:
         _torso(pb, sp_x=6.0, ch_x=6.0, ch_y=12.0 - 6.0 * sw)
         _arms(pb, -46.0, -48.0 + 28.0 * b, -34.0, 42.0, -56.0, 30.0 + 36.0 * b)
 
-    # 16. Overhand Jump Shot / Throw (24f = 0.8s)
+    # 16. Overhand Jump Shot / Throw (30f = 1.0s, one-shot) — 100% smooth crouch -> jump release -> soft land!
     def p_throw(pb, u):
-        if u < 0.35:
-            k = u / 0.35
-            fl = (0.17, -0.06, ANKLE_GROUND_Z)
-            fr = (-0.17, 0.06, ANKLE_GROUND_Z)
-            ik.set_hips_world((0.0, 0.02 * k, -0.15 * k - 0.03), pitch_fwd_deg=10.0 * k, grounded_feet=[fl, fr])
-            ik.solve_leg("L", fl, foot_yaw_deg=8.0)
-            ik.solve_leg("R", fr, foot_yaw_deg=-8.0)
-            _arms(pb, -40.0 + 50.0 * k, -40.0 + 50.0 * k, -35.0 * k, 35.0 * k, -55.0 * k, 55.0 * k)
-        else:
-            k = min(1.0, (u - 0.35) / 0.35)
-            jump = math.sin(math.pi * min(1.0, (u - 0.35) / 0.65))
-            fl = (0.16, -0.06, ANKLE_GROUND_Z + 0.28 * jump)
-            fr = (-0.16, 0.06, ANKLE_GROUND_Z + 0.25 * jump)
-            ik.set_hips_world((0.0, 0.0, 0.30 * jump - 0.03), pitch_fwd_deg=-4.0 * jump)
-            ik.solve_leg("L", fl, foot_pitch_deg=-24.0 * jump)
-            ik.solve_leg("R", fr, foot_pitch_deg=-24.0 * jump)
-            _arms(pb, 58.0 * k, 64.0 * k, -42.0 * k, 42.0 * k, -10.0, 10.0)
+        # Smooth continuous bell envelopes (zero 1-frame discontinuity at u=0.35!)
+        crouch = math.sin((u / 0.38) * math.pi) if u < 0.38 else 0.0
+        jump = math.sin(((u - 0.38) / 0.52) * math.pi) if (0.38 <= u <= 0.90) else 0.0
+        rel = min(1.0, max(0.0, (u - 0.24) / 0.32))
+        rel = rel * rel * (3.0 - 2.0 * rel)  # smoothstep release follow-through
+        fl = (0.17, -0.06, ANKLE_GROUND_Z + 0.25 * jump)
+        fr = (-0.17, 0.06, ANKLE_GROUND_Z + 0.22 * jump)
+        ik.set_hips_world(
+            (0.0, 0.02 * crouch, -0.035 - 0.13 * crouch + 0.26 * jump),
+            pitch_fwd_deg=10.0 * crouch - 4.0 * jump,
+            grounded_feet=[fl, fr] if jump < 0.01 else None,
+        )
+        ik.solve_leg("L", fl, foot_pitch_deg=-22.0 * jump, foot_yaw_deg=8.0)
+        ik.solve_leg("R", fr, foot_pitch_deg=-22.0 * jump, foot_yaw_deg=-8.0)
+        _arms(
+            pb,
+            -40.0 + 34.0 * crouch + 92.0 * rel,
+            -40.0 + 34.0 * crouch + 98.0 * rel,
+            -22.0 * crouch - 36.0 * rel,
+            22.0 * crouch + 36.0 * rel,
+            -44.0 * crouch - 10.0,
+            44.0 * crouch + 10.0,
+        )
 
     # 17. Karate Heavy-Bag Strike (24f = 0.8s) — planted martial-arts fighting stance!
     def p_strike(pb, u):
@@ -704,7 +833,7 @@ def build_humanoid_actions_glb() -> dict[str, Any]:
         _torso(pb, sp_x=8.0 + 2.0 * s, ch_x=8.0)
         _arms(pb, -62.0, -62.0, -24.0, 24.0, -42.0, 42.0)
 
-    print("  [IK VALIDATION] Verifying all 18 full-body R15 animations (5-point biomech + anti-moonwalk):")
+    print("  [IK VALIDATION] Verifying all 19 full-body R15 animations (6-point biomech + anti-moonwalk + anti-glitch):")
     add_clip("act_idle_breathe", 60, p_idle)
     add_clip("act_walk_natural", 30, p_walk, check_forward_gait=True)
     add_clip("act_sprint_urgent", 20, p_sprint, check_forward_gait=True)
@@ -712,15 +841,16 @@ def build_humanoid_actions_glb() -> dict[str, Any]:
     add_clip("act_party_hop", 30, p_hop, allow_airborne=True)
     add_clip("act_dance_disco_point", 48, p_disco_point)
     add_clip("act_dance_shuffle_step", 36, p_shuffle_step)
-    add_clip("act_dance_hype_jump", 30, p_hype_jump, allow_airborne=True)
+    add_clip("act_dance_hype_jump", 36, p_hype_jump, allow_airborne=True)
     add_clip("act_dance_twist_groove", 40, p_twist_groove)
     add_clip("act_dance_wave_sway", 48, p_wave_sway)
     add_clip("act_talk_animated", 48, p_talk_animated)
-    add_clip("act_point_accuse", 30, p_point)
-    add_clip("act_shock_recoil", 30, p_shock)
+    add_clip("act_point_accuse", 60, p_point)
+    add_clip("act_lecture_strict", 60, p_lecture_strict)
+    add_clip("act_shock_recoil", 30, p_shock, is_oneshot=True)
     add_clip("act_smug_lean", 60, p_smug)
     add_clip("act_dribble_ball", 30, p_dribble)
-    add_clip("act_throw_overhand", 24, p_throw, allow_airborne=True)
+    add_clip("act_throw_overhand", 30, p_throw, allow_airborne=True, is_oneshot=True)
     add_clip("act_slap_swat", 24, p_strike)
     add_clip("act_sit_bench", 48, p_sit)
 
@@ -783,19 +913,19 @@ def build_cat_actions_glb() -> dict[str, Any]:
 
     def c_pounce(pb, u):
         ph = 2.0 * math.pi * u
-        hop = abs(math.sin(ph))
+        hop = 0.5 * (1.0 - math.cos(ph))
         _loc(pb, "Pelvis", 0.0, 0.0, 0.22 * hop)
         _rot(pb, "Pelvis", 18.0 * hop, 0.0, 0.0)
         _rot(pb, "LegFL", -42.0 * hop, 0.0, 0.0)
         _rot(pb, "LegFR", -42.0 * hop, 0.0, 0.0)
         _rot(pb, "LegBL", 36.0 * hop, 0.0, 0.0)
         _rot(pb, "LegBR", 36.0 * hop, 0.0, 0.0)
-        _rot(pb, "Tail1", 25.0, 0.0, 20.0 * math.sin(ph * 2.0))
+        _rot(pb, "Tail1", 25.0, 0.0, 20.0 * math.sin(ph))
 
     add_clip("cat_idle", 48, c_idle)
     add_clip("cat_trot", 24, c_trot)
     add_clip("cat_beg_paw", 36, c_beg_paw)
-    add_clip("cat_pounce", 24, c_pounce)
+    add_clip("cat_pounce", 30, c_pounce)
 
     for obj in list(bpy.data.objects):
         if obj.type == "MESH":

@@ -37,9 +37,10 @@ This Master Bible consolidates every locked technical, visual, animation, audio,
 ### Character Rigging & Animation Laws
 4. **Ball-Jointed R15 Vinyl-Pixar Anatomy (Zero Cracked Gaps):**
    - All humanoid cast (`leo`, `marcus`, `maya`, `mr_cole`, `chef_sam`) use True Horizontal T-Pose 20-bone armatures with full-diameter overlapping **Hip (`r=0.079`) + Knee (`r=0.074`) + Ankle (`r=0.064`)** spheres, `1.2cm` forward knee pre-bend, and locked `roll = 0.0` (`build_r15_cast.py`).
-5. **Analytical 2-Bone Leg IK + Anti-Moonwalk Locomotion (5-Point Validator):**
+5. **Analytical 2-Bone Leg IK + Anti-Moonwalk + Anti-Glitch Continuity (6-Point Validator):**
    - NEVER animate legs with loose FK angles! Every animation in `build_actions_v3.py` drives `Hips` in world space (`+X` Left, `-Y` Front, `+Z` Up) and solves legs analytically via `HumanoidIKHelper` (Law of Cosines + forward sagittal Pole Vector + shared pure 1-DOF knee hinge + flat horizontal grounded soles `sole_z = 0.000m`).
    - Walking/sprinting clips (`act_walk_natural`, `act_sprint_urgent`) use **`_gait_foot_curve`**: linear constant-velocity flat stance (`-stride -> +stride`) + forward smoothstep swing (`+stride -> -stride`) with heel-strike/toe-off ankle roll, verified by **Check #5 (Anti-Moonwalk)** and auto-synced in `ThreeCampusScene.tsx` to `dist(pos_bl, end_pos_bl) / (shotDurS * metersPerCycle)` for **zero foot skating**.
+   - **Check #6 (Anti-Glitch Continuity & Seamless Loop):** Every exported clip is mathematically asserted to have ZERO 1-frame snap/teleport discontinuities (`max_hips_step <= 0.055m`, `max_bone_rot_step <= 28°/f`), every looping clip (`is_oneshot=False`) MUST have exact `frame 0 == frame N` seamless looping (`seam <= 0.005m / 2.5°`), and one-shot clips (`act_shock_recoil`, `act_throw_overhand`) default to non-looping in `ThreeCampusScene.tsx`.
 6. **4-Layer Dynamic Facial Rig + 30fps WAV Lip-Sync + 180° Directing:**
    - Every episode extracts frame-accurate 30fps lip-sync visemes via `three_forge/audio_visemes.py` (`speaking_role`) paired with anatomical `Neck 35% + Head 65% + EyeLook` gaze tracking and speaking micro-nods.
    - Stage dialogues face-to-face and cut cleanly across the same `cam_side` (`ots` `52mm f/2.1` → reverse `closeup` `64–68mm f/2.0`).

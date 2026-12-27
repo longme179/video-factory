@@ -172,7 +172,7 @@ def build_ep03_timeline() -> dict[str, Any]:
             "actors": [
                 {
                     "id": "prof", "preset": "mr_cole", "pos_bl": [-1.25, 5.20, 0.22], "rot_z_deg": 18,
-                    "action": "act_slap_swat", "action_speed": 0.9,
+                    "action": "act_lecture_strict", "action_speed": 1.05,
                     "held_prop": {"glb": "red_grading_pen", "hand": "R", "offset": [0.05, 0.02, 0.0], "rot_deg": [0, 0, -25], "scale": 1.45},
                     "look_at_bl": [0.1, 0.5, 2.0],
                     "face": {"brow": "angry", "lid": "half_smug", "mouth": "frown"},

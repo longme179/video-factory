@@ -4,240 +4,310 @@
   "humanoid": {
     "file": "actions_humanoid_v3.glb",
     "fps": 30,
-    "size_kb": 333.2,
+    "size_kb": 364.4,
     "clips": [
       {
         "name": "act_idle_breathe",
         "frames": 60,
         "duration_s": 2.0,
+        "is_oneshot": false,
         "biomech": {
           "min_knee_fwd_m": 0.0491,
           "min_hinge_dot": 1.0,
           "min_ankle_z": 0.09,
           "max_support_z": 0.09,
           "swing_fwd_m": 0.0,
-          "stance_back_m": 0.0
+          "stance_back_m": 0.0,
+          "max_step_deg": 1.1,
+          "seam_deg": 0.0
         }
       },
       {
         "name": "act_walk_natural",
         "frames": 30,
         "duration_s": 1.0,
+        "is_oneshot": false,
         "biomech": {
           "min_knee_fwd_m": 0.0906,
           "min_hinge_dot": 1.0,
           "min_ankle_z": 0.09,
           "max_support_z": 0.09,
           "swing_fwd_m": 0.901,
-          "stance_back_m": 0.948
+          "stance_back_m": 0.948,
+          "max_step_deg": 9.1,
+          "seam_deg": 0.0
         }
       },
       {
         "name": "act_sprint_urgent",
         "frames": 20,
         "duration_s": 0.667,
+        "is_oneshot": false,
         "biomech": {
           "min_knee_fwd_m": 0.0537,
           "min_hinge_dot": 1.0,
           "min_ankle_z": 0.09,
           "max_support_z": 0.09,
           "swing_fwd_m": 1.322,
-          "stance_back_m": 1.322
+          "stance_back_m": 1.322,
+          "max_step_deg": 23.6,
+          "seam_deg": 0.0
         }
       },
       {
         "name": "act_victory_groove",
         "frames": 48,
         "duration_s": 1.6,
+        "is_oneshot": false,
         "biomech": {
           "min_knee_fwd_m": 0.1313,
           "min_hinge_dot": 1.0,
           "min_ankle_z": 0.09,
           "max_support_z": 0.09,
           "swing_fwd_m": 0.0,
-          "stance_back_m": 0.0
+          "stance_back_m": 0.0,
+          "max_step_deg": 4.4,
+          "seam_deg": 0.0
         }
       },
       {
         "name": "act_party_hop",
         "frames": 30,
         "duration_s": 1.0,
+        "is_oneshot": false,
         "biomech": {
           "min_knee_fwd_m": 0.041,
           "min_hinge_dot": 1.0,
           "min_ankle_z": 0.09,
           "max_support_z": 0.229,
           "swing_fwd_m": 0.0,
-          "stance_back_m": 0.0
+          "stance_back_m": 0.0,
+          "max_step_deg": 11.8,
+          "seam_deg": 0.0
         }
       },
       {
         "name": "act_dance_disco_point",
         "frames": 48,
         "duration_s": 1.6,
+        "is_oneshot": false,
         "biomech": {
           "min_knee_fwd_m": 0.1277,
           "min_hinge_dot": 1.0,
           "min_ankle_z": 0.09,
           "max_support_z": 0.09,
           "swing_fwd_m": 0.0,
-          "stance_back_m": 0.0
+          "stance_back_m": 0.0,
+          "max_step_deg": 10.7,
+          "seam_deg": 0.0
         }
       },
       {
         "name": "act_dance_shuffle_step",
         "frames": 36,
         "duration_s": 1.2,
+        "is_oneshot": false,
         "biomech": {
           "min_knee_fwd_m": 0.0982,
           "min_hinge_dot": 1.0,
           "min_ankle_z": 0.09,
           "max_support_z": 0.09,
           "swing_fwd_m": 0.0,
-          "stance_back_m": 0.0
+          "stance_back_m": 0.0,
+          "max_step_deg": 7.5,
+          "seam_deg": 0.0
         }
       },
       {
         "name": "act_dance_hype_jump",
-        "frames": 30,
-        "duration_s": 1.0,
+        "frames": 36,
+        "duration_s": 1.2,
+        "is_oneshot": false,
         "biomech": {
-          "min_knee_fwd_m": 0.0952,
+          "min_knee_fwd_m": 0.1171,
           "min_hinge_dot": 1.0,
           "min_ankle_z": 0.09,
-          "max_support_z": 0.369,
+          "max_support_z": 0.33,
           "swing_fwd_m": 0.0,
-          "stance_back_m": 0.0
+          "stance_back_m": 0.0,
+          "max_step_deg": 17.2,
+          "seam_deg": 0.0
         }
       },
       {
         "name": "act_dance_twist_groove",
         "frames": 40,
         "duration_s": 1.333,
+        "is_oneshot": false,
         "biomech": {
           "min_knee_fwd_m": 0.1553,
           "min_hinge_dot": 1.0,
           "min_ankle_z": 0.09,
           "max_support_z": 0.09,
           "swing_fwd_m": 0.0,
-          "stance_back_m": 0.0
+          "stance_back_m": 0.0,
+          "max_step_deg": 5.3,
+          "seam_deg": 0.0
         }
       },
       {
         "name": "act_dance_wave_sway",
         "frames": 48,
         "duration_s": 1.6,
+        "is_oneshot": false,
         "biomech": {
           "min_knee_fwd_m": 0.1469,
           "min_hinge_dot": 1.0,
           "min_ankle_z": 0.09,
           "max_support_z": 0.09,
           "swing_fwd_m": 0.0,
-          "stance_back_m": 0.0
+          "stance_back_m": 0.0,
+          "max_step_deg": 3.7,
+          "seam_deg": 0.0
         }
       },
       {
         "name": "act_talk_animated",
         "frames": 48,
         "duration_s": 1.6,
+        "is_oneshot": false,
         "biomech": {
           "min_knee_fwd_m": 0.0948,
           "min_hinge_dot": 1.0,
           "min_ankle_z": 0.09,
           "max_support_z": 0.09,
           "swing_fwd_m": 0.0,
-          "stance_back_m": 0.0
+          "stance_back_m": 0.0,
+          "max_step_deg": 3.9,
+          "seam_deg": 0.0
         }
       },
       {
         "name": "act_point_accuse",
-        "frames": 30,
-        "duration_s": 1.0,
+        "frames": 60,
+        "duration_s": 2.0,
+        "is_oneshot": false,
         "biomech": {
-          "min_knee_fwd_m": 0.0978,
+          "min_knee_fwd_m": 0.1353,
           "min_hinge_dot": 1.0,
           "min_ankle_z": 0.09,
           "max_support_z": 0.09,
           "swing_fwd_m": 0.0,
-          "stance_back_m": 0.0
+          "stance_back_m": 0.0,
+          "max_step_deg": 2.0,
+          "seam_deg": 0.0
+        }
+      },
+      {
+        "name": "act_lecture_strict",
+        "frames": 60,
+        "duration_s": 2.0,
+        "is_oneshot": false,
+        "biomech": {
+          "min_knee_fwd_m": 0.0971,
+          "min_hinge_dot": 1.0,
+          "min_ankle_z": 0.09,
+          "max_support_z": 0.09,
+          "swing_fwd_m": 0.0,
+          "stance_back_m": 0.0,
+          "max_step_deg": 2.7,
+          "seam_deg": 0.0
         }
       },
       {
         "name": "act_shock_recoil",
         "frames": 30,
         "duration_s": 1.0,
+        "is_oneshot": true,
         "biomech": {
           "min_knee_fwd_m": 0.0932,
           "min_hinge_dot": 1.0,
           "min_ankle_z": 0.09,
           "max_support_z": 0.09,
           "swing_fwd_m": 0.0,
-          "stance_back_m": 0.0
+          "stance_back_m": 0.0,
+          "max_step_deg": 14.0,
+          "seam_deg": 91.47
         }
       },
       {
         "name": "act_smug_lean",
         "frames": 60,
         "duration_s": 2.0,
+        "is_oneshot": false,
         "biomech": {
           "min_knee_fwd_m": 0.094,
           "min_hinge_dot": 1.0,
           "min_ankle_z": 0.09,
           "max_support_z": 0.09,
           "swing_fwd_m": 0.0,
-          "stance_back_m": 0.0
+          "stance_back_m": 0.0,
+          "max_step_deg": 0.4,
+          "seam_deg": 0.04
         }
       },
       {
         "name": "act_dribble_ball",
         "frames": 30,
         "duration_s": 1.0,
+        "is_oneshot": false,
         "biomech": {
           "min_knee_fwd_m": 0.1463,
           "min_hinge_dot": 1.0,
           "min_ankle_z": 0.09,
           "max_support_z": 0.09,
           "swing_fwd_m": 0.0,
-          "stance_back_m": 0.0
+          "stance_back_m": 0.0,
+          "max_step_deg": 7.5,
+          "seam_deg": 0.0
         }
       },
       {
         "name": "act_throw_overhand",
-        "frames": 24,
-        "duration_s": 0.8,
+        "frames": 30,
+        "duration_s": 1.0,
+        "is_oneshot": true,
         "biomech": {
           "min_knee_fwd_m": 0.0403,
           "min_hinge_dot": 1.0,
           "min_ankle_z": 0.09,
-          "max_support_z": 0.369,
+          "max_support_z": 0.325,
           "swing_fwd_m": 0.0,
-          "stance_back_m": 0.0
+          "stance_back_m": 0.0,
+          "max_step_deg": 16.4,
+          "seam_deg": 102.79
         }
       },
       {
         "name": "act_slap_swat",
         "frames": 24,
         "duration_s": 0.8,
+        "is_oneshot": false,
         "biomech": {
           "min_knee_fwd_m": 0.1396,
           "min_hinge_dot": 1.0,
           "min_ankle_z": 0.09,
           "max_support_z": 0.09,
           "swing_fwd_m": 0.0,
-          "stance_back_m": 0.0
+          "stance_back_m": 0.0,
+          "max_step_deg": 11.4,
+          "seam_deg": 0.0
         }
       },
       {
         "name": "act_sit_bench",
         "frames": 48,
         "duration_s": 1.6,
+        "is_oneshot": false,
         "biomech": {
           "min_knee_fwd_m": 0.16,
           "min_hinge_dot": 1.0,
           "min_ankle_z": 0.09,
           "max_support_z": 0.09,
           "swing_fwd_m": 0.0,
-          "stance_back_m": 0.0
+          "stance_back_m": 0.0,
+          "max_step_deg": 0.3,
+          "seam_deg": 0.0
         }
       }
     ]
@@ -245,7 +315,7 @@
   "cat": {
     "file": "actions_cat_v3.glb",
     "fps": 30,
-    "size_kb": 40.5,
+    "size_kb": 41.5,
     "clips": [
       {
         "name": "cat_idle",
@@ -264,8 +334,8 @@
       },
       {
         "name": "cat_pounce",
-        "frames": 24,
-        "duration_s": 0.8
+        "frames": 30,
+        "duration_s": 1.0
       }
     ]
   }

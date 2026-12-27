@@ -13,7 +13,7 @@ Whenever working inside this repository (`video-factory`, canonical system name:
    - ALWAYS set `"zone_glb": "campus_full"` for outdoor scenes (100% uncut HCMUE campus) or `"stage_lecture_hall_v3"` for classroom/lecture scenes.
    - ALWAYS render via `tools/bin/render-three-studio <timeline.json> <out.mp4> 4 18` (auto-stages hardlinks into `packages/engine/public/three_studio/` + `draco/` and runs RTX ANGLE-EGL).
    - ALWAYS extract 30fps WAV lip-sync visemes via `packages/pipeline/src/vf_pipeline/three_forge/audio_visemes.py`.
-   - NEVER re-introduce FK leg rotations or cosine walk stances — author/modify animations ONLY through `HumanoidIKHelper` + `_gait_foot_curve` (Analytical 2-Bone Leg IK + 5-Point Anti-Moonwalk Validator) in `packages/pipeline/src/vf_pipeline/three_forge/build_actions_v3.py`.
+   - NEVER re-introduce FK leg rotations or cosine walk stances — author/modify animations ONLY through `HumanoidIKHelper` + `_gait_foot_curve` (Analytical 2-Bone Leg IK + 6-Point Anti-Moonwalk & Anti-Glitch Continuity/Seamless-Loop Validator) in `packages/pipeline/src/vf_pipeline/three_forge/build_actions_v3.py`.
    - Use `tools/bin/blender-mcp-gui` + `mcp-for-blender` (`blender` MCP server) to sculpt or customize new 3D props/stages into `assets/three_studio/`.
 3. **Strict Voice & Audio Contract:**
    - English cast names only (`Leo`, `Marcus`/`Kevin`, `Maya`/`Linda`, `Mr. Cole`, `Chef Sam`, `Milo`, plus episode guests).
