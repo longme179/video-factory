@@ -16,6 +16,14 @@ export interface FaceStateSpec {
   speaking_role?: string;
 }
 
+export interface HeldPropSpec {
+  glb: string;
+  hand: "L" | "R";
+  offset?: Vec3;
+  rot_deg?: Vec3;
+  scale?: number;
+}
+
 export interface ActorSpec {
   id: string;
   preset: "leo" | "marcus" | "maya" | "mr_cole" | "chef_sam" | "milo";
@@ -28,7 +36,15 @@ export interface ActorSpec {
   phase_offset_s?: number;
   look_at_bl?: Vec3;
   face?: FaceStateSpec;
-  party_hat?: "party_hat_blue" | "party_hat_orange" | "party_hat_mini_gold" | null;
+  party_hat?: "party_hat_blue" | "party_hat_orange" | "party_hat_mini_gold" | "knit_beanie" | null;
+  held_prop?: HeldPropSpec | null;
+}
+
+export interface ScreenSlideSpec {
+  png: string;
+  pos_bl: Vec3;
+  size?: [number, number];
+  rot_z_deg?: number;
 }
 
 export interface BalloonSpec {
@@ -61,6 +77,9 @@ export interface VfxSpec {
   id: string;
   kind:
     | "huss"
+    | "minus2"
+    | "fail_3"
+    | "score_525"
     | "exclamation"
     | "question"
     | "impact_flash"
@@ -102,6 +121,7 @@ export interface ShotEntry {
   end_s: number;
   zone_glb:
     | "campus_full"
+    | "stage_lecture_hall_v3"
     | "zone1_block_a_gate"
     | "zone2_lobbyb_canteen"
     | "zone3_gym"
@@ -115,6 +135,7 @@ export interface ShotEntry {
   props?: PropSpec[];
   string_lights?: StringLightSpec[];
   balloons?: BalloonSpec[];
+  screen_slide?: ScreenSlideSpec | null;
   vfx?: VfxSpec[];
   disco_pos_bl?: Vec3;
   fog_density?: number;

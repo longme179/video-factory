@@ -107,19 +107,31 @@ export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }>
       staticFile("three_studio/actions_humanoid_v3.glb"),
       staticFile("three_studio/actions_cat_v3.glb"),
       staticFile("three_studio/props/party_hat_blue.glb"),
+      staticFile("three_studio/props/red_grading_pen.glb"),
     ]);
     const texs = new Set<string>();
     for (const s of timeline.shots) {
       glbs.add(staticFile(`three_studio/stages/${s.zone_glb}.glb`));
+      if (s.screen_slide) {
+        texs.add(staticFile(`three_studio/slides/${s.screen_slide.png}`));
+      }
       for (const a of s.actors) {
         glbs.add(staticFile(`three_studio/cast/${a.preset}.glb`));
         if (a.party_hat) glbs.add(staticFile(`three_studio/props/${a.party_hat}.glb`));
+        if (a.held_prop) glbs.add(staticFile(`three_studio/props/${a.held_prop.glb}.glb`));
       }
       for (const p of s.props || []) {
         glbs.add(staticFile(`three_studio/props/${p.glb}.glb`));
       }
       for (const v of s.vfx || []) {
-        if (v.kind === "huss" || v.kind === "exclamation" || v.kind === "question") {
+        if (
+          v.kind === "huss" ||
+          v.kind === "minus2" ||
+          v.kind === "fail_3" ||
+          v.kind === "score_525" ||
+          v.kind === "exclamation" ||
+          v.kind === "question"
+        ) {
           texs.add(staticFile(`three_studio/vfx_sprites/${v.kind}.png`));
         }
       }

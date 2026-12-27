@@ -37,6 +37,7 @@ import type {
   BalloonSpec,
   FilmicMood,
   PropSpec,
+  ScreenSlideSpec,
   ShotEntry,
   StringLightSpec,
   Vec3,
@@ -523,6 +524,10 @@ const R15Actor: React.FC<R15ActorProps> = ({ spec, shotTimeS, shotProgressU, fra
     staticFile(`three_studio/props/${spec.party_hat || "party_hat_blue"}.glb`),
     DRACO_PATH
   );
+  const heldGltf = useGLTF(
+    staticFile(`three_studio/props/${spec.held_prop?.glb || "red_grading_pen"}.glb`),
+    DRACO_PATH
+  );
 
   // Clone skeleton cleanly so multiple actors never share bone transforms!
   const cloned = useMemo(() => {
@@ -552,6 +557,16 @@ const R15Actor: React.FC<R15ActorProps> = ({ spec, shotTimeS, shotProgressU, fra
     });
     return h;
   }, [hatGltf.scene]);
+
+  const heldClone = useMemo(() => {
+    const h = heldGltf.scene.clone(true);
+    h.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh) {
+        o.castShadow = true;
+      }
+    });
+    return h;
+  }, [heldGltf.scene]);
 
   const faceRig = useMemo(() => (isCat ? null : createFaceCanvasTexture()), [isCat]);
 
@@ -588,6 +603,10 @@ const R15Actor: React.FC<R15ActorProps> = ({ spec, shotTimeS, shotProgressU, fra
         // Sit mini gold party hat cleanly on top of Milo's crown between his ears!
         hatClone.position.set(0, 0.16, 0.04);
         hatClone.rotation.set(0.65, 0, 0);
+      } else if (spec.party_hat === "knit_beanie") {
+        // Hug Leo's wavy hair crown snugly without covering eyes or round gold glasses!
+        hatClone.position.set(0, 0.255, -0.015);
+        hatClone.rotation.set(-0.14, 0, 0);
       } else {
         hatClone.position.set(0, 0.34, 0);
         hatClone.rotation.set(0, 0, 0);
@@ -600,6 +619,35 @@ const R15Actor: React.FC<R15ActorProps> = ({ spec, shotTimeS, shotProgressU, fra
       if (hatClone.parent === headBone) headBone.remove(hatClone);
     };
   }, [cloned, hatClone, spec.party_hat, isCat]);
+
+  // Attach/detach held hand prop (magnifying glass, ruler, red grading pen, textbook!)
+  useEffect(() => {
+    if (isCat) return;
+    const handName = spec.held_prop?.hand === "L" ? "Hand.L" : "Hand.R";
+    const handBone = cloned.getObjectByName(handName);
+    if (!handBone) return;
+    if (spec.held_prop) {
+      if (heldClone.parent !== handBone) {
+        handBone.add(heldClone);
+      }
+      const off = spec.held_prop.offset || [0, 0.06, 0.02];
+      const rot = spec.held_prop.rot_deg || [0, 0, 0];
+      const sc = spec.held_prop.scale ?? 1.0;
+      heldClone.position.set(off[0], off[1], off[2]);
+      heldClone.rotation.set(
+        (rot[0] * Math.PI) / 180,
+        (rot[1] * Math.PI) / 180,
+        (rot[2] * Math.PI) / 180
+      );
+      heldClone.scale.set(sc, sc, sc);
+      heldClone.visible = true;
+    } else {
+      heldClone.visible = false;
+    }
+    return () => {
+      if (heldClone.parent === handBone) handBone.remove(heldClone);
+    };
+  }, [cloned, heldClone, spec.held_prop, isCat]);
 
   const mixer = useMemo(() => new THREE.AnimationMixer(cloned), [cloned]);
 
@@ -788,6 +836,34 @@ const StringLights3D: React.FC<{ spec: StringLightSpec }> = ({ spec }) => {
         </mesh>
       ))}
       <pointLight position={[mid.x, mid.y, mid.z]} color="#ffdf9e" intensity={6.5} distance={11} decay={2} />
+    </group>
+  );
+};
+
+const ProjectorScreenSlide3D: React.FC<{ slide: ScreenSlideSpec }> = ({ slide }) => {
+  const tex = useTexture(staticFile(`three_studio/slides/${slide.png}`));
+  useMemo(() => {
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+  }, [tex]);
+  const p = blToThree(slide.pos_bl);
+  const [w, h] = slide.size || [4.18, 2.35];
+  const rotY = blRotZToThreeYRad(slide.rot_z_deg ?? 0);
+  return (
+    <group position={p} rotation={[0, rotY, 0]}>
+      <mesh>
+        <planeGeometry args={[w, h]} />
+        <meshStandardMaterial
+          map={tex}
+          emissiveMap={tex}
+          emissive="#ffffff"
+          emissiveIntensity={0.82}
+          roughness={0.35}
+          metalness={0.0}
+        />
+      </mesh>
+      {/* Gentle projector bounce glow illuminating the front rows */}
+      <pointLight position={[0, -0.2, 2.2]} color="#dce8ff" intensity={3.2} distance={8.5} decay={2} />
     </group>
   );
 };
@@ -1295,10 +1371,19 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
         <PartyBalloons3D balloons={shot.balloons} t={t} />
       )}
 
+      {shot.screen_slide && <ProjectorScreenSlide3D slide={shot.screen_slide} />}
+
       {shot.disco_pos_bl && <DiscoPartyRig3D posBL={shot.disco_pos_bl} t={t} />}
 
       {(shot.vfx || [])
-        .filter((v) => v.kind === "huss" || v.kind === "exclamation" || v.kind === "question")
+        .filter((v) =>
+          v.kind === "huss" ||
+          v.kind === "minus2" ||
+          v.kind === "fail_3" ||
+          v.kind === "score_525" ||
+          v.kind === "exclamation" ||
+          v.kind === "question"
+        )
         .map((v) => (
           <ComicPopup3D key={v.id} vfx={v} t={t} />
         ))}
