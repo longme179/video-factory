@@ -45,10 +45,12 @@ def run_blocky3d_audio(
 ) -> dict[str, Any]:
     from .audio_ep01 import build_ep01_fifth_step_audio
     from .audio_ep02 import build_ep02_one_dollar_tag_audio
+    from .audio_ep03 import build_ep03_hundred_words_audio
 
     registry: dict[int, Callable[[Blocky3DSpec, Path, Path, bool], dict[str, Any]]] = {
         1: build_ep01_fifth_step_audio,
         2: build_ep02_one_dollar_tag_audio,
+        3: build_ep03_hundred_words_audio,
     }
     if spec.episodeNumber not in registry:
         raise ValueError(f"Unsupported blocky-3d episodeNumber={spec.episodeNumber}")

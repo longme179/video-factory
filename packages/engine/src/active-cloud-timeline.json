@@ -1,0 +1,133 @@
+{
+  "episode_id": "cloud01_3am_boba",
+  "title": "4TB OF 3AM THOUGHTS",
+  "fps": 24,
+  "duration_s": 37.01,
+  "total_frames": 888,
+  "markers": {
+    "hook_start": 0.2,
+    "hook_end": 5.064,
+    "pearl_plop": 4.714,
+    "slurp_start": 5.414,
+    "glitch_zap": 5.974,
+    "chaos_start": 7.911,
+    "parkour_start": 15.965,
+    "plug_start": 26.465,
+    "plug_pop": 28.547,
+    "blackout_start": 28.827,
+    "blackout_end": 30.827,
+    "reboot_chime": 30.827,
+    "twist_start": 34.519,
+    "loop_plop": 35.989,
+    "loop_start": 36.229
+  },
+  "cues": [
+    {
+      "id": "narr_hook",
+      "role": "narrator",
+      "text": "Up at the Cloud Tech Academy running Earth, rule one is simple: never touch the 3AM server.",
+      "style": "hook",
+      "start": 0.2,
+      "end": 5.064,
+      "start_frame": 5,
+      "end_frame": 122
+    },
+    {
+      "id": "mochi_spicy",
+      "role": "mochi",
+      "text": "Uh... why is this boba spicy?",
+      "style": "calm",
+      "start": 6.134,
+      "end": 7.611,
+      "start_frame": 147,
+      "end_frame": 183
+    },
+    {
+      "id": "boss_who",
+      "role": "boss",
+      "text": "WHO DRANK 4TB OF HUMANITY'S 3AM THOUGHTS?!",
+      "style": "shout",
+      "start": 7.911,
+      "end": 11.005,
+      "start_frame": 190,
+      "end_frame": 264
+    },
+    {
+      "id": "bot_404",
+      "role": "bot",
+      "text": "ERROR 404! GRAVITY LOST!",
+      "style": "glitch",
+      "start": 11.185,
+      "end": 13.031,
+      "start_frame": 268,
+      "end_frame": 313
+    },
+    {
+      "id": "boss_reboot",
+      "role": "boss",
+      "text": "30 SECONDS TO PLANET CRASH! REBOOT IT!",
+      "style": "shout",
+      "start": 13.251,
+      "end": 15.178,
+      "start_frame": 318,
+      "end_frame": 364
+    },
+    {
+      "id": "mochi_onit",
+      "role": "mochi",
+      "text": "On it!",
+      "style": "hype",
+      "start": 15.328,
+      "end": 15.765,
+      "start_frame": 368,
+      "end_frame": 378
+    },
+    {
+      "id": "mochi_pop",
+      "role": "mochi",
+      "text": "Come on... POP!",
+      "style": "shout",
+      "start": 27.915,
+      "end": 28.687,
+      "start_frame": 670,
+      "end_frame": 688
+    },
+    {
+      "id": "boss_phew",
+      "role": "boss",
+      "text": "Phew. Nobody on Earth even noticed.",
+      "style": "calm",
+      "start": 32.277,
+      "end": 34.219,
+      "start_frame": 775,
+      "end_frame": 821
+    },
+    {
+      "id": "mochi_twist",
+      "role": "mochi",
+      "text": "Cool... wait, is that another one?",
+      "style": "calm",
+      "start": 34.519,
+      "end": 35.909,
+      "start_frame": 828,
+      "end_frame": 862
+    },
+    {
+      "id": "narr_loop",
+      "role": "narrator",
+      "text": "And that's why...",
+      "style": "loop",
+      "start": 36.229,
+      "end": 36.89,
+      "start_frame": 869,
+      "end_frame": 885
+    }
+  ],
+  "width": 1080,
+  "height": 1920,
+  "videoSrc": "active_cloud/visual_3d.mp4",
+  "audioSrc": "active_cloud/mix_master.wav",
+  "fontSrc": "active_cloud/PlayfairDisplay-ExtraBold.ttf",
+  "channelHandle": "@longme179",
+  "showWatermark": true
+}

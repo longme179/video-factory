@@ -1,0 +1,280 @@
+{
+  "version": "2.0-cinematic-starter-pack",
+  "render_standard": {
+    "engine": "Blender 5.2 EEVEE Next",
+    "resolution": "1080x1920",
+    "fps": 24,
+    "dof": true,
+    "caption_style": "Storybook Serif (warm-white + thick black outline)",
+    "loop_standard": "Frame-0 / Frame-End seamless sentence + pose match-cut"
+  },
+  "hdri": {
+    "sunset_golden": {
+      "id": "lilienstein",
+      "name": "Lilienstein",
+      "license": "CC0",
+      "file": "hdri/sunset_golden_lilienstein_2k.hdr"
+    },
+    "night_starry": {
+      "id": "moonless_golf",
+      "name": "Moonless Golf",
+      "license": "CC0",
+      "file": "hdri/night_starry_moonless_golf_2k.hdr"
+    },
+    "alpine_snow": {
+      "id": "snowy_field",
+      "name": "Snowy Field",
+      "license": "CC0",
+      "file": "hdri/alpine_snow_snowy_field_2k.hdr"
+    }
+  },
+  "pbr": {
+    "knit_fabric": {
+      "id": "fabric_pattern_07",
+      "name": "Fabric Pattern 07",
+      "license": "CC0",
+      "maps": {
+        "nor_gl": "pbr/knit_fabric/knit_fabric_nor_gl.jpg",
+        "rough": "pbr/knit_fabric/knit_fabric_rough.jpg",
+        "ao": "pbr/knit_fabric/knit_fabric_ao.jpg"
+      }
+    },
+    "metal_armor": {
+      "id": "metal_plate",
+      "name": "Metal Plate",
+      "license": "CC0",
+      "maps": {
+        "diffuse": "pbr/metal_armor/metal_armor_diffuse.jpg",
+        "nor_gl": "pbr/metal_armor/metal_armor_nor_gl.jpg",
+        "rough": "pbr/metal_armor/metal_armor_rough.jpg",
+        "displacement": "pbr/metal_armor/metal_armor_displacement.jpg",
+        "ao": "pbr/metal_armor/metal_armor_ao.jpg",
+        "metal": "pbr/metal_armor/metal_armor_metal.jpg"
+      }
+    },
+    "wood_planks": {
+      "id": "laminate_floor_02",
+      "name": "Laminate Floor 02",
+      "license": "CC0",
+      "maps": {
+        "diffuse": "pbr/wood_planks/wood_planks_diffuse.jpg",
+        "nor_gl": "pbr/wood_planks/wood_planks_nor_gl.jpg",
+        "rough": "pbr/wood_planks/wood_planks_rough.jpg",
+        "displacement": "pbr/wood_planks/wood_planks_displacement.jpg",
+        "ao": "pbr/wood_planks/wood_planks_ao.jpg"
+      }
+    },
+    "snow_ground": {
+      "id": "snow_02",
+      "name": "Snow 02",
+      "license": "CC0",
+      "maps": {
+        "diffuse": "pbr/snow_ground/snow_ground_diffuse.jpg",
+        "nor_gl": "pbr/snow_ground/snow_ground_nor_gl.jpg",
+        "rough": "pbr/snow_ground/snow_ground_rough.jpg",
+        "displacement": "pbr/snow_ground/snow_ground_displacement.jpg",
+        "ao": "pbr/snow_ground/snow_ground_ao.jpg"
+      }
+    },
+    "cobble_stone": {
+      "id": "cobblestone_floor_001",
+      "name": "Cobblestone Floor 001",
+      "license": "CC0",
+      "maps": {
+        "diffuse": "pbr/cobble_stone/cobble_stone_diffuse.jpg",
+        "nor_gl": "pbr/cobble_stone/cobble_stone_nor_gl.jpg",
+        "rough": "pbr/cobble_stone/cobble_stone_rough.jpg",
+        "displacement": "pbr/cobble_stone/cobble_stone_displacement.jpg"
+      }
+    },
+    "rustic_wood": {
+      "id": "weathered_brown_planks",
+      "name": "Weathered Brown Planks",
+      "license": "CC0",
+      "maps": {
+        "diffuse": "pbr/rustic_wood/rustic_wood_diffuse.jpg",
+        "nor_gl": "pbr/rustic_wood/rustic_wood_nor_gl.jpg",
+        "rough": "pbr/rustic_wood/rustic_wood_rough.jpg",
+        "displacement": "pbr/rustic_wood/rustic_wood_displacement.jpg",
+        "ao": "pbr/rustic_wood/rustic_wood_ao.jpg"
+      }
+    }
+  },
+  "fonts": {
+    "PlayfairDisplay-ExtraBold.ttf": {
+      "license": "OFL",
+      "file": "fonts/PlayfairDisplay-ExtraBold.ttf"
+    },
+    "Merriweather-Bold.ttf": {
+      "license": "OFL",
+      "file": "fonts/Merriweather-Bold.ttf"
+    },
+    "Cinzel-Bold.ttf": {
+      "license": "OFL",
+      "file": "fonts/Cinzel-Bold.ttf"
+    }
+  },
+  "earth": {
+    "earth_day.jpg": {
+      "license": "NASA/MIT",
+      "file": "earth/earth_day.jpg"
+    },
+    "earth_clouds.png": {
+      "license": "NASA/MIT",
+      "file": "earth/earth_clouds.png"
+    },
+    "earth_spec.jpg": {
+      "license": "NASA/MIT",
+      "file": "earth/earth_spec.jpg"
+    }
+  },
+  "faces_2d": {
+    "kael_cool": "faces/kael_cool.png",
+    "kael_deadpan": "faces/kael_deadpan.png",
+    "kael_inhale": "faces/kael_inhale.png",
+    "kael_sneeze": "faces/kael_sneeze.png",
+    "boss_smug": "faces/boss_smug.png",
+    "boss_laugh": "faces/boss_laugh.png",
+    "boss_confused": "faces/boss_confused.png",
+    "boss_shock": "faces/boss_shock.png",
+    "boss_scream": "faces/boss_scream.png",
+    "minion_nervous": "faces/minion_nervous.png",
+    "town_happy": "faces/town_happy.png",
+    "penguin_grumpy": "faces/penguin_grumpy.png"
+  },
+  "local_libraries": {
+    "sfx": {
+      "ambience": [
+        "amb_house.wav",
+        "amb_night.wav",
+        "amb_park.wav",
+        "amb_school_hall.wav",
+        "amb_street.wav",
+        "amb_suburb.wav"
+      ],
+      "footsteps": [
+        "step_carpet_0.wav",
+        "step_carpet_1.wav",
+        "step_carpet_2.wav",
+        "step_carpet_3.wav",
+        "step_carpet_4.wav",
+        "step_concrete_0.wav",
+        "step_concrete_1.wav",
+        "step_concrete_2.wav",
+        "step_concrete_3.wav",
+        "step_concrete_4.wav",
+        "step_grass_0.wav",
+        "step_grass_1.wav",
+        "step_grass_2.wav",
+        "step_grass_3.wav",
+        "step_grass_4.wav",
+        "step_tile_0.wav",
+        "step_tile_1.wav",
+        "step_tile_2.wav",
+        "step_tile_3.wav",
+        "step_tile_4.wav",
+        "step_tile_5.wav",
+        "step_wood_0.wav",
+        "step_wood_1.wav",
+        "step_wood_2.wav",
+        "step_wood_3.wav",
+        "step_wood_4.wav"
+      ],
+      "impacts": [
+        "bodyfall_0.wav",
+        "bodyfall_1.wav",
+        "bodyfall_2.wav",
+        "bodyfall_3.wav",
+        "bodyfall_4.wav",
+        "hit_soft_0.wav",
+        "hit_soft_1.wav",
+        "hit_soft_2.wav",
+        "hit_soft_3.wav",
+        "hit_soft_4.wav",
+        "hit_soft_light_0.wav",
+        "hit_soft_light_1.wav",
+        "hit_soft_light_2.wav",
+        "hit_soft_light_3.wav",
+        "hit_soft_light_4.wav",
+        "punch_0.wav",
+        "punch_1.wav",
+        "punch_2.wav",
+        "punch_3.wav",
+        "punch_4.wav",
+        "punch_light_0.wav",
+        "punch_light_1.wav",
+        "punch_light_2.wav",
+        "punch_light_3.wav",
+        "punch_light_4.wav"
+      ],
+      "whooshes": [
+        "whoosh_0.wav",
+        "whoosh_1.wav",
+        "whoosh_2.wav"
+      ],
+      "comedy_ui": [
+        "bird_0.wav",
+        "bird_1.wav",
+        "bird_2.wav",
+        "bird_3.wav",
+        "ui_pop_0.wav",
+        "ui_pop_1.wav",
+        "ui_pop_2.wav",
+        "ui_pop_3.wav",
+        "ui_pop_4.wav",
+        "ui_pop_5.wav"
+      ],
+      "all_count": 141,
+      "base_dir": "tools/roblox_native/town-story-engine/assets/sfx"
+    },
+    "roblox_avatars": {
+      "count": 33,
+      "names": [
+        "ben",
+        "dad",
+        "dad_rain",
+        "dex",
+        "doctor",
+        "doctor_suit",
+        "fogg",
+        "gary",
+        "grandma",
+        "holly",
+        "ivy",
+        "jax",
+        "kai",
+        "lily",
+        "lunchlady",
+        "mayor",
+        "mia",
+        "milo",
+        "mom",
+        "mrsclaus",
+        "nora",
+        "pip",
+        "pizza_guy",
+        "principal",
+        "red",
+        "remy",
+        "rosa",
+        "santa",
+        "skye",
+        "teacher",
+        "tess",
+        "theo",
+        "zoe"
+      ],
+      "base_dir": "tools/roblox_native/town-story-engine/assets/avatars_classic"
+    },
+    "roblox_3d_props": {
+      "count": 32,
+      "base_dir": "tools/roblox_native/town-story-engine/assets/models"
+    },
+    "rbx_templates_blend": "tools/roblox_blender/RBX_Toolbox/RBX_Templates.blend",
+    "voices": {
+      "InThisTown_Viral": "assets/voices/in_this_town_viral/InThisTown_Viral.voice",
+      "InThisTown_Hype": "assets/voices/in_this_town_hype/InThisTown_Hype.voice",
+      "InThisTown_Punchline": "assets/voices/in_this_town_punchline/InThisTown_Punchline.voice"
+    }
+  }
+}

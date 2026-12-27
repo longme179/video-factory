@@ -1,0 +1,1602 @@
+{
+  "version": "2.0",
+  "format": "PCM 16-bit WAV @ 48000 Hz",
+  "total_files": 95,
+  "category_counts": {
+    "ambience": 8,
+    "buzzer_alarm": 8,
+    "cat_real": 6,
+    "comedy_pop_boing": 11,
+    "foley_props": 12,
+    "foley_steps": 10,
+    "impact_slap": 12,
+    "riser_boom": 8,
+    "ui_chime_ding": 11,
+    "whoosh": 9
+  },
+  "items": [
+    {
+      "id": "ambience/amb_birds_morning_01",
+      "category": "ambience",
+      "file": "ambience/amb_birds_morning_01.wav",
+      "duration_s": 2.009,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -12.0,
+      "source_license": "BigSoundBank RF (Commercial OK)",
+      "source_origin": "local:town-story-engine/bird_0.wav",
+      "tags": [
+        "ambience",
+        "birds",
+        "morning",
+        "campus"
+      ]
+    },
+    {
+      "id": "ambience/amb_campus_street_01",
+      "category": "ambience",
+      "file": "ambience/amb_campus_street_01.wav",
+      "duration_s": 12.0,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -12.0,
+      "source_license": "BigSoundBank RF (Commercial OK)",
+      "source_origin": "local:town-story-engine/amb_street.wav",
+      "tags": [
+        "ambience",
+        "street",
+        "gate",
+        "outdoor"
+      ]
+    },
+    {
+      "id": "ambience/amb_house_room_01",
+      "category": "ambience",
+      "file": "ambience/amb_house_room_01.wav",
+      "duration_s": 12.0,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -12.0,
+      "source_license": "BigSoundBank RF (Commercial OK)",
+      "source_origin": "local:town-story-engine/amb_house.wav",
+      "tags": [
+        "ambience",
+        "indoor",
+        "room_tone"
+      ]
+    },
+    {
+      "id": "ambience/amb_night_dark_01",
+      "category": "ambience",
+      "file": "ambience/amb_night_dark_01.wav",
+      "duration_s": 12.0,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -12.0,
+      "source_license": "BigSoundBank RF (Commercial OK)",
+      "source_origin": "local:town-story-engine/amb_night.wav",
+      "tags": [
+        "ambience",
+        "night",
+        "dark",
+        "suspense"
+      ]
+    },
+    {
+      "id": "ambience/amb_outdoor_park_01",
+      "category": "ambience",
+      "file": "ambience/amb_outdoor_park_01.wav",
+      "duration_s": 12.0,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -12.0,
+      "source_license": "BigSoundBank RF (Commercial OK)",
+      "source_origin": "local:town-story-engine/amb_park.wav",
+      "tags": [
+        "ambience",
+        "park",
+        "outdoor",
+        "breeze",
+        "baobab"
+      ]
+    },
+    {
+      "id": "ambience/amb_quiet_room_01",
+      "category": "ambience",
+      "file": "ambience/amb_quiet_room_01.wav",
+      "duration_s": 12.0,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -12.0,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/barty-motion-graphics/ambience/fs-329569-roomtone-bedroom-yew.ogg",
+      "tags": [
+        "ambience",
+        "room_tone",
+        "quiet",
+        "office"
+      ]
+    },
+    {
+      "id": "ambience/amb_room_tone_01",
+      "category": "ambience",
+      "file": "ambience/amb_room_tone_01.wav",
+      "duration_s": 12.0,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -12.0,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/barty-motion-graphics/ambience/fs-329533-room-tone-in-an-apartment-livi.ogg",
+      "tags": [
+        "ambience",
+        "room_tone",
+        "gym",
+        "indoor"
+      ]
+    },
+    {
+      "id": "ambience/amb_school_hall_01",
+      "category": "ambience",
+      "file": "ambience/amb_school_hall_01.wav",
+      "duration_s": 12.0,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -12.0,
+      "source_license": "BigSoundBank RF (Commercial OK)",
+      "source_origin": "local:town-story-engine/amb_school_hall.wav",
+      "tags": [
+        "ambience",
+        "school",
+        "hall",
+        "campus",
+        "murmur"
+      ]
+    },
+    {
+      "id": "buzzer_alarm/buzzer_wrong_01",
+      "category": "buzzer_alarm",
+      "file": "buzzer_alarm/buzzer_wrong_01.wav",
+      "duration_s": 0.535,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/plinkfx/alert/buzzer-wrong-1.wav",
+      "tags": [
+        "buzzer",
+        "wrong",
+        "gameshow",
+        "declined",
+        "comedy_cut"
+      ]
+    },
+    {
+      "id": "buzzer_alarm/buzzer_wrong_02",
+      "category": "buzzer_alarm",
+      "file": "buzzer_alarm/buzzer_wrong_02.wav",
+      "duration_s": 0.54,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/plinkfx/alert/buzzer-wrong-2.wav",
+      "tags": [
+        "buzzer",
+        "wrong",
+        "gameshow",
+        "fail"
+      ]
+    },
+    {
+      "id": "buzzer_alarm/clock_tick_01",
+      "category": "buzzer_alarm",
+      "file": "buzzer_alarm/clock_tick_01.wav",
+      "duration_s": 3.037,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/sfx-kit/time/time-clock.wav",
+      "tags": [
+        "clock",
+        "tick",
+        "suspense",
+        "timer"
+      ]
+    },
+    {
+      "id": "buzzer_alarm/clock_tick_fast_01",
+      "category": "buzzer_alarm",
+      "file": "buzzer_alarm/clock_tick_fast_01.wav",
+      "duration_s": 2.534,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/sfx-kit/time/time-clock-fast.wav",
+      "tags": [
+        "clock",
+        "tick",
+        "fast",
+        "countdown"
+      ]
+    },
+    {
+      "id": "buzzer_alarm/error_tone_01",
+      "category": "buzzer_alarm",
+      "file": "buzzer_alarm/error_tone_01.wav",
+      "duration_s": 0.162,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (Kenney)",
+      "source_origin": "local:town-story-engine/ui_error_0.wav",
+      "tags": [
+        "error",
+        "denied",
+        "fail"
+      ]
+    },
+    {
+      "id": "buzzer_alarm/error_tone_02",
+      "category": "buzzer_alarm",
+      "file": "buzzer_alarm/error_tone_02.wav",
+      "duration_s": 0.381,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (Kenney)",
+      "source_origin": "local:town-story-engine/ui_error_2.wav",
+      "tags": [
+        "error",
+        "wrong",
+        "declined"
+      ]
+    },
+    {
+      "id": "buzzer_alarm/fire_alarm_01",
+      "category": "buzzer_alarm",
+      "file": "buzzer_alarm/fire_alarm_01.wav",
+      "duration_s": 11.981,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "BigSoundBank RF (Commercial OK)",
+      "source_origin": "local:town-story-engine/fire_alarm.wav",
+      "tags": [
+        "alarm",
+        "fire",
+        "school",
+        "emergency"
+      ]
+    },
+    {
+      "id": "buzzer_alarm/glitch_zap_01",
+      "category": "buzzer_alarm",
+      "file": "buzzer_alarm/glitch_zap_01.wav",
+      "duration_s": 0.017,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (Kenney)",
+      "source_origin": "local:town-story-engine/ui_glitch_0.wav",
+      "tags": [
+        "glitch",
+        "zap",
+        "twist"
+      ]
+    },
+    {
+      "id": "cat_real/cat_chirp_01",
+      "category": "cat_real",
+      "file": "cat_real/cat_chirp_01.wav",
+      "duration_s": 2.581,
+      "sample_rate": 48000,
+      "channels": 2,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/lavender-cc0-sounds/Micro Pack - Cat Meows/Cat Meows - Food Time 14.wav",
+      "tags": [
+        "cat",
+        "chirp",
+        "trill",
+        "be_muop"
+      ]
+    },
+    {
+      "id": "cat_real/cat_meow_01",
+      "category": "cat_real",
+      "file": "cat_real/cat_meow_01.wav",
+      "duration_s": 1.671,
+      "sample_rate": 48000,
+      "channels": 2,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/lavender-cc0-sounds/Micro Pack - Cat Meows/Cat Meows - Food Time 1.wav",
+      "tags": [
+        "cat",
+        "meow",
+        "curious",
+        "be_muop"
+      ]
+    },
+    {
+      "id": "cat_real/cat_meow_02",
+      "category": "cat_real",
+      "file": "cat_real/cat_meow_02.wav",
+      "duration_s": 0.75,
+      "sample_rate": 48000,
+      "channels": 2,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/lavender-cc0-sounds/Micro Pack - Cat Meows/Cat Meows - Food Time 2.wav",
+      "tags": [
+        "cat",
+        "meow",
+        "cute",
+        "be_muop"
+      ]
+    },
+    {
+      "id": "cat_real/cat_meow_03",
+      "category": "cat_real",
+      "file": "cat_real/cat_meow_03.wav",
+      "duration_s": 1.35,
+      "sample_rate": 48000,
+      "channels": 2,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/lavender-cc0-sounds/Micro Pack - Cat Meows/Cat Meows - Food Time 3.wav",
+      "tags": [
+        "cat",
+        "meow",
+        "smug",
+        "be_muop"
+      ]
+    },
+    {
+      "id": "cat_real/cat_meow_04",
+      "category": "cat_real",
+      "file": "cat_real/cat_meow_04.wav",
+      "duration_s": 1.2,
+      "sample_rate": 48000,
+      "channels": 2,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/lavender-cc0-sounds/Micro Pack - Cat Meows/Cat Meows - Food Time 10.wav",
+      "tags": [
+        "cat",
+        "meow",
+        "demanding",
+        "be_muop"
+      ]
+    },
+    {
+      "id": "cat_real/cat_panic_01",
+      "category": "cat_real",
+      "file": "cat_real/cat_panic_01.wav",
+      "duration_s": 11.196,
+      "sample_rate": 48000,
+      "channels": 2,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/lavender-cc0-sounds/Micro Pack - Cat Meows/Cat Meows - Feeding Frenzy.wav",
+      "tags": [
+        "cat",
+        "meow",
+        "excited",
+        "panic",
+        "be_muop"
+      ]
+    },
+    {
+      "id": "comedy_pop_boing/boing_spring_01",
+      "category": "comedy_pop_boing",
+      "file": "comedy_pop_boing/boing_spring_01.wav",
+      "duration_s": 1.301,
+      "sample_rate": 48000,
+      "channels": 2,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/lavender-cc0-sounds/100-CC0-SFX/spring_01.ogg",
+      "tags": [
+        "boing",
+        "spring",
+        "bounce",
+        "cartoon"
+      ]
+    },
+    {
+      "id": "comedy_pop_boing/boing_spring_02",
+      "category": "comedy_pop_boing",
+      "file": "comedy_pop_boing/boing_spring_02.wav",
+      "duration_s": 1.314,
+      "sample_rate": 48000,
+      "channels": 2,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/lavender-cc0-sounds/100-CC0-SFX/spring_02.ogg",
+      "tags": [
+        "boing",
+        "spring",
+        "jump",
+        "cartoon"
+      ]
+    },
+    {
+      "id": "comedy_pop_boing/comic_drop_01",
+      "category": "comedy_pop_boing",
+      "file": "comedy_pop_boing/comic_drop_01.wav",
+      "duration_s": 0.121,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (Kenney)",
+      "source_origin": "local:town-story-engine/ui_drop_0.wav",
+      "tags": [
+        "drop",
+        "comic",
+        "fall"
+      ]
+    },
+    {
+      "id": "comedy_pop_boing/comic_question_01",
+      "category": "comedy_pop_boing",
+      "file": "comedy_pop_boing/comic_question_01.wav",
+      "duration_s": 0.491,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (Kenney)",
+      "source_origin": "local:town-story-engine/ui_question_0.wav",
+      "tags": [
+        "question",
+        "huh",
+        "comic"
+      ]
+    },
+    {
+      "id": "comedy_pop_boing/mouth_pop_01",
+      "category": "comedy_pop_boing",
+      "file": "comedy_pop_boing/mouth_pop_01.wav",
+      "duration_s": 0.26,
+      "sample_rate": 48000,
+      "channels": 2,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/barty-motion-graphics/pop/fs-258269-mouth-pop.ogg",
+      "tags": [
+        "pop",
+        "mouth",
+        "bubble",
+        "cartoon"
+      ]
+    },
+    {
+      "id": "comedy_pop_boing/plop_comic_01",
+      "category": "comedy_pop_boing",
+      "file": "comedy_pop_boing/plop_comic_01.wav",
+      "duration_s": 0.24,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/barty-motion-graphics/pop/fs-447910-plop.ogg",
+      "tags": [
+        "plop",
+        "pop",
+        "comic"
+      ]
+    },
+    {
+      "id": "comedy_pop_boing/pop_in_01",
+      "category": "comedy_pop_boing",
+      "file": "comedy_pop_boing/pop_in_01.wav",
+      "duration_s": 0.208,
+      "sample_rate": 48000,
+      "channels": 2,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/barty-motion-graphics/pop/fs-824189-pop-in-sfx.ogg",
+      "tags": [
+        "pop",
+        "popup",
+        "speech_bubble"
+      ]
+    },
+    {
+      "id": "comedy_pop_boing/pop_ui_01",
+      "category": "comedy_pop_boing",
+      "file": "comedy_pop_boing/pop_ui_01.wav",
+      "duration_s": 0.04,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (Kenney)",
+      "source_origin": "local:town-story-engine/ui_pop_0.wav",
+      "tags": [
+        "pop",
+        "bubble",
+        "comic"
+      ]
+    },
+    {
+      "id": "comedy_pop_boing/pop_ui_02",
+      "category": "comedy_pop_boing",
+      "file": "comedy_pop_boing/pop_ui_02.wav",
+      "duration_s": 0.227,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (Kenney)",
+      "source_origin": "local:town-story-engine/ui_pop_2.wav",
+      "tags": [
+        "pop",
+        "bubble",
+        "cute"
+      ]
+    },
+    {
+      "id": "comedy_pop_boing/record_scratch_01",
+      "category": "comedy_pop_boing",
+      "file": "comedy_pop_boing/record_scratch_01.wav",
+      "duration_s": 0.133,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (Kenney)",
+      "source_origin": "local:town-story-engine/ui_scratch_0.wav",
+      "tags": [
+        "scratch",
+        "record",
+        "awkward",
+        "freeze"
+      ]
+    },
+    {
+      "id": "comedy_pop_boing/slide_whistle_01",
+      "category": "comedy_pop_boing",
+      "file": "comedy_pop_boing/slide_whistle_01.wav",
+      "duration_s": 0.785,
+      "sample_rate": 48000,
+      "channels": 2,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/lavender-cc0-sounds/Micro Pack - Organic Wooshes/Whistle 1.wav",
+      "tags": [
+        "whistle",
+        "slide",
+        "comedy"
+      ]
+    },
+    {
+      "id": "foley_props/breaker_switch_01",
+      "category": "foley_props",
+      "file": "foley_props/breaker_switch_01.wav",
+      "duration_s": 0.62,
+      "sample_rate": 48000,
+      "channels": 2,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (Kenney via free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/kenney-interface-sounds/switch_001.wav",
+      "tags": [
+        "switch",
+        "breaker",
+        "click",
+        "power"
+      ]
+    },
+    {
+      "id": "foley_props/camera_shutter_01",
+      "category": "foley_props",
+      "file": "foley_props/camera_shutter_01.wav",
+      "duration_s": 0.156,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/jinglescript-sfx/camera-shutter.wav",
+      "tags": [
+        "camera",
+        "shutter",
+        "snap",
+        "photo"
+      ]
+    },
+    {
+      "id": "foley_props/camera_shutter_click_01",
+      "category": "foley_props",
+      "file": "foley_props/camera_shutter_click_01.wav",
+      "duration_s": 5.269,
+      "sample_rate": 48000,
+      "channels": 2,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/soundkit/sfx/camera-shutter-click.wav",
+      "tags": [
+        "camera",
+        "shutter",
+        "click"
+      ]
+    },
+    {
+      "id": "foley_props/chain_rattle_01",
+      "category": "foley_props",
+      "file": "foley_props/chain_rattle_01.wav",
+      "duration_s": 0.506,
+      "sample_rate": 48000,
+      "channels": 2,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/lavender-cc0-sounds/80-CC0-RPG-SFX/chain_01.ogg",
+      "tags": [
+        "chain",
+        "rattle",
+        "fence",
+        "gate"
+      ]
+    },
+    {
+      "id": "foley_props/door_open_01",
+      "category": "foley_props",
+      "file": "foley_props/door_open_01.wav",
+      "duration_s": 0.914,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (Kenney)",
+      "source_origin": "local:town-story-engine/door_open_0.wav",
+      "tags": [
+        "door",
+        "open",
+        "creak"
+      ]
+    },
+    {
+      "id": "foley_props/door_slam_01",
+      "category": "foley_props",
+      "file": "foley_props/door_slam_01.wav",
+      "duration_s": 0.642,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (Kenney)",
+      "source_origin": "local:town-story-engine/door_close_0.wav",
+      "tags": [
+        "door",
+        "slam",
+        "close"
+      ]
+    },
+    {
+      "id": "foley_props/metal_clank_01",
+      "category": "foley_props",
+      "file": "foley_props/metal_clank_01.wav",
+      "duration_s": 0.269,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (Kenney)",
+      "source_origin": "local:town-story-engine/metal_0.wav",
+      "tags": [
+        "metal",
+        "clank",
+        "locker"
+      ]
+    },
+    {
+      "id": "foley_props/paper_rustle_01",
+      "category": "foley_props",
+      "file": "foley_props/paper_rustle_01.wav",
+      "duration_s": 0.421,
+      "sample_rate": 48000,
+      "channels": 2,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/lavender-cc0-sounds/100-CC0-SFX/paper_01.ogg",
+      "tags": [
+        "paper",
+        "rustle",
+        "slip",
+        "document"
+      ]
+    },
+    {
+      "id": "foley_props/paper_rustle_02",
+      "category": "foley_props",
+      "file": "foley_props/paper_rustle_02.wav",
+      "duration_s": 0.548,
+      "sample_rate": 48000,
+      "channels": 2,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/lavender-cc0-sounds/100-CC0-SFX/paper_02.ogg",
+      "tags": [
+        "paper",
+        "flip",
+        "notebook"
+      ]
+    },
+    {
+      "id": "foley_props/school_bell_01",
+      "category": "foley_props",
+      "file": "foley_props/school_bell_01.wav",
+      "duration_s": 1.3,
+      "sample_rate": 48000,
+      "channels": 2,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/lavender-cc0-sounds/100-CC0-SFX/bell_01.ogg",
+      "tags": [
+        "bell",
+        "school",
+        "ring"
+      ]
+    },
+    {
+      "id": "foley_props/school_bell_02",
+      "category": "foley_props",
+      "file": "foley_props/school_bell_02.wav",
+      "duration_s": 0.531,
+      "sample_rate": 48000,
+      "channels": 2,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/lavender-cc0-sounds/100-CC0-SFX/bell_02.ogg",
+      "tags": [
+        "bell",
+        "school",
+        "chime"
+      ]
+    },
+    {
+      "id": "foley_props/wood_knock_01",
+      "category": "foley_props",
+      "file": "foley_props/wood_knock_01.wav",
+      "duration_s": 0.133,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (Kenney)",
+      "source_origin": "local:town-story-engine/wood_knock_0.wav",
+      "tags": [
+        "wood",
+        "knock",
+        "desk"
+      ]
+    },
+    {
+      "id": "foley_steps/sneaker_squeak_01",
+      "category": "foley_steps",
+      "file": "foley_steps/sneaker_squeak_01.wav",
+      "duration_s": 1.679,
+      "sample_rate": 48000,
+      "channels": 2,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/soundkit/sfx/popping-squeak.wav",
+      "tags": [
+        "sneaker",
+        "squeak",
+        "gym",
+        "skid"
+      ]
+    },
+    {
+      "id": "foley_steps/step_carpet_01",
+      "category": "foley_steps",
+      "file": "foley_steps/step_carpet_01.wav",
+      "duration_s": 0.155,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (Kenney)",
+      "source_origin": "local:town-story-engine/step_carpet_0.wav",
+      "tags": [
+        "footstep",
+        "carpet",
+        "office"
+      ]
+    },
+    {
+      "id": "foley_steps/step_concrete_01",
+      "category": "foley_steps",
+      "file": "foley_steps/step_concrete_01.wav",
+      "duration_s": 0.103,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (Kenney)",
+      "source_origin": "local:town-story-engine/step_concrete_0.wav",
+      "tags": [
+        "footstep",
+        "concrete",
+        "campus",
+        "walk"
+      ]
+    },
+    {
+      "id": "foley_steps/step_concrete_02",
+      "category": "foley_steps",
+      "file": "foley_steps/step_concrete_02.wav",
+      "duration_s": 0.105,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (Kenney)",
+      "source_origin": "local:town-story-engine/step_concrete_1.wav",
+      "tags": [
+        "footstep",
+        "concrete",
+        "campus",
+        "walk"
+      ]
+    },
+    {
+      "id": "foley_steps/step_grass_01",
+      "category": "foley_steps",
+      "file": "foley_steps/step_grass_01.wav",
+      "duration_s": 0.168,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (Kenney)",
+      "source_origin": "local:town-story-engine/step_grass_0.wav",
+      "tags": [
+        "footstep",
+        "grass",
+        "baobab",
+        "courtyard"
+      ]
+    },
+    {
+      "id": "foley_steps/step_grass_02",
+      "category": "foley_steps",
+      "file": "foley_steps/step_grass_02.wav",
+      "duration_s": 0.158,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (Kenney)",
+      "source_origin": "local:town-story-engine/step_grass_1.wav",
+      "tags": [
+        "footstep",
+        "grass",
+        "outdoor"
+      ]
+    },
+    {
+      "id": "foley_steps/step_tile_01",
+      "category": "foley_steps",
+      "file": "foley_steps/step_tile_01.wav",
+      "duration_s": 0.23,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (Kenney)",
+      "source_origin": "local:town-story-engine/step_tile_0.wav",
+      "tags": [
+        "footstep",
+        "tile",
+        "lobby",
+        "hallway"
+      ]
+    },
+    {
+      "id": "foley_steps/step_tile_02",
+      "category": "foley_steps",
+      "file": "foley_steps/step_tile_02.wav",
+      "duration_s": 0.266,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (Kenney)",
+      "source_origin": "local:town-story-engine/step_tile_1.wav",
+      "tags": [
+        "footstep",
+        "tile",
+        "lobby",
+        "hallway"
+      ]
+    },
+    {
+      "id": "foley_steps/step_wood_01",
+      "category": "foley_steps",
+      "file": "foley_steps/step_wood_01.wav",
+      "duration_s": 0.262,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (Kenney)",
+      "source_origin": "local:town-story-engine/step_wood_0.wav",
+      "tags": [
+        "footstep",
+        "wood",
+        "gym",
+        "court"
+      ]
+    },
+    {
+      "id": "foley_steps/step_wood_02",
+      "category": "foley_steps",
+      "file": "foley_steps/step_wood_02.wav",
+      "duration_s": 0.249,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (Kenney)",
+      "source_origin": "local:town-story-engine/step_wood_1.wav",
+      "tags": [
+        "footstep",
+        "wood",
+        "gym",
+        "court"
+      ]
+    },
+    {
+      "id": "impact_slap/bodyfall_thud_01",
+      "category": "impact_slap",
+      "file": "impact_slap/bodyfall_thud_01.wav",
+      "duration_s": 1.329,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "BigSoundBank RF (Commercial OK)",
+      "source_origin": "local:town-story-engine/bodyfall_0.wav",
+      "tags": [
+        "bodyfall",
+        "thud",
+        "collapse",
+        "drop"
+      ]
+    },
+    {
+      "id": "impact_slap/bodyfall_thud_02",
+      "category": "impact_slap",
+      "file": "impact_slap/bodyfall_thud_02.wav",
+      "duration_s": 1.047,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "BigSoundBank RF (Commercial OK)",
+      "source_origin": "local:town-story-engine/bodyfall_2.wav",
+      "tags": [
+        "bodyfall",
+        "thud",
+        "fall"
+      ]
+    },
+    {
+      "id": "impact_slap/glass_clink_01",
+      "category": "impact_slap",
+      "file": "impact_slap/glass_clink_01.wav",
+      "duration_s": 0.433,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/jinglescript-sfx/glass-clink.wav",
+      "tags": [
+        "glass",
+        "clink",
+        "tink"
+      ]
+    },
+    {
+      "id": "impact_slap/glass_crunch_01",
+      "category": "impact_slap",
+      "file": "impact_slap/glass_crunch_01.wav",
+      "duration_s": 0.39,
+      "sample_rate": 48000,
+      "channels": 2,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/lavender-cc0-sounds/100-CC0-SFX/glass_01.ogg",
+      "tags": [
+        "glass",
+        "crunch",
+        "shatter",
+        "glasses"
+      ]
+    },
+    {
+      "id": "impact_slap/hit_soft_01",
+      "category": "impact_slap",
+      "file": "impact_slap/hit_soft_01.wav",
+      "duration_s": 0.517,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (Kenney)",
+      "source_origin": "local:town-story-engine/hit_soft_0.wav",
+      "tags": [
+        "hit",
+        "soft",
+        "thud"
+      ]
+    },
+    {
+      "id": "impact_slap/metal_slam_01",
+      "category": "impact_slap",
+      "file": "impact_slap/metal_slam_01.wav",
+      "duration_s": 0.165,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (Kenney)",
+      "source_origin": "local:town-story-engine/metal_heavy_0.wav",
+      "tags": [
+        "metal",
+        "slam",
+        "heavy",
+        "clank"
+      ]
+    },
+    {
+      "id": "impact_slap/plate_clatter_01",
+      "category": "impact_slap",
+      "file": "impact_slap/plate_clatter_01.wav",
+      "duration_s": 0.49,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (Kenney)",
+      "source_origin": "local:town-story-engine/plate_0.wav",
+      "tags": [
+        "plate",
+        "plastic",
+        "clatter",
+        "drop"
+      ]
+    },
+    {
+      "id": "impact_slap/punch_heavy_01",
+      "category": "impact_slap",
+      "file": "impact_slap/punch_heavy_01.wav",
+      "duration_s": 0.51,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (Kenney)",
+      "source_origin": "local:town-story-engine/punch_0.wav",
+      "tags": [
+        "punch",
+        "impact",
+        "hit",
+        "heavy"
+      ]
+    },
+    {
+      "id": "impact_slap/punch_heavy_02",
+      "category": "impact_slap",
+      "file": "impact_slap/punch_heavy_02.wav",
+      "duration_s": 0.379,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (Kenney)",
+      "source_origin": "local:town-story-engine/punch_2.wav",
+      "tags": [
+        "punch",
+        "impact",
+        "hit"
+      ]
+    },
+    {
+      "id": "impact_slap/punch_light_01",
+      "category": "impact_slap",
+      "file": "impact_slap/punch_light_01.wav",
+      "duration_s": 0.294,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (Kenney)",
+      "source_origin": "local:town-story-engine/punch_light_0.wav",
+      "tags": [
+        "punch",
+        "light",
+        "tap"
+      ]
+    },
+    {
+      "id": "impact_slap/slap_crisp_01",
+      "category": "impact_slap",
+      "file": "impact_slap/slap_crisp_01.wav",
+      "duration_s": 0.546,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/plinkfx/hit/slap-1.wav",
+      "tags": [
+        "slap",
+        "smack",
+        "crisp",
+        "comedy"
+      ]
+    },
+    {
+      "id": "impact_slap/slap_crisp_02",
+      "category": "impact_slap",
+      "file": "impact_slap/slap_crisp_02.wav",
+      "duration_s": 0.538,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/plinkfx/hit/slap-2.wav",
+      "tags": [
+        "slap",
+        "smack",
+        "hit"
+      ]
+    },
+    {
+      "id": "riser_boom/bass_808_boom_01",
+      "category": "riser_boom",
+      "file": "riser_boom/bass_808_boom_01.wav",
+      "duration_s": 1.469,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/sfx-kit/booms-and-bass/bass-808-medium.wav",
+      "tags": [
+        "808",
+        "boom",
+        "vine_boom",
+        "bass"
+      ]
+    },
+    {
+      "id": "riser_boom/cinematic_boom_01",
+      "category": "riser_boom",
+      "file": "riser_boom/cinematic_boom_01.wav",
+      "duration_s": 3.997,
+      "sample_rate": 48000,
+      "channels": 2,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/barty-motion-graphics/impact/fs-177242-cinematic-impact.ogg",
+      "tags": [
+        "boom",
+        "cinematic",
+        "impact",
+        "reveal"
+      ]
+    },
+    {
+      "id": "riser_boom/dramatic_hit_boom_01",
+      "category": "riser_boom",
+      "file": "riser_boom/dramatic_hit_boom_01.wav",
+      "duration_s": 3.978,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/barty-motion-graphics/impact/fs-222517-dramatic-hit.ogg",
+      "tags": [
+        "boom",
+        "dramatic",
+        "twist",
+        "vine_boom"
+      ]
+    },
+    {
+      "id": "riser_boom/riser_chromatic_01",
+      "category": "riser_boom",
+      "file": "riser_boom/riser_chromatic_01.wav",
+      "duration_s": 5.965,
+      "sample_rate": 48000,
+      "channels": 2,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/barty-motion-graphics/riser/fs-464250-echo-chromatic-riser-wav.ogg",
+      "tags": [
+        "riser",
+        "swell",
+        "magic",
+        "powerup"
+      ]
+    },
+    {
+      "id": "riser_boom/riser_short_01",
+      "category": "riser_boom",
+      "file": "riser_boom/riser_short_01.wav",
+      "duration_s": 2.459,
+      "sample_rate": 48000,
+      "channels": 2,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/barty-motion-graphics/riser/fs-685256-riser-sound-effect-short-wav.ogg",
+      "tags": [
+        "riser",
+        "tension",
+        "swell",
+        "flash"
+      ]
+    },
+    {
+      "id": "riser_boom/riser_tension_01",
+      "category": "riser_boom",
+      "file": "riser_boom/riser_tension_01.wav",
+      "duration_s": 5.968,
+      "sample_rate": 48000,
+      "channels": 2,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/barty-motion-graphics/riser/fs-396161-scary-hits-risers-001.ogg",
+      "tags": [
+        "riser",
+        "scary",
+        "tension",
+        "thriller"
+      ]
+    },
+    {
+      "id": "riser_boom/sub_drop_medium_01",
+      "category": "riser_boom",
+      "file": "riser_boom/sub_drop_medium_01.wav",
+      "duration_s": 2.154,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/sfx-kit/booms-and-bass/bass-sub-drop-medium.wav",
+      "tags": [
+        "sub",
+        "drop",
+        "boom",
+        "suspense"
+      ]
+    },
+    {
+      "id": "riser_boom/sub_drop_short_01",
+      "category": "riser_boom",
+      "file": "riser_boom/sub_drop_short_01.wav",
+      "duration_s": 1.175,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/sfx-kit/booms-and-bass/bass-sub-drop-short.wav",
+      "tags": [
+        "sub",
+        "drop",
+        "boom",
+        "punch"
+      ]
+    },
+    {
+      "id": "ui_chime_ding/bell_ding_01",
+      "category": "ui_chime_ding",
+      "file": "ui_chime_ding/bell_ding_01.wav",
+      "duration_s": 0.644,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/jinglescript-sfx/bell-ding.wav",
+      "tags": [
+        "ding",
+        "bell",
+        "idea",
+        "price_tag"
+      ]
+    },
+    {
+      "id": "ui_chime_ding/cash_register_01",
+      "category": "ui_chime_ding",
+      "file": "ui_chime_ding/cash_register_01.wav",
+      "duration_s": 0.911,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/sfx-kit/money/money-register.wav",
+      "tags": [
+        "cash_register",
+        "kaching",
+        "money",
+        "comedy_cut"
+      ]
+    },
+    {
+      "id": "ui_chime_ding/chime_bright_01",
+      "category": "ui_chime_ding",
+      "file": "ui_chime_ding/chime_bright_01.wav",
+      "duration_s": 1.319,
+      "sample_rate": 48000,
+      "channels": 2,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/soundkit/sfx/bright-bell-chime.wav",
+      "tags": [
+        "chime",
+        "bright",
+        "magic",
+        "award"
+      ]
+    },
+    {
+      "id": "ui_chime_ding/chime_success_01",
+      "category": "ui_chime_ding",
+      "file": "ui_chime_ding/chime_success_01.wav",
+      "duration_s": 0.963,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/sfx-kit/notifications/notification-success-chime.wav",
+      "tags": [
+        "chime",
+        "success",
+        "fanfare",
+        "aplus"
+      ]
+    },
+    {
+      "id": "ui_chime_ding/coin_drop_01",
+      "category": "ui_chime_ding",
+      "file": "ui_chime_ding/coin_drop_01.wav",
+      "duration_s": 1.867,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/jinglescript-sfx/coin-drop.wav",
+      "tags": [
+        "coin",
+        "drop",
+        "gold"
+      ]
+    },
+    {
+      "id": "ui_chime_ding/ding_soft_bell_01",
+      "category": "ui_chime_ding",
+      "file": "ui_chime_ding/ding_soft_bell_01.wav",
+      "duration_s": 0.692,
+      "sample_rate": 48000,
+      "channels": 2,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/barty-motion-graphics/ding/fs-571513-soft-notifications-bell-ding-d.ogg",
+      "tags": [
+        "ding",
+        "bell",
+        "price_tag",
+        "notification"
+      ]
+    },
+    {
+      "id": "ui_chime_ding/sparkle_magic_01",
+      "category": "ui_chime_ding",
+      "file": "ui_chime_ding/sparkle_magic_01.wav",
+      "duration_s": 0.73,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/plinkfx/magic/sparkle-1.wav",
+      "tags": [
+        "sparkle",
+        "magic",
+        "shimmer",
+        "gold"
+      ]
+    },
+    {
+      "id": "ui_chime_ding/sparkle_magic_02",
+      "category": "ui_chime_ding",
+      "file": "ui_chime_ding/sparkle_magic_02.wav",
+      "duration_s": 0.73,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/plinkfx/magic/sparkle-2.wav",
+      "tags": [
+        "sparkle",
+        "magic",
+        "twinkle"
+      ]
+    },
+    {
+      "id": "ui_chime_ding/ui_confirm_01",
+      "category": "ui_chime_ding",
+      "file": "ui_chime_ding/ui_confirm_01.wav",
+      "duration_s": 0.29,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (Kenney)",
+      "source_origin": "local:town-story-engine/ui_confirm_0.wav",
+      "tags": [
+        "confirm",
+        "chime",
+        "ui",
+        "positive"
+      ]
+    },
+    {
+      "id": "ui_chime_ding/ui_confirm_02",
+      "category": "ui_chime_ding",
+      "file": "ui_chime_ding/ui_confirm_02.wav",
+      "duration_s": 0.322,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (Kenney)",
+      "source_origin": "local:town-story-engine/ui_confirm_2.wav",
+      "tags": [
+        "confirm",
+        "ding",
+        "ui"
+      ]
+    },
+    {
+      "id": "ui_chime_ding/ui_levelup_01",
+      "category": "ui_chime_ding",
+      "file": "ui_chime_ding/ui_levelup_01.wav",
+      "duration_s": 0.257,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (Kenney)",
+      "source_origin": "local:town-story-engine/ui_maximize_0.wav",
+      "tags": [
+        "levelup",
+        "maximize",
+        "ui",
+        "upgrade"
+      ]
+    },
+    {
+      "id": "whoosh/cloth_whip_01",
+      "category": "whoosh",
+      "file": "whoosh/cloth_whip_01.wav",
+      "duration_s": 0.596,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (Kenney)",
+      "source_origin": "local:town-story-engine/cloth_0.wav",
+      "tags": [
+        "whoosh",
+        "cloth",
+        "movement"
+      ]
+    },
+    {
+      "id": "whoosh/whoosh_bamboo_01",
+      "category": "whoosh",
+      "file": "whoosh/whoosh_bamboo_01.wav",
+      "duration_s": 0.576,
+      "sample_rate": 48000,
+      "channels": 2,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/soundkit/sfx/bamboo-swoosh-3.wav",
+      "tags": [
+        "whoosh",
+        "throw",
+        "slash"
+      ]
+    },
+    {
+      "id": "whoosh/whoosh_chop_01",
+      "category": "whoosh",
+      "file": "whoosh/whoosh_chop_01.wav",
+      "duration_s": 0.477,
+      "sample_rate": 48000,
+      "channels": 2,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/barty-motion-graphics/whoosh/fs-127197-fast-simple-chop-5-aif.ogg",
+      "tags": [
+        "whoosh",
+        "chop",
+        "slash",
+        "swing"
+      ]
+    },
+    {
+      "id": "whoosh/whoosh_fast_01",
+      "category": "whoosh",
+      "file": "whoosh/whoosh_fast_01.wav",
+      "duration_s": 0.57,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "BigSoundBank RF (Commercial OK)",
+      "source_origin": "local:town-story-engine/whoosh_0.wav",
+      "tags": [
+        "whoosh",
+        "fast",
+        "cut",
+        "transition"
+      ]
+    },
+    {
+      "id": "whoosh/whoosh_fast_02",
+      "category": "whoosh",
+      "file": "whoosh/whoosh_fast_02.wav",
+      "duration_s": 0.542,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "BigSoundBank RF (Commercial OK)",
+      "source_origin": "local:town-story-engine/whoosh_1.wav",
+      "tags": [
+        "whoosh",
+        "fast",
+        "swing"
+      ]
+    },
+    {
+      "id": "whoosh/whoosh_fast_03",
+      "category": "whoosh",
+      "file": "whoosh/whoosh_fast_03.wav",
+      "duration_s": 0.275,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "BigSoundBank RF (Commercial OK)",
+      "source_origin": "local:town-story-engine/whoosh_2.wav",
+      "tags": [
+        "whoosh",
+        "whip",
+        "pan"
+      ]
+    },
+    {
+      "id": "whoosh/whoosh_quick_01",
+      "category": "whoosh",
+      "file": "whoosh/whoosh_quick_01.wav",
+      "duration_s": 0.279,
+      "sample_rate": 48000,
+      "channels": 2,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/barty-motion-graphics/whoosh/fs-683101-quick-woosh.ogg",
+      "tags": [
+        "whoosh",
+        "quick",
+        "snap"
+      ]
+    },
+    {
+      "id": "whoosh/whoosh_swoosh_01",
+      "category": "whoosh",
+      "file": "whoosh/whoosh_swoosh_01.wav",
+      "duration_s": 2.136,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/barty-motion-graphics/whoosh/fs-169867-swoosh.ogg",
+      "tags": [
+        "whoosh",
+        "swoosh",
+        "whip",
+        "cut"
+      ]
+    },
+    {
+      "id": "whoosh/whoosh_transition_01",
+      "category": "whoosh",
+      "file": "whoosh/whoosh_transition_01.wav",
+      "duration_s": 0.301,
+      "sample_rate": 48000,
+      "channels": 1,
+      "peak_dbfs": -1.5,
+      "source_license": "CC0 1.0 (free-sfx-library)",
+      "source_origin": "github:Robj1925/free-sfx-library/sounds/barty-motion-graphics/transition/fs-786514-swoosh-v2.ogg",
+      "tags": [
+        "whoosh",
+        "transition",
+        "camera"
+      ]
+    }
+  ]
+}

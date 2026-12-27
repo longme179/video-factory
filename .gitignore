@@ -32,6 +32,9 @@ keys.env
 episodes/*/build/
 episodes/*/output/
 episodes/*/audio/
+episodes/*/lookdev/
+episodes/*/*_thumbnail.png
+episodes/*/*_qa_sheet.jpg
 packages/engine/public/active_*/
 
 # One-off reference analysis & generated archives
@@ -45,9 +48,21 @@ tools/voicestudio/
 tools/roblox_blender/
 tools/roblox_native/
 tools/audio/
+tools/TikTokDownloader/
+tools/worlds/
+assets/cinematic_3d/hdri/
+assets/cinematic_3d/pbr/
+assets/cinematic_3d/earth/
+assets/cinematic_3d/_download_log.json
+assets/campus_studio/scout/
+assets/campus_studio/showreel/
+assets/voice_tests/
+*.hdr
+*.exr
 *.onnx
 *.bin
 *.blend
+!assets/campus_studio/actions_lib.blend
 *.blend1
 *.fbx
 *.rbxm
@@ -65,3 +80,10 @@ tools/audio/
 Thumbs.db
 *.log
 *.tmp
+
+# Studio V2 heavy local tools, training datasets & demo outputs (code & docs stay tracked!)
+demo_outputs/
+tools/GPT-SoVITS/
+tools/soundcraft/
+tools/itt_voice_training/dataset/
+tools/itt_voice_training/exp/

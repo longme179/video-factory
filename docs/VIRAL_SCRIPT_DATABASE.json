@@ -1,0 +1,472 @@
+{
+  "schema_version": "1.0.0",
+  "generated_at": "2026-12-27",
+  "dataset_summary": {
+    "total_references": 7,
+    "combined_views": 50059116,
+    "combined_likes": 7322993,
+    "combined_shares": 1087929,
+    "co_authors": [
+      "Lead Director & Technical Architect",
+      "Viral Story & Algorithm Co-Director (Peer Self-Agent)"
+    ],
+    "key_empirical_discoveries": [
+      "Monotonic LRA (Audio Breathing) Law: Every reference with >=14% like rate and >=1.2% share rate has LRA >= 5.6 LU and speech <= 3.6 wps. Flat wall-to-wall narration (LRA < 2.0, ~4.5 wps) caps like rate under 9% and kills shares even on brilliant plots.",
+      "No-Swamp Law (ref04 9.6M vs ref05 1.3M): Live crisis or visual gimmick must ignite before 0:15. Spending 86s on exposition before the actual event strangles FYP reach by >7x even with a superior twist.",
+      "Adaptive Shot Duration Law: Plot/clue shots run 1.5-3.0s obeying 1-New-Story-Fact-Per-Shot, whereas physical comedy / mocap dance payoffs HOLD 4.0-6.2s uninterrupted so timing and music drops land.",
+      "Captions Are Not Mandatory: ref01 achieved 13.3M views with ZERO burned-in captions; ref02 used minimal 1-word plain captions; idlemerchantrng hid captions completely during action montages."
+    ]
+  },
+  "references": [
+    {
+      "id": "ref06",
+      "tiktok_id": "7719298368018713869",
+      "short_url": "https://vt.tiktok.com/ZStNUMPFk/",
+      "url": "https://www.tiktok.com/@ledblocks/video/7719298368018713869",
+      "author_handle": "@ledblocks",
+      "region": "US",
+      "archetype": "A_physical_comedy_mocap_loop",
+      "metrics": {
+        "plays": 14514747,
+        "likes": 3065471,
+        "shares": 661433,
+        "saves": 225689,
+        "comments": 24332,
+        "like_rate_pct": 21.12,
+        "share_rate_pct": 4.56,
+        "save_rate_pct": 1.55,
+        "comment_rate_pct": 0.168
+      },
+      "technical_dna": {
+        "duration_s": 56.1,
+        "resolution": "1080x1920",
+        "fps": 30,
+        "lufs": -13.84,
+        "lra_lu": 7.2,
+        "shot_count": 13,
+        "avg_shot_s": 4.32,
+        "word_count": 138,
+        "wps": 2.46,
+        "medium": "Clean daytime blocky 3D + real fluid mocap/emote dance animations",
+        "caption_style": "Clean minimal captions, hidden during dance breaks"
+      },
+      "narrative_anatomy": {
+        "hook_0_to_5s": "In this town, money doesn't exist. Everything costs a dance.",
+        "world_rule": "Every transaction must be paid with a dance proportional to item value.",
+        "protagonist_anomaly": "Protagonist cannot dance at all -> his golden dog steps up as the best dancer in town.",
+        "crisis_or_gimmick_s": 4.3,
+        "rehook_timestamps_s": [10.7, 21.5, 32.5, 40.6, 48.9],
+        "escalation_ladder": [
+          "Shopper dances for milk (0:04)",
+          "Mayor breakdances for new car (0:10)",
+          "Kid fails awkwardly -> Dog dances for candy bar (0:21)",
+          "Dog shreds dance at the dentist chair (0:32)",
+          "Dog performs peak choreography to buy the biggest mansion in town (0:40)"
+        ],
+        "twist_mechanism": "Role-Reversal Property Punchline: Since the dog paid for the mansion, the house is legally hers -> protagonist now lives in the tiny wooden dog house.",
+        "emotional_polarity_arc": "Absurd Wonder -> Self-Deprecating Comedy -> Escalating Meme Hype -> Role-Reversal Laugh",
+        "share_trigger": "Universal mute-friendly animal meme comedy ('bro watch this dog hit that') -> 4.56% share rate (661K shares)",
+        "comment_bait": "Absurdity of the dog owning a mansion while the human sleeps in a doghouse"
+      },
+      "staging_and_motion": {
+        "location_count": 7,
+        "locations": ["Grocery counter", "Car dealership", "Candy store", "Dentist office", "Mansion exterior", "Luxury velvet sofa interior", "Backyard doghouse"],
+        "motion_technique": "Genuine fluid mocap/emote dance clips (real weight, rhythm, hip sway) contrasted with 1 deliberate stiff awkward human pose.",
+        "camera_grammar": "Wide/medium holds (4.1-6.2s uninterrupted!) during dance payoffs so physical comedy reads cleanly; fast setup cuts in between."
+      },
+      "lessons_to_adopt": [
+        "Hold shots 4-6s with FULL music drop and ZERO VO whenever fluid mocap comedy is the payoff.",
+        "Animal companion + Rule-of-3 escalating absurd locations + clean role-reversal punchline = highest share rate in TikTok history.",
+        "Contrasting 1 intentionally stiff human pose against ultra-fluid mocap amplifies comedy 10x."
+      ],
+      "antipatterns_avoided": ["Never over-cut during physical comedy.", "Never talk over the music drop."]
+    },
+    {
+      "id": "ref00_idlemerchantrng",
+      "tiktok_id": "7723767675243007245",
+      "short_url": "https://www.tiktok.com/@idlemerchantrng/video/7723767675243007245",
+      "url": "https://www.tiktok.com/@idlemerchantrng/video/7723767675243007245",
+      "author_handle": "@idlemerchantrng",
+      "region": "US",
+      "archetype": "A_physical_comedy_boomerang_loop",
+      "metrics": {
+        "plays": 521613,
+        "likes": 90989,
+        "shares": 7253,
+        "saves": 8122,
+        "comments": 416,
+        "like_rate_pct": 17.44,
+        "share_rate_pct": 1.39,
+        "save_rate_pct": 1.56,
+        "comment_rate_pct": 0.08,
+        "note": "Measured only ~7h after upload (high early velocity)"
+      },
+      "technical_dna": {
+        "duration_s": 60.71,
+        "resolution": "1080x1920",
+        "fps": 24,
+        "lufs": -14.27,
+        "lra_lu": 7.0,
+        "shot_count": 37,
+        "avg_shot_s": 1.64,
+        "word_count": 47,
+        "wps": 0.77,
+        "medium": "Blender 24fps Mini-Pixar PBR 3D + 2D UV-swap cartoon faces + Geometry Nodes crowds + DOF",
+        "caption_style": "Storybook Serif (warm cream + thick black outline), ALL CAPS shouts, hidden during pure action"
+      },
+      "narrative_anatomy": {
+        "hook_0_to_5s": "In this town, you never tell Renn he missed. Ha! You missed!",
+        "world_rule": "Deadpan hero's 'missed' pebble orbits Earth and strikes from behind.",
+        "protagonist_anomaly": "Renn speaks only 9 words total across 60s, maximizing deadpan aura.",
+        "crisis_or_gimmick_s": 0.8,
+        "rehook_timestamps_s": [8.5, 20.1, 26.5, 36.0, 49.0],
+        "escalation_ladder": [
+          "Pebble flick parts sky clouds (0:01)",
+          "World Tour Act 1: Mountain -> Desert -> Penguins -> Town -> Earth Orbit (0:09-0:19)",
+          "Scaffold reveal twist + 11s silent minion army sidestep (0:26-0:35)",
+          "Climax: Pebble hits Boss from behind -> blasts knight-shaped hole through shield & mountain -> bowls penguins -> orbits Earth (0:36-0:48)",
+          "Doppler scream overhead + seamless loop 'And that's why...' (0:54-1:00)"
+        ],
+        "twist_mechanism": "Boomerang Reverse-Callback (Act 1 forward through 4 sets -> Act 2 backward wrecking those exact same 4 sets) + Frame-0 seamless sentence loop.",
+        "emotional_polarity_arc": "Cool Spectacle -> Villain Hubris -> Silent Comedic Suspense -> Explosive Karma Payoff -> Deadpan Loop",
+        "share_trigger": "Looney-Tunes visual gags + seamless loop replayability + 11s silent anticipation",
+        "comment_bait": "Loop catch ('wait how smooth was that loop') + favorite visual gag (scaffold / grumpy penguin)"
+      },
+      "staging_and_motion": {
+        "location_count": 6,
+        "locations": ["Sunset hill", "Snowy mountain", "Desert dunes", "Aurora penguin icefield", "Lantern market", "Earth orbit"],
+        "motion_technique": "Weighted snap-to-pose body language, foreground-vs-background parallax comedy, crisp 2D facial micro-acting, extreme focal contrast (macro pebble -> orbital wide).",
+        "camera_grammar": "Never two consecutive shots at same focal length; deliberate 3-5s comic holds contrasting with 0.8-1.2s montage hits."
+      },
+      "lessons_to_adopt": [
+        "Boomerang Callback reuses the SAME 3-4 sets twice: half the 3D modeling work, double the comedy.",
+        "11s of pure music-free silence + foley footsteps right before climax makes the bass drop hit 10x harder.",
+        "Seamless loop ('And that's why...' -> 'In this town...') boosts completion >100%."
+      ],
+      "antipatterns_avoided": ["Zero monologue exposition.", "Zero captions cluttering action montages."]
+    },
+    {
+      "id": "ref02",
+      "tiktok_id": "7711096736927845664",
+      "short_url": "https://vt.tiktok.com/ZStNUREJr/",
+      "url": "https://www.tiktok.com/@whatifstoriess_/video/7711096736927845664",
+      "author_handle": "@whatifstoriess_",
+      "region": "DE",
+      "archetype": "B1_fair_play_emotional_twist",
+      "metrics": {
+        "plays": 6620667,
+        "likes": 1097313,
+        "shares": 213199,
+        "saves": 86392,
+        "comments": 3751,
+        "like_rate_pct": 16.57,
+        "share_rate_pct": 3.22,
+        "save_rate_pct": 1.3,
+        "comment_rate_pct": 0.057
+      },
+      "technical_dna": {
+        "duration_s": 134.78,
+        "resolution": "1080x1920",
+        "fps": 30,
+        "lufs": -14.39,
+        "lra_lu": 10.1,
+        "shot_count": 90,
+        "avg_shot_s": 1.5,
+        "word_count": 483,
+        "wps": 3.58,
+        "medium": "Blender rigid R6 blocky models + soft shadows + bloom + expressive 2D drawn faces + 2D phone gallery insert",
+        "caption_style": "Minimal 1-word bold white center-lower captions"
+      },
+      "narrative_anatomy": {
+        "hook_0_to_5s": "In this town, everyone has a guardian angel. You can't see them. You can't hear them. But the second you're about to die, they save you.",
+        "world_rule": "Invisible guardian angels save people at the moment of death, leaving behind 1 golden feather.",
+        "protagonist_anomaly": "7-year-old sister Lily already has 11 golden feathers in a jar (most people get 1 in a lifetime). Red herring: 'I bet it's Grandpa.'",
+        "crisis_or_gimmick_s": 7.7,
+        "rehook_timestamps_s": [21.7, 39.4, 58.5, 79.8, 92.8, 124.6],
+        "escalation_ladder": [
+          "Proof of rule: skyscraper save + school bus save + golden feather (0:07-0:19)",
+          "Anomaly: Lily's 11 feathers + Grandpa red herring (0:19-0:34)",
+          "Trojan Horse Act 2: 5 innocent domestic clues planted (walk to school, candy selfie 'you blinked', dog Biscuit, pizza 'jinx' -> Mom 'sure sweetheart', train station visits) (0:34-1:03)",
+          "Crisis: Lily trapped on train tracks -> blinding golden light -> Feather #12 (1:03-1:20)",
+          "Detonation: Lily thanks empty tracks -> narrator remembers dying 3 years ago pushing her off those exact tracks (1:20-1:39)",
+          "6-Beat Domino Rewind: Visual flashback re-contextualizing ALL 5 clues + 'I never had one. I am one.' + jar lid 'MY BROTHER' (1:39-2:14)"
+        ],
+        "twist_mechanism": "Sixth Sense Fair-Play Clue Domino Rewind: 5 hidden domestic clues detonate consecutively in 25 seconds, retroactively rewriting the entire video.",
+        "emotional_polarity_arc": "Magical Awe -> Warm Sibling Comedy -> Mortal Terror -> Eerie Confusion -> Devastating Grief -> Bittersweet Eternal Love",
+        "share_trigger": "Relational Identity Sharing (viewers immediately DM siblings/friends: 'watch till the end I'm crying') -> 3.22% share rate + forced rewatches to verify clues!",
+        "comment_bait": "Emotional reaction ('I literally went back to check the candy selfies 😭')"
+      },
+      "staging_and_motion": {
+        "location_count": 8,
+        "locations": ["Town street/skyscraper", "Hill road", "Lily's bedroom", "School walk sidewalk", "Corner candy shop", "Family dining table", "Railway crossing at dusk", "Night bedroom rug"],
+        "motion_technique": "Proves rigid R6 limbs still feel vibrant via whole-body pose leaning, head tilt, beat-synced 2D face swaps (tears/smiles/panic), and 1.5s framing variety.",
+        "camera_grammar": "Strict 1-New-Story-Fact-Per-Shot across 90 cuts; lighting palette tracks emotion (bright day -> neon candy shop -> cozy indoor -> crimson dusk -> amber nightlamp)."
+      },
+      "lessons_to_adopt": [
+        "Highest-LRA (10.1 LU) emotional masterpiece: pauses before micro-lines ('Eleven.', 'She made it. I didn't.', 'I am one.') hit like bricks.",
+        "Plant 4-5 innocent, visually verifiable domestic clues in Act 2 so Act 3's Domino Rewind forces viewers to REWATCH (>130% avg watch time) and SHARE.",
+        "Loyal pet companion (Biscuit the dog) who can see the truth is an effortless emotional multiplier."
+      ],
+      "antipatterns_avoided": ["Zero filler shots.", "No cheap unearned twist."]
+    },
+    {
+      "id": "ref01",
+      "tiktok_id": "7713613867498130721",
+      "short_url": "https://vt.tiktok.com/ZStNU895L/",
+      "url": "https://www.tiktok.com/@jexario/video/7713613867498130721",
+      "author_handle": "@jexario",
+      "region": "DE",
+      "archetype": "B2_visual_horror_mystery",
+      "metrics": {
+        "plays": 13327125,
+        "likes": 1896538,
+        "shares": 160389,
+        "saves": 128830,
+        "comments": 5253,
+        "like_rate_pct": 14.23,
+        "share_rate_pct": 1.2,
+        "save_rate_pct": 0.97,
+        "comment_rate_pct": 0.039
+      },
+      "technical_dna": {
+        "duration_s": 137.6,
+        "resolution": "1080x1920",
+        "fps": 60,
+        "lufs": -11.73,
+        "lra_lu": 5.6,
+        "shot_count": 36,
+        "avg_shot_s": 3.82,
+        "word_count": 389,
+        "wps": 2.83,
+        "medium": "Blender 60fps atmospheric night 3D (wet reflections, volumetric fog/flashlight, glowing emissive bloom, skeletal body-horror morph)",
+        "caption_style": "ZERO burned-in captions (proves captions are optional for visual horror!)"
+      },
+      "narrative_anatomy": {
+        "hook_0_to_5s": "In this town, everyone's footprints glow at night, but their color reveals what they really are.",
+        "world_rule": "Glowing night footprints color-code species: Blue=human, Green=animal, White=ghost, Red=unknown terror ('never follow them').",
+        "protagonist_anomaly": "Parents leave house every midnight for secret 'work' -> protagonist opens front door and sees two RED trails leaving his own home.",
+        "crisis_or_gimmick_s": 0.5,
+        "rehook_timestamps_s": [23.4, 39.6, 62.6, 78.3, 93.5, 119.7],
+        "escalation_ladder": [
+          "Color taxonomy ladder: Blue -> Green -> White -> forbidden RED (0:00-0:26)",
+          "Iron Rule from parents: 'Run, never follow red' (0:27-0:36)",
+          "Domestic suspicion: midnight exits (0:37-0:51)",
+          "Invasion of home: red prints leaving own front door (0:51-1:06)",
+          "3-Location pursuit with escalating scale: footprints grow gigantic in forest (1:07-1:21)",
+          "Body-horror transformation spectacle: parents stretch into towering 4-limbed creatures (1:33-1:55)",
+          "Branch snap -> 3s dead silence -> monster Mom behind neck: 'Sweetheart, you weren't supposed to see this.' (1:56-2:17)"
+        ],
+        "twist_mechanism": "Domestic Betrayal Horror + Live Visual Transformation Spectacle + Unresolved Implication Cliffhanger.",
+        "emotional_polarity_arc": "Neon Wonder -> Dread Warning -> Suspicion -> Shock Rule-Break -> Escalating Terror -> Uncanny Betrayal",
+        "share_trigger": "Mute-proof glowing neon aesthetic + creepy twist suitable for global teen audience",
+        "comment_bait": "Implicit plot-hole magnet ('Wait, if his parents are red creatures, what color are HIS footprints?!' + 'Part 2!!')"
+      },
+      "staging_and_motion": {
+        "location_count": 7,
+        "locations": ["Wet night street", "Ghost alley", "Living room couch", "Bedroom/porch", "Abandoned parking lot", "Foggy forest trail", "Forest clearing"],
+        "motion_technique": "Unhurried 3-4s dread camera moves, volumetric flashlight cone slicing fog, custom limb-stretching rig morph at climax.",
+        "camera_grammar": "High-contrast cyan moonlight vs crimson footprint glow; over-the-shoulder peeking past tree trunk; low-angle monster reveal."
+      },
+      "lessons_to_adopt": [
+        "Mute-proof high-contrast visual hook on frame 0 unlocks massive non-English global reach (13.3M views).",
+        "Reserving spoken dialogue exclusively for the climax (only 2 lines in 137s!) turns dialogue into a jumpscare.",
+        "Leaving 1 deliberate unanswered logical implication ('what color are HIS footprints?') explodes comment velocity and rewatches."
+      ],
+      "antipatterns_avoided": ["Never rush horror at 4.5 wps — 2.83 wps lets dread breathe."]
+    },
+    {
+      "id": "ref03",
+      "tiktok_id": "7721059315003493671",
+      "short_url": "https://vt.tiktok.com/ZStNUHLGP/",
+      "url": "https://www.tiktok.com/@larp.central68/video/7721059315003493671",
+      "author_handle": "@larp.central68",
+      "region": "FR",
+      "archetype": "C_series_binge_compilation",
+      "metrics": {
+        "plays": 4135494,
+        "likes": 519369,
+        "shares": 22508,
+        "saves": 97553,
+        "comments": 2139,
+        "like_rate_pct": 12.56,
+        "share_rate_pct": 0.54,
+        "save_rate_pct": 2.36,
+        "comment_rate_pct": 0.052
+      },
+      "technical_dna": {
+        "duration_s": 1057.92,
+        "resolution": "1080x1920",
+        "fps": 60,
+        "lufs": -12.27,
+        "lra_lu": 3.9,
+        "shot_count": 91,
+        "sampled_window_s": 150.0,
+        "avg_shot_s": 1.65,
+        "word_count": 615,
+        "wps": 2.93,
+        "medium": "Moody dark-lit blocky 3D anime adaptation + glowing eyes + magic VFX + dark phonk drops",
+        "caption_style": "Clean punchy captions synced to cold aura lines"
+      },
+      "narrative_anatomy": {
+        "hook_0_to_5s": "In this world, 10 heroes ally to kill me. I had one card left, a power that turns back time.",
+        "world_rule": "Xianxia regression power fantasy: 500-year memory rebirth as a 'Rank C' underdog.",
+        "protagonist_anomaly": "Labeled 'trash' (Rank C) at ceremony, but secretly holds 500 years of future knowledge and solo-clears the entire school gate.",
+        "crisis_or_gimmick_s": 0.0,
+        "rehook_timestamps_s": [14.5, 34.7, 57.2, 79.8, 90.9],
+        "escalation_ladder": [
+          "Cold open: 10 heroes vs 1 -> time-reversal rebirth (0:00-0:19)",
+          "Public humiliation at Rank Ceremony: Rank C vs twin Rank A (0:20-0:55)",
+          "Silent preparation & bullying montage -> 'I let them' (0:56-1:15)",
+          "Instant domination payoff: blocks school gate, defeats entire school in 10 seconds (1:16-1:30)",
+          "Serial hook escalation across multiple stitched parts (17m38s total)"
+        ],
+        "twist_mechanism": "Underdog Humiliation -> Hidden Competence -> Cold Aura Payoff loop repeated across serialized episodes stitched into 'ALL THE PARTS'.",
+        "emotional_polarity_arc": "Doomed Defiance -> Rebirth Calm -> Humiliation -> Cold Power Payoff -> Serialized Cliffhangers",
+        "share_trigger": "Low share (0.54%), EXTREME SAVE RATE (2.36% — 97.5K bookmarks!) because viewers save 17-minute 'ALL PARTS' movies to binge like Netflix.",
+        "comment_bait": "Fandom power-scaling debates & source-novel quotes"
+      },
+      "staging_and_motion": {
+        "location_count": 10,
+        "locations": ["Cliffside battle", "Academy classroom", "Light-walk ceremony hall", "School corridors", "School gate night ambush", "Elder watchtower", "Multiple stitched arcs"],
+        "motion_technique": "Fast 1.65s anime-edit pacing with dark phonk drops on cold one-liners ('10 seconds later, no one was laughing.').",
+        "camera_grammar": "Low-angle aura framing, glowing eye close-ups, rapid humiliation-to-domination contrast cuts."
+      },
+      "lessons_to_adopt": [
+        "Archetype C is a POST-VALIDATION HARVEST MULTIPLIER: validate 5-8 tight serialized episodes first, then stitch them into an 'ALL PARTS' movie to harvest 2%+ save rates and huge total watch-time."
+      ],
+      "antipatterns_avoided": ["Do NOT start a cold channel with a 17-minute episode before validating Part 1."]
+    },
+    {
+      "id": "ref04",
+      "tiktok_id": "7722870517635632417",
+      "short_url": "https://vt.tiktok.com/ZStNUPDu4/",
+      "url": "https://www.tiktok.com/@katrinanei/video/7722870517635632417",
+      "author_handle": "@katrinanei",
+      "region": "DE",
+      "archetype": "B3_high_velocity_game_theory_antipattern_audio",
+      "metrics": {
+        "plays": 9641820,
+        "likes": 541532,
+        "shares": 16709,
+        "saves": 22304,
+        "comments": 1115,
+        "like_rate_pct": 5.62,
+        "share_rate_pct": 0.17,
+        "save_rate_pct": 0.23,
+        "comment_rate_pct": 0.012
+      },
+      "technical_dna": {
+        "duration_s": 162.4,
+        "resolution": "1080x1920",
+        "fps": 60,
+        "lufs": -9.36,
+        "lra_lu": 1.9,
+        "shot_count": 83,
+        "sampled_window_s": 150.0,
+        "avg_shot_s": 1.81,
+        "word_count": 740,
+        "wps": 4.56,
+        "medium": "Primitive native Roblox Studio (flat lighting, simple glowing ground trails — lowest visual polish in DB)",
+        "caption_style": "Fast-scrolling continuous narration captions"
+      },
+      "narrative_anatomy": {
+        "hook_0_to_5s": "In this world, if you run a circle around anything, it's yours. Candy stores, swimming pools, people. This morning, the fastest kid alive started a circle around our entire town...",
+        "world_rule": "Running a closed loop around any object or person makes you its legal/magical owner; touching an active line breaks it; owning a runner transfers their line.",
+        "protagonist_anomaly": "Slowest runner in town — and the only one who knows where villain Rook started (and why!).",
+        "crisis_or_gimmick_s": 4.8,
+        "rehook_timestamps_s": [13.5, 26.0, 43.2, 69.2, 104.4, 126.3, 152.5],
+        "escalation_ladder": [
+          "Instant 0:05 ticking clock: fastest kid is 3 streets from owning the whole town",
+          "Cascading rule demo at 0:26: Rook circles Tess -> steals her red park line",
+          "Countdown metronome: 3 streets -> 2 streets -> 1 street",
+          "Betrayal #1 (1:09): Slow kid secretly helped Rook pick the starting spot for half the town",
+          "Genius Trap (1:44): While pretending to think, slow kid drags heel behind distracted Rook, circling BOTH Rook and best friend Juno",
+          "Dark Corruption Twist (2:32): Instead of breaking his line to free Juno, he steps onto Rook's mark and enslaves the entire town himself"
+        ],
+        "twist_mechanism": "Game-Theory Cascading Rule Exploit + Triple Betrayal Villain-Origin Ending.",
+        "emotional_polarity_arc": "Urgent Crisis -> Tactical Awe -> Suspicion -> Heroic Outsmart -> Chilling Moral Corruption",
+        "share_trigger": "WEAK (0.17% share!) — bleak manipulation ending + exhausting audio kill social sharing despite 9.6M watch-time reach.",
+        "comment_bait": "Moral shock at protagonist becoming worse than the villain"
+      },
+      "staging_and_motion": {
+        "location_count": 5,
+        "locations": ["Bakery street", "Park", "Fruit cart hideout", "School perimeter", "Old swing set mark"],
+        "motion_technique": "Basic Roblox running/stopping with glowing color-shifting ground trails (visual rule clarity beats fancy rendering for retention!).",
+        "camera_grammar": "Rapid 1.8s action cuts tracking spatial geometry of circles."
+      },
+      "lessons_to_adopt": [
+        "STEAL: Live ticking-clock crisis at 0:05 + crystal-clear cascading game-theory mechanics + physical countdown ('3 streets -> 2 -> 1 -> 2 steps').",
+        "PROVES: Script velocity + live crisis at 0:05 can pull 9.6M views even with ugly visuals."
+      ],
+      "antipatterns_avoided": [
+        "REJECT: Wall-to-wall 4.56 wps voiceover with crushed LRA 1.9 LU causes severe audio fatigue (only 5.6% likes!).",
+        "REJECT: Bleak/depressing villain-win endings destroy Share Rate (0.17% vs ref02's 3.22% and ref06's 4.56%)."
+      ]
+    },
+    {
+      "id": "ref05",
+      "tiktok_id": "7712279288359193870",
+      "short_url": "https://vt.tiktok.com/ZStNUFqSy/",
+      "url": "https://www.tiktok.com/@noobertrants/video/7712279288359193870",
+      "author_handle": "@noobertrants",
+      "region": "US",
+      "archetype": "B3_clever_loophole_slow_start_cautionary",
+      "metrics": {
+        "plays": 1297650,
+        "likes": 111781,
+        "shares": 6438,
+        "saves": 9137,
+        "comments": 790,
+        "like_rate_pct": 8.61,
+        "share_rate_pct": 0.5,
+        "save_rate_pct": 0.7,
+        "comment_rate_pct": 0.061
+      },
+      "technical_dna": {
+        "duration_s": 161.19,
+        "resolution": "1080x1920",
+        "fps": 60,
+        "lufs": -14.68,
+        "lra_lu": 1.6,
+        "shot_count": 89,
+        "sampled_window_s": 150.0,
+        "avg_shot_s": 1.69,
+        "word_count": 729,
+        "wps": 4.52,
+        "medium": "Roblox Studio / simple 3D with custom tall gray monster, carved rule stone, full-length mirror, Christmas lights",
+        "caption_style": "Continuous high-speed narration captions"
+      },
+      "narrative_anatomy": {
+        "hook_0_to_5s": "In this town, once a year, one kid has to play a game against it. You get to pick the game. It has never lost. This year, it's me.",
+        "world_rule": "Three stone rules: (1) Kid picks game, (2) Monster plays fair, (3) If it loses it leaves forever; if kid loses, it eats them publicly.",
+        "protagonist_anomaly": "Worst game player in town (loses tic-tac-toe and Go Fish to a 4-year-old) -> receives the white selection card.",
+        "crisis_or_gimmick_s": 86.7,
+        "rehook_timestamps_s": [31.0, 46.4, 81.8, 106.2, 128.6],
+        "escalation_ladder": [
+          "EXPOSITION SWAMP (0:06-1:26 — 80 SECONDS!): Stone rules -> 3 past victims -> town chess training -> white card -> neighbor casseroles -> 4th past victim Mia -> 4AM basement mystery sheet",
+          "Actual confrontation finally begins at 1:26 in town square",
+          "Suicidal choice (1:46): Picks Staring Contest against a monster that NEVER blinks",
+          "Brilliant Loophole (2:08): Rips sheet off Grandma's giant mirror -> monster forced to stare at ITSELF forever",
+          "Wholesome Comedy Epilogue (2:30): 3 years later, pigeons sit on it & town hangs Christmas lights on it ('It's just been winning this one for three years')"
+        ],
+        "twist_mechanism": "Fair-Play Rule Loophole (planted at 0:31 'eyes never close' -> exploited at 2:08 via mirror -> infinite stalemate beats unbeatable boss).",
+        "emotional_polarity_arc": "Dread Premise -> Long Exposition -> Hopeless Terror -> Genius Loophole Triumph -> Wholesome Cozy Comedy",
+        "share_trigger": "Clever satisfying loophole + funny Christmas-lights ending earned 1.5x higher like rate & 3x higher share rate than ref04 among finishers.",
+        "comment_bait": "Debating alternate loopholes ('Wait what if someone picked who can leave town fastest?')"
+      },
+      "staging_and_motion": {
+        "location_count": 6,
+        "locations": ["Town square stone", "Library/recess", "Bedroom/home", "Basement", "Town square duel", "Christmas-lit square epilogue"],
+        "motion_technique": "Clean prop reveals (sheet pull -> mirror reflection) and funny seasonal epilogue visual.",
+        "camera_grammar": "Standard 1.7s exposition cuts; strongest visual framing only arrives in final 40 seconds."
+      },
+      "lessons_to_adopt": [
+        "STEAL: Clever 'Rule Loophole' twist + wholesome humorous epilogue ('hang Christmas lights on the trapped monster') makes viewers smile and like/comment."
+      ],
+      "antipatterns_avoided": [
+        "CRITICAL WARNING (7.4x View Penalty vs ref04!): NEVER spend 80+ seconds on backstory/lore before the live confrontation starts. Compress rules + 1 victim + white card into <25s!",
+        "REJECT: Crushed LRA 1.6 LU & 4.52 wps voiceover fatigue."
+      ]
+    }
+  ]
+}

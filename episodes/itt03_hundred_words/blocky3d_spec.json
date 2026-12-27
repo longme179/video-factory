@@ -1,0 +1,26 @@
+{
+  "id": "itt03_hundred_words",
+  "category": "blocky-3d",
+  "series": "IN THIS TOWN",
+  "episodeNumber": 3,
+  "title": "100 Words a Day",
+  "channelHandle": "@longme179",
+  "showWatermark": true,
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "targetLufs": -10.0,
+  "targetLra": 6.0,
+  "tts": {
+    "provider": "voicestudio",
+    "voice": "InThisTown_Viral",
+    "speed": 1.04
+  },
+  "captionTheme": {
+    "primaryColor": "#FFFFFF",
+    "ruleAccentColor": "#39FF14",
+    "twistAccentColor": "#FF3B47",
+    "ruleWords": ["hundred", "100", "midnight", "twelve", "12", "ten", "four", "400", "fifty", "thousand", "three", "two", "watch", "11:59", "vance", "mia"],
+    "twistWords": ["zero", "statue", "frozen", "froze", "fake", "boss", "quiet", "alarm", "sheriff", "passport", "cash"]
+  }
+}

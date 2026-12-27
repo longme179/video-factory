@@ -1,0 +1,74 @@
+{
+  "version": "2.0",
+  "source_refs_watched_natively": [
+    {"id": "mref01", "creator": "@tskyetherock", "views": 362300, "like_pct": 18.4, "fps": 60, "strength": "snappy action choreography, 3D slash arcs, melancholic blue-slate grade"},
+    {"id": "mref02", "creator": "@korbloxstudios", "views": 7100000, "like_pct": 9.7, "fps": 60, "strength": "hook cut velocity (7 shots/10s), 90-deg profile staging, diegetic gold VFX, dark academia contrast"},
+    {"id": "mref03", "creator": "@funnyclipsandstories1234", "views": 20400, "like_pct": 2.0, "fps": 30, "strength": "Shot/Reverse-Shot comedy reactions, anime sweat-drop/puff VFX, warm-lamp vs cool-shadow contrast"},
+    {"id": "mref04", "creator": "@teenagerjohnlife", "views": 1100000, "like_pct": 11.1, "fps": 30, "strength": "aerial campus drone dive, true partner head/gaze tracking, deep contact shadows, crisp Foley"},
+    {"id": "mref05", "creator": "@fayde.up", "views": 4878, "like_pct": 2.9, "fps": 60, "strength": "1.18s micro-cut proof inserts, bird's-eye & through-fence framing, crisp daylight shadows"},
+    {"id": "ref06", "creator": "@ledblocks", "views": 14510000, "like_pct": 21.1, "fps": 30, "strength": "beat-synced mocap comedy dances, hard buzzer/register audio cuts, warm Pixar/Ghibli grade with AO"}
+  ],
+  "motion_timing_24fps": {
+    "anticipation_frames": [4, 6],
+    "impact_snap_frames": [3, 5],
+    "overshoot_settle_frames": [3, 4],
+    "silhouette_hold_frames": [6, 12],
+    "blink_interval_s": [2.5, 4.5],
+    "blink_frames": {"close": 3, "hold": 1, "open": 3},
+    "expression_swap_frames": 1,
+    "run_cadence_steps_per_s": [3.5, 4.0],
+    "run_torso_lean_deg": [15, 20],
+    "run_arm_swing_deg": 55
+  },
+  "directing_camera_presets": {
+    "aerial_intro_dive": {"lens_mm": 26, "fstop": null, "duration_s": [2.0, 3.2], "motion": "diagonal_swoop_down"},
+    "dialogue_ots": {"lens_mm": 50, "fstop": 2.4, "duration_s": [1.8, 3.2], "dolly_mps": 0.22, "speaker_facing": "partner_gaze"},
+    "dialogue_closeup": {"lens_mm": 70, "fstop": 2.2, "duration_s": [1.4, 2.6], "dolly_mps": 0.18, "speaker_facing": "partner_gaze"},
+    "profile_confrontation": {"lens_mm": 45, "fstop": 2.8, "duration_s": [1.2, 2.2], "angle_deg": 90},
+    "prop_proof_insert": {"lens_mm": 75, "fstop": 2.0, "duration_s": [0.6, 1.5], "dolly_mps": 0.15},
+    "action_tracking": {"lens_mm": 32, "fstop": 3.5, "duration_s": [1.5, 2.8], "dolly_mps": 0.45},
+    "comedy_fullbody_gag": {"lens_mm": 38, "fstop": 2.8, "duration_s": [3.5, 5.5], "dolly_mps": 0.05}
+  },
+  "gaze_and_facial_rig": {
+    "neck_track_influence": 0.35,
+    "head_track_influence": 0.75,
+    "max_head_yaw_deg": 55,
+    "max_head_pitch_deg": 28,
+    "eye_layers": ["sclera_iris_pupil_uv", "eyelids_blink_mood", "brows_8_shapes", "mouth_12_visemes", "fx_blush_sweat"],
+    "mouth_visemes": ["closed", "A", "E", "I", "O", "U", "F", "M", "smile", "smirk", "frown", "shock_O"]
+  },
+  "filmic_color_grade": {
+    "view_transform": "AgX",
+    "look": "AgX - High Contrast",
+    "exposure_range": [-0.25, 0.0],
+    "key_to_fill_ratio": [3.5, 5.0],
+    "hdri_strength_range": [0.35, 0.70],
+    "use_gtao": true,
+    "gtao_distance_m": 0.45,
+    "shadow_resolution_scale": 0.75,
+    "shadow_pool_size": "256",
+    "character_albedo_max_linear": 0.78,
+    "post_grade": {
+      "shadow_lift_rgb": [-0.015, -0.008, 0.012],
+      "highlight_gain_rgb": [0.025, 0.012, -0.010],
+      "saturation_boost": 1.10,
+      "vignette_corner_darken": 0.18
+    }
+  },
+  "vfx_presets": {
+    "impact_flash": {"duration_ms": [120, 220], "blend": "additive"},
+    "slash_arc_3d": {"lifetime_frames": 6, "emission": 10.0},
+    "sparkle_burst": {"count": 14, "lifetime_ms": 300},
+    "comic_sweat_drop": {"attach": "Head_Side", "bounce_hz": 4.0},
+    "speech_bubble": {"pop_frames": 3, "overshoot": 1.12},
+    "pov_world_blur": {"gaussian_px": 30}
+  },
+  "sfx_sync_rules": {
+    "impact_offset_ms": 0,
+    "whoosh_lead_ms": [-80, -30],
+    "staggered_ui_chime_gap_ms": [150, 250],
+    "vo_underscore_duck_db": -15,
+    "comedy_drop_sfx_db": -4,
+    "master_target": {"I_lufs": -11.5, "LRA_lu_min": 7.0, "true_peak_dbfs_max": -1.0}
+  }
+}

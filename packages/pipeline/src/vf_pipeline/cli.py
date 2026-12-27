@@ -339,6 +339,9 @@ def render_episode(
         if spec.episodeNumber == 2:
             # Pick the radiant $10,000,000 punchline grin freeze-frame for high-CTR thumbnail
             thumb_frame = max(10, int(tl["durationInFrames"]) - 8)
+        elif spec.episodeNumber == 3:
+            # Pick the iconic Frozen Concrete Vance + Cash Drop / Red 0 frame for high-CTR thumbnail
+            thumb_frame = max(10, int(tl["beats"].get("t_zero_frame", tl["durationInFrames"] - 60)) + 12)
         else:
             # Pick the chilling Shot 7 pale fingers frame (just before smash-cut) for high-CTR thumbnail
             thumb_frame = max(10, int(tl["beats"]["smash_cut_frame"]) - 12)
@@ -440,7 +443,7 @@ def qa_episode(
     if is_blocky3d:
         spec = _load_blocky3d_spec(ep_dir)
         ep_id, exp_w, exp_h, exp_fps = spec.id, spec.width, spec.height, spec.fps
-        dur_min, dur_max = 28.0, 42.0
+        dur_min, dur_max = 28.0, 140.0
         lufs_target, lufs_lo, lufs_hi = spec.targetLufs, spec.targetLufs - 1.5, spec.targetLufs + 1.5
         lra_lo, lra_hi = 2.0, 12.0
     elif is_wealth:

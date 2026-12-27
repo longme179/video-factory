@@ -1,0 +1,61 @@
+{
+  "episode_id": "m2_dialogue_demo",
+  "title": "M2: SHOT/REVERSE-SHOT + 4-LAYER FACE + FILMIC GRADE",
+  "fps": 24,
+  "duration_s": 12.409,
+  "total_frames": 298,
+  "width": 1080,
+  "height": 1920,
+  "videoSrc": "active_campus/footage_1080p.mp4",
+  "audioSrc": "active_campus/mix_master.wav",
+  "fontSrc": "active_campus/Montserrat-900.ttf",
+  "channelHandle": "@longme179",
+  "showWatermark": true,
+  "markers": {
+    "line1_start": 0.45,
+    "line1_end": 3.596,
+    "line2_start": 3.946,
+    "line2_end": 7.679,
+    "line3_start": 8.079,
+    "line3_end": 10.759,
+    "shock_reaction": 11.009
+  },
+  "silent_caption_windows": [
+    [
+      10.909,
+      12.409
+    ]
+  ],
+  "cues": [
+    {
+      "id": "leo_01",
+      "role": "minh",
+      "style": "hype",
+      "text": "Wait\u2014did you really think you could swap lives with me and walk away?",
+      "start": 0.45,
+      "end": 3.596,
+      "start_frame": 11,
+      "end_frame": 86
+    },
+    {
+      "id": "marcus_02",
+      "role": "khai",
+      "style": "taunt",
+      "text": "Relax, Leo. One step closer, and your whole scholarship is mine.",
+      "start": 3.946,
+      "end": 7.679,
+      "start_frame": 95,
+      "end_frame": 184
+    },
+    {
+      "id": "leo_03",
+      "role": "minh",
+      "style": "punch",
+      "text": "Wrong. Look down at who's standing behind your shadow.",
+      "start": 8.079,
+      "end": 10.759,
+      "start_frame": 194,
+      "end_frame": 258
+    }
+  ]
+}

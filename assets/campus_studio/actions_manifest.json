@@ -1,0 +1,104 @@
+{
+  "blend": "/home/kimhoanglong/video-factory/assets/campus_studio/actions_lib.blend",
+  "fps": 24,
+  "humanoid_snappy": [
+    {
+      "name": "act_walk_natural",
+      "frames": 24
+    },
+    {
+      "name": "act_sprint_urgent",
+      "frames": 16
+    },
+    {
+      "name": "act_shock_recoil",
+      "frames": 24
+    },
+    {
+      "name": "act_victory_groove",
+      "frames": 48
+    },
+    {
+      "name": "act_idle_breathe",
+      "frames": 50
+    },
+    {
+      "name": "act_stop_skid",
+      "frames": 17
+    },
+    {
+      "name": "act_point_accuse",
+      "frames": 22
+    },
+    {
+      "name": "act_slap_swat",
+      "frames": 22
+    },
+    {
+      "name": "act_dodge_duck",
+      "frames": 20
+    },
+    {
+      "name": "act_throw_overhand",
+      "frames": 15
+    },
+    {
+      "name": "act_smug_lean",
+      "frames": 38
+    },
+    {
+      "name": "act_sit_desk",
+      "frames": 24
+    }
+  ],
+  "humanoid_mocap": [
+    {
+      "name": "mocap_cmu_dance_groove",
+      "source": "cmu_dance_groove.bvh",
+      "frames": 96
+    },
+    {
+      "name": "mocap_cmu_jump_hop",
+      "source": "cmu_jump_hop.bvh",
+      "frames": 96
+    },
+    {
+      "name": "mocap_cmu_run_sprint",
+      "source": "cmu_run_sprint.bvh",
+      "frames": 96
+    },
+    {
+      "name": "mocap_cmu_turn_dodge",
+      "source": "cmu_turn_dodge.bvh",
+      "frames": 96
+    },
+    {
+      "name": "mocap_cmu_walk_brisk",
+      "source": "cmu_walk_brisk.bvh",
+      "frames": 96
+    },
+    {
+      "name": "mocap_cmu_walk_normal",
+      "source": "cmu_walk_normal.bvh",
+      "frames": 96
+    }
+  ],
+  "cat": [
+    {
+      "name": "act_cat_trot",
+      "frames": 37
+    },
+    {
+      "name": "act_cat_pounce_leap",
+      "frames": 37
+    },
+    {
+      "name": "act_cat_beg_paw",
+      "frames": 26
+    },
+    {
+      "name": "act_cat_panic_paws",
+      "frames": 17
+    }
+  ]
+}
