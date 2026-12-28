@@ -467,9 +467,6 @@ def build_ep05_timeline() -> dict[str, Any]:
             "fstop": 2.4,
         },
         "string_lights": BLOCK_B_LIGHTS,
-        "props": [
-            {"id": "sb_book0", "glb": "linguistics_textbook", "pos_bl": [LB_X, LB_Y, 1.18], "rot_deg": [0, 0, 14]},
-        ],
         "actors": [
             {"id": "leo", "preset": "leo", "pos_bl": [79.6, 78.8, LB_Z], "rot_z_deg": 78, "action": "act_talk_animated", "party_hat": "knit_beanie", "look_at_bl": [80.9, 79.0, LB_Z + 1.48], "face": {"brow": "happy", "lid": "happy_crescent", "mouth": "smile"}},
             {"id": "kevin", "preset": "marcus", "pos_bl": [80.9, 79.0, LB_Z], "rot_z_deg": -78, "action": "act_victory_groove", "held_prop": _pen_held("R"), "look_at_bl": [79.6, 78.8, LB_Z + 1.48], "face": {"brow": "happy", "lid": "happy_crescent", "mouth": "smile"}},
@@ -544,7 +541,7 @@ def build_ep05_timeline() -> dict[str, Any]:
         },
         "props": [
             {"id": "bb_bench", "glb": "wooden_bench", "pos_bl": [BB_X, BB_Y, 0.0], "rot_deg": [0, 0, 0]},
-            {"id": "bb_book", "glb": "linguistics_textbook", "pos_bl": [BB_X, BB_Y - 0.15, 0.52], "rot_deg": [0, 0, 12]},
+            {"id": "bb_book", "glb": "linguistics_textbook", "pos_bl": [BB_X, BB_Y - 0.15, 0.50], "rot_deg": [90, 0, 12]},
         ],
         "actors": [
             {"id": "leo", "preset": "leo", "pos_bl": [BB_X - 0.45, BB_Y - 0.08, 0.0], "rot_z_deg": 24, "action": "act_sit_bench", "party_hat": "knit_beanie", "look_at_bl": [BB_X + 0.45, BB_Y - 0.08, 1.15], "face": {"brow": "happy", "lid": "open", "mouth": "smile"}},
@@ -569,8 +566,7 @@ def build_ep05_timeline() -> dict[str, Any]:
         },
         "string_lights": BLOCK_B_LIGHTS,
         "props": [
-            {"id": "sb_book1", "glb": "linguistics_textbook", "pos_bl": [LB_X - 0.22, LB_Y, 1.18], "rot_deg": [0, 0, 18]},
-            {"id": "sb_pen1", "glb": "blue_pen_single", "pos_bl": [LB_X + 0.25, LB_Y - 0.08, 1.19], "rot_deg": [90, 0, 35], "scale": 1.35},
+            {"id": "sb_pen1", "glb": "blue_pen_single", "pos_bl": [LB_X + 0.18, LB_Y - 0.08, 1.19], "rot_deg": [90, 0, 35], "scale": 1.35},
         ],
         "actors": [
             {"id": "leo", "preset": "leo", "pos_bl": [LB_X - 0.42, LB_Y + 0.80, LB_Z], "rot_z_deg": 18, "action": "act_sit_bench", "party_hat": "knit_beanie", "look_at_bl": [LB_X + 0.42, LB_Y + 0.80, LB_Z + 1.15], "face": {"brow": "happy", "lid": "happy_crescent", "mouth": "smile"}},
@@ -637,7 +633,6 @@ def build_ep05_timeline() -> dict[str, Any]:
         "focus_bl": [79.5, 78.8, LB_Z + 1.44],
         "camera": {"mode": "ots", "speaker_id": "leo", "listener_id": "kevin", "cam_side": -1, "lens_mm": 46, "fstop": 2.2},
         "string_lights": BLOCK_B_LIGHTS,
-        "props": [{"id": "sb_book_j1", "glb": "linguistics_textbook", "pos_bl": [LB_X, LB_Y, 1.18], "rot_deg": [0, 0, 12]}],
         "actors": [
             {"id": "leo", "preset": "leo", "pos_bl": [79.5, 78.8, LB_Z], "rot_z_deg": 86, "action": "act_smug_lean", "party_hat": "knit_beanie", "look_at_bl": [80.8, 78.8, LB_Z + 1.48], "face": {"brow": "happy", "lid": "half_smug", "mouth": "smirk"}},
             {"id": "kevin", "preset": "marcus", "pos_bl": [80.8, 78.8, LB_Z], "rot_z_deg": -86, "action": "act_talk_animated", "held_prop": _pen_held("R"), "look_at_bl": [79.5, 78.8, LB_Z + 1.48], "face": {"brow": "happy", "lid": "open", "mouth": "smile"}},
@@ -1542,7 +1537,7 @@ def build_ep05_timeline() -> dict[str, Any]:
     timeline = {
         "episode_id": "ep05_400_blue_pens",
         "title": "Ở Ngôi Trường Này — 400 Cây Bút Bi Xanh (HCMUE-in-3D)",
-        "preset": "aura_cinema_v35",
+        "preset": "cinema_v4_tactile",
         "fps": fps,
         "duration_s": total_s,
         "total_frames": int(round(total_s * fps)),
