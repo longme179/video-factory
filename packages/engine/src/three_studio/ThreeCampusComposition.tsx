@@ -259,9 +259,20 @@ export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }>
     });
   }, [visiblePhrase]);
 
+  const moodGradeFilter =
+    activeShot?.mood === "filmic_eclipse"
+      ? "contrast(1.20) saturate(1.24) brightness(0.98)"
+      : activeShot?.mood === "filmic_dusk" || activeShot?.mood === "filmic_dark_academia"
+        ? "contrast(1.16) saturate(1.18) brightness(0.99)"
+        : activeShot?.mood === "filmic_twilight"
+          ? "contrast(1.15) saturate(1.16)"
+          : "contrast(1.14) saturate(1.16) sepia(0.05)";
+
   const canvasFilter = activeImpactSil
     ? "contrast(680%) saturate(0%) brightness(1.38)"
-    : "contrast(1.09) saturate(1.12)";
+    : moodGradeFilter;
+
+  const isCrimsonEclipse = activeShot?.mood === "filmic_eclipse" && activeShot?.star_color === "#ff2a48";
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#060810", overflow: "hidden" }}>
@@ -304,6 +315,29 @@ export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }>
 
       {/* Authentic Animated 35mm Film Grain (matching Studio V2 EEVEE cinematic texture!) */}
       <FilmGrainOverlay frame={frame} opacity={activeShot?.film_grain ?? 0.18} />
+
+      {/* Cinema Split-Tone Color Grade Polish (Teal-Orange Daylight / Crimson-Obsidian Eclipse Vignette!) */}
+      <AbsoluteFill
+        style={{
+          pointerEvents: "none",
+          background: isCrimsonEclipse
+            ? "radial-gradient(ellipse at 50% 48%, rgba(255,30,60,0.03) 34%, rgba(45,4,14,0.34) 76%, rgba(8,1,5,0.68) 100%)"
+            : activeShot?.mood === "filmic_daylight"
+              ? "linear-gradient(180deg, rgba(255,198,130,0.09) 0%, rgba(20,42,78,0.04) 55%, rgba(10,18,36,0.22) 100%)"
+              : "radial-gradient(ellipse at 50% 45%, rgba(255,180,110,0.04) 38%, rgba(8,12,28,0.34) 100%)",
+          mixBlendMode: "multiply",
+        }}
+      />
+      {isCrimsonEclipse && (
+        <AbsoluteFill
+          style={{
+            pointerEvents: "none",
+            background:
+              "radial-gradient(circle at 50% 46%, rgba(255,36,68,0.16) 0%, rgba(255,20,48,0.05) 45%, rgba(0,0,0,0) 78%)",
+            mixBlendMode: "screen",
+          }}
+        />
+      )}
 
       {/* Radial Anime Speedlines Overlay (radial center mask keeps hero crisp!) */}
       {activeSpeed && (

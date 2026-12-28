@@ -93,27 +93,27 @@ interface MoodConfig {
 
 const MOOD_CONFIGS: Record<FilmicMood, MoodConfig> = {
   filmic_daylight: {
-    bg: "#8ab6e0",
-    fog: "#a6c6e6",
-    fogDensity: 0.0095,
-    skyZenith: "#3a70b8",
-    skyMid: "#7eaee2",
-    skyHorizon: "#ebd9c2",
+    bg: "#6ea2d6",
+    fog: "#8eb6dc",
+    fogDensity: 0.0085,
+    skyZenith: "#224e92",
+    skyMid: "#5b92cf",
+    skyHorizon: "#f2cfb0",
     showStars: false,
-    moteColor: "#fff4d6",
-    exposure: 1.02,
-    hemiSky: "#c4e2ff",
-    hemiGround: "#28303e",
-    hemiInt: 0.34,
-    keyColor: "#fff0d4",
-    keyInt: 3.45,
-    keyOffset: [16, 22, 14],
-    rimColor: "#8ec4ff",
-    rimInt: 1.95,
+    moteColor: "#ffecc2",
+    exposure: 1.00,
+    hemiSky: "#a6d0f8",
+    hemiGround: "#1c2432",
+    hemiInt: 0.28,
+    keyColor: "#ffe4be",
+    keyInt: 3.75,
+    keyOffset: [16, 20, 14],
+    rimColor: "#78beff",
+    rimInt: 2.25,
     rimOffset: [-12, 10, -14],
-    fillColor: "#a8c4f0",
-    fillInt: 0.28,
-    envInt: 0.24,
+    fillColor: "#88b0e8",
+    fillInt: 0.22,
+    envInt: 0.20,
   },
   filmic_twilight: {
     bg: "#0e1629",
@@ -185,27 +185,27 @@ const MOOD_CONFIGS: Record<FilmicMood, MoodConfig> = {
     envInt: 0.22,
   },
   filmic_eclipse: {
-    bg: "#02040a",
-    fog: "#070c18",
-    fogDensity: 0.022,
-    skyZenith: "#010206",
-    skyMid: "#050916",
-    skyHorizon: "#101a32",
+    bg: "#010207",
+    fog: "#050712",
+    fogDensity: 0.018,
+    skyZenith: "#010104",
+    skyMid: "#040612",
+    skyHorizon: "#1c0a18",
     showStars: true,
-    moteColor: "#b8ecff",
-    exposure: 1.08,
-    hemiSky: "#4a6c9e",
-    hemiGround: "#080b14",
-    hemiInt: 0.26,
-    keyColor: "#d8f0ff",
-    keyInt: 2.55,
+    moteColor: "#ff667e",
+    exposure: 1.06,
+    hemiSky: "#344a72",
+    hemiGround: "#06060c",
+    hemiInt: 0.20,
+    keyColor: "#dcebff",
+    keyInt: 2.65,
     keyOffset: [10, 14, 10],
-    rimColor: "#78e2ff",
-    rimInt: 3.1,
+    rimColor: "#ff3c5c",
+    rimInt: 3.45,
     rimOffset: [-8, 8, -10],
-    fillColor: "#5476b0",
-    fillInt: 0.22,
-    envInt: 0.2,
+    fillColor: "#486296",
+    fillInt: 0.18,
+    envInt: 0.16,
   },
 };
 
@@ -223,8 +223,9 @@ function applyMaterialDesaturate(root: THREE.Object3D, desaturate: boolean): voi
       }
       const orig = std.userData.__origColor as THREE.Color;
       if (desaturate) {
+        // Deep moody slate-charcoal monochrome so vivid hero + Crimson-Black Aura POP dramatically!
         const lum = orig.r * 0.299 + orig.g * 0.587 + orig.b * 0.114;
-        std.color.setRGB(lum * 0.94, lum * 0.97, lum * 1.04);
+        std.color.setRGB(lum * 0.72, lum * 0.76, lum * 0.84);
       } else {
         std.color.copy(orig);
       }
@@ -1012,7 +1013,8 @@ const DiscoPartyRig3D: React.FC<{ posBL: Vec3; t: number }> = ({ posBL, t }) => 
             varying vec3 vNormalView;
             varying vec3 vViewDir;
             void main() {
-              float edgeSoft = pow(abs(dot(vNormalView, vViewDir)), 1.65);
+              float ndv = clamp(abs(dot(normalize(vNormalView), normalize(vViewDir))), 0.0001, 1.0);
+              float edgeSoft = pow(ndv, 1.65);
               float vertFade = smoothstep(0.0, 0.42, vUv.y) * smoothstep(1.0, 0.72, vUv.y);
               float alpha = edgeSoft * vertFade * 0.22;
               gl_FragColor = vec4(uColor, alpha);
@@ -1205,8 +1207,8 @@ const EnergyArc3D: React.FC<{ vfx: VfxSpec; t: number }> = ({ vfx, t }) => {
 };
 
 /**
- * Volumetric Sky-Piercing 3D Aura Pillar + Pulsing Ground Ring (V3.4 Aura Cinema).
- * Supports both radiant pillars AND Crimson-Black Void Pillars (`secondary_color: "#060208"`)!
+ * Volumetric Sky-Piercing 3D Aura Pillar + Animated Spiral Energy Ribbons + Rising Plasma Embers!
+ * 100% NaN-proof shaders (`clamp(..., 0.0001, 1.0)` before `pow`).
  */
 const AuraPillar3D: React.FC<{ vfx: VfxSpec; t: number }> = ({ vfx, t }) => {
   const col = vfx.color || "#48e2ff";
@@ -1220,7 +1222,11 @@ const AuraPillar3D: React.FC<{ vfx: VfxSpec; t: number }> = ({ vfx, t }) => {
         depthWrite: false,
         side: THREE.DoubleSide,
         blending: THREE.AdditiveBlending,
-        uniforms: { uColor: { value: new THREE.Color(col) }, uOpacity: { value: 0.5 } },
+        uniforms: {
+          uColor: { value: new THREE.Color(col) },
+          uOpacity: { value: 0.5 },
+          uTime: { value: 0.0 },
+        },
         vertexShader: `
           varying vec2 vUv;
           varying vec3 vNormalView;
@@ -1236,13 +1242,18 @@ const AuraPillar3D: React.FC<{ vfx: VfxSpec; t: number }> = ({ vfx, t }) => {
         fragmentShader: `
           uniform vec3 uColor;
           uniform float uOpacity;
+          uniform float uTime;
           varying vec2 vUv;
           varying vec3 vNormalView;
           varying vec3 vViewDir;
           void main() {
-            float fres = pow(abs(dot(vNormalView, vViewDir)), 1.35);
-            float vert = smoothstep(0.0, 0.06, vUv.y) * smoothstep(1.0, 0.42, vUv.y);
-            gl_FragColor = vec4(uColor, fres * vert * uOpacity);
+            float ndv = clamp(abs(dot(normalize(vNormalView), normalize(vViewDir))), 0.0001, 1.0);
+            float fres = pow(ndv, 1.35);
+            float vert = smoothstep(0.0, 0.05, vUv.y) * smoothstep(1.0, 0.42, vUv.y);
+            // Animated upward energy plasma striations!
+            float streak = 0.72 + 0.28 * sin(vUv.x * 37.699 + vUv.y * 18.0 - uTime * 9.5);
+            float spiral = 0.80 + 0.20 * sin(vUv.x * 12.566 - vUv.y * 28.0 + uTime * 7.2);
+            gl_FragColor = vec4(uColor, fres * vert * streak * spiral * uOpacity);
           }
         `,
       }),
@@ -1250,69 +1261,123 @@ const AuraPillar3D: React.FC<{ vfx: VfxSpec; t: number }> = ({ vfx, t }) => {
   );
   useEffect(() => () => matOuter.dispose(), [matOuter]);
 
+  const embers = useMemo(() => {
+    const arr: { a: number; rad: number; sp: number; ph: number; sz: number }[] = [];
+    for (let i = 0; i < 24; i++) {
+      arr.push({
+        a: i * 2.3999632,
+        rad: 0.55 + ((i * 37) % 100) / 100 * 1.15,
+        sp: 3.2 + (i % 5) * 1.1,
+        ph: (i * 0.43) % 1.0,
+        sz: 0.045 + (i % 3) * 0.022,
+      });
+    }
+    return arr;
+  }, []);
+
   const dt = t - vfx.start_s;
   if (dt < 0 || dt > vfx.duration_s || !vfx.pos_bl) return null;
   const u = clamp01(dt / Math.max(0.1, vfx.duration_s));
   const ramp = u < 0.10 ? smoothstep(u / 0.10) : u > 0.90 ? smoothstep((1 - u) / 0.10) : 1.0;
-  const pulse = 1.0 + 0.10 * Math.sin(t * 15.0);
-  matOuter.uniforms.uOpacity.value = (darkVoid ? 0.72 : 0.46) * ramp;
+  const pulse = 1.0 + 0.09 * Math.sin(t * 15.0);
+  matOuter.uniforms.uOpacity.value = (darkVoid ? 0.78 : 0.48) * ramp;
+  matOuter.uniforms.uTime.value = t;
   const origin = blToThree(vfx.pos_bl);
-  const beamH = 44;
+  const beamH = 52;
 
   return (
     <group position={origin}>
       {/* Optional Obsidian-Black Void Core for Red-Black Anime Aura! */}
       {darkVoid && (
-        <mesh position={[0, beamH * 0.5, 0]} scale={[sc * 0.44 * pulse, 1, sc * 0.44 * pulse]}>
-          <cylinderGeometry args={[0.88, 0.56, beamH, 20, 1, true]} />
+        <mesh position={[0, beamH * 0.5, 0]} scale={[sc * 0.46 * pulse, 1, sc * 0.46 * pulse]}>
+          <cylinderGeometry args={[0.92, 0.58, beamH, 20, 1, true]} />
           <meshBasicMaterial
             color={vfx.secondary_color || "#050106"}
             transparent
-            opacity={0.86 * ramp}
+            opacity={0.90 * ramp}
             side={THREE.DoubleSide}
             depthWrite={false}
           />
         </mesh>
       )}
-      {/* Outer Fresnel aura column */}
+      {/* Outer Fresnel turbulent plasma aura column */}
       <mesh position={[0, beamH * 0.5, 0]} material={matOuter} scale={[sc * pulse, 1, sc * pulse]}>
-        <cylinderGeometry args={[1.08, 0.65, beamH, 24, 1, true]} />
+        <cylinderGeometry args={[1.15, 0.68, beamH, 28, 1, true]} />
       </mesh>
-      {/* Inner incandescent edge streak */}
-      {!darkVoid && (
-        <mesh position={[0, beamH * 0.5, 0]} scale={[sc * 0.28 * pulse, 1, sc * 0.28 * pulse]}>
-          <cylinderGeometry args={[0.68, 0.42, beamH, 16, 1, true]} />
-          <meshBasicMaterial
-            color="#ffffff"
-            transparent
-            opacity={0.22 * ramp}
-            blending={THREE.AdditiveBlending}
-            depthWrite={false}
-            toneMapped={false}
-          />
-        </mesh>
-      )}
-      {/* Glowing ground aura pool ring */}
+      {/* 2 Rising Twisted Energy Rings spiraling up the column */}
+      {[0, 0.5].map((off, idx) => {
+        const ry = (((t * 0.85 + off) % 1.0) * 14.0) + 0.4;
+        const rFade = Math.sin(((t * 0.85 + off) % 1.0) * Math.PI) * ramp;
+        return (
+          <mesh
+            key={idx}
+            position={[0, ry, 0]}
+            rotation={[Math.PI / 2 + 0.16 * Math.sin(t * 4 + idx), 0.16 * Math.cos(t * 4 + idx), t * 3.5]}
+            scale={[sc, sc, 1]}
+          >
+            <torusGeometry args={[1.12, 0.048, 8, 32]} />
+            <meshBasicMaterial
+              color={idx === 0 ? col : "#ffffff"}
+              transparent
+              opacity={0.78 * rFade}
+              blending={THREE.AdditiveBlending}
+              depthWrite={false}
+              toneMapped={false}
+            />
+          </mesh>
+        );
+      })}
+      {/* 24 Rising Glowing Plasma Embers shooting skyward around the beam */}
+      {embers.map((e, i) => {
+        const y = ((t * e.sp + e.ph * 14.0) % 14.0) + 0.2;
+        const ang = e.a + t * 1.4;
+        return (
+          <mesh key={i} position={[Math.cos(ang) * e.rad * sc, y, Math.sin(ang) * e.rad * sc]}>
+            <octahedronGeometry args={[e.sz * sc, 0]} />
+            <meshBasicMaterial
+              color={i % 3 === 0 ? "#ffffff" : col}
+              transparent
+              opacity={0.85 * ramp * (1.0 - y / 15.0)}
+              blending={THREE.AdditiveBlending}
+              depthWrite={false}
+              toneMapped={false}
+            />
+          </mesh>
+        );
+      })}
+      {/* Layered Glowing Ground Aura Pool + Rotating Outer Rune Ring */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.05, 0]} scale={[sc * pulse, sc * pulse, 1]}>
-        <ringGeometry args={[0.45, 1.48, 32]} />
+        <ringGeometry args={[0.45, 1.55, 36]} />
         <meshBasicMaterial
           color={col}
           transparent
-          opacity={0.72 * ramp}
+          opacity={0.76 * ramp}
           blending={THREE.AdditiveBlending}
           depthWrite={false}
           side={THREE.DoubleSide}
           toneMapped={false}
         />
       </mesh>
-      <pointLight position={[0, 2.2, 0]} color={col} intensity={5.4 * ramp} distance={15} decay={2} />
+      <mesh rotation={[-Math.PI / 2, 0, t * 1.6]} position={[0, 0.07, 0]} scale={[sc, sc, 1]}>
+        <ringGeometry args={[1.72, 1.92, 8]} />
+        <meshBasicMaterial
+          color={col}
+          transparent
+          opacity={0.58 * ramp}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+          side={THREE.DoubleSide}
+          toneMapped={false}
+        />
+      </mesh>
+      <pointLight position={[0, 2.4, 0]} color={col} intensity={6.2 * ramp} distance={16} decay={2} />
     </group>
   );
 };
 
 /**
- * Colossal Full-Campus Overhead 3D Aura Shockwave Dome + Expanding Ground Rings!
- * Expands smoothly up to ~95m diameter across the entire uncut HCMUE campus when viewed from above!
+ * Colossal Full-Campus Overhead 3D Aura Shockwave Dome + Turbulent Plasma Wavefront + Radial Energy Streaks!
+ * 100% NaN-proof (clamped dot + smooth camera-proximity fade = ZERO black frames when camera passes near shell!).
  */
 const AuraShockwave3D: React.FC<{ vfx: VfxSpec; t: number }> = ({ vfx, t }) => {
   const col = vfx.color || "#ff1e3c";
@@ -1329,29 +1394,42 @@ const AuraShockwave3D: React.FC<{ vfx: VfxSpec; t: number }> = ({ vfx, t }) => {
         uniforms: {
           uColor: { value: new THREE.Color(col) },
           uOpacity: { value: 0.65 },
+          uTime: { value: 0.0 },
         },
         vertexShader: `
           varying vec3 vNormalView;
-          varying vec3 vViewDir;
+          varying vec3 vViewPos;
           varying vec3 vLocalPos;
           void main() {
             vLocalPos = position;
             vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+            vViewPos = -mvPos.xyz;
             vNormalView = normalize(normalMatrix * normal);
-            vViewDir = normalize(-mvPos.xyz);
             gl_Position = projectionMatrix * mvPos;
           }
         `,
         fragmentShader: `
           uniform vec3 uColor;
           uniform float uOpacity;
+          uniform float uTime;
           varying vec3 vNormalView;
-          varying vec3 vViewDir;
+          varying vec3 vViewPos;
           varying vec3 vLocalPos;
           void main() {
-            float rim = pow(1.0 - abs(dot(vNormalView, vViewDir)), 2.2);
-            float band = smoothstep(0.0, 0.25, vLocalPos.y);
-            gl_FragColor = vec4(uColor, (0.14 + 0.86 * rim) * band * uOpacity);
+            float camDist = length(vViewPos);
+            // Smoothly fade near camera lens to guarantee zero harsh clip or grazing NaN!
+            float camFade = smoothstep(2.0, 9.0, camDist);
+            vec3 vDir = vViewPos / max(camDist, 0.001);
+            vec3 nDir = normalize(vNormalView);
+            float ndv = clamp(abs(dot(nDir, vDir)), 0.0, 1.0);
+            float rim = pow(clamp(1.0 - ndv, 0.0001, 1.0), 2.1);
+            float band = smoothstep(0.0, 0.22, vLocalPos.y);
+            // Turbulent anime plasma energy ripples across the shockwave dome!
+            float az = atan(vLocalPos.z, vLocalPos.x);
+            float turb = 0.72 + 0.28 * sin(az * 14.0 + vLocalPos.y * 22.0 - uTime * 8.0)
+                               * cos(az * 7.0 - vLocalPos.y * 12.0 + uTime * 5.0);
+            vec3 hotCol = mix(uColor, vec3(1.0, 0.85, 0.88), rim * 0.42);
+            gl_FragColor = vec4(hotCol, (0.12 + 0.88 * rim) * band * turb * camFade * uOpacity);
           }
         `,
       }),
@@ -1359,61 +1437,96 @@ const AuraShockwave3D: React.FC<{ vfx: VfxSpec; t: number }> = ({ vfx, t }) => {
   );
   useEffect(() => () => domeMat.dispose(), [domeMat]);
 
+  const blastRays = useMemo(() => {
+    const arr: { a: number; len: number; spd: number }[] = [];
+    for (let i = 0; i < 28; i++) {
+      arr.push({
+        a: (i / 28.0) * Math.PI * 2 + (i % 3) * 0.04,
+        len: 3.5 + (i % 4) * 2.2,
+        spd: 0.82 + (i % 5) * 0.08,
+      });
+    }
+    return arr;
+  }, []);
+
   const dt = t - vfx.start_s;
   if (dt < 0 || dt > vfx.duration_s || !vfx.pos_bl) return null;
   const u = clamp01(dt / Math.max(0.2, vfx.duration_s));
-  // Fast explosive ease-out expansion so the shockwave rockets across Block A -> B -> C -> Sân M!
   const ease = 1.0 - Math.pow(1.0 - u, 2.6);
   const curR = lerp(1.6, maxR, ease);
-  const fade = u < 0.12 ? smoothstep(u / 0.12) : Math.pow(1.0 - u, 0.72);
-  domeMat.uniforms.uOpacity.value = 0.82 * fade;
+  const fade = u < 0.12 ? smoothstep(u / 0.12) : Math.pow(Math.max(0.0001, 1.0 - u), 0.72);
+  domeMat.uniforms.uOpacity.value = 0.88 * fade;
+  domeMat.uniforms.uTime.value = t;
 
   const origin = blToThree(vfx.pos_bl);
-  const ring2R = lerp(0.8, maxR * 0.72, clamp01(ease * 1.12));
+  const ring2R = lerp(0.8, maxR * 0.74, clamp01(ease * 1.12));
 
   return (
     <group position={origin}>
-      {/* Inner obsidian-black void pressure hemisphere */}
-      <mesh scale={[curR * 0.86, curR * 0.56, curR * 0.86]}>
-        <sphereGeometry args={[1, 32, 18, 0, Math.PI * 2, 0, Math.PI * 0.52]} />
-        <meshBasicMaterial
-          color={secCol}
-          transparent
-          opacity={0.34 * fade}
-          side={THREE.DoubleSide}
-          depthWrite={false}
-        />
+      {/* Blazing Fresnel Turbulent Crimson energy shockwave dome */}
+      <mesh material={domeMat} scale={[curR, curR * 0.62, curR]}>
+        <sphereGeometry args={[1, 40, 22, 0, Math.PI * 2, 0, Math.PI * 0.52]} />
       </mesh>
-      {/* Blazing Fresnel Crimson energy shockwave dome */}
-      <mesh material={domeMat} scale={[curR, curR * 0.65, curR]}>
-        <sphereGeometry args={[1, 36, 20, 0, Math.PI * 2, 0, Math.PI * 0.52]} />
-      </mesh>
-      {/* Primary ground-hugging shockwave blast ring (crimson) */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.35, 0]}>
-        <ringGeometry args={[Math.max(0.2, curR * 0.88), curR * 1.04, 64]} />
+      {/* Leading incandescent crimson-white ground shock ring */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.38, 0]}>
+        <ringGeometry args={[Math.max(0.2, curR * 0.94), curR * 1.03, 72]} />
         <meshBasicMaterial
-          color={col}
+          color="#ffd0d8"
           transparent
-          opacity={0.90 * fade}
+          opacity={0.92 * fade}
           blending={THREE.AdditiveBlending}
           depthWrite={false}
           side={THREE.DoubleSide}
           toneMapped={false}
         />
       </mesh>
-      {/* Trailing dark-crimson void ring */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.25, 0]}>
-        <ringGeometry args={[Math.max(0.2, ring2R * 0.78), ring2R, 64]} />
+      {/* Primary thick crimson plasma blast ring */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.32, 0]}>
+        <ringGeometry args={[Math.max(0.2, curR * 0.80), curR * 0.98, 72]} />
+        <meshBasicMaterial
+          color={col}
+          transparent
+          opacity={0.85 * fade}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+          side={THREE.DoubleSide}
+          toneMapped={false}
+        />
+      </mesh>
+      {/* Trailing obsidian-black void pressure ring */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.24, 0]}>
+        <ringGeometry args={[Math.max(0.2, ring2R * 0.74), ring2R, 64]} />
         <meshBasicMaterial
           color={secCol}
           transparent
-          opacity={0.58 * fade}
+          opacity={0.62 * fade}
           depthWrite={false}
           side={THREE.DoubleSide}
         />
       </mesh>
-      {/* High-altitude overhead illumination wash over campus rooftops */}
-      <pointLight position={[0, 12.0, 0]} color={col} intensity={45.0 * fade} distance={85} decay={1.5} />
+      {/* 28 Radially Exploding Crimson Lightning/Energy Streaks flying across campus rooftops */}
+      {blastRays.map((ray, i) => {
+        const rr = curR * ray.spd;
+        return (
+          <mesh
+            key={i}
+            position={[Math.cos(ray.a) * rr, 0.75 + (i % 4) * 0.45, Math.sin(ray.a) * rr]}
+            rotation={[0, -ray.a, 0]}
+          >
+            <boxGeometry args={[ray.len, 0.14, 0.16]} />
+            <meshBasicMaterial
+              color={i % 3 === 0 ? "#ffffff" : col}
+              transparent
+              opacity={0.86 * fade}
+              blending={THREE.AdditiveBlending}
+              depthWrite={false}
+              toneMapped={false}
+            />
+          </mesh>
+        );
+      })}
+      {/* High-altitude overhead crimson wash over campus rooftops */}
+      <pointLight position={[0, 14.0, 0]} color={col} intensity={48.0 * fade} distance={92} decay={1.5} />
     </group>
   );
 };
