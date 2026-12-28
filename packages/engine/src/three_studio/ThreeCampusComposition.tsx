@@ -129,6 +129,7 @@ export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }>
           v.kind === "minus2" ||
           v.kind === "fail_3" ||
           v.kind === "score_525" ||
+          v.kind === "aura_zero" ||
           v.kind === "exclamation" ||
           v.kind === "question"
         ) {
@@ -428,7 +429,7 @@ export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }>
             position: "absolute",
             left: 56,
             right: 56,
-            ...(isHook ? { top: 268 } : { bottom: 448 }),
+            ...(isHook && !activeShot?.top_badge ? { top: 268 } : { bottom: 448 }),
             display: "flex",
             justifyContent: "center",
             pointerEvents: "none",

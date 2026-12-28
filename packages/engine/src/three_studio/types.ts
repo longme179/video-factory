@@ -12,7 +12,7 @@ export interface FaceStateSpec {
   lid?: "open" | "half_smug" | "half_tired" | "closed_blink" | "happy_crescent";
   mouth?: "closed" | "A" | "E" | "I" | "O" | "U" | "F" | "M" | "smile" | "smirk" | "frown" | "shock_O";
   pupil?: "normal" | "tiny";
-  fx?: "blush" | "sweat" | "silver_glow" | "gold_glow" | "none";
+  fx?: "blush" | "sweat" | "silver_glow" | "gold_glow" | "crimson_glow" | "none";
   fx_strength?: number;
   speaking_role?: string;
 }
@@ -37,7 +37,7 @@ export interface ActorSpec {
   phase_offset_s?: number;
   look_at_bl?: Vec3;
   face?: FaceStateSpec;
-  party_hat?: "party_hat_blue" | "party_hat_orange" | "party_hat_mini_gold" | "knit_beanie" | null;
+  party_hat?: "party_hat_blue" | "party_hat_orange" | "party_hat_mini_gold" | "knit_beanie" | "gold_crown" | null;
   held_prop?: HeldPropSpec | null;
   /** Keep actor in vivid full color when shot.world_desaturate is true (defaults true for leo) */
   keep_color?: boolean;
@@ -83,6 +83,7 @@ export interface VfxSpec {
     | "minus2"
     | "fail_3"
     | "score_525"
+    | "aura_zero"
     | "exclamation"
     | "question"
     | "impact_flash"
@@ -90,12 +91,14 @@ export interface VfxSpec {
     | "speedlines"
     | "spark_burst"
     | "slash_arc"
-    | "aura_pillar";
+    | "aura_pillar"
+    | "aura_shockwave";
   pos_bl?: Vec3;
   start_s: number;
   duration_s: number;
   scale?: number;
   color?: string;
+  secondary_color?: string;
 }
 
 export interface CameraShotSpec {
@@ -150,6 +153,8 @@ export interface ShotEntry {
   world_desaturate?: boolean;
   /** Falling glowing star-streaks drifting down into a luminous pool around focus_bl */
   enable_falling_stars?: boolean;
+  /** Optional color override for falling stars / ground pool (default silver-cyan "#a8ecff") */
+  star_color?: string;
   /** Optional bold hook badge at top of frame (e.g., "MY AURA BROKE THE CURVE") */
   top_badge?: string;
   film_grain?: number;

@@ -9,7 +9,7 @@ export interface FaceLayerParams {
   lid: string;
   brow: string;
   mouth: string;
-  fx: "blush" | "sweat" | "silver_glow" | "gold_glow" | "none";
+  fx: "blush" | "sweat" | "silver_glow" | "gold_glow" | "crimson_glow" | "none";
   fxStrength: number;
 }
 
@@ -128,13 +128,43 @@ export function drawFaceCanvas(
   }
 
   // Optional Blush / Anime Sweat Drop / Luminous Aura Eye Glow Trails FX
-  if (params.fx === "silver_glow" || params.fx === "gold_glow") {
+  if (params.fx === "silver_glow" || params.fx === "gold_glow" || params.fx === "crimson_glow") {
     const strength = Math.max(0.15, Math.min(1, params.fxStrength || 0.95));
     const isSilver = params.fx === "silver_glow";
-    const coreCol = isSilver ? "rgba(245, 252, 255, 1.0)" : "rgba(255, 250, 215, 1.0)";
-    const haloCol = isSilver ? "rgba(120, 225, 255, 0.78)" : "rgba(255, 200, 60, 0.78)";
-    const trailCol = isSilver ? "rgba(175, 240, 255, 0.55)" : "rgba(255, 215, 95, 0.55)";
+    const isCrimson = params.fx === "crimson_glow";
+    const coreCol = isCrimson
+      ? "rgba(255, 220, 225, 1.0)"
+      : isSilver
+        ? "rgba(245, 252, 255, 1.0)"
+        : "rgba(255, 250, 215, 1.0)";
+    const haloCol = isCrimson
+      ? "rgba(255, 28, 58, 0.92)"
+      : isSilver
+        ? "rgba(120, 225, 255, 0.78)"
+        : "rgba(255, 200, 60, 0.78)";
+    const trailCol = isCrimson
+      ? "rgba(220, 18, 45, 0.72)"
+      : isSilver
+        ? "rgba(175, 240, 255, 0.55)"
+        : "rgba(255, 215, 95, 0.55)";
     ctx.save();
+    // For Crimson-Black aura, paint dark obsidian smoke halo first so the blazing red core pops violently!
+    if (isCrimson) {
+      ctx.globalAlpha = strength * 0.78;
+      for (const [ex, ey] of [
+        [size * 0.34, size * 0.45],
+        [size * 0.66, size * 0.45],
+      ]) {
+        const dg = ctx.createRadialGradient(ex, ey, size * 0.02, ex, ey, size * 0.16);
+        dg.addColorStop(0, "rgba(18, 2, 6, 0.95)");
+        dg.addColorStop(0.65, "rgba(48, 4, 12, 0.55)");
+        dg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.fillStyle = dg;
+        ctx.beginPath();
+        ctx.arc(ex, ey, size * 0.16, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
     ctx.globalCompositeOperation = "lighter";
     ctx.globalAlpha = strength;
     const eyeCenters: [number, number][] = [
