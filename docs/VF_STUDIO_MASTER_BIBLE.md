@@ -74,3 +74,27 @@ This Master Bible consolidates every locked technical, visual, animation, audio,
 4. **Timeline & 30fps Lip-Sync (`three_forge/build_<ep>_timeline.py`):** Build declarative `three_timeline.json` anchored to exact cue timestamps + 30fps visemes.
 5. **RTX Render (~2.5 min):** `tools/bin/render-three-studio episodes/<ep>/build/three_timeline.json episodes/<ep>/<ep>_FINAL_1080x1920_30fps.mp4 4 18`.
 6. **16-Frame High-Res Visual QA + Polish:** Inspect every scene (`schoolXX_final_qa_sheet.jpg` + thumbnail + walk stride check), fix any framing/lighting defects immediately, re-render in ~2.5 min, and push reusable code/assets/docs to `origin/main` (keeping heavy MP4s gitignored).
+
+
+---
+
+## 8. VF Studio V3.5 — Cinema Look-Dev, Reusable Presets & Toggleable Guardrails (`vf-guard`)
+
+All production standards from V3.3–V3.5 are now packaged into **declarative presets** and **toggleable pre/post render guardrails** so every episode can pick a look in one flag and enforce quality gates automatically:
+
+### 8.1 Reusable Presets (`config/presets/vf_presets.json`)
+Pass `--preset <name>` to `tools/bin/render-three-studio` (or set `"preset": "<name>"` inside any `timeline.json`, with optional per-episode `renderProfile` overrides):
+- **`aura_cinema_v35`** *(default)*: Full Lighting V3.5 (`N8AO`, `4096×4096` adaptive shadows, Camera-Relative 3-Point Hero Rim Rig, Volumetric God-Rays, Block A warm practicals, Mie clouds, evening ground specular sheen, Light-Bending Shockwave VFX, `CRF 18`).
+- **`campus_comedy_v35`**: Sitcom/storytime look (`N8AO`, `DOF`, `2048` shadows for faster renders, bright daylight/twilight, `CRF 18`).
+- **`dark_mystery_v35`**: High-contrast dark academia/thriller look (`4096` shadows, deeper `N8AO`, stronger 35mm grain `0.095`, `CRF 18`).
+- **`fast_draft`**: ~3× faster timing/blocking preview (`N8AO=false`, `DOF=false`, `GodRays=false`, `LightBending=false`, `1024` shadows, `CRF 24`).
+
+### 8.2 Toggleable Guardrails (`config/guardrails.json` + `tools/bin/vf-guard`)
+Every rule can be flipped ON/OFF permanently (`tools/bin/vf-guard toggle <rule_id> on|off [--severity error|warn]`) or skipped per render (`--no-rule <rule_id>` / `--skip-guardrails`):
+- **Pre-Render (`check-pre`):** `action_exists`, `assets_exist`, `gate_clearance` (`Y >= 1.05m` near Block A iron gate), `lipsync_visemes_present`, `voice_priority`, `voice_contract`.
+- **Post-Render (`check-post`):** `zero_black_frames` (`ffmpeg blackdetect`), `audio_loudness_lufs` (`ffmpeg ebur128`), `auto_qa_sheet` (`--qa` flag or toggle ON).
+
+### 8.3 Hard-Won V3.5 3D Rig & Shader Guardrails
+- **SkinnedMesh Frustum Culling:** Always set `frustumCulled = false` on animated characters & attachments in `ThreeCampusScene.tsx` so Hair/Glasses/Face primitives never vanish during deep crouches or airborne drops.
+- **Blender 5.2 Bevel Rule:** Always pass `geom=list(bm.verts) + list(bm.edges)`, `offset_type="OFFSET"`, `profile=0.5`, and `bmesh.ops.recalc_face_normals(bm, faces=bm.faces)` to `bmesh.ops.bevel(...)`.
+- **Zero-NaN GLSL Shaders:** Always re-normalize interpolated varyings and clamp `clamp(..., 0.0001, 1.0)` before every `pow()` call so `<Bloom mipmapBlur />` never produces solid black frames.

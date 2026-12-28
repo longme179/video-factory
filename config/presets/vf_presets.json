@@ -1,0 +1,102 @@
+{
+  "version": "3.5",
+  "default_preset": "aura_cinema_v35",
+  "presets": {
+    "aura_cinema_v35": {
+      "description": "Blockbuster Anime/Pixar Aura Cinema (Ep04 Remaster V3.5 standard: N8AO, 4K shadows, God-Rays, Block A practicals, Light-Bending VFX, glossy evening plaza).",
+      "render": {
+        "concurrency": 4,
+        "crf": 18
+      },
+      "renderProfile": {
+        "enableN8AO": true,
+        "enableDOF": true,
+        "enableGodRays": true,
+        "enableBlockAPracticals": true,
+        "enableGroundSheen": true,
+        "enableMieClouds": true,
+        "enableLightBending": true,
+        "shadowMapSize": 4096,
+        "aoRadius": 1.45,
+        "aoIntensity": 2.65,
+        "filmGrain": 0.05
+      },
+      "audio": {
+        "targetLufs": -11.5,
+        "truePeakDbfs": -1.0
+      }
+    },
+    "campus_comedy_v35": {
+      "description": "Snappy Sitcom / Campus Storytime (Ep02-03 standard: crisp N8AO & DOF, 2K shadows for faster renders, bright daylight/twilight balance, punchy comic timing).",
+      "render": {
+        "concurrency": 4,
+        "crf": 18
+      },
+      "renderProfile": {
+        "enableN8AO": true,
+        "enableDOF": true,
+        "enableGodRays": true,
+        "enableBlockAPracticals": true,
+        "enableGroundSheen": true,
+        "enableMieClouds": true,
+        "enableLightBending": true,
+        "shadowMapSize": 2048,
+        "aoRadius": 1.25,
+        "aoIntensity": 2.1,
+        "filmGrain": 0.045
+      },
+      "audio": {
+        "targetLufs": -11.5,
+        "truePeakDbfs": -1.0
+      }
+    },
+    "dark_mystery_v35": {
+      "description": "Moody Dark Academia / Thriller / Horror Shorts (deep N8AO crevices, heavy 35mm film grain, 4K crisp shadows, high-contrast rim lights).",
+      "render": {
+        "concurrency": 4,
+        "crf": 18
+      },
+      "renderProfile": {
+        "enableN8AO": true,
+        "enableDOF": true,
+        "enableGodRays": true,
+        "enableBlockAPracticals": true,
+        "enableGroundSheen": true,
+        "enableMieClouds": true,
+        "enableLightBending": true,
+        "shadowMapSize": 4096,
+        "aoRadius": 1.65,
+        "aoIntensity": 3.0,
+        "filmGrain": 0.095
+      },
+      "audio": {
+        "targetLufs": -12.0,
+        "truePeakDbfs": -1.0
+      }
+    },
+    "fast_draft": {
+      "description": "Ultra-Fast Storyboard / Timing Preview (~3x faster render: disables N8AO, DOF, God-Rays, Light-Bending & uses 1024 shadows + CRF 24).",
+      "render": {
+        "concurrency": 4,
+        "crf": 24
+      },
+      "renderProfile": {
+        "enableN8AO": false,
+        "enableDOF": false,
+        "enableGodRays": false,
+        "enableBlockAPracticals": false,
+        "enableGroundSheen": false,
+        "enableMieClouds": false,
+        "enableLightBending": false,
+        "shadowMapSize": 1024,
+        "aoRadius": 1.0,
+        "aoIntensity": 0.0,
+        "filmGrain": 0.0
+      },
+      "audio": {
+        "targetLufs": -11.5,
+        "truePeakDbfs": -1.0
+      }
+    }
+  }
+}

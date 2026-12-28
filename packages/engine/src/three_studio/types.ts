@@ -170,9 +170,25 @@ export interface ThreeCue {
   end: number;
 }
 
+export interface RenderProfileSpec {
+  enableN8AO?: boolean;
+  enableDOF?: boolean;
+  enableGodRays?: boolean;
+  enableBlockAPracticals?: boolean;
+  enableGroundSheen?: boolean;
+  enableMieClouds?: boolean;
+  enableLightBending?: boolean;
+  shadowMapSize?: 1024 | 2048 | 4096;
+  aoRadius?: number;
+  aoIntensity?: number;
+  filmGrain?: number;
+}
+
 export interface ThreeStudioTimeline {
   episode_id: string;
   title: string;
+  preset?: string;
+  renderProfile?: RenderProfileSpec;
   fps: number;
   duration_s: number;
   total_frames: number;

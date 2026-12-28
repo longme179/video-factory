@@ -220,13 +220,16 @@ export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }>
     (v) => v.kind === "impact_silhouette" && nowSec >= v.start_s && nowSec <= v.start_s + v.duration_s
   );
 
-  // Screen-Space Gravitational Light-Bending Refractive Shockwave Ring (triggers on slash_arc / aura_shockwave!)
-  const activeLightBend = (activeShot?.vfx || []).find(
-    (v) =>
-      (v.kind === "slash_arc" || v.kind === "aura_shockwave") &&
-      nowSec >= v.start_s &&
-      nowSec <= v.start_s + Math.min(0.62, v.duration_s)
-  );
+  // Screen-Space Gravitational Light-Bending Refractive Shockwave Ring (toggleable via renderProfile.enableLightBending!)
+  const enableLightBending = timeline.renderProfile?.enableLightBending ?? true;
+  const activeLightBend = enableLightBending
+    ? (activeShot?.vfx || []).find(
+        (v) =>
+          (v.kind === "slash_arc" || v.kind === "aura_shockwave") &&
+          nowSec >= v.start_s &&
+          nowSec <= v.start_s + Math.min(0.62, v.duration_s)
+      )
+    : undefined;
   const lbU = activeLightBend
     ? Math.max(0, Math.min(1, (nowSec - activeLightBend.start_s) / Math.min(0.62, activeLightBend.duration_s)))
     : 0;
@@ -320,16 +323,22 @@ export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }>
                 frame={frame}
                 t={nowSec}
                 visemes={timeline.visemes}
-                enableN8AO={timeline.enableN8AO ?? true}
-                enableDOF={timeline.enableDOF ?? true}
+                renderProfile={timeline.renderProfile}
+                enableN8AO={timeline.renderProfile?.enableN8AO ?? timeline.enableN8AO ?? true}
+                enableDOF={timeline.renderProfile?.enableDOF ?? timeline.enableDOF ?? true}
               />
             </Suspense>
           </ThreeCanvas>
         </AbsoluteFill>
       )}
 
-      {/* Authentic Animated 35mm Film Grain (matching Studio V2 EEVEE cinematic texture!) */}
-      <FilmGrainOverlay frame={frame} opacity={activeShot?.film_grain ?? 0.18} />
+      {/* Authentic Animated 35mm Film Grain (matching Studio V2 EEVEE cinematic texture, toggleable via preset!) */}
+      {(activeShot?.film_grain ?? timeline.renderProfile?.filmGrain ?? 0.05) > 0.001 && (
+        <FilmGrainOverlay
+          frame={frame}
+          opacity={activeShot?.film_grain ?? timeline.renderProfile?.filmGrain ?? 0.05}
+        />
+      )}
 
       {/* Cinema Split-Tone Color Grade Polish (Teal-Orange Daylight / Crimson-Obsidian Eclipse Vignette!) */}
       <AbsoluteFill

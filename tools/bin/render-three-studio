@@ -1,16 +1,58 @@
 #!/usr/bin/env bash
 # ==============================================================================
-# Studio V3 — RTX 4050 Hardware WebGL2 (ANGLE-EGL) Three.js Remotion Renderer
+# VF Studio V3.5 — RTX 4050 Hardware WebGL2 (ANGLE-EGL) Three.js Remotion Renderer
+# Supports Reusable Presets + Automatic Pre/Post Toggleable Guardrails!
+#
 # Usage:
-#   tools/bin/render-three-studio <timeline.json> <output.mp4> [concurrency=4] [crf=18]
+#   tools/bin/render-three-studio <timeline.json> <output.mp4> [concurrency] [crf]
+#
+# Optional Flags (anywhere before/after positional args):
+#   --preset <name>       Apply preset from config/presets/vf_presets.json
+#                         (aura_cinema_v35 | campus_comedy_v35 | dark_mystery_v35 | fast_draft)
+#   --qa                  Force-generate multi-shot QA contact sheet after render
+#   --no-rule <rule_id>   Skip a specific guardrail rule for this render (repeatable)
+#   --skip-guardrails     Bypass all pre-render and post-render guardrails
 # ==============================================================================
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-TIMELINE_SRC="$(realpath -m "${1:-$REPO_ROOT/packages/engine/src/active-three-timeline.json}")"
-OUT_MP4="$(realpath -m "${2:-$REPO_ROOT/demo_outputs/studio_v3_benchmark/StudioV3_ThreeJS_Benchmark_1080x1920_30fps.mp4}")"
-CONCURRENCY="${3:-4}"
-CRF="${4:-18}"
+VF_GUARD="$REPO_ROOT/tools/bin/vf-guard"
+
+PRESET=""
+SKIP_GUARDRAILS=0
+FORCE_QA=0
+NO_RULE_ARGS=()
+POS=()
+
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --preset)
+      PRESET="${2:-}"
+      shift 2
+      ;;
+    --qa)
+      FORCE_QA=1
+      shift
+      ;;
+    --skip-guardrails)
+      SKIP_GUARDRAILS=1
+      shift
+      ;;
+    --no-rule)
+      NO_RULE_ARGS+=("--no-rule" "${2:-}")
+      shift 2
+      ;;
+    *)
+      POS+=("$1")
+      shift
+      ;;
+  esac
+done
+
+TIMELINE_SRC="$(realpath -m "${POS[0]:-$REPO_ROOT/packages/engine/src/active-three-timeline.json}")"
+OUT_MP4="$(realpath -m "${POS[1]:-$REPO_ROOT/demo_outputs/studio_v3_benchmark/StudioV3_ThreeJS_Benchmark_1080x1920_30fps.mp4}")"
+CONCURRENCY_ARG="${POS[2]:-}"
+CRF_ARG="${POS[3]:-}"
 
 if [[ ! -f "$TIMELINE_SRC" ]]; then
   echo "[render-three-studio] ERROR: timeline JSON not found: $TIMELINE_SRC" >&2
@@ -35,22 +77,40 @@ if [[ ! -f "$PUB_DRACO/draco_decoder.wasm" ]]; then
   cp -f "$REPO_ROOT/node_modules/three/examples/jsm/libs/draco/gltf/"* "$PUB_DRACO/"
 fi
 
-# 2. Activate timeline JSON if different from active-three-timeline.json
+# 2. Resolve Preset into active-three-timeline.json (NEVER mutates source timeline!)
 ACTIVE_TL="$REPO_ROOT/packages/engine/src/active-three-timeline.json"
-if [[ "$(realpath "$TIMELINE_SRC")" != "$(realpath "$ACTIVE_TL")" ]]; then
-  cp -f "$TIMELINE_SRC" "$ACTIVE_TL"
+PRESET_REQ="${PRESET:-auto}"
+read -r PRESET_CONC PRESET_CRF RESOLVED_PRESET < <("$VF_GUARD" apply-preset "$PRESET_REQ" "$TIMELINE_SRC" "$ACTIVE_TL" --print-render-args)
+
+CONCURRENCY="${CONCURRENCY_ARG:-$PRESET_CONC}"
+CRF="${CRF_ARG:-$PRESET_CRF}"
+
+# 3. Pre-Render Toggleable Guardrails (fail-fast BEFORE burning GPU!)
+if [[ "$SKIP_GUARDRAILS" -eq 0 ]]; then
+  "$VF_GUARD" check-pre "$TIMELINE_SRC" "${NO_RULE_ARGS[@]}"
 fi
 
 mkdir -p "$(dirname "$OUT_MP4")"
 
-echo "[render-three-studio] Rendering $OUT_MP4 (RTX 4050 ANGLE-EGL, concurrency=$CONCURRENCY, crf=$CRF)..."
-cd "$REPO_ROOT/packages/engine"
-exec env \
-  __NV_PRIME_RENDER_OFFLOAD=1 \
-  __GLX_VENDOR_LIBRARY_NAME=nvidia \
-  __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/10_nvidia.json \
-  npx remotion render ThreeCampusStudio "$OUT_MP4" \
-    --gl=angle-egl \
-    --concurrency="$CONCURRENCY" \
-    --crf="$CRF" \
-    --log=info
+echo "[render-three-studio] Rendering $OUT_MP4 (preset=$RESOLVED_PRESET, RTX 4050 ANGLE-EGL, concurrency=$CONCURRENCY, crf=$CRF)..."
+(
+  cd "$REPO_ROOT/packages/engine"
+  env \
+    __NV_PRIME_RENDER_OFFLOAD=1 \
+    __GLX_VENDOR_LIBRARY_NAME=nvidia \
+    __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/10_nvidia.json \
+    npx remotion render ThreeCampusStudio "$OUT_MP4" \
+      --gl=angle-egl \
+      --concurrency="$CONCURRENCY" \
+      --crf="$CRF" \
+      --log=info
+)
+
+# 4. Post-Render Toggleable Guardrails (0 black frames + loudness LUFS + optional QA sheet!)
+if [[ "$SKIP_GUARDRAILS" -eq 0 ]]; then
+  POST_FLAGS=("${NO_RULE_ARGS[@]}")
+  if [[ "$FORCE_QA" -eq 1 ]]; then
+    POST_FLAGS+=("--qa")
+  fi
+  "$VF_GUARD" check-post "$OUT_MP4" "$TIMELINE_SRC" "${POST_FLAGS[@]}"
+fi

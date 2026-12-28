@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# VF Studio V3.5 — Toggleable Guardrails & Preset Engine CLI
+# Usage:
+#   tools/bin/vf-guard list-presets
+#   tools/bin/vf-guard list-guardrails
+#   tools/bin/vf-guard toggle <rule_id> on|off [--severity error|warn]
+#   tools/bin/vf-guard apply-preset <preset> <in_timeline.json> [out_timeline.json]
+#   tools/bin/vf-guard check-pre <timeline.json> [--no-rule <id>]
+#   tools/bin/vf-guard check-post <out.mp4> [timeline.json] [--qa] [--no-rule <id>]
+# ==============================================================================
+set -euo pipefail
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+exec env PYTHONPATH="$REPO_ROOT/packages/pipeline/src:${PYTHONPATH:-}" \
+  python3 -m vf_pipeline.guardrails "$@"

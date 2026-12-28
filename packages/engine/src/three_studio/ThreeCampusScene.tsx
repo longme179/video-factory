@@ -38,6 +38,7 @@ import type {
   BalloonSpec,
   FilmicMood,
   PropSpec,
+  RenderProfileSpec,
   ScreenSlideSpec,
   ShotEntry,
   StringLightSpec,
@@ -279,11 +280,12 @@ function getMoteTexture(): THREE.CanvasTexture {
  * Lighting V3.5 — Mie Atmospheric Sky Dome + Sun/Moon Forward-Scattering Halo + Stylized Clouds + Starfield!
  * 100% NaN-proof GLSL (`clamp(..., 0.0001, 1.0)` before every `pow()`).
  */
-const AtmosphericSkyDome: React.FC<{ mood: FilmicMood; centerThree: Vec3; t: number }> = ({
-  mood,
-  centerThree,
-  t,
-}) => {
+const AtmosphericSkyDome: React.FC<{
+  mood: FilmicMood;
+  centerThree: Vec3;
+  t: number;
+  enableMieClouds?: boolean;
+}> = ({ mood, centerThree, t, enableMieClouds = true }) => {
   const cfg = MOOD_CONFIGS[mood];
   const sunDir = useMemo(() => {
     const v = new THREE.Vector3(cfg.keyOffset[0], Math.max(4.0, cfg.keyOffset[1] * 0.65), -Math.abs(cfg.keyOffset[2]));
@@ -302,6 +304,7 @@ const AtmosphericSkyDome: React.FC<{ mood: FilmicMood; centerThree: Vec3; t: num
         uSunColor: { value: new THREE.Color(cfg.keyColor) },
         uSunDir: { value: sunDir.clone() },
         uStars: { value: cfg.showStars ? 1.0 : 0.0 },
+        uClouds: { value: enableMieClouds ? 1.0 : 0.0 },
         uTime: { value: 0.0 },
       },
       vertexShader: `
@@ -318,6 +321,7 @@ const AtmosphericSkyDome: React.FC<{ mood: FilmicMood; centerThree: Vec3; t: num
         uniform vec3 uSunColor;
         uniform vec3 uSunDir;
         uniform float uStars;
+        uniform float uClouds;
         uniform float uTime;
         varying vec3 vDir;
 
@@ -368,7 +372,7 @@ const AtmosphericSkyDome: React.FC<{ mood: FilmicMood; centerThree: Vec3; t: num
 
           // Soft stylized volumetric cloud wisps lit along the horizon/sun edge
           float cloudMask = 0.0;
-          if (h > 0.05) {
+          if (uClouds > 0.5 && h > 0.05) {
             vec2 cuv = d.xz / (h + 0.24) * 1.35 + vec2(uTime * 0.012, -uTime * 0.006);
             float n = fbmCloud(cuv);
             cloudMask = smoothstep(0.48, 0.78, n) * smoothstep(0.05, 0.22, h) * smoothstep(0.88, 0.32, h);
@@ -391,7 +395,7 @@ const AtmosphericSkyDome: React.FC<{ mood: FilmicMood; centerThree: Vec3; t: num
         }
       `,
     });
-  }, [cfg.skyZenith, cfg.skyMid, cfg.skyHorizon, cfg.keyColor, cfg.showStars, sunDir]);
+  }, [cfg.skyZenith, cfg.skyMid, cfg.skyHorizon, cfg.keyColor, cfg.showStars, enableMieClouds, sunDir]);
 
   useEffect(() => () => mat.dispose(), [mat]);
   mat.uniforms.uTime.value = t;
@@ -580,9 +584,14 @@ const FilmicLighting: React.FC<{
   zoneGlb: string;
   t: number;
   fogDensityOverride?: number;
-}> = ({ mood, focusBL, camPosThree, zoneGlb, t, fogDensityOverride }) => {
+  renderProfile?: RenderProfileSpec;
+}> = ({ mood, focusBL, camPosThree, zoneGlb, t, fogDensityOverride, renderProfile }) => {
   const { gl, scene } = useThree();
   const cfg = MOOD_CONFIGS[mood];
+  const enableGodRays = renderProfile?.enableGodRays ?? true;
+  const enableBlockAPracticals = renderProfile?.enableBlockAPracticals ?? true;
+  const enableMieClouds = renderProfile?.enableMieClouds ?? true;
+  const shadowRes = renderProfile?.shadowMapSize ?? 4096;
   const f = blToThree(focusBL);
   const fVec = useMemo(() => new THREE.Vector3(f[0], f[1], f[2]), [f[0], f[1], f[2]]);
 
@@ -629,7 +638,7 @@ const FilmicLighting: React.FC<{
 
   // Practical HCMUE Block A warm lobby/portico lights (creates authentic Teal & Orange architectural glow!)
   const isOutdoorCampus = zoneGlb === "campus_full" || zoneGlb === "zone1_block_a_gate";
-  const showBlockAPracticals = isOutdoorCampus && mood !== "filmic_daylight";
+  const showBlockAPracticals = enableBlockAPracticals && isOutdoorCampus && mood !== "filmic_daylight";
   const pLobbyC = useMemo(() => blToThree([76.5, 11.4, 3.6]), []);
   const pLobbyL = useMemo(() => blToThree([71.2, 10.6, 3.1]), []);
   const pLobbyR = useMemo(() => blToThree([81.8, 10.6, 3.1]), []);
@@ -664,8 +673,8 @@ const FilmicLighting: React.FC<{
   return (
     <>
       <primitive object={sharedTarget} />
-      <AtmosphericSkyDome mood={mood} centerThree={f} t={t} />
-      {isOutdoorCampus && camToFocus.dist < 32.0 && (
+      <AtmosphericSkyDome mood={mood} centerThree={f} t={t} enableMieClouds={enableMieClouds} />
+      {enableGodRays && isOutdoorCampus && camToFocus.dist < 32.0 && (
         <VolumetricLightShafts3D mood={mood} focusThree={f} t={t} />
       )}
       {/* 100% Offline, High-Res Studio Cinema IBL with Sky + Key + Rim + Warm Ground Bounce */}
@@ -710,7 +719,7 @@ const FilmicLighting: React.FC<{
         color={cfg.keyColor}
         intensity={cfg.keyInt}
         castShadow
-        shadow-mapSize={[4096, 4096]}
+        shadow-mapSize={[shadowRes, shadowRes]}
         shadow-radius={3.2}
         shadow-bias={-0.00025}
         shadow-normalBias={0.024}
@@ -765,10 +774,16 @@ const FilmicLighting: React.FC<{
 // ---------------------------------------------------------------------------
 // 2. Draco-Compressed HCMUE Zone Stage Loader (+ Evening Ground Specular Sheen!)
 // ---------------------------------------------------------------------------
-const ZoneStage: React.FC<{ zoneGlb: string; mood: FilmicMood; desaturate?: boolean }> = ({
+const ZoneStage: React.FC<{
+  zoneGlb: string;
+  mood: FilmicMood;
+  desaturate?: boolean;
+  enableGroundSheen?: boolean;
+}> = ({
   zoneGlb,
   mood,
   desaturate = false,
+  enableGroundSheen = true,
 }) => {
   const gltf = useGLTF(staticFile(`three_studio/stages/${zoneGlb}.glb`), DRACO_PATH);
   useMemo(() => {
@@ -826,8 +841,8 @@ const ZoneStage: React.FC<{ zoneGlb: string; mood: FilmicMood; desaturate?: bool
     });
   }, [gltf.scene]);
 
-  // Lighting V3.5: Subtle evening specular sheen on outdoor plaza pavement so it reflects twilight sky & VFX!
-  const isEveningMood = mood !== "filmic_daylight";
+  // Lighting V3.5: Subtle evening specular sheen on outdoor plaza pavement (toggleable via renderProfile!)
+  const isEveningMood = enableGroundSheen && mood !== "filmic_daylight";
   useMemo(() => {
     gltf.scene.traverse((obj) => {
       if (!(obj as THREE.Mesh).isMesh || !obj.userData.__isFlatGround) return;
@@ -2212,6 +2227,7 @@ interface ThreeCampusSceneProps {
   frame: number;
   t: number;
   visemes?: Record<string, Record<string, string>>;
+  renderProfile?: RenderProfileSpec;
   enableN8AO?: boolean;
   enableDOF?: boolean;
 }
@@ -2221,6 +2237,7 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
   frame,
   t,
   visemes,
+  renderProfile,
   enableN8AO = true,
   enableDOF = true,
 }) => {
@@ -2384,8 +2401,14 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
         zoneGlb={shot.zone_glb}
         t={t}
         fogDensityOverride={shot.fog_density}
+        renderProfile={renderProfile}
       />
-      <ZoneStage zoneGlb={shot.zone_glb} mood={shot.mood} desaturate={Boolean(shot.world_desaturate)} />
+      <ZoneStage
+        zoneGlb={shot.zone_glb}
+        mood={shot.mood}
+        desaturate={Boolean(shot.world_desaturate)}
+        enableGroundSheen={renderProfile?.enableGroundSheen ?? true}
+      />
       {shot.enable_motes !== false && (
         <AtmosphericMotes3D focusBL={shot.focus_bl} mood={shot.mood} t={t} />
       )}
@@ -2465,8 +2488,8 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
         {enableN8AO ? (
           <N8AO
             halfRes
-            aoRadius={1.45}
-            intensity={2.65}
+            aoRadius={renderProfile?.aoRadius ?? 1.45}
+            intensity={renderProfile?.aoIntensity ?? 2.65}
             distanceFalloff={0.85}
             color="#040714"
           />

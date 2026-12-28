@@ -1,0 +1,78 @@
+{
+  "version": "3.5",
+  "description": "Toggleable VF Studio Pre-Render & Post-Render Guardrails. Flip `enabled` true/false or adjust `severity` ('error' blocks render, 'warn' logs warning).",
+  "rules": {
+    "action_exists": {
+      "stage": "pre",
+      "enabled": true,
+      "severity": "error",
+      "description": "Verify every actor action clip exists in assets/three_studio/actions_v3_manifest.json (prevents silent T-pose fallbacks)."
+    },
+    "assets_exist": {
+      "stage": "pre",
+      "enabled": true,
+      "severity": "error",
+      "description": "Verify every referenced stage zone_glb, cast preset, party_hat, held_prop, prop GLB, and screen slide exists on disk."
+    },
+    "gate_clearance": {
+      "stage": "pre",
+      "enabled": true,
+      "severity": "error",
+      "description": "Prevent outdoor ground cameras near HCMUE Block A (68 <= X <= 86, Z <= 2.35m) from clipping into/behind the front iron gate at Y≈0.2m (requires Y >= 0.65m).",
+      "params": {
+        "min_y_m": 0.65,
+        "x_min": 68.0,
+        "x_max": 86.0,
+        "max_z_m": 2.35
+      }
+    },
+    "lipsync_visemes_present": {
+      "stage": "pre",
+      "enabled": true,
+      "severity": "warn",
+      "description": "Verify 30fps WAV lip-sync visemes are populated for every actor declaring face.speaking_role."
+    },
+    "voice_priority": {
+      "stage": "pre",
+      "enabled": true,
+      "severity": "warn",
+      "description": "Ensure punchy SFX / HUSS cues in audio_manifest.json never overlap unfinished dialogue (< cue.end + 0.03s).",
+      "params": {
+        "min_gap_s": 0.03
+      }
+    },
+    "voice_contract": {
+      "stage": "pre",
+      "enabled": true,
+      "severity": "warn",
+      "description": "Check English cast speaker names and ensure ONLY protagonist (Leo) uses GPT-SoVITS ITT while HUSS/Milo use authentic WAVs."
+    },
+    "zero_black_frames": {
+      "stage": "post",
+      "enabled": true,
+      "severity": "error",
+      "description": "Run ffmpeg blackdetect on rendered MP4 to guarantee ZERO NaN/WebGL black frames.",
+      "params": {
+        "min_duration_s": 0.03,
+        "pix_th": 0.1
+      }
+    },
+    "audio_loudness_lufs": {
+      "stage": "post",
+      "enabled": true,
+      "severity": "warn",
+      "description": "Verify rendered MP4 integrated loudness hits TikTok broadcast window (-13.5..-10.0 LUFS) and True Peak <= -0.8 dBFS.",
+      "params": {
+        "min_lufs": -13.5,
+        "max_lufs": -10.0,
+        "max_true_peak_dbfs": -0.8
+      }
+    },
+    "auto_qa_sheet": {
+      "stage": "post",
+      "enabled": false,
+      "severity": "warn",
+      "description": "Automatically generate a multi-shot QA contact sheet PNG/JPG next to the rendered MP4 after every render."
+    }
+  }
+}
