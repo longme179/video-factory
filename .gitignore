@@ -29,10 +29,10 @@ keys.env
 *.webm
 *.avi
 *.m4a
-episodes/*/build/
-episodes/*/output/
-episodes/*/audio/
-episodes/*/lookdev/
+episodes/*/build
+episodes/*/output
+episodes/*/audio
+episodes/*/lookdev
 episodes/*/*_thumbnail.png
 episodes/*/*_qa_sheet.jpg
 packages/engine/public/active_*/
@@ -112,4 +112,7 @@ tools/edgerunners_voice_training/dataset_*/
 tools/edgerunners_voice_training/exp/
 tools/edgerunners_voice_training/tmp_candidates/
 tools/edgerunners_voice_training/stage1_candidates.json
+tools/doom_voice_training/dataset/
+tools/doom_voice_training/exp/
 projects/*/audio/
+projects/*/assets_3d/

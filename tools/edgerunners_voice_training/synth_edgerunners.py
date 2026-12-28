@@ -101,6 +101,8 @@ CHAR_CONFIG = {
 }
 
 CYBERPUNK_G2P_FIXES = [
+    (r"\bchoom\b", "chum"),
+    (r"\bchoomba\b", "chum bah"),
     (r"\bSandevistan\b", "Sandeviston"),
     (r"\bMilitech\b", "Millitech"),
     (r"\bLucyna\b", "Luseena"),
@@ -395,10 +397,11 @@ def main() -> None:
             del eng
         print(json.dumps(results, indent=2))
     elif args.char and args.text and args.output:
+        out_abs = Path(args.output).resolve()
         eng = EdgerunnersVoiceV2(args.char)
         res = eng.synthesize(
             args.text,
-            Path(args.output),
+            out_abs,
             emotion=args.emotion,
             speed=args.speed,
             verify_wer=not args.no_verify,
