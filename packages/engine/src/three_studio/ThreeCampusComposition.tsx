@@ -182,7 +182,7 @@ export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }>
 
   const visibleTokens = useMemo(() => {
     if (!activeCue) return [] as Array<{ word: string; highlight: boolean }>;
-    // Parse `*...*` highlights on the FULL cue text first so chunk boundaries never leak raw `*` characters!
+    // Parse `*...*` highlights on the FULL verbatim cue text first so chunk boundaries never leak raw `*` characters!
     const tokens: Array<{ word: string; highlight: boolean }> = [];
     const parts = activeCue.text.split(/(\*[^*]+\*)/g);
     for (const part of parts) {
@@ -190,23 +190,41 @@ export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }>
       const isHi = part.startsWith("*") && part.endsWith("*") && part.length > 2;
       const clean = isHi ? part.slice(1, -1) : part.replace(/\*/g, "");
       for (const w of clean.split(/\s+/).filter(Boolean)) {
-        tokens.push({ word: w, highlight: isHi });
+        // Glue standalone trailing punctuation (e.g. `,` or `.` after `*highlight*`) to previous word so chunks never start with `,`!
+        if (/^[,.:;!?…”")]+$/.test(w) && tokens.length > 0) {
+          tokens[tokens.length - 1].word += w;
+        } else {
+          tokens.push({ word: w, highlight: isHi });
+        }
       }
     }
     if (tokens.length <= 7) return tokens;
+
+    // Adaptive chunking (<= 7 words per beat) weighted by spoken character count so 100% of long verbatim
+    // sentences appear cleanly in sync with the narrator without dropping or cramping any words!
+    const numChunks = Math.max(2, Math.ceil(tokens.length / 7));
+    const chunks: Array<Array<{ word: string; highlight: boolean }>> = [];
+    for (let i = 0; i < numChunks; i++) {
+      const s = Math.floor((i * tokens.length) / numChunks);
+      const e = Math.floor(((i + 1) * tokens.length) / numChunks);
+      if (e > s) chunks.push(tokens.slice(s, e));
+    }
+    const weights = chunks.map((ch) =>
+      ch.reduce((acc, tk) => acc + Math.max(2, tk.word.length) + 1.5, 0)
+    );
+    const totalW = weights.reduce((a, b) => a + b, 0) || 1;
     const progress = Math.max(
       0,
-      Math.min(0.999, (nowSec - activeCue.start) / Math.max(0.2, activeCue.end - activeCue.start))
+      Math.min(0.9999, (nowSec - activeCue.start) / Math.max(0.2, activeCue.end - activeCue.start))
     );
-    if (tokens.length <= 14) {
-      const mid = Math.ceil(tokens.length / 2);
-      return progress < 0.5 ? tokens.slice(0, mid) : tokens.slice(mid);
+    let accW = 0;
+    for (let i = 0; i < chunks.length; i++) {
+      accW += weights[i] / totalW;
+      if (progress < accW || i === chunks.length - 1) {
+        return chunks[i];
+      }
     }
-    const c1 = Math.ceil(tokens.length / 3);
-    const c2 = Math.ceil((tokens.length * 2) / 3);
-    if (progress < 0.333) return tokens.slice(0, c1);
-    if (progress < 0.667) return tokens.slice(c1, c2);
-    return tokens.slice(c2);
+    return chunks[chunks.length - 1];
   }, [activeCue, nowSec]);
 
   const cuePop = activeCue

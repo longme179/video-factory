@@ -28,12 +28,18 @@ PUB_AUDIO_DIR = REPO_ROOT / "packages" / "engine" / "public" / "three_studio"
 
 # Verified HCMUE-in-3D Landmark Coordinates (raycasted on hcmue_campus_3d.blend)
 BA_X, BA_Y, BA_Z = 76.5, 5.6, 0.03      # HCMUE Block A Grand Courtyard & Red-Carpet Stairs (cameras Y >= 1.25m!)
+IH_X, IH_Y, IH_Z = 100.0, 4.9, 0.03     # Iconic "I ❤️ HCMUE" Monument Front Yard (1.6m clear in front of parked sedan at Y=6.53!)
+LB_X, LB_Y, LB_Z = 82.5, 80.8, 0.45     # Iconic Block B Ground-Floor Self-Study Zone (StudyTable_13 + Pepsi + Burgundy Elevators!)
 SM_X, SM_Y, SM_Z = 25.5, 220.0, 0.025   # Sân M Outdoor Basketball Court
 BB_X, BB_Y, BB_Z = 47.0, 118.0, 0.0     # Baobab Tree Courtyard near Library G
 
 BLOCK_A_LIGHTS = [
     {"start_bl": [71.2, 6.8, 3.65], "end_bl": [81.8, 6.8, 3.65], "count": 11, "sag": 0.42, "colors": ["#ffd078", "#ffae52", "#fff0c4"]},
     {"start_bl": [72.0, 4.6, 3.45], "end_bl": [81.0, 4.6, 3.45], "count": 9, "sag": 0.35, "colors": ["#ffbe66", "#ffe49e", "#ff9e48"]},
+]
+BLOCK_B_LIGHTS = [
+    {"start_bl": [76.5, 80.8, 3.72], "end_bl": [87.5, 80.8, 3.72], "count": 9, "sag": 0.22, "colors": ["#ffe0a0", "#ffbe66", "#fff4d6"]},
+    {"start_bl": [76.5, 76.2, 3.72], "end_bl": [87.5, 76.2, 3.72], "count": 9, "sag": 0.22, "colors": ["#ffd078", "#fff0c4", "#ffae52"]},
 ]
 
 
@@ -105,7 +111,7 @@ def build_ep05_timeline() -> dict[str, Any]:
         "end_s": s01_wins[0][1],
         "zone_glb": "campus_full",
         "mood": "filmic_twilight",
-        "top_badge": "400 CÂY BÚT BI XANH • HCMUE",
+        "top_badge": "400 BÚT BI XANH • HCMUE",
         "focus_bl": [BA_X, BA_Y, 1.5],
         "camera": {
             "mode": "aerial_dive",
@@ -122,26 +128,25 @@ def build_ep05_timeline() -> dict[str, Any]:
         ],
     })
     add_shot({
-        "id": "S01b_BlockA_Hero_WhipOrbit",
+        "id": "S01b_IHeartHCMUE_Hero_WhipOrbit",
         "start_s": s01_wins[1][0],
         "end_s": s01_wins[1][1],
         "zone_glb": "campus_full",
         "mood": "filmic_twilight",
-        "top_badge": "400 CÂY BÚT BI XANH • HCMUE",
-        "focus_bl": [BA_X, BA_Y, 1.45],
+        "top_badge": "400 BÚT BI XANH • HCMUE",
+        "focus_bl": [IH_X, IH_Y + 0.4, 1.50],
         "camera": {
             "mode": "custom",
-            "loc_bl": [BA_X - 2.4, 2.05, 1.25],
-            "end_loc_bl": [BA_X + 1.1, 2.35, 1.48],
-            "target_bl": [BA_X, BA_Y, 1.40],
-            "end_target_bl": [BA_X, BA_Y, 1.48],
-            "lens_mm": 32,
-            "fstop": 2.4,
+            "loc_bl": [IH_X - 2.3, 1.65, 1.72],
+            "end_loc_bl": [IH_X + 1.0, 1.95, 1.82],
+            "target_bl": [IH_X, IH_Y + 1.8, 1.52],
+            "end_target_bl": [IH_X, IH_Y + 1.6, 1.58],
+            "lens_mm": 28,
+            "fstop": 2.6,
             "shake_amp": 0.008,
         },
-        "string_lights": BLOCK_A_LIGHTS,
         "actors": [
-            {"id": "leo", "preset": "leo", "pos_bl": [BA_X, BA_Y, BA_Z], "rot_z_deg": 0, "action": "act_talk_animated", "party_hat": "knit_beanie", "look_at_bl": [BA_X, 2.2, 1.45], "face": {"brow": "neutral", "lid": "open", "mouth": "closed", "speaking_role": "leo"}},
+            {"id": "leo", "preset": "leo", "pos_bl": [IH_X - 0.55, IH_Y, IH_Z], "rot_z_deg": 0, "action": "act_talk_animated", "party_hat": "knit_beanie", "look_at_bl": [IH_X, 1.8, 1.75], "face": {"brow": "neutral", "lid": "open", "mouth": "closed", "speaking_role": "leo"}},
         ],
     })
 
@@ -428,47 +433,52 @@ def build_ep05_timeline() -> dict[str, Any]:
     t_pen = c_start("c17_pen1") - 0.05
     t_act4 = c_start("c19_mono1") - 0.06
 
-    # S07a-b: Leo walking calmly in warm golden dusk -> smiles seeing Kevin!
+    # S07a-b: ICONIC HCMUE BLOCK B GROUND-FLOOR SELF-STUDY HALL (SẢNH B — Thang máy sọc đỏ + Máy Pepsi + Bàn tự học!)
     leo_intro_wins = _split_window(t_act3, t_mem1, [1.1, 1.2])
     add_shot({
-        "id": "S07a_Leo_NotExams_Walk",
+        "id": "S07a_Leo_BlockB_SelfStudy_Walk",
         "start_s": leo_intro_wins[0][0],
         "end_s": leo_intro_wins[0][1],
         "zone_glb": "campus_full",
         "mood": "filmic_dusk",
-        "focus_bl": [BA_X, 5.2, 1.35],
+        "focus_bl": [79.8, 78.6, LB_Z + 1.35],
         "camera": {
             "mode": "custom",
-            "loc_bl": [BA_X - 2.2, 2.25, 1.38],
-            "end_loc_bl": [BA_X - 1.4, 2.65, 1.35],
-            "target_bl": [BA_X, 6.2, 1.35],
-            "end_target_bl": [BA_X, 4.4, 1.38],
-            "lens_mm": 36,
-            "fstop": 2.4,
+            "loc_bl": [84.4, 75.8, LB_Z + 1.48],
+            "end_loc_bl": [83.2, 76.8, LB_Z + 1.42],
+            "target_bl": [78.6, 80.2, LB_Z + 1.35],
+            "end_target_bl": [79.8, 79.4, LB_Z + 1.38],
+            "lens_mm": 30,
+            "fstop": 2.6,
         },
+        "string_lights": BLOCK_B_LIGHTS,
         "actors": [
-            {"id": "leo", "preset": "leo", "pos_bl": [BA_X, 6.4, 0.0], "end_pos_bl": [BA_X, 4.2, 0.0], "rot_z_deg": 0, "action": "act_pocket_cool_walk", "party_hat": "knit_beanie", "look_at_bl": [BA_X - 1.0, 2.0, 1.4], "face": {"brow": "neutral", "lid": "open", "mouth": "closed", "speaking_role": "leo"}},
+            {"id": "leo", "preset": "leo", "pos_bl": [78.4, 78.6, LB_Z], "end_pos_bl": [80.6, 78.6, LB_Z], "rot_z_deg": 90, "action": "act_pocket_cool_walk", "party_hat": "knit_beanie", "look_at_bl": [82.5, 78.8, LB_Z + 1.4], "face": {"brow": "neutral", "lid": "open", "mouth": "closed", "speaking_role": "leo"}},
         ],
     })
     add_shot({
-        "id": "S07b_Leo_Kevin_WarmMeet",
+        "id": "S07b_Leo_Kevin_BlockB_StudyMeet",
         "start_s": leo_intro_wins[1][0],
         "end_s": leo_intro_wins[1][1],
         "zone_glb": "campus_full",
         "mood": "filmic_dusk",
-        "focus_bl": [BA_X, BA_Y, 1.42],
+        "focus_bl": [80.2, 78.8, LB_Z + 1.42],
         "camera": {
             "mode": "custom",
-            "loc_bl": [BA_X + 0.4, 1.85, 1.28],
-            "end_loc_bl": [BA_X - 0.4, 2.35, 1.38],
-            "target_bl": [BA_X, BA_Y, 1.38],
-            "end_target_bl": [BA_X, BA_Y, 1.44],
-            "lens_mm": 38,
+            "loc_bl": [84.2, 76.2, LB_Z + 1.42],
+            "end_loc_bl": [83.2, 77.2, LB_Z + 1.46],
+            "target_bl": [79.5, 79.8, LB_Z + 1.38],
+            "end_target_bl": [79.8, 79.4, LB_Z + 1.42],
+            "lens_mm": 32,
             "fstop": 2.4,
         },
+        "string_lights": BLOCK_B_LIGHTS,
+        "props": [
+            {"id": "sb_book0", "glb": "linguistics_textbook", "pos_bl": [LB_X, LB_Y, 1.18], "rot_deg": [0, 0, 14]},
+        ],
         "actors": [
-            {"id": "leo", "preset": "leo", "pos_bl": [BA_X - 0.65, BA_Y, 0.0], "rot_z_deg": 72, "action": "act_talk_animated", "party_hat": "knit_beanie", "look_at_bl": [BA_X + 0.65, BA_Y, 1.48], "face": {"brow": "happy", "lid": "happy_crescent", "mouth": "smile"}},
-            {"id": "kevin", "preset": "marcus", "pos_bl": [BA_X + 0.65, BA_Y, 0.0], "rot_z_deg": -72, "action": "act_victory_groove", "held_prop": _pen_held("R"), "look_at_bl": [BA_X - 0.65, BA_Y, 1.48], "face": {"brow": "happy", "lid": "happy_crescent", "mouth": "smile"}},
+            {"id": "leo", "preset": "leo", "pos_bl": [79.6, 78.8, LB_Z], "rot_z_deg": 78, "action": "act_talk_animated", "party_hat": "knit_beanie", "look_at_bl": [80.9, 79.0, LB_Z + 1.48], "face": {"brow": "happy", "lid": "happy_crescent", "mouth": "smile"}},
+            {"id": "kevin", "preset": "marcus", "pos_bl": [80.9, 79.0, LB_Z], "rot_z_deg": -78, "action": "act_victory_groove", "held_prop": _pen_held("R"), "look_at_bl": [79.6, 78.8, LB_Z + 1.48], "face": {"brow": "happy", "lid": "happy_crescent", "mouth": "smile"}},
         ],
     })
 
@@ -549,25 +559,29 @@ def build_ep05_timeline() -> dict[str, Any]:
         ],
     })
     add_shot({
-        "id": "S09b_Mem_Baobab_CU",
+        "id": "S09b_Mem_BlockB_SelfStudyTable",
         "start_s": m2_wins[1][0],
         "end_s": m2_wins[1][1],
         "zone_glb": "campus_full",
         "mood": "filmic_dusk",
-        "focus_bl": [BB_X, BB_Y, 1.15],
+        "focus_bl": [LB_X, LB_Y, LB_Z + 1.15],
         "camera": {
             "mode": "custom",
-            "loc_bl": [BB_X + 1.8, BB_Y - 2.4, 1.24],
-            "end_loc_bl": [BB_X + 0.6, BB_Y - 2.1, 1.22],
-            "target_bl": [BB_X, BB_Y, 1.16],
-            "end_target_bl": [BB_X, BB_Y, 1.18],
-            "lens_mm": 44,
-            "fstop": 2.1,
+            "loc_bl": [85.6, 78.2, LB_Z + 1.45],
+            "end_loc_bl": [84.6, 78.9, LB_Z + 1.38],
+            "target_bl": [LB_X - 0.3, LB_Y + 0.2, LB_Z + 1.12],
+            "end_target_bl": [LB_X - 0.2, LB_Y + 0.3, LB_Z + 1.15],
+            "lens_mm": 32,
+            "fstop": 2.4,
         },
-        "props": [{"id": "bb_bench2", "glb": "wooden_bench", "pos_bl": [BB_X, BB_Y, 0.0]}],
+        "string_lights": BLOCK_B_LIGHTS,
+        "props": [
+            {"id": "sb_book1", "glb": "linguistics_textbook", "pos_bl": [LB_X - 0.22, LB_Y, 1.18], "rot_deg": [0, 0, 18]},
+            {"id": "sb_pen1", "glb": "blue_pen_single", "pos_bl": [LB_X + 0.25, LB_Y - 0.08, 1.19], "rot_deg": [90, 0, 35], "scale": 1.35},
+        ],
         "actors": [
-            {"id": "leo", "preset": "leo", "pos_bl": [BB_X - 0.45, BB_Y - 0.08, 0.0], "rot_z_deg": 28, "action": "act_sit_bench", "party_hat": "knit_beanie", "look_at_bl": [BB_X + 0.45, BB_Y - 0.08, 1.15], "face": {"brow": "happy", "lid": "happy_crescent", "mouth": "smile"}},
-            {"id": "kevin", "preset": "marcus", "pos_bl": [BB_X + 0.45, BB_Y - 0.08, 0.0], "rot_z_deg": -28, "action": "act_sit_bench", "held_prop": _pen_held("R"), "look_at_bl": [BB_X - 0.45, BB_Y - 0.08, 1.15], "face": {"brow": "happy", "lid": "open", "mouth": "smile"}},
+            {"id": "leo", "preset": "leo", "pos_bl": [LB_X - 0.42, LB_Y + 0.80, LB_Z], "rot_z_deg": 18, "action": "act_sit_bench", "party_hat": "knit_beanie", "look_at_bl": [LB_X + 0.42, LB_Y + 0.80, LB_Z + 1.15], "face": {"brow": "happy", "lid": "happy_crescent", "mouth": "smile"}},
+            {"id": "kevin", "preset": "marcus", "pos_bl": [LB_X + 0.42, LB_Y + 0.80, LB_Z], "rot_z_deg": -18, "action": "act_sit_bench", "held_prop": _pen_held("R"), "look_at_bl": [LB_X - 0.42, LB_Y + 0.80, LB_Z + 1.15], "face": {"brow": "happy", "lid": "open", "mouth": "smile"}},
         ],
     })
 
@@ -620,57 +634,58 @@ def build_ep05_timeline() -> dict[str, Any]:
         ],
     })
 
-    # S11a-b: Kevin tells the "Cây bút hết mực!" Joke (Snappy OTS Shot-Reverse-Shot!)
+    # S11a-b: Kevin tells the "Cây bút hết mực!" Joke at HCMUE Block B Self-Study Zone (Sảnh B + Pepsi + Burgundy Elevators!)
     add_shot({
-        "id": "S11a_Joke_Setup_Leo_OTS",
+        "id": "S11a_Joke_Setup_BlockB_OTS",
         "start_s": t_joke,
         "end_s": round(c_start("c16_joke2") - 0.05, 3),
         "zone_glb": "campus_full",
         "mood": "filmic_twilight",
-        "focus_bl": [BA_X - 0.55, BA_Y + 0.2, 1.44],
-        "camera": {"mode": "ots", "speaker_id": "leo", "listener_id": "kevin", "cam_side": -1, "lens_mm": 50, "fstop": 2.1},
-        "string_lights": BLOCK_A_LIGHTS,
+        "focus_bl": [79.5, 78.8, LB_Z + 1.44],
+        "camera": {"mode": "ots", "speaker_id": "leo", "listener_id": "kevin", "cam_side": -1, "lens_mm": 46, "fstop": 2.2},
+        "string_lights": BLOCK_B_LIGHTS,
+        "props": [{"id": "sb_book_j1", "glb": "linguistics_textbook", "pos_bl": [LB_X, LB_Y, 1.18], "rot_deg": [0, 0, 12]}],
         "actors": [
-            {"id": "leo", "preset": "leo", "pos_bl": [BA_X - 0.65, BA_Y + 0.2, 0.0], "rot_z_deg": 86, "action": "act_smug_lean", "party_hat": "knit_beanie", "look_at_bl": [BA_X + 0.65, BA_Y + 0.2, 1.48], "face": {"brow": "happy", "lid": "half_smug", "mouth": "smirk"}},
-            {"id": "kevin", "preset": "marcus", "pos_bl": [BA_X + 0.65, BA_Y + 0.2, 0.0], "rot_z_deg": -86, "action": "act_talk_animated", "held_prop": _pen_held("R"), "look_at_bl": [BA_X - 0.65, BA_Y + 0.2, 1.48], "face": {"brow": "happy", "lid": "open", "mouth": "smile"}},
+            {"id": "leo", "preset": "leo", "pos_bl": [79.5, 78.8, LB_Z], "rot_z_deg": 86, "action": "act_smug_lean", "party_hat": "knit_beanie", "look_at_bl": [80.8, 78.8, LB_Z + 1.48], "face": {"brow": "happy", "lid": "half_smug", "mouth": "smirk"}},
+            {"id": "kevin", "preset": "marcus", "pos_bl": [80.8, 78.8, LB_Z], "rot_z_deg": -86, "action": "act_talk_animated", "held_prop": _pen_held("R"), "look_at_bl": [79.5, 78.8, LB_Z + 1.48], "face": {"brow": "happy", "lid": "open", "mouth": "smile"}},
         ],
     })
     add_shot({
-        "id": "S11b_Joke_Kevin_Deliver_CU",
+        "id": "S11b_Joke_Kevin_BlockB_CU",
         "start_s": round(c_start("c16_joke2") - 0.05, 3),
         "end_s": t_pen,
         "zone_glb": "campus_full",
         "mood": "filmic_twilight",
-        "focus_bl": [BA_X + 0.65, BA_Y + 0.2, 1.48],
-        "camera": {"mode": "closeup", "speaker_id": "kevin", "listener_id": "leo", "cam_side": -1, "lens_mm": 56, "punch_lens_mm": 64, "fstop": 2.0},
-        "string_lights": BLOCK_A_LIGHTS,
+        "focus_bl": [80.8, 78.8, LB_Z + 1.48],
+        "camera": {"mode": "closeup", "speaker_id": "kevin", "listener_id": "leo", "cam_side": -1, "lens_mm": 54, "punch_lens_mm": 62, "fstop": 2.0},
+        "string_lights": BLOCK_B_LIGHTS,
         "actors": [
-            {"id": "leo", "preset": "leo", "pos_bl": [BA_X - 0.65, BA_Y + 0.2, 0.0], "rot_z_deg": 86, "action": "act_idle_breathe", "party_hat": "knit_beanie", "look_at_bl": [BA_X + 0.65, BA_Y + 0.2, 1.48], "face": {"brow": "happy", "lid": "happy_crescent", "mouth": "smile"}},
-            {"id": "kevin", "preset": "marcus", "pos_bl": [BA_X + 0.65, BA_Y + 0.2, 0.0], "rot_z_deg": -86, "action": "act_talk_animated", "held_prop": _pen_held("R"), "look_at_bl": [BA_X - 0.65, BA_Y + 0.2, 1.48], "face": {"brow": "happy", "lid": "happy_crescent", "mouth": "A", "speaking_role": "kevin"}},
+            {"id": "leo", "preset": "leo", "pos_bl": [79.5, 78.8, LB_Z], "rot_z_deg": 86, "action": "act_idle_breathe", "party_hat": "knit_beanie", "look_at_bl": [80.8, 78.8, LB_Z + 1.48], "face": {"brow": "happy", "lid": "happy_crescent", "mouth": "smile"}},
+            {"id": "kevin", "preset": "marcus", "pos_bl": [80.8, 78.8, LB_Z], "rot_z_deg": -86, "action": "act_talk_animated", "held_prop": _pen_held("R"), "look_at_bl": [79.5, 78.8, LB_Z + 1.48], "face": {"brow": "happy", "lid": "happy_crescent", "mouth": "A", "speaking_role": "kevin"}},
         ],
     })
 
-    # S12a-b: Macro Hero Insert on Blue Pen -> Snap-Cut to Cold Wakeup holding Blue Pen!
+    # S12a-b: Macro Hero Insert on Blue Pen in Sảnh B -> Snap-Cut to Cold Wakeup holding Blue Pen!
     add_shot({
-        "id": "S12a_Kevin_BluePen_Insert",
+        "id": "S12a_Kevin_BluePen_BlockB_Insert",
         "start_s": t_pen,
         "end_s": round(c_start("c18_pen2") - 0.05, 3),
         "zone_glb": "campus_full",
         "mood": "filmic_twilight",
-        "focus_bl": [BA_X + 0.32, BA_Y + 0.1, 1.15],
+        "focus_bl": [80.5, 78.8, LB_Z + 1.18],
         "camera": {
             "mode": "custom",
-            "loc_bl": [BA_X + 0.15, 3.85, 1.25],
-            "end_loc_bl": [BA_X + 0.45, 4.35, 1.18],
-            "target_bl": [BA_X + 0.35, BA_Y + 0.1, 1.18],
-            "end_target_bl": [BA_X + 0.35, BA_Y + 0.1, 1.15],
-            "lens_mm": 52,
-            "punch_lens_mm": 64,
+            "loc_bl": [82.6, 77.2, LB_Z + 1.28],
+            "end_loc_bl": [82.1, 77.7, LB_Z + 1.22],
+            "target_bl": [80.5, 78.9, LB_Z + 1.18],
+            "end_target_bl": [80.5, 78.9, LB_Z + 1.16],
+            "lens_mm": 48,
+            "punch_lens_mm": 60,
             "fstop": 2.0,
         },
-        "string_lights": BLOCK_A_LIGHTS,
+        "string_lights": BLOCK_B_LIGHTS,
         "actors": [
-            {"id": "kevin", "preset": "marcus", "pos_bl": [BA_X + 0.55, BA_Y + 0.2, 0.0], "rot_z_deg": -22, "action": "act_point_accuse", "held_prop": _pen_held("R"), "look_at_bl": [BA_X, 3.8, 1.2], "face": {"brow": "happy", "lid": "open", "mouth": "smile"}},
+            {"id": "kevin", "preset": "marcus", "pos_bl": [80.7, 78.9, LB_Z], "rot_z_deg": 42, "action": "act_point_accuse", "held_prop": _pen_held("R"), "look_at_bl": [82.4, 77.4, LB_Z + 1.25], "face": {"brow": "happy", "lid": "open", "mouth": "smile"}},
         ],
     })
     add_shot({
@@ -750,46 +765,46 @@ def build_ep05_timeline() -> dict[str, Any]:
         ],
     })
     add_shot({
-        "id": "S13c_Leo_WalkPast_BlockA_Mono",
+        "id": "S13c_Leo_WalkPast_BlockB_Mono",
         "start_s": mono_wins[2][0],
         "end_s": mono_wins[2][1],
         "zone_glb": "campus_full",
         "mood": "filmic_dark_academia",
         "world_desaturate": True,
-        "focus_bl": [BA_X, 5.0, 1.35],
+        "focus_bl": [81.2, 79.4, LB_Z + 1.35],
         "camera": {
             "mode": "custom",
-            "loc_bl": [BA_X - 2.6, 2.25, 1.35],
-            "end_loc_bl": [BA_X - 1.6, 2.45, 1.42],
-            "target_bl": [BA_X, 6.2, 1.35],
-            "end_target_bl": [BA_X, 3.8, 1.38],
-            "lens_mm": 36,
+            "loc_bl": [85.6, 76.8, LB_Z + 1.48],
+            "end_loc_bl": [84.4, 77.6, LB_Z + 1.42],
+            "target_bl": [79.6, 80.2, LB_Z + 1.32],
+            "end_target_bl": [81.2, 79.0, LB_Z + 1.35],
+            "lens_mm": 32,
             "fstop": 2.4,
         },
         "actors": [
-            {"id": "leo", "preset": "leo", "pos_bl": [BA_X, 6.4, 0.0], "end_pos_bl": [BA_X, 3.6, 0.0], "rot_z_deg": 0, "action": "act_pocket_cool_walk", "keep_color": False, "party_hat": "knit_beanie", "look_at_bl": [BA_X, 1.0, 1.1], "face": {"brow": "sad", "lid": "half_tired", "mouth": "frown"}},
+            {"id": "leo", "preset": "leo", "pos_bl": [78.8, 78.8, LB_Z], "end_pos_bl": [81.8, 78.4, LB_Z], "rot_z_deg": 90, "action": "act_pocket_cool_walk", "keep_color": False, "party_hat": "knit_beanie", "look_at_bl": [84.5, 77.8, LB_Z + 1.1], "face": {"brow": "sad", "lid": "half_tired", "mouth": "frown"}},
         ],
     })
     add_shot({
-        "id": "S13d_Leo_CloseEyes_Again_CU",
+        "id": "S13d_Leo_CloseEyes_BlockB_CU",
         "start_s": mono_wins[3][0],
         "end_s": mono_wins[3][1],
         "zone_glb": "campus_full",
         "mood": "filmic_dark_academia",
         "world_desaturate": True,
-        "focus_bl": [BA_X, 3.6, 1.48],
+        "focus_bl": [81.8, 78.4, LB_Z + 1.48],
         "camera": {
             "mode": "custom",
-            "loc_bl": [BA_X - 0.35, 1.65, 1.50],
-            "end_loc_bl": [BA_X + 0.15, 1.95, 1.48],
-            "target_bl": [BA_X, 3.6, 1.48],
-            "end_target_bl": [BA_X, 3.6, 1.50],
-            "lens_mm": 52,
-            "punch_lens_mm": 64,
+            "loc_bl": [83.6, 77.4, LB_Z + 1.50],
+            "end_loc_bl": [83.2, 77.8, LB_Z + 1.48],
+            "target_bl": [81.8, 78.4, LB_Z + 1.48],
+            "end_target_bl": [81.8, 78.4, LB_Z + 1.50],
+            "lens_mm": 50,
+            "punch_lens_mm": 62,
             "fstop": 2.0,
         },
         "actors": [
-            {"id": "leo", "preset": "leo", "pos_bl": [BA_X, 3.6, 0.0], "rot_z_deg": 0, "action": "act_idle_breathe", "keep_color": False, "party_hat": "knit_beanie", "look_at_bl": [BA_X, 1.6, 1.5], "face": {"brow": "sad", "lid": "closed_blink", "mouth": "closed"}},
+            {"id": "leo", "preset": "leo", "pos_bl": [81.8, 78.4, LB_Z], "rot_z_deg": 62, "action": "act_idle_breathe", "keep_color": False, "party_hat": "knit_beanie", "look_at_bl": [83.5, 77.5, LB_Z + 1.5], "face": {"brow": "sad", "lid": "closed_blink", "mouth": "closed"}},
         ],
     })
 
@@ -1443,31 +1458,31 @@ def build_ep05_timeline() -> dict[str, Any]:
         ],
     })
 
-    # S20a1-3 + S20b: GRAND SUNLIT GRADUATION WALK WITH MILO + SOARING AERIAL PULL-BACK OVER HCMUE!
-    end4_wins = _split_window(t_end4, total_s, [1.0, 1.0, 0.95, 1.55])
+    # S20a1-3 + S20b: GRAND SUNLIT GRADUATION WALK PAST "I ❤️ HCMUE" & BLOCK A WITH MILO + SOARING AERIAL PULL-BACK!
+    end4_wins = _split_window(t_end4, total_s, [1.05, 1.0, 0.95, 1.55])
     add_shot({
-        "id": "S20a1_Sunlit_Walk_HeroLow",
+        "id": "S20a1_Sunlit_Walk_IHeartHCMUE",
         "start_s": end4_wins[0][0],
         "end_s": end4_wins[0][1],
         "zone_glb": "campus_full",
         "mood": "filmic_daylight",
-        "focus_bl": [BA_X, 5.8, 1.35],
+        "focus_bl": [IH_X, IH_Y + 0.4, 1.48],
         "camera": {
             "mode": "custom",
-            "loc_bl": [BA_X - 1.8, 1.85, 0.95],
-            "end_loc_bl": [BA_X - 0.6, 1.65, 1.25],
-            "target_bl": [BA_X, 6.8, 1.35],
-            "end_target_bl": [BA_X, 5.6, 1.38],
-            "lens_mm": 30,
-            "fstop": 2.6,
+            "loc_bl": [IH_X - 1.6, 2.45, 1.62],
+            "end_loc_bl": [IH_X + 0.2, 2.25, 1.72],
+            "target_bl": [IH_X, IH_Y + 2.2, 1.48],
+            "end_target_bl": [IH_X, IH_Y + 1.8, 1.52],
+            "lens_mm": 26,
+            "fstop": 2.8,
         },
         "actors": [
-            {"id": "leo", "preset": "leo", "pos_bl": [BA_X, 7.0, BA_Z], "end_pos_bl": [BA_X, 5.4, BA_Z], "rot_z_deg": 0, "action": "act_pocket_cool_walk", "party_hat": "knit_beanie", "held_prop": _pen_held("R"), "look_at_bl": [BA_X, 1.0, 1.5], "face": {"brow": "happy", "lid": "happy_crescent", "mouth": "smile"}},
-            {"id": "milo_end", "preset": "milo", "pos_bl": [BA_X + 0.85, 6.8, BA_Z], "end_pos_bl": [BA_X + 0.85, 5.2, BA_Z], "rot_z_deg": 0, "action": "cat_trot", "party_hat": "party_hat_mini_gold"},
+            {"id": "leo", "preset": "leo", "pos_bl": [IH_X - 0.45, IH_Y + 0.6, IH_Z], "end_pos_bl": [IH_X - 0.45, IH_Y - 0.4, IH_Z], "rot_z_deg": 0, "action": "act_pocket_cool_walk", "party_hat": "knit_beanie", "held_prop": _pen_held("R"), "look_at_bl": [IH_X, 1.5, 1.5], "face": {"brow": "happy", "lid": "happy_crescent", "mouth": "smile"}},
+            {"id": "milo_end", "preset": "milo", "pos_bl": [IH_X + 0.55, IH_Y + 0.45, IH_Z], "end_pos_bl": [IH_X + 0.55, IH_Y - 0.55, IH_Z], "rot_z_deg": 0, "action": "cat_trot", "party_hat": "party_hat_mini_gold"},
         ],
     })
     add_shot({
-        "id": "S20a2_Sunlit_Walk_SideTrack",
+        "id": "S20a2_Sunlit_Walk_BlockA_SideTrack",
         "start_s": end4_wins[1][0],
         "end_s": end4_wins[1][1],
         "zone_glb": "campus_full",

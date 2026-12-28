@@ -585,9 +585,14 @@ const FilmicLighting: React.FC<{
   t: number;
   fogDensityOverride?: number;
   renderProfile?: RenderProfileSpec;
-}> = ({ mood, focusBL, camPosThree, zoneGlb, t, fogDensityOverride, renderProfile }) => {
+  worldDesaturate?: boolean;
+  starColor?: string;
+}> = ({ mood, focusBL, camPosThree, zoneGlb, t, fogDensityOverride, renderProfile, worldDesaturate = false, starColor }) => {
   const { gl, scene } = useThree();
   const cfg = MOOD_CONFIGS[mood];
+  const isColdMono = worldDesaturate && starColor !== "#ff2a48";
+  const effectiveRimColor = isColdMono ? "#84c6ff" : cfg.rimColor;
+  const effectiveBounceColor = isColdMono ? "#5c88c4" : mood === "filmic_eclipse" ? "#ff5872" : "#ffaa66";
   const enableGodRays = renderProfile?.enableGodRays ?? true;
   const enableBlockAPracticals = renderProfile?.enableBlockAPracticals ?? true;
   const enableMieClouds = renderProfile?.enableMieClouds ?? true;
@@ -636,12 +641,21 @@ const FilmicLighting: React.FC<{
     f[2] + camToFocus.dir.z * 1.6,
   ];
 
-  // Practical HCMUE Block A warm lobby/portico lights (creates authentic Teal & Orange architectural glow!)
+  // Practical HCMUE Block A warm lobby/portico lights + Block B Ground-Floor Self-Study Hall + I❤️HCMUE Monument!
   const isOutdoorCampus = zoneGlb === "campus_full" || zoneGlb === "zone1_block_a_gate";
   const showBlockAPracticals = enableBlockAPracticals && isOutdoorCampus && mood !== "filmic_daylight";
+  const showBlockBPracticals = isOutdoorCampus && focusBL[1] >= 64.0 && focusBL[1] <= 100.0;
+  const showIHeartPracticals = isOutdoorCampus && focusBL[0] >= 88.0 && focusBL[0] <= 112.0 && focusBL[1] <= 18.0;
   const pLobbyC = useMemo(() => blToThree([76.5, 11.4, 3.6]), []);
   const pLobbyL = useMemo(() => blToThree([71.2, 10.6, 3.1]), []);
   const pLobbyR = useMemo(() => blToThree([81.8, 10.6, 3.1]), []);
+  // Sảnh B Ground-Floor Self-Study Ceiling Lamps (Z=3.55m under the Z=4.2m slab!)
+  const pStudyTable = useMemo(() => blToThree([82.5, 80.8, 3.45]), []);
+  const pStudyElev = useMemo(() => blToThree([73.0, 80.2, 3.35]), []);
+  const pStudyPepsi = useMemo(() => blToThree([77.4, 81.8, 2.85]), []);
+  const pStudyFront = useMemo(() => blToThree([81.5, 74.8, 3.45]), []);
+  const pIHeartL = useMemo(() => blToThree([98.2, 7.6, 2.35]), []);
+  const pIHeartR = useMemo(() => blToThree([101.8, 7.6, 2.35]), []);
   const practicalScale = mood === "filmic_eclipse" ? 0.55 : 1.0;
 
   useEffect(() => {
@@ -734,7 +748,7 @@ const FilmicLighting: React.FC<{
       <directionalLight
         ref={rimRef}
         position={rimPos}
-        color={cfg.rimColor}
+        color={effectiveRimColor}
         intensity={cfg.rimInt}
       />
       {/* Soft Cool/Ambient Shadow Fill (locked onto focusBL — never flattens contrast!) */}
@@ -747,16 +761,16 @@ const FilmicLighting: React.FC<{
       {/* Hero Eye/Glasses Catchlight & Warm Ground-Bounce Uplight (calibrated to preserve deep mood shadows!) */}
       <pointLight
         position={catchlightPos}
-        color={cfg.keyColor}
-        intensity={mood === "filmic_daylight" ? 0.75 : 1.15}
-        distance={6.8}
+        color={isColdMono ? "#c8e0ff" : cfg.keyColor}
+        intensity={mood === "filmic_daylight" ? 0.80 : 1.25}
+        distance={7.2}
         decay={2}
       />
       <pointLight
         position={bouncePos}
-        color={mood === "filmic_eclipse" ? "#ff5872" : "#ffaa66"}
-        intensity={mood === "filmic_daylight" ? 0.40 : 0.55}
-        distance={4.8}
+        color={effectiveBounceColor}
+        intensity={mood === "filmic_daylight" ? 0.42 : 0.58}
+        distance={5.0}
         decay={2}
       />
       {/* Practical Warm Tungsten Architectural Lights localized tightly inside HCMUE Block A Grand Portico */}
@@ -765,6 +779,22 @@ const FilmicLighting: React.FC<{
           <pointLight position={pLobbyC} color="#ff9f42" intensity={12.5 * practicalScale} distance={14} decay={2.0} />
           <pointLight position={pLobbyL} color="#ff8f36" intensity={8.5 * practicalScale} distance={12} decay={2.0} />
           <pointLight position={pLobbyR} color="#ff8f36" intensity={8.5 * practicalScale} distance={12} decay={2.0} />
+        </>
+      )}
+      {/* Practical Architectural Overhead Lamps inside HCMUE Block B Ground-Floor Self-Study Hall (Sảnh B) */}
+      {showBlockBPracticals && (
+        <>
+          <pointLight position={pStudyTable} color={isColdMono ? "#b2d0ff" : "#ffd699"} intensity={isColdMono ? 11.0 : 16.5} distance={16} decay={1.8} />
+          <pointLight position={pStudyElev} color={isColdMono ? "#9ec0ff" : "#ffe0b2"} intensity={isColdMono ? 9.5 : 14.5} distance={16} decay={1.8} />
+          <pointLight position={pStudyPepsi} color={isColdMono ? "#a8ccff" : "#fff0d8"} intensity={isColdMono ? 6.5 : 10.5} distance={11} decay={1.9} />
+          <pointLight position={pStudyFront} color={isColdMono ? "#a0c4ff" : "#ffca80"} intensity={isColdMono ? 8.0 : 12.5} distance={15} decay={1.8} />
+        </>
+      )}
+      {/* Practical Accent Uplights on the iconic FrontYard "I ❤️ HCMUE" Monument */}
+      {showIHeartPracticals && (
+        <>
+          <pointLight position={pIHeartL} color="#ffe0a8" intensity={mood === "filmic_daylight" ? 6.0 : 13.0} distance={12} decay={1.9} />
+          <pointLight position={pIHeartR} color="#ffe0a8" intensity={mood === "filmic_daylight" ? 6.0 : 13.0} distance={12} decay={1.9} />
         </>
       )}
     </>
@@ -2402,6 +2432,8 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
         t={t}
         fogDensityOverride={shot.fog_density}
         renderProfile={renderProfile}
+        worldDesaturate={Boolean(shot.world_desaturate)}
+        starColor={shot.star_color}
       />
       <ZoneStage
         zoneGlb={shot.zone_glb}
@@ -2496,7 +2528,7 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
         ) : (
           <></>
         )}
-        <Bloom mipmapBlur luminanceThreshold={1.32} luminanceSmoothing={0.28} intensity={0.38} />
+        <Bloom mipmapBlur luminanceThreshold={1.18} luminanceSmoothing={0.30} intensity={0.44} />
         {bokehScale > 0 ? (
           <DepthOfField
             ref={dofRef}
