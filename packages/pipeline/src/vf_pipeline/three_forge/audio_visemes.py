@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import math
 import re
+import unicodedata
 import wave
 from pathlib import Path
 from typing import Any
@@ -37,7 +38,10 @@ def _char_to_viseme(ch: str) -> str:
 
 
 def _text_to_viseme_seq(text: str) -> list[str]:
-    cleaned = re.sub(r"[^a-zA-Z\s]", "", text or "").lower()
+    # Strip Vietnamese/Unicode diacritics cleanly so vowels (ă, â, ê, ô, ơ, ư, đ) map accurately to A/E/I/O/U!
+    norm = unicodedata.normalize("NFKD", (text or "").replace("đ", "d").replace("Đ", "D"))
+    ascii_txt = norm.encode("ascii", "ignore").decode("ascii")
+    cleaned = re.sub(r"[^a-zA-Z\s]", "", ascii_txt).lower()
     words = [w for w in cleaned.split() if w]
     seq: list[str] = []
     for w in words:

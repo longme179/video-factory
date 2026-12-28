@@ -1,6 +1,7 @@
 import React from "react";
 import { Composition, Still } from "remotion";
 import "@fontsource/montserrat/700.css";
+import "@fontsource/montserrat/700-italic.css";
 import "@fontsource/montserrat/800.css";
 import "@fontsource/montserrat/900.css";
 import "@fontsource/space-grotesk/600.css";

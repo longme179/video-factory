@@ -180,23 +180,33 @@ export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }>
     return (timeline.cues || []).find((c) => nowSec >= c.start - 0.03 && nowSec <= c.end + 0.1) || null;
   }, [timeline.cues, nowSec, isSilentWindow]);
 
-  const visiblePhrase = useMemo(() => {
-    if (!activeCue) return "";
-    const words = activeCue.text.split(/\s+/).filter(Boolean);
-    if (words.length <= 7) return activeCue.text;
+  const visibleTokens = useMemo(() => {
+    if (!activeCue) return [] as Array<{ word: string; highlight: boolean }>;
+    // Parse `*...*` highlights on the FULL cue text first so chunk boundaries never leak raw `*` characters!
+    const tokens: Array<{ word: string; highlight: boolean }> = [];
+    const parts = activeCue.text.split(/(\*[^*]+\*)/g);
+    for (const part of parts) {
+      if (!part) continue;
+      const isHi = part.startsWith("*") && part.endsWith("*") && part.length > 2;
+      const clean = isHi ? part.slice(1, -1) : part.replace(/\*/g, "");
+      for (const w of clean.split(/\s+/).filter(Boolean)) {
+        tokens.push({ word: w, highlight: isHi });
+      }
+    }
+    if (tokens.length <= 7) return tokens;
     const progress = Math.max(
       0,
       Math.min(0.999, (nowSec - activeCue.start) / Math.max(0.2, activeCue.end - activeCue.start))
     );
-    if (words.length <= 14) {
-      const mid = Math.ceil(words.length / 2);
-      return progress < 0.5 ? words.slice(0, mid).join(" ") : words.slice(mid).join(" ");
+    if (tokens.length <= 14) {
+      const mid = Math.ceil(tokens.length / 2);
+      return progress < 0.5 ? tokens.slice(0, mid) : tokens.slice(mid);
     }
-    const c1 = Math.ceil(words.length / 3);
-    const c2 = Math.ceil((words.length * 2) / 3);
-    if (progress < 0.333) return words.slice(0, c1).join(" ");
-    if (progress < 0.667) return words.slice(c1, c2).join(" ");
-    return words.slice(c2).join(" ");
+    const c1 = Math.ceil(tokens.length / 3);
+    const c2 = Math.ceil((tokens.length * 2) / 3);
+    if (progress < 0.333) return tokens.slice(0, c1);
+    if (progress < 0.667) return tokens.slice(c1, c2);
+    return tokens.slice(c2);
   }, [activeCue, nowSec]);
 
   const cuePop = activeCue
@@ -261,21 +271,16 @@ export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }>
               ? "#FFEE75"
               : "#FFFFFF";
 
-  // Parse inline `*KEYWORD*` highlight tokens so key aura/twist words pop in vivid gold!
+  // Render pre-parsed word tokens so multi-word `*KEYWORD*` spans stay gold across chunk splits without stray `*`!
   const renderedPhrase = useMemo(() => {
-    if (!visiblePhrase) return null;
-    const parts = visiblePhrase.split(/(\*[^*]+\*)/g);
-    return parts.map((part, idx) => {
-      if (part.startsWith("*") && part.endsWith("*") && part.length > 2) {
-        return (
-          <span key={idx} style={{ color: "#FFE047" }}>
-            {part.slice(1, -1)}
-          </span>
-        );
-      }
-      return <React.Fragment key={idx}>{part}</React.Fragment>;
-    });
-  }, [visiblePhrase]);
+    if (visibleTokens.length === 0) return null;
+    return visibleTokens.map((tok, idx) => (
+      <React.Fragment key={idx}>
+        {idx > 0 ? " " : ""}
+        {tok.highlight ? <span style={{ color: "#FFE047" }}>{tok.word}</span> : tok.word}
+      </React.Fragment>
+    ));
+  }, [visibleTokens]);
 
   const moodGradeFilter =
     activeShot?.mood === "filmic_eclipse"
@@ -506,7 +511,7 @@ export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }>
       )}
 
       {/* Dual-Hierarchy Cinema Captions: Quiet Serif Whisper vs Bold Montserrat-900 vs Screaming Gold Shout */}
-      {activeCue && visiblePhrase && (
+      {activeCue && visibleTokens.length > 0 && (
         <div
           style={{
             position: "absolute",
@@ -528,9 +533,9 @@ export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }>
               boxShadow: isWhisper || isShout ? "none" : "0 10px 28px rgba(0, 0, 0, 0.55)",
               maxWidth: 940,
               textAlign: "center",
-              fontFamily: isWhisper ? "Georgia, 'Times New Roman', serif" : "'Montserrat', sans-serif",
+              fontFamily: "'Montserrat', sans-serif",
               fontStyle: isWhisper ? "italic" : "normal",
-              fontWeight: isWhisper ? 600 : 900,
+              fontWeight: isWhisper ? 700 : 900,
               fontSize: isShout ? 58 : isWhisper ? 46 : isIntense ? 48 : 44,
               lineHeight: 1.18,
               letterSpacing: isShout ? 1.2 : 0.4,
