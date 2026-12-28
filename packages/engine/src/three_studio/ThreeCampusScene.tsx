@@ -785,10 +785,10 @@ const FilmicLighting: React.FC<{
       {/* Practical Architectural Overhead Lamps inside HCMUE Block B Ground-Floor Self-Study Hall (Sảnh B) */}
       {showBlockBPracticals && (
         <>
-          <pointLight position={pStudyTable} color={isColdMono ? "#b2d0ff" : "#ffd699"} intensity={isColdMono ? 11.0 : 16.5} distance={16} decay={1.8} />
-          <pointLight position={pStudyElev} color={isColdMono ? "#9ec0ff" : "#ffe0b2"} intensity={isColdMono ? 9.5 : 14.5} distance={16} decay={1.8} />
-          <pointLight position={pStudyPepsi} color={isColdMono ? "#a8ccff" : "#fff0d8"} intensity={isColdMono ? 6.5 : 10.5} distance={11} decay={1.9} />
-          <pointLight position={pStudyFront} color={isColdMono ? "#a0c4ff" : "#ffca80"} intensity={isColdMono ? 8.0 : 12.5} distance={15} decay={1.8} />
+          <pointLight position={pStudyTable} color={isColdMono ? "#b2d0ff" : "#ffe2b8"} intensity={isColdMono ? 5.5 : 8.5} distance={18} decay={1.6} />
+          <pointLight position={pStudyElev} color={isColdMono ? "#9ec0ff" : "#ffe8c8"} intensity={isColdMono ? 5.0 : 8.0} distance={18} decay={1.6} />
+          <pointLight position={pStudyPepsi} color={isColdMono ? "#a8ccff" : "#fff2dc"} intensity={isColdMono ? 3.5 : 5.5} distance={13} decay={1.7} />
+          <pointLight position={pStudyFront} color={isColdMono ? "#a0c4ff" : "#ffd8a4"} intensity={isColdMono ? 4.5 : 7.0} distance={17} decay={1.6} />
         </>
       )}
       {/* Practical Accent Uplights on the iconic FrontYard "I ❤️ HCMUE" Monument */}
@@ -853,10 +853,13 @@ const ZoneStage: React.FC<{
           if (mat && "roughness" in mat) {
             const std = mat as THREE.MeshStandardMaterial;
             const mnm = (std.name || "").toLowerCase();
-            // Ground overly bright white campus albedos (Studio V2 Rule: linear <= 0.78!)
-            if (mnm.includes("white") || mnm.includes("cream") || mnm.includes("marble")) {
-              std.color.multiplyScalar(0.76);
-              std.roughness = Math.max(std.roughness, 0.72);
+            // Apply albedo grounding ONCE per unique shared material (never compound multiplyScalar^N into pitch-black walls!)
+            if (!std.userData.__albedoPatched) {
+              std.userData.__albedoPatched = true;
+              if (mnm.includes("white") || mnm.includes("cream") || mnm.includes("marble")) {
+                std.color.multiplyScalar(0.88);
+                std.roughness = Math.max(std.roughness, 0.72);
+              }
             }
             if (std.userData.__origRoughness === undefined) {
               std.userData.__origRoughness = std.roughness;
