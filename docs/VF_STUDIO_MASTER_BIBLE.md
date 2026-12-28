@@ -1,9 +1,9 @@
-# VF Studio (Video Factory Studio) — Master Production Bible (v3.3)
+# VF Studio (Video Factory Studio) — Master Production Bible (v3.6)
 
 > **Canonical System Name:** **VF Studio** *(short for **Video Factory Studio**, channel brand **`@longme179`**, repository `longme179/video-factory`)*.
-> Whenever referencing this production toolkit, engine, pipeline, or agent skill across episodes, docs, or fresh machines, use the unified name **VF Studio** (current generation: **VF Studio V3.3**).
+> Whenever referencing this production toolkit, engine, pipeline, or agent skill across episodes, docs, or fresh machines, use the unified name **VF Studio** (current generation: **VF Studio V3.6**).
 
-This Master Bible consolidates every locked technical, visual, animation, audio, and storytelling law earned across Episodes 01–03 into **one single source of truth**. Detailed deep-dives remain linked below.
+This Master Bible consolidates every locked technical, visual, animation, audio, and storytelling law earned across Episodes 01–05 into **one single source of truth**. Detailed deep-dives remain linked below.
 
 ---
 
@@ -98,3 +98,34 @@ Every rule can be flipped ON/OFF permanently (`tools/bin/vf-guard toggle <rule_i
 - **SkinnedMesh Frustum Culling:** Always set `frustumCulled = false` on animated characters & attachments in `ThreeCampusScene.tsx` so Hair/Glasses/Face primitives never vanish during deep crouches or airborne drops.
 - **Blender 5.2 Bevel Rule:** Always pass `geom=list(bm.verts) + list(bm.edges)`, `offset_type="OFFSET"`, `profile=0.5`, and `bmesh.ops.recalc_face_normals(bm, faces=bm.faces)` to `bmesh.ops.bevel(...)`.
 - **Zero-NaN GLSL Shaders:** Always re-normalize interpolated varyings and clamp `clamp(..., 0.0001, 1.0)` before every `pow()` call so `<Bloom mipmapBlur />` never produces solid black frames.
+
+---
+
+## 9. VF Studio V3.6 — Vietnamese Cinema, Stability, Shared-Material Hygiene & Iconic HCMUE Landmarks (Earned in Ep05)
+
+### 9.1 Shared-Material Albedo Guard (ZERO Pitch-Black Walls or Ceilings)
+- In `ZoneStage` (`ThreeCampusScene.tsx`), `campus_full.glb` shares materials like `mat_wall_block_b_white` across 25+ meshes. Applying `std.color.multiplyScalar(k)` inside `gltf.scene.traverse(...)` without a per-material guard compounds `k^N → 0.0001` and turns bright white walls/ceilings pitch black!
+- **Law:** Always guard material-level mutations with `if (!std.userData.__albedoPatched) { std.userData.__albedoPatched = true; ... }` so every unique material is adjusted **at most once** (`0.88` for white/cream/marble).
+
+### 9.2 Gimbal-Smooth Camera Stability & Locked Per-Shot Shadow Frustum
+- **No Near-Nyquist Camera Strobing:** At 30fps, high-frequency `shake_amp` (`58–71 rad/s`) advances ~136°/frame and violently flips the ground/background back and forth (±56px/frame on 1080p) when applied only to `locBL`.
+- **Law:** Keep `shake_amp = 0` on smooth orbit/dialogue/close-up shots. For impact beats, `ThreeCampusScene.tsx` applies damped shake (`Math.exp(-shotTimeS * 8.5)`, `20 / 16 / 23 rad/s`, `0.48×` amplitude) and translates `targetBL` by `0.65×` of the lens offset so backgrounds never strobe.
+- **Locked Per-Shot Shadow Frustum:** Compute `shotShadowHalf` once from the shot's camera endpoints (`loc_bl` & `end_loc_bl`) instead of stepping discretely mid-shot (`42m → 16.5m → 8.2m`), preventing shadow popping during aerial dives. Always call `camera.updateMatrixWorld(true)` immediately after `lookAt()` / `updateProjectionMatrix()`.
+- **Quantitative Shake/Flicker Diagnostics:** When verifying motion fixes, compute consecutive optical shift `(dx, dy)` and temporal sign-flip oscillation heatmaps (`(F[t]-F[t-1]) * (F[t+1]-F[t]) < 0`) on a short `--frames=0-480` test clip before running a full render.
+
+### 9.3 100% Verbatim Vietnamese Subtitles, Lip-Sync & `RoToiChoi_VN` Voice Model
+- **Verbatim Subtitle Law:** Display `"text"` MUST match 100% verbatim what the character speaks in `"tts_text"` — never abbreviate or summarize spoken lines.
+- **Token-First Highlight & Adaptive Chunking (`ThreeCampusComposition.tsx`):** Parse `*KEYWORD*` highlights on the full cue text FIRST, glue standalone trailing punctuation (`,`, `.`, `!`, `?`, `…`, `”`) onto the preceding word token, then split into character-weighted adaptive chunks (`<= 7 words/beat`) — preventing leaked `*` characters and orphaned leading commas.
+- **Vietnamese Typography & Visemes:** Use `Montserrat` (`700-italic` for `whisper`, `900` for body/shout; never `Georgia` on Linux for Vietnamese diacritics). `audio_visemes.py` normalizes Unicode via `NFKD` so Vietnamese diacritic vowels map cleanly to `A/E/I/O/U`.
+- **Vietnamese Voice Clone (`RoToiChoi_VN` 48kHz):** Fine-tuned VieNeu-TTS v3 Turbo LoRA (`models/rotoichoi_vieneu_lora/`, CLI `tools/bin/vi-speak`) for narrator/protagonist + VieNeu built-in `Hải Đăng` for supporting dialogue.
+
+### 9.4 Iconic HCMUE Landmarks, Architectural Practicals & Cold Monochrome Contrast
+| Landmark (`campus_full.glb`) | Verified Blender Coords (Z-up) | Clearance / Camera & Lighting Notes |
+| :--- | :--- | :--- |
+| **Block B Self-Study Hall (Sảnh B)** | `StudyTable_13`: `[82.5, 80.8, 0.45]` (tabletop `Z=1.18m`), `PepsiVending_01`: `[76.8, 83.2]`, `Elevators_BurgundyStripes`: `X[66.7,75.3], Y=82.1` | Seat actors on north round stools at `Y = 81.60` (`rot_z_deg ±18`); auto-lit by 4 ceiling practicals (`Z=3.35–3.45m`) whenever `focusBL[1] in [64..100]`. |
+| **`I ❤️ HCMUE` Front Yard Monument** | Plinth `X[96.3,103.7], Y[8.5,9.5]`, facing South (`-Y`) | `Sedan_FrontYard_02` sits at `Y[6.53, 8.47]` → stand actors at `Y <= 5.4` (`[100.0, 4.9, 0.03]`) and keep cameras inside `Y >= 2.25m` (clear of perimeter pillars at `Y=1.5`). Auto-lit by warm uplights when `focusBL[0] in [88..112], focusBL[1] <= 18`. |
+| **Block A Grand Stairs & Portico** | `[76.5, 5.6, 0.03]` (`TitleFriezeUV` at `Z=19–20m`) | Keep ground cameras inside `Y >= 1.10m` (clear of Gate 1 iron bars); warm portico practicals auto-enabled on evening/twilight moods. |
+| **Cây Baobab 1993 & Sân M** | Baobab `[47.0, 118.0, 0.0]`; Sân M `[25.5, 220.0, 0.025]` | Red `"CÂY BAO BÁP"` plaque & `"THƯ VIỆN"` background naturally visible when framing North-Northwest. |
+
+- **Cold Monochrome Selective Color:** When `world_desaturate: true` and `star_color !== "#ff2a48"`, `FilmicLighting` switches rim & bounce lights to icy moonlight-blue (`#84c6ff` / `#5c88c4`) instead of crimson, preventing red wall bleed and making colored props (e.g. 400 blue pens) pop vividly.
+- **Exact Action-Impact Sync & Fast Pre-Render Stills:** Match `act_dap_up` palm contact (`0.736s` into clip) by starting the shot at `t_slap - 0.736` (`phase_offset_s: 0.0`). Always capture 2–4 targeted `remotion still` frames (`cd packages/engine && npx remotion still ... --frame=N --gl=angle-egl`) before launching a full 4,000+ frame render.
