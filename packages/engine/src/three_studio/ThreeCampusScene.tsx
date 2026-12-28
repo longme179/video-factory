@@ -587,7 +587,8 @@ const FilmicLighting: React.FC<{
   renderProfile?: RenderProfileSpec;
   worldDesaturate?: boolean;
   starColor?: string;
-}> = ({ mood, focusBL, camPosThree, zoneGlb, t, fogDensityOverride, renderProfile, worldDesaturate = false, starColor }) => {
+  shadowHalfOverride?: number;
+}> = ({ mood, focusBL, camPosThree, zoneGlb, t, fogDensityOverride, renderProfile, worldDesaturate = false, starColor, shadowHalfOverride }) => {
   const { gl, scene } = useThree();
   const cfg = MOOD_CONFIGS[mood];
   const isColdMono = worldDesaturate && starColor !== "#ff2a48";
@@ -615,8 +616,8 @@ const FilmicLighting: React.FC<{
     return { dir: d, right, dist };
   }, [camPosThree.x, camPosThree.y, camPosThree.z, fVec]);
 
-  // Dynamic Adaptive Shadow Frustum: 4096x4096 over ±8m (3.9mm texels!) on ground shots, ±42m on aerials!
-  const shadowHalf = camToFocus.dist <= 8.5 ? 8.2 : camToFocus.dist <= 22.0 ? 16.5 : 42.0;
+  // Locked per-shot Shadow Frustum (never jumps mid-shot during aerial dives -> zero ground/shadow popping!)
+  const shadowHalf = shadowHalfOverride ?? (camToFocus.dist <= 8.5 ? 8.2 : camToFocus.dist <= 22.0 ? 16.5 : 42.0);
 
   // Opposite-behind-camera Rim position (+elevated +slightly side-kicked for dramatic hair/glasses edge!)
   const rimPos: Vec3 = [
@@ -2347,20 +2348,33 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
     focusBL = r.focusBL;
   }
 
-  // Optional punch-zoom & impact shake!
+  // Optional punch-zoom & damped cinema impact shake (decays smoothly within 0.28s & translates target with lens so ground/bg NEVER strobes!)
   if (camSpec.punch_lens_mm) {
     lensMm = lerp(camSpec.lens_mm, camSpec.punch_lens_mm, smoothstep(Math.min(1, u * 1.8)));
   }
   if (camSpec.shake_amp && camSpec.shake_amp > 0) {
-    const amp = camSpec.shake_amp;
-    locBL = [
-      locBL[0] + Math.sin(t * 58) * amp,
-      locBL[1] + Math.cos(t * 47) * amp * 0.5,
-      locBL[2] + Math.sin(t * 71 + 1.2) * amp,
-    ];
+    const decay = Math.exp(-shotTimeS * 8.5);
+    const amp = Math.min(camSpec.shake_amp, 0.012) * 0.48 * decay;
+    if (amp > 0.0002) {
+      const sx = Math.sin(shotTimeS * 20.0 + 0.4) * amp;
+      const sy = Math.cos(shotTimeS * 16.0) * amp * 0.35;
+      const sz = Math.sin(shotTimeS * 23.0 + 1.1) * amp;
+      locBL = [locBL[0] + sx, locBL[1] + sy, locBL[2] + sz];
+      targetBL = [targetBL[0] + sx * 0.65, targetBL[1] + sy * 0.65, targetBL[2] + sz * 0.65];
+    }
   }
 
-  // Apply deterministic camera transform & portrait FOV immediately
+  // Compute constant per-shot shadowHalf from shot endpoints so shadows NEVER snap/swim mid-shot!
+  const shotShadowHalf = useMemo(() => {
+    if (camSpec.mode === "aerial_dive") return 28.0;
+    const fPt = blVec(shot.focus_bl);
+    const d0 = camSpec.loc_bl ? blVec(camSpec.loc_bl).distanceTo(fPt) : 6.0;
+    const d1 = camSpec.end_loc_bl ? blVec(camSpec.end_loc_bl).distanceTo(fPt) : d0;
+    const dMax = Math.max(d0, d1);
+    return dMax <= 9.5 ? 9.0 : dMax <= 22.0 ? 18.0 : 38.0;
+  }, [shot.id, shot.focus_bl, camSpec.mode, camSpec.loc_bl, camSpec.end_loc_bl]);
+
+  // Apply deterministic camera transform & portrait FOV immediately (always sync world matrix!)
   const camPos3 = blVec(locBL);
   const camTgt3 = blVec(targetBL);
   const focusPos3 = blVec(focusBL);
@@ -2374,6 +2388,7 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
     pcam.far = 220;
     pcam.updateProjectionMatrix();
   }
+  camera.updateMatrixWorld(true);
 
   // Precision-Locked Physical Depth-of-Field (100% tack-sharp hero, zero accidental lens blur!)
   // Enable shallow bokeh ONLY on true Close-Up / OTS dialogue lenses (`fstop <= 2.25`),
@@ -2434,6 +2449,7 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
         renderProfile={renderProfile}
         worldDesaturate={Boolean(shot.world_desaturate)}
         starColor={shot.star_color}
+        shadowHalfOverride={shotShadowHalf}
       />
       <ZoneStage
         zoneGlb={shot.zone_glb}

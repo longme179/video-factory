@@ -115,9 +115,9 @@ def build_ep05_timeline() -> dict[str, Any]:
         "focus_bl": [BA_X, BA_Y, 1.5],
         "camera": {
             "mode": "aerial_dive",
-            "loc_bl": [52.0, -18.0, 22.0],
-            "end_loc_bl": [72.5, 1.45, 4.2],
-            "target_bl": [BA_X, BA_Y + 2.0, 2.2],
+            "loc_bl": [62.0, -9.5, 13.5],
+            "end_loc_bl": [73.5, 1.85, 3.6],
+            "target_bl": [BA_X, BA_Y + 2.2, 2.2],
             "end_target_bl": [BA_X, BA_Y, 1.45],
             "lens_mm": 24,
             "fstop": 3.2,
@@ -143,7 +143,6 @@ def build_ep05_timeline() -> dict[str, Any]:
             "end_target_bl": [IH_X, IH_Y + 1.6, 1.58],
             "lens_mm": 28,
             "fstop": 2.6,
-            "shake_amp": 0.008,
         },
         "actors": [
             {"id": "leo", "preset": "leo", "pos_bl": [IH_X - 0.55, IH_Y, IH_Z], "rot_z_deg": 0, "action": "act_talk_animated", "party_hat": "knit_beanie", "look_at_bl": [IH_X, 1.8, 1.75], "face": {"brow": "neutral", "lid": "open", "mouth": "closed", "speaking_role": "leo"}},
@@ -167,7 +166,6 @@ def build_ep05_timeline() -> dict[str, Any]:
             "lens_mm": 48,
             "punch_lens_mm": 60,
             "fstop": 2.0,
-            "shake_amp": 0.005,
         },
         "string_lights": BLOCK_A_LIGHTS,
         "actors": [
@@ -193,7 +191,6 @@ def build_ep05_timeline() -> dict[str, Any]:
             "lens_mm": 46,
             "punch_lens_mm": 54,
             "fstop": 2.1,
-            "shake_amp": 0.008,
         },
         "string_lights": BLOCK_A_LIGHTS,
         "actors": [
@@ -216,7 +213,6 @@ def build_ep05_timeline() -> dict[str, Any]:
             "lens_mm": 52,
             "punch_lens_mm": 64,
             "fstop": 2.0,
-            "shake_amp": 0.010,
         },
         "string_lights": BLOCK_A_LIGHTS,
         "actors": [
@@ -264,7 +260,7 @@ def build_ep05_timeline() -> dict[str, Any]:
                 "end_target_bl": [-2.25, 2.35, 1.28 + idx * 0.05],
                 "lens_mm": lmm,
                 "fstop": 2.6,
-                "shake_amp": 0.012 if idx >= 2 else 0.005,
+                "shake_amp": 0.007 if idx >= 2 else 0.0,
             },
             "props": ex_props,
             "actors": [
@@ -315,7 +311,6 @@ def build_ep05_timeline() -> dict[str, Any]:
             "end_target_bl": [SM_X + 0.55, SM_Y - 0.35, 0.72],
             "lens_mm": 38,
             "fstop": 2.4,
-            "shake_amp": 0.008,
         },
         "props": [{"id": "bball_l2", "glb": "basketball", "pos_bl": [SM_X - 0.25, SM_Y - 0.25, 0.14]}],
         "actors": [
@@ -389,7 +384,6 @@ def build_ep05_timeline() -> dict[str, Any]:
             "end_target_bl": [BA_X, BA_Y, 1.56],
             "lens_mm": 42,
             "fstop": 2.2,
-            "shake_amp": 0.008,
         },
         "string_lights": BLOCK_A_LIGHTS,
         "actors": [
@@ -499,7 +493,6 @@ def build_ep05_timeline() -> dict[str, Any]:
             "end_target_bl": [SM_X + 0.2, SM_Y + 0.4, 1.35],
             "lens_mm": 32,
             "fstop": 2.6,
-            "shake_amp": 0.010,
         },
         "props": [{"id": "bball_k", "glb": "basketball", "pos_bl": [SM_X + 0.15, SM_Y - 0.35, 0.14], "bounce_amp": 0.72, "bounce_hz": 2.8}],
         "actors": [
