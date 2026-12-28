@@ -64,9 +64,11 @@ def _bevel_and_chisel(obj, bevel_w: float = 0.025, noise_amp: float = 0.0, seed:
     if bevel_w > 0:
         bmesh.ops.bevel(
             bm,
-            geom=list(bm.edges),
+            geom=list(bm.verts) + list(bm.edges),
             offset=bevel_w,
+            offset_type="OFFSET",
             segments=2,
+            profile=0.5,
             affect="EDGES",
             clamp_overlap=True,
         )
@@ -77,6 +79,7 @@ def _bevel_and_chisel(obj, bevel_w: float = 0.025, noise_amp: float = 0.0, seed:
             v.co.x += rng.uniform(-noise_amp, noise_amp)
             v.co.y += rng.uniform(-noise_amp, noise_amp)
             v.co.z += rng.uniform(-noise_amp * 0.45, noise_amp * 0.45)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     bm.to_mesh(obj.data)
     bm.free()
     obj.data.update()

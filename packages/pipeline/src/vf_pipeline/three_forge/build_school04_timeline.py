@@ -29,20 +29,21 @@ PUB_AUDIO_DIR = REPO_ROOT / "packages" / "engine" / "public" / "three_studio"
 OB_X, OB_Y = 76.5, 6.2
 
 
-def _crowd_plaza(frozen: bool = False, shock: bool = False) -> list[dict[str, Any]]:
-    act = "act_shock_recoil" if shock else "act_idle_breathe"
+def _crowd_plaza(frozen: bool = False, shock: bool = False, bow: bool = False) -> list[dict[str, Any]]:
+    act = "act_bow_kneel" if bow else ("act_shock_recoil" if shock else "act_idle_breathe")
     spd = 0.0 if frozen else 1.0
     ph = 0.35 if frozen else 0.0
     face_shock = {"brow": "shock", "lid": "open", "mouth": "O", "pupil": "tiny", "fx": "sweat", "fx_strength": 0.9}
     face_idle = {"brow": "happy", "lid": "open", "mouth": "smile"}
-    f = face_shock if shock else face_idle
+    f = face_shock if (shock or bow) else face_idle
+    loop_flag = not (shock or bow)
     return [
-        {"id": "cr_l1", "preset": "marcus", "pos_bl": [73.4, 5.6, 0.0], "rot_z_deg": -72, "action": act, "action_loop": not shock, "action_speed": spd, "phase_offset_s": ph + 0.1, "look_at_bl": [OB_X, OB_Y, 1.5], "face": f},
-        {"id": "cr_r1", "preset": "maya", "pos_bl": [79.6, 5.6, 0.0], "rot_z_deg": 72, "action": act, "action_loop": not shock, "action_speed": spd, "phase_offset_s": ph + 0.3, "look_at_bl": [OB_X, OB_Y, 1.5], "face": f},
-        {"id": "cr_l2", "preset": "maya", "pos_bl": [73.8, 3.8, 0.0], "rot_z_deg": -48, "action": act, "action_loop": not shock, "action_speed": spd, "phase_offset_s": ph + 0.5, "look_at_bl": [OB_X, OB_Y, 1.5], "face": f},
-        {"id": "cr_r2", "preset": "chef_sam", "pos_bl": [79.2, 3.8, 0.0], "rot_z_deg": 48, "action": act, "action_loop": not shock, "action_speed": spd, "phase_offset_s": ph + 0.7, "look_at_bl": [OB_X, OB_Y, 1.5], "face": f},
-        {"id": "cr_b1", "preset": "marcus", "pos_bl": [74.6, 8.2, 0.0], "rot_z_deg": -20, "action": act, "action_loop": not shock, "action_speed": spd, "phase_offset_s": ph + 0.2, "look_at_bl": [OB_X, OB_Y, 1.5], "face": f},
-        {"id": "cr_b2", "preset": "maya", "pos_bl": [78.4, 8.2, 0.0], "rot_z_deg": 20, "action": act, "action_loop": not shock, "action_speed": spd, "phase_offset_s": ph + 0.4, "look_at_bl": [OB_X, OB_Y, 1.5], "face": f},
+        {"id": "cr_l1", "preset": "marcus", "pos_bl": [73.4, 5.6, 0.0], "rot_z_deg": -72, "action": act, "action_loop": loop_flag, "action_speed": spd, "phase_offset_s": ph + 0.1, "look_at_bl": [OB_X, OB_Y, 1.5], "face": f},
+        {"id": "cr_r1", "preset": "maya", "pos_bl": [79.6, 5.6, 0.0], "rot_z_deg": 72, "action": act, "action_loop": loop_flag, "action_speed": spd, "phase_offset_s": ph + 0.3, "look_at_bl": [OB_X, OB_Y, 1.5], "face": f},
+        {"id": "cr_l2", "preset": "maya", "pos_bl": [73.8, 3.8, 0.0], "rot_z_deg": -48, "action": act, "action_loop": loop_flag, "action_speed": spd, "phase_offset_s": ph + 0.5, "look_at_bl": [OB_X, OB_Y, 1.5], "face": f},
+        {"id": "cr_r2", "preset": "chef_sam", "pos_bl": [79.2, 3.8, 0.0], "rot_z_deg": 48, "action": act, "action_loop": loop_flag, "action_speed": spd, "phase_offset_s": ph + 0.7, "look_at_bl": [OB_X, OB_Y, 1.5], "face": f},
+        {"id": "cr_b1", "preset": "marcus", "pos_bl": [74.6, 8.2, 0.0], "rot_z_deg": -20, "action": act, "action_loop": loop_flag, "action_speed": spd, "phase_offset_s": ph + 0.2, "look_at_bl": [OB_X, OB_Y, 1.5], "face": f},
+        {"id": "cr_b2", "preset": "maya", "pos_bl": [78.4, 8.2, 0.0], "rot_z_deg": 20, "action": act, "action_loop": loop_flag, "action_speed": spd, "phase_offset_s": ph + 0.4, "look_at_bl": [OB_X, OB_Y, 1.5], "face": f},
     ]
 
 
@@ -134,6 +135,7 @@ def build_ep04_timeline() -> dict[str, Any]:
             ],
             "vfx": [
                 {"id": "grn_beam", "kind": "aura_pillar", "pos_bl": [OB_X, OB_Y - 0.4, 0.0], "start_s": round(t_s01_end + 0.5, 3), "duration_s": 4.2, "scale": 0.85, "color": "#4df578"},
+                {"id": "grn_arc", "kind": "slash_arc", "pos_bl": [OB_X, OB_Y - 0.5, 1.4], "start_s": round(t_s01_end + 0.52, 3), "duration_s": 0.95, "scale": 0.95, "color": "#4df578", "secondary_color": "#48e2ff"},
                 {"id": "grn_spk", "kind": "spark_burst", "pos_bl": [OB_X, OB_Y - 0.5, 1.4], "start_s": round(t_s01_end + 0.55, 3), "duration_s": 0.65, "scale": 1.0, "color": "#4df578"},
             ],
         },
@@ -163,7 +165,7 @@ def build_ep04_timeline() -> dict[str, Any]:
             ],
             "vfx": [
                 {"id": "pnk_beam", "kind": "aura_pillar", "pos_bl": [OB_X, OB_Y - 0.4, 0.0], "start_s": round(t_s02_end + 0.4, 3), "duration_s": 4.2, "scale": 1.0, "color": "#ff5cc8"},
-                {"id": "pnk_arc", "kind": "slash_arc", "pos_bl": [OB_X, OB_Y - 0.6, 1.5], "start_s": round(t_s02_end + 0.5, 3), "duration_s": 1.0, "scale": 1.35, "color": "#48e2ff"},
+                {"id": "pnk_arc", "kind": "slash_arc", "pos_bl": [OB_X, OB_Y - 0.6, 1.5], "start_s": round(t_s02_end + 0.5, 3), "duration_s": 1.15, "scale": 1.35, "color": "#48e2ff", "secondary_color": "#ff5cc8"},
                 {"id": "pnk_spk", "kind": "spark_burst", "pos_bl": [OB_X, OB_Y - 0.5, 1.5], "start_s": round(t_s02_end + 0.5, 3), "duration_s": 0.75, "scale": 1.25, "color": "#ff5cc8"},
             ],
         },
@@ -194,6 +196,7 @@ def build_ep04_timeline() -> dict[str, Any]:
             ],
             "vfx": [
                 {"id": "gld_beam", "kind": "aura_pillar", "pos_bl": [OB_X, OB_Y - 0.2, 0.0], "start_s": round(t_s03_end + 0.3, 3), "duration_s": 5.5, "scale": 1.65, "color": "#ffd447"},
+                {"id": "gld_arc", "kind": "slash_arc", "pos_bl": [OB_X, OB_Y - 0.2, 1.8], "start_s": round(t_s03_end + 0.34, 3), "duration_s": 1.35, "scale": 1.55, "color": "#ffd447", "secondary_color": "#fff4b0"},
                 {"id": "gld_flsh", "kind": "impact_flash", "start_s": round(t_s03_end + 0.35, 3), "duration_s": 0.25, "color": "#FFE066"},
                 {"id": "gld_spk", "kind": "spark_burst", "pos_bl": [OB_X, OB_Y - 0.2, 1.8], "start_s": round(t_s03_end + 0.35, 3), "duration_s": 0.85, "scale": 1.5, "color": "#ffd447"},
             ],
@@ -320,7 +323,7 @@ def build_ep04_timeline() -> dict[str, Any]:
             },
             "props": [ob_intact],
             "actors": [
-                {"id": "leo", "preset": "leo", "pos_bl": [OB_X, 4.8, 0.0], "end_pos_bl": [OB_X, 2.2, 0.0], "rot_z_deg": 0, "action": "act_walk_natural", "party_hat": "knit_beanie", "look_at_bl": [OB_X, -2.0, 1.4], "face": {"brow": "deadpan", "lid": "half_smug", "mouth": "closed", "speaking_role": "leo"}},
+                {"id": "leo", "preset": "leo", "pos_bl": [OB_X, 4.8, 0.0], "end_pos_bl": [OB_X, 2.2, 0.0], "rot_z_deg": 0, "action": "act_pocket_cool_walk", "party_hat": "knit_beanie", "look_at_bl": [OB_X, -2.0, 1.4], "face": {"brow": "deadpan", "lid": "half_smug", "mouth": "closed", "speaking_role": "leo"}},
                 {"id": "victor", "preset": "chef_sam", "pos_bl": [78.4, 5.4, 0.0], "rot_z_deg": 25, "action": "act_idle_breathe", "party_hat": "gold_crown", "look_at_bl": [OB_X, 3.0, 1.4], "face": {"brow": "worried", "lid": "open", "mouth": "closed"}},
                 *_crowd_plaza(False, False),
             ],
@@ -353,7 +356,7 @@ def build_ep04_timeline() -> dict[str, Any]:
             "vfx": [
                 {"id": "sil_crack", "kind": "impact_silhouette", "start_s": anchors["t_crack_impact"], "duration_s": 0.14, "color": "#ff3858"},
                 {"id": "spk_crack", "kind": "spark_burst", "pos_bl": [OB_X, OB_Y, 1.9], "start_s": anchors["t_crack_impact"], "duration_s": 0.85, "scale": 1.6, "color": "#ff1e3c"},
-                {"id": "arc_crack", "kind": "slash_arc", "pos_bl": [OB_X, OB_Y, 1.8], "start_s": anchors["t_crack_impact"] + 0.05, "duration_s": 0.95, "scale": 1.5, "color": "#ff1e3c"},
+                {"id": "arc_crack", "kind": "slash_arc", "pos_bl": [OB_X, OB_Y, 1.8], "start_s": anchors["t_crack_impact"] + 0.04, "duration_s": 1.35, "scale": 1.65, "color": "#ff1e3c", "secondary_color": "#ffd447"},
             ],
         },
 
@@ -370,16 +373,16 @@ def build_ep04_timeline() -> dict[str, Any]:
             "focus_bl": [OB_X, 2.2, 1.48],
             "camera": {
                 "mode": "custom",
-                "loc_bl": [75.8, 0.15, 1.50],
-                "end_loc_bl": [76.2, 0.45, 1.48],
-                "target_bl": [OB_X, 2.2, 1.48],
-                "end_target_bl": [OB_X, 2.2, 1.50],
-                "lens_mm": 54,
+                "loc_bl": [75.9, 1.25, 1.50],
+                "end_loc_bl": [76.2, 1.35, 1.48],
+                "target_bl": [OB_X, 2.8, 1.48],
+                "end_target_bl": [OB_X, 2.8, 1.50],
+                "lens_mm": 44,
                 "fstop": 2.0,
             },
             "props": [ob_cracked],
             "actors": [
-                {"id": "leo", "preset": "leo", "pos_bl": [OB_X, 2.2, 0.0], "rot_z_deg": -10, "action": "act_smug_lean", "keep_color": True, "party_hat": "knit_beanie", "look_at_bl": [76.0, 0.2, 1.5], "face": {"brow": "deadpan", "lid": "open", "mouth": "smirk", "fx": "crimson_glow", "fx_strength": 1.0, "speaking_role": "leo"}},
+                {"id": "leo", "preset": "leo", "pos_bl": [OB_X, 2.8, 0.0], "rot_z_deg": -10, "action": "act_smug_lean", "keep_color": True, "party_hat": "knit_beanie", "look_at_bl": [76.0, 1.2, 1.5], "face": {"brow": "deadpan", "lid": "open", "mouth": "smirk", "fx": "crimson_glow", "fx_strength": 1.0, "speaking_role": "leo"}},
                 {"id": "victor_frz", "preset": "chef_sam", "pos_bl": [78.4, 5.4, 0.0], "rot_z_deg": 35, "action": "act_shock_recoil", "action_loop": False, "action_speed": 0.0, "phase_offset_s": 0.45, "party_hat": "gold_crown", "face": {"brow": "shock", "lid": "open", "mouth": "O", "pupil": "tiny"}},
                 *_crowd_plaza(True, True),
             ],
@@ -409,7 +412,7 @@ def build_ep04_timeline() -> dict[str, Any]:
             },
             "props": [ob_cracked],
             "actors": [
-                {"id": "leo", "preset": "leo", "pos_bl": [OB_X, 2.8, 0.0], "rot_z_deg": 0, "action": "act_smug_lean", "keep_color": True, "party_hat": "knit_beanie", "face": {"brow": "deadpan", "lid": "open", "mouth": "smirk", "fx": "crimson_glow", "fx_strength": 1.0}},
+                {"id": "leo", "preset": "leo", "pos_bl": [OB_X, 2.8, 0.0], "rot_z_deg": 0, "action": "act_aura_charge", "keep_color": True, "party_hat": "knit_beanie", "face": {"brow": "angry", "lid": "open", "mouth": "smirk", "fx": "crimson_glow", "fx_strength": 1.0}},
                 {"id": "victor_frz", "preset": "chef_sam", "pos_bl": [78.8, 5.4, 0.0], "rot_z_deg": 35, "action": "act_shock_recoil", "action_loop": False, "action_speed": 0.0, "phase_offset_s": 0.45, "party_hat": "gold_crown", "face": {"brow": "shock", "lid": "open", "mouth": "O", "pupil": "tiny"}},
                 *_crowd_plaza(True, True),
             ],
@@ -417,6 +420,8 @@ def build_ep04_timeline() -> dict[str, Any]:
                 # 3-frame Anime Impact Silhouette right on the Phonk Bass Drop!
                 {"id": "sil_drop", "kind": "impact_silhouette", "start_s": round(t_s10_end, 3), "duration_s": 0.14, "color": "#ff2a48"},
                 {"id": "flsh_drop", "kind": "impact_flash", "start_s": round(t_s10_end + 0.12, 3), "duration_s": 0.35, "color": "#ff1e3c"},
+                # Colossal Crimson-Gold Light-Bending Shockwave & Razor Plasma Crescents on Drop!
+                {"id": "arc_drop", "kind": "slash_arc", "pos_bl": [OB_X, OB_Y, 2.2], "start_s": round(t_s10_end + 0.05, 3), "duration_s": 1.85, "scale": 3.2, "color": "#ff1e3c", "secondary_color": "#ffdf5c"},
                 # Colossal Crimson-Black Void Sky Pillar soaring 44m past the drone!
                 {"id": "void_pillar", "kind": "aura_pillar", "pos_bl": [OB_X, OB_Y, 0.0], "start_s": round(t_s10_end, 3), "duration_s": round(t_s11_end - t_s10_end + 0.2, 3), "scale": 2.35, "color": "#ff1e3c", "secondary_color": "#050106"},
                 # Primary & Secondary 120m Expanding Full-Campus Shockwave Domes covering ALL HCMUE blocks!
@@ -448,9 +453,9 @@ def build_ep04_timeline() -> dict[str, Any]:
             },
             "props": [ob_cracked],
             "actors": [
-                {"id": "leo", "preset": "leo", "pos_bl": [OB_X, 2.8, 0.0], "rot_z_deg": 0, "action": "act_smug_lean", "keep_color": True, "party_hat": "knit_beanie", "look_at_bl": [OB_X, -2.0, 1.4], "face": {"brow": "deadpan", "lid": "open", "mouth": "smirk", "fx": "crimson_glow", "fx_strength": 1.0, "speaking_role": "leo"}},
-                {"id": "victor_frz", "preset": "chef_sam", "pos_bl": [78.6, 5.4, 0.0], "rot_z_deg": 35, "action": "act_shock_recoil", "action_loop": False, "action_speed": 0.0, "phase_offset_s": 0.45, "party_hat": "gold_crown", "face": {"brow": "shock", "lid": "open", "mouth": "O", "pupil": "tiny"}},
-                *_crowd_plaza(True, True),
+                {"id": "leo", "preset": "leo", "pos_bl": [OB_X, 2.8, 0.0], "rot_z_deg": 0, "action": "act_aura_charge", "keep_color": True, "party_hat": "knit_beanie", "look_at_bl": [OB_X, -2.0, 1.4], "face": {"brow": "deadpan", "lid": "open", "mouth": "smirk", "fx": "crimson_glow", "fx_strength": 1.0, "speaking_role": "leo"}},
+                {"id": "victor_frz", "preset": "chef_sam", "pos_bl": [78.6, 5.4, 0.0], "rot_z_deg": 35, "action": "act_bow_kneel", "action_loop": False, "party_hat": "gold_crown", "face": {"brow": "shock", "lid": "open", "mouth": "O", "pupil": "tiny"}},
+                *_crowd_plaza(False, False, bow=True),
             ],
             "vfx": [
                 {"id": "void_pillar2", "kind": "aura_pillar", "pos_bl": [OB_X, OB_Y, 0.0], "start_s": round(t_s11_end, 3), "duration_s": round(t_s12_end - t_s11_end, 3), "scale": 1.35, "color": "#ff1e3c", "secondary_color": "#050106"},
@@ -508,7 +513,7 @@ def build_ep04_timeline() -> dict[str, Any]:
             },
             "props": [ob_cracked],
             "actors": [
-                {"id": "milo", "preset": "milo", "pos_bl": [OB_X, OB_Y - 0.58, 0.44], "rot_z_deg": 0, "action": "cat_beg_paw", "action_speed": 1.25, "keep_color": True, "party_hat": "party_hat_mini_gold"},
+                {"id": "milo", "preset": "milo", "pos_bl": [OB_X, OB_Y - 0.58, 0.44], "rot_z_deg": 0, "action": "cat_boss_loaf", "action_speed": 1.0, "keep_color": True, "party_hat": "party_hat_mini_gold"},
             ],
             "vfx": [
                 {"id": "void_milo", "kind": "aura_pillar", "pos_bl": [OB_X, OB_Y, 0.0], "start_s": round(t_s13_end, 3), "duration_s": round(t_s14_end - t_s13_end, 3), "scale": 1.2, "color": "#ff1e3c", "secondary_color": "#050106"},
@@ -574,25 +579,26 @@ def build_ep04_timeline() -> dict[str, Any]:
             "focus_bl": [OB_X, 3.4, 1.35],
             "camera": {
                 "mode": "custom",
-                "loc_bl": [OB_X, 0.2, 1.15],
-                "end_loc_bl": [OB_X, 0.8, 1.28],
-                "target_bl": [OB_X, 3.4, 1.35],
-                "end_target_bl": [OB_X, 3.4, 1.45],
-                "lens_mm": 30,
+                "loc_bl": [OB_X, 1.28, 1.18],
+                "end_loc_bl": [OB_X, 1.55, 1.30],
+                "target_bl": [OB_X, 3.8, 1.35],
+                "end_target_bl": [OB_X, 3.8, 1.45],
+                "lens_mm": 26,
                 "fstop": 2.6,
                 "shake_amp": 0.025,
             },
             "props": [ob_cracked],
             "actors": [
-                {"id": "leo", "preset": "leo", "pos_bl": [OB_X - 0.25, 3.4, 0.0], "rot_z_deg": 0, "action": "act_dance_disco_point", "action_speed": 1.35, "keep_color": True, "party_hat": "knit_beanie", "look_at_bl": [OB_X, 0.5, 1.25], "face": {"brow": "smug", "lid": "half_smug", "mouth": "smirk", "fx": "crimson_glow", "fx_strength": 1.0}},
-                {"id": "milo", "preset": "milo", "pos_bl": [OB_X + 0.65, 3.3, 0.0], "rot_z_deg": -15, "action": "cat_beg_paw", "action_speed": 1.45, "keep_color": True, "party_hat": "party_hat_mini_gold"},
-                {"id": "victor_end", "preset": "chef_sam", "pos_bl": [78.6, 5.4, 0.0], "rot_z_deg": 35, "action": "act_shock_recoil", "action_loop": False, "party_hat": "gold_crown", "face": {"brow": "shock", "lid": "open", "mouth": "O", "pupil": "tiny", "fx": "sweat", "fx_strength": 1.0}},
-                *_crowd_plaza(False, True),
+                {"id": "leo", "preset": "leo", "pos_bl": [OB_X - 0.25, 3.8, 0.0], "rot_z_deg": 0, "action": "act_dance_disco_point", "action_speed": 1.35, "keep_color": True, "party_hat": "knit_beanie", "look_at_bl": [OB_X, 1.2, 1.25], "face": {"brow": "smug", "lid": "half_smug", "mouth": "smirk", "fx": "crimson_glow", "fx_strength": 1.0}},
+                {"id": "milo", "preset": "milo", "pos_bl": [OB_X + 0.65, 3.7, 0.0], "rot_z_deg": -15, "action": "cat_beg_paw", "action_speed": 1.45, "keep_color": True, "party_hat": "party_hat_mini_gold"},
+                {"id": "victor_end", "preset": "chef_sam", "pos_bl": [78.6, 5.4, 0.0], "rot_z_deg": 35, "action": "act_bow_kneel", "action_loop": False, "party_hat": "gold_crown", "face": {"brow": "shock", "lid": "open", "mouth": "O", "pupil": "tiny", "fx": "sweat", "fx_strength": 1.0}},
+                *_crowd_plaza(False, False, bow=True),
             ],
             "vfx": [
                 {"id": "void_end", "kind": "aura_pillar", "pos_bl": [OB_X, OB_Y, 0.0], "start_s": round(t_s15b_end, 3), "duration_s": round(total_s - t_s15b_end, 3), "scale": 1.65, "color": "#ff1e3c", "secondary_color": "#050106"},
-                {"id": "huss_end", "kind": "huss", "pos_bl": [OB_X, 3.4, 2.25], "start_s": cmap["c20_huss_end"]["start"], "duration_s": 1.25, "scale": 1.15},
-                {"id": "spk_end", "kind": "spark_burst", "pos_bl": [OB_X, 3.4, 1.5], "start_s": cmap["c20_huss_end"]["start"], "duration_s": 0.70, "scale": 1.35, "color": "#ff2a48"},
+                {"id": "arc_end", "kind": "slash_arc", "pos_bl": [OB_X, 3.8, 1.35], "start_s": cmap["c20_huss_end"]["start"], "duration_s": 1.35, "scale": 1.45, "color": "#ff1e3c", "secondary_color": "#ffd447"},
+                {"id": "huss_end", "kind": "huss", "pos_bl": [OB_X, 3.8, 2.25], "start_s": cmap["c20_huss_end"]["start"], "duration_s": 1.25, "scale": 1.15},
+                {"id": "spk_end", "kind": "spark_burst", "pos_bl": [OB_X, 3.8, 1.5], "start_s": cmap["c20_huss_end"]["start"], "duration_s": 0.70, "scale": 1.35, "color": "#ff2a48"},
                 {"id": "flsh_end", "kind": "impact_flash", "start_s": cmap["c20_huss_end"]["start"], "duration_s": 0.24, "color": "#ff3858"},
                 {"id": "spd_end", "kind": "speedlines", "start_s": cmap["c20_huss_end"]["start"], "duration_s": 1.25},
             ],
@@ -610,7 +616,7 @@ def build_ep04_timeline() -> dict[str, Any]:
         "audioSrc": "three_studio/school04_mix_master.wav",
         "channelHandle": "@longme179",
         "showWatermark": True,
-        "enableN8AO": False,
+        "enableN8AO": True,
         "enableDOF": True,
         # Hide captions cleanly during the 5.6s pure-visual Overhead Full-Campus Explosion!
         "silent_caption_windows": [[round(t_s10_end, 3), round(t_s11_end, 3)]],
