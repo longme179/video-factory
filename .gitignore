@@ -48,6 +48,7 @@ models/*
 !models/itt_gptsovits/
 models/itt_gptsovits/*
 !models/itt_gptsovits/prompts/
+!models/rotoichoi_vieneu_lora/
 tools/blender/
 tools/voicestudio/
 tools/roblox_blender/
@@ -89,9 +90,13 @@ Thumbs.db
 *.log
 *.tmp
 
-# Studio V2 heavy local tools, training datasets & demo outputs (code & docs stay tracked!)
+# Studio V2/V3.5 heavy local tools, training datasets & demo outputs (code & docs stay tracked!)
 demo_outputs/
 tools/GPT-SoVITS/
+tools/VieNeu-TTS/
 tools/soundcraft/
 tools/itt_voice_training/dataset/
 tools/itt_voice_training/exp/
+tools/vi_voice_training/dataset/
+tools/vi_voice_training/stems/
+tools/vi_voice_training/ref_gold.*

@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# VF Studio V3.5 — Vietnamese Voice Synthesis CLI (RoToiChoi_VN LoRA 48kHz)
+# Usage:
+#   tools/bin/vi-speak <out.wav> "<Vietnamese text>" [--mode lora|zeroshot] [--temperature 0.85]
+# ==============================================================================
+set -euo pipefail
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+exec "$REPO_ROOT/tools/VieNeu-TTS/.venv/bin/python" "$REPO_ROOT/tools/vi_voice_training/synth_vi.py" "$@"
