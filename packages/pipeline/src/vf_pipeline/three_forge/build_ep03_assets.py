@@ -24,8 +24,10 @@ from typing import Any
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 try:
+    import bmesh
     import bpy
     from vf_pipeline.three_forge.build_r15_cast import (
+        _create_mesh_obj,
         make_bevel_box,
         make_cyl_part,
         make_pbr_mat,
@@ -218,22 +220,43 @@ def build_lecture_hall_stage() -> float:
 def build_ep03_props() -> dict[str, float]:
     out: dict[str, float] = {}
 
-    # 1. Knit Beanie V4 (warm crimson-burgundy ribbed knit beanie with 16 sculpted vertical rib ridges + folded brim + pom-pom!)
+    # 1. Knit Beanie V4.1 (smooth sculpted 24-rib knit dome + rolled ribbed cuff + pom-pom — ZERO spiky sticks!)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     m_knit = make_pbr_mat("Beanie_Knit", (0.64, 0.16, 0.20), rough=0.86)
     m_cuff = make_pbr_mat("Beanie_Cuff", (0.50, 0.12, 0.16), rough=0.88)
     m_pom = make_pbr_mat("Beanie_Pom", (0.76, 0.72, 0.66), rough=0.90)
-    # Dome sitting cleanly on Head crown (origin at brim center!)
-    make_sphere_part("Beanie_Dome", (0.210, 0.203, 0.155), m_knit, loc=(0.0, 0.015, 0.055), segs=32, rings=18)
-    # 16 sculpted vertical knit rib cords wrapping dome & cuff for unmistakable cozy wool silhouette!
-    for ri in range(16):
-        ang = ri * (math.tau / 16.0)
-        rx = math.cos(ang) * 0.208
-        ry = math.sin(ang) * 0.201 + 0.015
-        make_sphere_part(f"Beanie_Rib_{ri}", (0.015, 0.015, 0.072), m_knit, loc=(rx * 0.92, ry * 0.92, 0.088), rot_deg=(0, 0, math.degrees(ang)), segs=8, rings=6)
-        make_sphere_part(f"Beanie_CuffRib_{ri}", (0.016, 0.016, 0.036), m_cuff, loc=(rx, ry, 0.008), rot_deg=(0, 0, math.degrees(ang)), segs=8, rings=6)
-    make_torus_part("Beanie_Brim", 0.204, 0.036, m_cuff, loc=(0.0, 0.012, 0.005), rot_deg=(8, 0, 0))
-    make_sphere_part("Beanie_PomPom", (0.048, 0.048, 0.048), m_pom, loc=(0.0, 0.035, 0.215))
+
+    # Smooth high-res ribbed knit dome (origin at brim center!)
+    bm_dome = bmesh.new()
+    bmesh.ops.create_uvsphere(bm_dome, u_segments=64, v_segments=24, radius=1.0)
+    for v in bm_dome.verts:
+        # Tuck bottom hemisphere gently inward so the dome sits flush inside the cuff without drooping below brim
+        z_raw = v.co.z
+        theta = math.atan2(v.co.y, v.co.x)
+        rib = 1.0 + 0.022 * math.sin(24.0 * theta) * max(0.0, 1.0 - abs(z_raw) ** 2.0)
+        if z_raw < -0.15:
+            z_clamped = -0.15 + (z_raw + 0.15) * 0.18
+            rad_taper = 0.90
+        else:
+            z_clamped = z_raw
+            rad_taper = 1.0
+        v.co.x = v.co.x * 0.194 * rib * rad_taper
+        v.co.y = v.co.y * 0.186 * rib * rad_taper + 0.012
+        v.co.z = z_clamped * 0.148 + 0.036
+    bmesh.ops.recalc_face_normals(bm_dome, faces=bm_dome.faces)
+    _create_mesh_obj("Beanie_Dome", bm_dome, m_knit)
+
+    # Smooth sculpted ribbed folded cuff torus wrapping the brim cleanly (zero vertical spikes!)
+    brim_obj = make_torus_part("Beanie_Brim", 0.190, 0.032, m_cuff, loc=(0.0, 0.012, 0.004), rot_deg=(6, 0, 0), maj_s=64, min_s=14)
+    for v in brim_obj.data.vertices:
+        theta = math.atan2(v.co.y, v.co.x)
+        rib = 1.0 + 0.024 * math.sin(24.0 * theta)
+        v.co.x *= rib
+        v.co.y *= rib * 0.96
+    brim_obj.data.update()
+
+    # Soft wool pom-pom sitting snugly atop the dome apex
+    make_sphere_part("Beanie_PomPom", (0.044, 0.044, 0.044), m_pom, loc=(0.0, 0.026, 0.198), segs=20, rings=14)
     out["knit_beanie"] = _export_scene_glb(PROPS_OUT / "knit_beanie.glb")
 
     # 2. Iconic Red Grading Pen (origin at grip center for Hand attachment!)

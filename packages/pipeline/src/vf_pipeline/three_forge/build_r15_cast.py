@@ -456,210 +456,243 @@ def build_r15_character(key: str) -> dict[str, Any]:
         return obj
 
     # -----------------------------------------------------------------------
-    # 1. TORSO, PELVIS & OUTFIT LAYERS (Beveled R15 Vinyl-Pixar!)
+    # 1. TORSO, PELVIS & OUTFIT LAYERS (Beveled R15 Vinyl-Pixar — Zero Clipping!)
     # -----------------------------------------------------------------------
-    # Pelvis / waist block & seamless sleek R15 torso!
-    add(make_bevel_box(f"{nm}_Pelvis", (0.34, 0.21, 0.16), m_bot, loc=(0.0, 0.0, 0.835), bevel=0.024), "Hips")
-    add(make_bevel_box(f"{nm}_WaistTrim", (0.355, 0.222, 0.052), m_acc if spec["style"] == "hoodie_backpack" else m_dark, loc=(0.0, 0.0, 0.905), bevel=0.014), "Spine")
-    add(make_bevel_box(f"{nm}_SpineM", (0.355, 0.222, 0.20), m_top, loc=(0.0, 0.0, 1.00), bevel=0.024, taper_top_xy=(1.04, 1.03)), "Spine")
-    add(make_bevel_box(f"{nm}_ChestM", (0.375, 0.232, 0.22), m_top, loc=(0.0, 0.0, 1.155), bevel=0.028, taper_top_xy=(0.98, 0.96)), "Chest")
-    # Neck cylinder
-    add(make_cyl_part(f"{nm}_NeckM", 0.068, 0.064, 0.11, m_skin, loc=(0.0, 0.0, 1.29)), "Neck")
+    # Sleeker anatomical torso clearance (+2.5 cm armpit gap even at -72 deg arm hang!)
+    add(make_bevel_box(f"{nm}_Pelvis", (0.312, 0.198, 0.155), m_bot, loc=(0.0, 0.0, 0.835), bevel=0.024), "Hips")
+    # Rounded waist pivot hidden smoothly inside seam so forward Spine pitch never cracks or z-fights!
+    add(make_sphere_part(f"{nm}_WaistJoint", (0.148, 0.094, 0.056), m_bot, loc=(0.0, 0.0, 0.896)), "Hips")
+    add(make_bevel_box(f"{nm}_WaistTrim", (0.326, 0.208, 0.044), m_acc if spec["style"] == "hoodie_backpack" else m_dark, loc=(0.0, 0.0, 0.902), bevel=0.013), "Spine")
+    add(make_bevel_box(f"{nm}_SpineM", (0.324, 0.208, 0.192), m_top, loc=(0.0, 0.0, 1.000), bevel=0.024, taper_top_xy=(1.04, 1.03)), "Spine")
+    add(make_bevel_box(f"{nm}_ChestM", (0.340, 0.218, 0.215), m_top, loc=(0.0, 0.0, 1.155), bevel=0.028, taper_top_xy=(0.94, 0.94)), "Chest")
+    # Refined neck cylinder cleanly bridging collar to slightly lifted chin (+5.5 cm collar clearance!)
+    add(make_cyl_part(f"{nm}_NeckM", 0.058, 0.054, 0.118, m_skin, loc=(0.0, 0.0, 1.300)), "Neck")
 
     style = spec["style"]
     if style == "hoodie_backpack":
-        # Draped hood resting behind collar + front kangaroo pocket + stitched hem + twin drawstrings with metal aglets!
-        add(make_bevel_box(f"{nm}_HoodDrape", (0.32, 0.13, 0.11), m_top, loc=(0.0, 0.145, 1.235), rot_deg=(18, 0, 0), bevel=0.042), "Chest")
-        add(make_torus_part(f"{nm}_HoodCollar", 0.115, 0.030, m_top, loc=(0.0, 0.0, 1.255), rot_deg=(12, 0, 0)), "Chest")
-        add(make_bevel_box(f"{nm}_KangarooPocket", (0.25, 0.04, 0.11), m_top, loc=(0.0, -0.118, 0.97), bevel=0.015), "Spine")
-        add(make_bevel_box(f"{nm}_PocketTrimTop", (0.23, 0.012, 0.012), m_acc, loc=(0.0, -0.138, 1.022), bevel=0.004), "Spine")
+        # Draped hood resting cleanly below back hair + front kangaroo pocket + twin drawstrings with metal aglets!
+        add(make_bevel_box(f"{nm}_HoodDrape", (0.285, 0.108, 0.092), m_top, loc=(0.0, 0.132, 1.232), rot_deg=(16, 0, 0), bevel=0.036), "Chest")
+        add(make_torus_part(f"{nm}_HoodCollar", 0.104, 0.025, m_top, loc=(0.0, 0.0, 1.258), rot_deg=(10, 0, 0)), "Chest")
+        add(make_bevel_box(f"{nm}_KangarooPocket", (0.232, 0.036, 0.106), m_top, loc=(0.0, -0.112, 0.972), bevel=0.014), "Spine")
+        add(make_bevel_box(f"{nm}_PocketTrimTop", (0.214, 0.011, 0.011), m_acc, loc=(0.0, -0.130, 1.022), bevel=0.004), "Spine")
         m_aglet = make_pbr_mat(f"{nm}_Chrome", (0.78, 0.80, 0.82), rough=0.20, metal=0.88)
-        for sx in (-0.045, 0.045):
-            add(make_torus_part(f"{nm}_Eyelet_{sx}", 0.012, 0.004, m_aglet, loc=(sx, -0.123, 1.225), rot_deg=(90, 0, 0)), "Chest")
-            add(make_cyl_part(f"{nm}_Drawstring_{sx}", 0.008, 0.008, 0.14, m_acc, loc=(sx, -0.125, 1.155)), "Chest")
-            add(make_cyl_part(f"{nm}_DrawAglet_{sx}", 0.010, 0.009, 0.024, m_aglet, loc=(sx, -0.125, 1.078)), "Chest")
-        # Stylized campus backpack on back + shoulder straps wrapping cleanly over shoulders + top carry handle + zipper bar!
+        for sx in (-0.042, 0.042):
+            add(make_torus_part(f"{nm}_Eyelet_{sx}", 0.011, 0.0038, m_aglet, loc=(sx, -0.116, 1.224), rot_deg=(90, 0, 0)), "Chest")
+            add(make_cyl_part(f"{nm}_Drawstring_{sx}", 0.0075, 0.0075, 0.136, m_acc, loc=(sx, -0.118, 1.156)), "Chest")
+            add(make_cyl_part(f"{nm}_DrawAglet_{sx}", 0.0095, 0.0085, 0.022, m_aglet, loc=(sx, -0.118, 1.080)), "Chest")
+        # Stylized campus backpack + straps inset cleanly clear of shoulder caps!
         m_pack = make_pbr_mat(f"{nm}_Backpack", (0.18, 0.22, 0.34), rough=0.52)
-        add(make_bevel_box(f"{nm}_PackMain", (0.29, 0.13, 0.34), m_pack, loc=(0.0, 0.185, 1.06), bevel=0.042), "Chest")
-        add(make_bevel_box(f"{nm}_PackPocket", (0.22, 0.05, 0.14), m_acc, loc=(0.0, 0.255, 0.99), bevel=0.018), "Chest")
-        add(make_bevel_box(f"{nm}_PackZipper", (0.20, 0.016, 0.012), m_aglet, loc=(0.0, 0.282, 1.045), bevel=0.003), "Chest")
-        add(make_torus_part(f"{nm}_PackHandle", 0.046, 0.010, m_acc, loc=(0.0, 0.185, 1.245), rot_deg=(90, 0, 0)), "Chest")
-        for sx in (-0.135, 0.135):
-            add(make_bevel_box(f"{nm}_PackStrap_{sx}", (0.042, 0.26, 0.022), m_pack, loc=(sx, 0.015, 1.262), rot_deg=(8, 0, 0), bevel=0.008), "Chest")
-            add(make_bevel_box(f"{nm}_PackStrapFront_{sx}", (0.038, 0.024, 0.22), m_pack, loc=(sx, -0.118, 1.145), bevel=0.008), "Chest")
+        add(make_bevel_box(f"{nm}_PackMain", (0.272, 0.124, 0.330), m_pack, loc=(0.0, 0.174, 1.055), bevel=0.040), "Chest")
+        add(make_bevel_box(f"{nm}_PackPocket", (0.206, 0.048, 0.136), m_acc, loc=(0.0, 0.240, 0.988), bevel=0.016), "Chest")
+        add(make_bevel_box(f"{nm}_PackZipper", (0.188, 0.015, 0.011), m_aglet, loc=(0.0, 0.266, 1.042), bevel=0.003), "Chest")
+        add(make_torus_part(f"{nm}_PackHandle", 0.042, 0.009, m_acc, loc=(0.0, 0.174, 1.232), rot_deg=(90, 0, 0)), "Chest")
+        for sx in (-0.114, 0.114):
+            add(make_bevel_box(f"{nm}_PackStrap_{sx}", (0.032, 0.242, 0.020), m_pack, loc=(sx, 0.012, 1.260), rot_deg=(6, 0, 0), bevel=0.007), "Chest")
+            add(make_bevel_box(f"{nm}_PackStrapFront_{sx}", (0.032, 0.022, 0.214), m_pack, loc=(sx, -0.112, 1.148), bevel=0.007), "Chest")
 
     elif style == "varsity_jacket":
         # Varsity striped collar + crimson front snap strip + metallic snap buttons + hip welt pockets + chest patch!
-        add(make_torus_part(f"{nm}_VarCollar", 0.11, 0.024, m_acc, loc=(0.0, 0.0, 1.255)), "Chest")
-        add(make_torus_part(f"{nm}_VarCollarStripe", 0.116, 0.008, m_slv, loc=(0.0, 0.0, 1.268)), "Chest")
-        add(make_bevel_box(f"{nm}_VarHemStripe", (0.362, 0.228, 0.016), m_slv, loc=(0.0, 0.0, 0.905), bevel=0.006), "Spine")
-        add(make_bevel_box(f"{nm}_FrontStrip", (0.042, 0.025, 0.34), m_acc, loc=(0.0, -0.118, 1.07), bevel=0.008), "Chest")
+        add(make_torus_part(f"{nm}_VarCollar", 0.102, 0.021, m_acc, loc=(0.0, 0.0, 1.258)), "Chest")
+        add(make_torus_part(f"{nm}_VarCollarStripe", 0.107, 0.007, m_slv, loc=(0.0, 0.0, 1.269)), "Chest")
+        add(make_bevel_box(f"{nm}_VarHemStripe", (0.330, 0.212, 0.015), m_slv, loc=(0.0, 0.0, 0.902), bevel=0.005), "Spine")
+        add(make_bevel_box(f"{nm}_FrontStrip", (0.040, 0.022, 0.335), m_acc, loc=(0.0, -0.112, 1.070), bevel=0.007), "Chest")
         m_snap = make_pbr_mat(f"{nm}_SnapMetal", (0.80, 0.80, 0.82), rough=0.22, metal=0.85)
         for bz in (0.98, 1.06, 1.14, 1.21):
-            add(make_sphere_part(f"{nm}_Snap_{bz}", (0.014, 0.010, 0.014), m_snap, loc=(0.0, -0.132, bz)), "Chest")
+            add(make_sphere_part(f"{nm}_Snap_{bz}", (0.013, 0.009, 0.013), m_snap, loc=(0.0, -0.125, bz)), "Chest")
         for sx in (-1, 1):
-            add(make_bevel_box(f"{nm}_WeltPkt_{sx}", (0.075, 0.016, 0.020), m_slv, loc=(sx * 0.105, -0.118, 0.975), rot_deg=(0, sx * 24, 0), bevel=0.005), "Spine")
+            add(make_bevel_box(f"{nm}_WeltPkt_{sx}", (0.070, 0.015, 0.018), m_slv, loc=(sx * 0.095, -0.112, 0.975), rot_deg=(0, sx * 24, 0), bevel=0.004), "Spine")
         # Embroidered letter patch block on left chest (+X)
-        add(make_bevel_box(f"{nm}_Patch", (0.068, 0.016, 0.068), m_acc, loc=(0.10, -0.122, 1.16), bevel=0.006), "Chest")
-        add(make_bevel_box(f"{nm}_PatchInner", (0.044, 0.018, 0.044), m_slv, loc=(0.10, -0.125, 1.16), bevel=0.004), "Chest")
+        add(make_bevel_box(f"{nm}_Patch", (0.064, 0.015, 0.064), m_acc, loc=(0.092, -0.115, 1.160), bevel=0.005), "Chest")
+        add(make_bevel_box(f"{nm}_PatchInner", (0.042, 0.017, 0.042), m_slv, loc=(0.092, -0.118, 1.160), bevel=0.004), "Chest")
 
     elif style == "sweater_skirt":
-        # White Peter-Pan shirt collar + cardigan knit buttons + pleated A-line navy skirt with hem trim!
+        # White Peter-Pan shirt collar + cardigan knit buttons + generously flared pleated A-line skirt (zero thigh clipping!)
         for sx in (-1, 1):
-            add(make_bevel_box(f"{nm}_Collar_{sx}", (0.11, 0.09, 0.022), m_acc, loc=(sx * 0.062, -0.052, 1.258), rot_deg=(12, sx * -16, sx * 12), bevel=0.008), "Chest")
+            add(make_bevel_box(f"{nm}_Collar_{sx}", (0.100, 0.082, 0.020), m_acc, loc=(sx * 0.056, -0.048, 1.260), rot_deg=(12, sx * -16, sx * 12), bevel=0.007), "Chest")
         for bz in (1.02, 1.10, 1.18):
-            add(make_sphere_part(f"{nm}_SwBtn_{bz}", (0.012, 0.009, 0.012), m_acc, loc=(0.0, -0.124, bz)), "Chest")
-        # Sculpted flared A-line skirt covering hips & upper thighs
-        add(make_cyl_part(f"{nm}_Skirt", 0.255, 0.185, 0.27, m_bot, loc=(0.0, 0.0, 0.72), segs=22), "Hips")
-        add(make_torus_part(f"{nm}_SkirtTrim", 0.246, 0.010, m_acc, loc=(0.0, 0.0, 0.605)), "Hips")
+            add(make_sphere_part(f"{nm}_SwBtn_{bz}", (0.011, 0.0085, 0.011), m_acc, loc=(0.0, -0.116, bz)), "Chest")
+        # Flared A-line skirt cleanly enclosing hips & upper thighs even in walk/hop/sit poses!
+        add(make_cyl_part(f"{nm}_Skirt", 0.278, 0.178, 0.246, m_bot, loc=(0.0, 0.0, 0.735), segs=24), "Hips")
+        add(make_torus_part(f"{nm}_SkirtTrim", 0.270, 0.0095, m_acc, loc=(0.0, 0.0, 0.620)), "Hips")
 
     elif style == "principal_blazer":
         m_jkt = make_pbr_mat(f"{nm}_Blazer", spec["jacket"], rough=0.48)
         m_brass = make_pbr_mat(f"{nm}_Brass", (0.78, 0.62, 0.18), rough=0.22, metal=0.85)
-        # Open charcoal blazer panels flanking crisp white dress shirt + 3D knotted crimson necktie + pocket square!
+        # Open charcoal blazer panels inset cleanly clear of shoulders & hanging arms!
         for sx in (-1, 1):
-            add(make_bevel_box(f"{nm}_BlazerPanel_{sx}", (0.145, 0.255, 0.37), m_jkt, loc=(sx * 0.128, 0.005, 1.075), bevel=0.025), "Chest")
-            add(make_bevel_box(f"{nm}_Lapel_{sx}", (0.055, 0.03, 0.18), m_jkt, loc=(sx * 0.068, -0.128, 1.16), rot_deg=(0, 0, sx * -14), bevel=0.008), "Chest")
-        add(make_bevel_box(f"{nm}_BlazerBack", (0.39, 0.09, 0.37), m_jkt, loc=(0.0, 0.092, 1.075), bevel=0.025), "Chest")
-        add(make_bevel_box(f"{nm}_PocketSq", (0.048, 0.012, 0.026), m_top, loc=(0.125, -0.132, 1.175), rot_deg=(0, 12, 0), bevel=0.004), "Chest")
+            add(make_bevel_box(f"{nm}_BlazerPanel_{sx}", (0.130, 0.236, 0.362), m_jkt, loc=(sx * 0.112, 0.004, 1.074), bevel=0.022), "Chest")
+            add(make_bevel_box(f"{nm}_Lapel_{sx}", (0.050, 0.028, 0.176), m_jkt, loc=(sx * 0.062, -0.120, 1.160), rot_deg=(0, 0, sx * -14), bevel=0.007), "Chest")
+        add(make_bevel_box(f"{nm}_BlazerBack", (0.350, 0.082, 0.362), m_jkt, loc=(0.0, 0.085, 1.074), bevel=0.022), "Chest")
+        add(make_bevel_box(f"{nm}_PocketSq", (0.044, 0.011, 0.024), m_top, loc=(0.112, -0.124, 1.175), rot_deg=(0, 12, 0), bevel=0.004), "Chest")
         # 3D Tie knot + tie blade
-        add(make_bevel_box(f"{nm}_TieKnot", (0.048, 0.032, 0.042), m_acc, loc=(0.0, -0.128, 1.225), bevel=0.008), "Chest")
-        add(make_bevel_box(f"{nm}_TieBlade", (0.044, 0.022, 0.23), m_acc, loc=(0.0, -0.126, 1.085), bevel=0.006, taper_top_xy=(0.75, 1.0)), "Chest")
-        add(make_sphere_part(f"{nm}_BrassBtn", (0.015, 0.010, 0.015), m_brass, loc=(0.09, -0.138, 1.00)), "Chest")
+        add(make_bevel_box(f"{nm}_TieKnot", (0.045, 0.030, 0.040), m_acc, loc=(0.0, -0.120, 1.224), bevel=0.007), "Chest")
+        add(make_bevel_box(f"{nm}_TieBlade", (0.042, 0.020, 0.226), m_acc, loc=(0.0, -0.118, 1.086), bevel=0.005, taper_top_xy=(0.75, 1.0)), "Chest")
+        add(make_sphere_part(f"{nm}_BrassBtn", (0.014, 0.009, 0.014), m_brass, loc=(0.082, -0.128, 1.000)), "Chest")
 
     elif style == "chef_apron":
-        # Double-breasted dark buttons + crimson apron + waist tie + pocket stitch!
-        for sx in (-0.055, 0.055):
+        # Double-breasted dark buttons + crimson apron cleared smoothly above thigh swing!
+        for sx in (-0.050, 0.050):
             for bz in (1.06, 1.13, 1.20):
-                add(make_sphere_part(f"{nm}_ChefBtn_{sx}_{bz}", (0.013, 0.010, 0.013), m_dark, loc=(sx, -0.125, bz)), "Chest")
-        add(make_bevel_box(f"{nm}_ApronWaist", (0.385, 0.245, 0.052), m_acc, loc=(0.0, 0.0, 0.89), bevel=0.014), "Hips")
-        add(make_bevel_box(f"{nm}_ApronFront", (0.33, 0.04, 0.30), m_acc, loc=(0.0, -0.118, 0.74), bevel=0.014), "Hips")
-        add(make_bevel_box(f"{nm}_ApronPocket", (0.18, 0.025, 0.09), m_acc, loc=(0.0, -0.142, 0.72), bevel=0.008), "Hips")
-        add(make_bevel_box(f"{nm}_ApronPktTrim", (0.17, 0.012, 0.012), m_top, loc=(0.0, -0.155, 0.76), bevel=0.003), "Hips")
+                add(make_sphere_part(f"{nm}_ChefBtn_{sx}_{bz}", (0.012, 0.009, 0.012), m_dark, loc=(sx, -0.118, bz)), "Chest")
+        add(make_bevel_box(f"{nm}_ApronWaist", (0.348, 0.228, 0.048), m_acc, loc=(0.0, 0.0, 0.892), bevel=0.013), "Hips")
+        add(make_bevel_box(f"{nm}_ApronFront", (0.296, 0.034, 0.236), m_acc, loc=(0.0, -0.120, 0.768), bevel=0.012), "Hips")
+        add(make_bevel_box(f"{nm}_ApronPocket", (0.168, 0.022, 0.084), m_acc, loc=(0.0, -0.140, 0.748), bevel=0.007), "Hips")
+        add(make_bevel_box(f"{nm}_ApronPktTrim", (0.158, 0.011, 0.011), m_top, loc=(0.0, -0.152, 0.785), bevel=0.003), "Hips")
 
     # -----------------------------------------------------------------------
-    # 2. TRUE T-POSE ARTICULATED R15 ARMS (+X = Left, -X = Right!)
+    # 2. TRUE T-POSE ARTICULATED R15 ARMS (Sleek Pixar Clearance — Zero Torso Clipping!)
     # -----------------------------------------------------------------------
     for side, sx in (("L", 1.0), ("R", -1.0)):
-        # Rounded shoulder cap (prevents gaps at any shoulder elevation!)
-        add(make_sphere_part(f"{nm}_ShldCap_{side}", (0.072, 0.076, 0.078), m_slv, loc=(sx * 0.21, 0.0, 1.20)), f"Shoulder.{side}")
-        # Beveled R15 UpperArm along X
-        add(make_bevel_box(f"{nm}_UArm_{side}", (0.24, 0.135, 0.138), m_slv, loc=(sx * 0.33, 0.0, 1.20), bevel=0.036), f"UpperArm.{side}")
-        # Elbow ball joint for smooth bend silhouette
-        add(make_sphere_part(f"{nm}_Elbow_{side}", (0.062, 0.062, 0.062), m_slv, loc=(sx * 0.45, 0.0, 1.20)), f"Forearm.{side}")
-        # Beveled R15 Forearm + ribbed cuff!
-        add(make_bevel_box(f"{nm}_FArm_{side}", (0.21, 0.122, 0.124), m_slv, loc=(sx * 0.56, 0.0, 1.20), bevel=0.032), f"Forearm.{side}")
-        add(make_bevel_box(f"{nm}_Cuff_{side}", (0.042, 0.132, 0.134), m_acc if style in ("hoodie_backpack", "varsity_jacket") else m_slv, loc=(sx * 0.655, 0.0, 1.20), bevel=0.014), f"Forearm.{side}")
+        # Seamless matched shoulder ball-joint bridging ChestM to UpperArm (zero gap in T-pose & zero torso clip at hang!)
+        add(make_sphere_part(f"{nm}_ShldCap_{side}", (0.068, 0.064, 0.066), m_slv, loc=(sx * 0.200, 0.0, 1.20)), f"Shoulder.{side}")
+        # Sleeker beveled R15 UpperArm with +2.5 cm armpit clearance at full hang!
+        add(make_bevel_box(f"{nm}_UArm_{side}", (0.224, 0.114, 0.116), m_slv, loc=(sx * 0.336, 0.0, 1.20), bevel=0.034), f"UpperArm.{side}")
+        # Elbow ball joint matched cleanly to arm profile
+        add(make_sphere_part(f"{nm}_Elbow_{side}", (0.054, 0.054, 0.054), m_slv, loc=(sx * 0.450, 0.0, 1.20)), f"Forearm.{side}")
+        # Sleeker beveled R15 Forearm + ribbed cuff + recessed wrist ball!
+        add(make_bevel_box(f"{nm}_FArm_{side}", (0.196, 0.104, 0.106), m_slv, loc=(sx * 0.556, 0.0, 1.20), bevel=0.030), f"Forearm.{side}")
+        add(make_bevel_box(f"{nm}_Cuff_{side}", (0.036, 0.112, 0.114), m_acc if style in ("hoodie_backpack", "varsity_jacket") else m_slv, loc=(sx * 0.648, 0.0, 1.20), bevel=0.012), f"Forearm.{side}")
+        add(make_sphere_part(f"{nm}_Wrist_{side}", (0.044, 0.044, 0.042), m_skin, loc=(sx * 0.672, 0.0, 1.20)), f"Hand.{side}")
         # Stylized Vinyl-Toy Mitten Hand (solid rounded palm + seamlessly tucked thumb nub — ZERO 5-finger horror!)
-        add(make_bevel_box(f"{nm}_Hand_{side}", (0.118, 0.096, 0.088), m_skin, loc=(sx * 0.728, 0.0, 1.20), bevel=0.034), f"Hand.{side}")
-        add(make_sphere_part(f"{nm}_Thumb_{side}", (0.032, 0.026, 0.025), m_skin, loc=(sx * 0.712, -0.044, 1.202)), f"Hand.{side}")
+        add(make_bevel_box(f"{nm}_Hand_{side}", (0.108, 0.086, 0.078), m_skin, loc=(sx * 0.726, 0.0, 1.20), bevel=0.032), f"Hand.{side}")
+        add(make_sphere_part(f"{nm}_Thumb_{side}", (0.028, 0.024, 0.022), m_skin, loc=(sx * 0.716, -0.040, 1.198)), f"Hand.{side}")
 
     # -----------------------------------------------------------------------
-    # 3. ANATOMICAL BALL-JOINTED R15 LEGS & CHUNKY SNEAKERS (Zero Cracked Gaps!)
+    # 3. ANATOMICAL BALL-JOINTED R15 LEGS & CHUNKY SNEAKERS (Zero Pelvis/Skirt Poke-Through!)
     # -----------------------------------------------------------------------
     m_leg_skin = m_skin if style == "sweater_skirt" else m_bot
     m_sock = make_pbr_mat(f"{nm}_Sock", (0.77, 0.75, 0.72), rough=0.55)
     m_shin = m_sock if style == "sweater_skirt" else m_bot
     for side, sx in (("L", 1.0), ("R", -1.0)):
         lx = sx * 0.115
-        # Full-diameter overlapping Hip ball-joint (seamless pelvis-to-thigh silhouette at high kicks!)
-        add(make_sphere_part(f"{nm}_HipJoint_{side}", (0.079, 0.082, 0.078), m_leg_skin, loc=(lx, 0.0, 0.78)), f"Thigh.{side}")
-        # Slightly tapered beveled R15 Thigh overlapping hip & knee caps cleanly
-        add(make_bevel_box(f"{nm}_Thigh_{side}", (0.146, 0.152, 0.375), m_leg_skin, loc=(lx, -0.006, 0.60), bevel=0.032, taper_top_xy=(1.08, 1.07)), f"Thigh.{side}")
+        # Full-diameter overlapping Hip ball-joint cleanly enclosed inside Pelvis/Skirt!
+        add(make_sphere_part(f"{nm}_HipJoint_{side}", (0.072, 0.074, 0.072), m_leg_skin, loc=(lx, 0.0, 0.78)), f"Thigh.{side}")
+        # Tapered beveled R15 Thigh (top stops cleanly inside HipJoint so seated 90 deg flex never pokes through pelvis!)
+        add(make_bevel_box(f"{nm}_Thigh_{side}", (0.132, 0.136, 0.350), m_leg_skin, loc=(lx, -0.006, 0.600), bevel=0.032, taper_top_xy=(1.06, 1.06)), f"Thigh.{side}")
         # Full-diameter overlapping Knee ball-joint (zero V-notch cracks even at 120 deg deep bend!)
-        add(make_sphere_part(f"{nm}_Knee_{side}", (0.074, 0.076, 0.074), m_leg_skin, loc=(lx, -0.012, 0.42)), f"Shin.{side}")
+        add(make_sphere_part(f"{nm}_Knee_{side}", (0.068, 0.070, 0.068), m_leg_skin, loc=(lx, -0.012, 0.420)), f"Shin.{side}")
         # Tapered beveled R15 Shin (calf wider at top, sleeker at ankle)
-        add(make_bevel_box(f"{nm}_Shin_{side}", (0.128, 0.132, 0.340), m_shin, loc=(lx, -0.006, 0.255), bevel=0.028, taper_top_xy=(1.12, 1.12)), f"Shin.{side}")
+        add(make_bevel_box(f"{nm}_Shin_{side}", (0.120, 0.124, 0.326), m_shin, loc=(lx, -0.006, 0.256), bevel=0.028, taper_top_xy=(1.10, 1.10)), f"Shin.{side}")
         # Overlapping Ankle ball-joint (smooth sock/pant cuff meeting shoe collar!)
-        add(make_sphere_part(f"{nm}_Ankle_{side}", (0.064, 0.066, 0.056), m_shin, loc=(lx, 0.0, 0.095)), f"Shin.{side}")
+        add(make_sphere_part(f"{nm}_Ankle_{side}", (0.060, 0.062, 0.052), m_shin, loc=(lx, 0.0, 0.096)), f"Shin.{side}")
         # Sleek Chunky Sneaker / Shoe + Sculpted Lace Bars & Foxing Trim (centered cleanly under ankle at Z=0.000!)
-        add(make_bevel_box(f"{nm}_ShoeSole_{side}", (0.146, 0.240, 0.038), m_sole, loc=(lx, -0.042, 0.019), bevel=0.012), f"Foot.{side}")
-        add(make_bevel_box(f"{nm}_ShoeUpper_{side}", (0.142, 0.224, 0.078), m_shoe, loc=(lx, -0.036, 0.072), bevel=0.024), f"Foot.{side}")
-        add(make_sphere_part(f"{nm}_ToeCap_{side}", (0.063, 0.052, 0.032), m_sole if style != "principal_blazer" else m_shoe, loc=(lx, -0.132, 0.052)), f"Foot.{side}")
+        add(make_bevel_box(f"{nm}_ShoeSole_{side}", (0.144, 0.238, 0.038), m_sole, loc=(lx, -0.042, 0.019), bevel=0.012), f"Foot.{side}")
+        add(make_bevel_box(f"{nm}_ShoeUpper_{side}", (0.140, 0.222, 0.076), m_shoe, loc=(lx, -0.036, 0.072), bevel=0.024), f"Foot.{side}")
+        add(make_sphere_part(f"{nm}_ToeCap_{side}", (0.062, 0.050, 0.031), m_sole if style != "principal_blazer" else m_shoe, loc=(lx, -0.132, 0.052)), f"Foot.{side}")
         if style != "principal_blazer":
-            for li, (ly_off, lz_off) in enumerate(((-0.105, 0.108), (-0.082, 0.113), (-0.058, 0.115))):
-                add(make_bevel_box(f"{nm}_ShoeLace_{side}_{li}", (0.068, 0.014, 0.010), m_sole, loc=(lx, ly_off, lz_off), bevel=0.003), f"Foot.{side}")
-            add(make_bevel_box(f"{nm}_ShoeHeelTab_{side}", (0.052, 0.018, 0.028), m_acc, loc=(lx, 0.072, 0.110), bevel=0.005), f"Foot.{side}")
+            for li, (ly_off, lz_off) in enumerate(((-0.105, 0.106), (-0.082, 0.111), (-0.058, 0.113))):
+                add(make_bevel_box(f"{nm}_ShoeLace_{side}_{li}", (0.066, 0.014, 0.010), m_sole, loc=(lx, ly_off, lz_off), bevel=0.003), f"Foot.{side}")
+            add(make_bevel_box(f"{nm}_ShoeHeelTab_{side}", (0.050, 0.017, 0.026), m_acc, loc=(lx, 0.070, 0.108), bevel=0.005), f"Foot.{side}")
 
     # -----------------------------------------------------------------------
-    # 4. STYLIZED VINYL-PIXAR HEAD, EARS, SCULPTED HAIR & ACCESSORIES
+    # 4. STYLIZED VINYL-PIXAR HEAD, EARS, CLIP-FREE SCULPTED HAIR & ACCESSORIES
+    #    V4.1 Hat-Ready Hair Architecture:
+    #      - `hair_top_parts` -> `{nm}_HairTop` SkinnedMesh (auto-hidden under `knit_beanie`!)
+    #      - `hair_ahoge_parts` -> `{nm}_HairAhoge` SkinnedMesh (auto-hidden under ANY hat!)
+    #      - Lower fringe / sideburns / tapered back hair stay in `{nm}_Body` strictly
+    #        clear of ears, glasses, FaceCanvas, and collars!
     # -----------------------------------------------------------------------
-    hc = (0.0, 0.0, 1.495)
-    hx, hy, hz = 0.182, 0.170, 0.168
+    hc = (0.0, 0.0, 1.505)
+    hx, hy, hz = 0.178, 0.168, 0.165
     add(make_sphere_part(f"{nm}_HeadM", (hx, hy, hz), m_skin, loc=hc, segs=32, rings=20), "Head")
     for sx in (-1, 1):
-        add(make_sphere_part(f"{nm}_Ear_{sx}", (0.034, 0.038, 0.046), m_skin, loc=(sx * 0.178, 0.005, 1.485)), "Head")
+        add(make_sphere_part(f"{nm}_Ear_{sx}", (0.030, 0.034, 0.042), m_skin, loc=(sx * 0.175, 0.006, 1.495)), "Head")
 
-    # Sculpted Multi-Volume Hair (NEVER a boring single sphere!)
+    hair_top_parts: list[tuple[bpy.types.Object, str]] = []
+    hair_ahoge_parts: list[tuple[bpy.types.Object, str]] = []
+
+    def add_hair_top(obj: bpy.types.Object):
+        hair_top_parts.append((obj, "Head"))
+        return obj
+
+    def add_hair_ahoge(obj: bpy.types.Object):
+        hair_ahoge_parts.append((obj, "Head"))
+        return obj
+
+    # Sculpted Multi-Volume Hair (Zero Ear/Glasses/Collar/Beanie Clipping!)
     hs = spec["hair_style"]
     if hs == "wavy_tuft":
-        add(make_sphere_part(f"{nm}_HairCrown", (0.196, 0.186, 0.145), m_hair, loc=(0.0, 0.025, 1.565)), "Head")
-        add(make_sphere_part(f"{nm}_HairBack", (0.188, 0.135, 0.155), m_hair, loc=(0.0, 0.085, 1.48)), "Head")
-        # Layered wavy front bangs clear of eyes/glasses!
-        for idx, (bx, by, bz, rx, rz) in enumerate((
-            (-0.105, -0.118, 1.595, 0.072, 0.052),
-            (0.005, -0.132, 1.608, 0.082, 0.054),
-            (0.105, -0.118, 1.592, 0.072, 0.052),
-            (-0.165, -0.035, 1.545, 0.052, 0.072),
-            (0.165, -0.035, 1.545, 0.052, 0.072),
+        # Upper crown & tall curly front puffs -> auto-tucked when wearing knit_beanie!
+        add_hair_top(make_sphere_part(f"{nm}_HairCrown", (0.190, 0.182, 0.136), m_hair, loc=(0.0, 0.022, 1.580)))
+        for idx, (bx, by, bz, rx, ry, rz) in enumerate((
+            (-0.095, -0.106, 1.616, 0.068, 0.056, 0.048),
+            (0.005, -0.118, 1.626, 0.076, 0.058, 0.050),
+            (0.095, -0.106, 1.614, 0.068, 0.056, 0.048),
         )):
-            add(make_sphere_part(f"{nm}_Bang_{idx}", (rx, 0.068, rz), m_hair, loc=(bx, by, bz)), "Head")
-        # Iconic playful ahoge hair tuft on crown
-        add(make_cyl_part(f"{nm}_Ahoge", 0.024, 0.004, 0.095, m_hair, loc=(0.015, -0.02, 1.71), rot_deg=(-12, 18, 0)), "Head")
+            add_hair_top(make_sphere_part(f"{nm}_UpperBang_{idx}", (rx, ry, rz), m_hair, loc=(bx, by, bz)))
+        # Iconic playful ahoge tuft -> auto-hidden under ANY hat!
+        add_hair_ahoge(make_cyl_part(f"{nm}_Ahoge", 0.022, 0.004, 0.090, m_hair, loc=(0.015, -0.015, 1.720), rot_deg=(-12, 18, 0)))
+        # Lower back hair (tapered cleanly above HoodDrape Z>=1.380!) + soft lower fringe peeking below beanie cuff!
+        add(make_sphere_part(f"{nm}_HairBack", (0.184, 0.120, 0.120), m_hair, loc=(0.0, 0.082, 1.502)), "Head")
+        for idx, (bx, by, bz, rx) in enumerate((
+            (-0.088, -0.122, 1.578, 0.054),
+            (0.002, -0.134, 1.582, 0.060),
+            (0.088, -0.122, 1.578, 0.054),
+        )):
+            add(make_sphere_part(f"{nm}_TuckedBang_{idx}", (rx, 0.036, 0.026), m_hair, loc=(bx, by, bz)), "Head")
+        # Clean sideburns tucked strictly ABOVE ears (ear top Z=1.537) & glasses temples!
+        for sx in (-1, 1):
+            add(make_sphere_part(f"{nm}_Sideburn_{sx}", (0.042, 0.046, 0.036), m_hair, loc=(sx * 0.160, -0.032, 1.556)), "Head")
 
     elif hs == "swept_pomp":
-        add(make_sphere_part(f"{nm}_HairCrown", (0.194, 0.185, 0.135), m_hair, loc=(0.0, 0.028, 1.575)), "Head")
-        add(make_sphere_part(f"{nm}_HairBack", (0.184, 0.125, 0.145), m_hair, loc=(0.0, 0.088, 1.485)), "Head")
-        # Cool swept-up front wave!
-        add(make_bevel_box(f"{nm}_PompWave", (0.24, 0.14, 0.095), m_hair, loc=(0.02, -0.095, 1.635), rot_deg=(-18, 8, -10), bevel=0.042), "Head")
+        add_hair_top(make_sphere_part(f"{nm}_HairCrown", (0.188, 0.180, 0.128), m_hair, loc=(0.0, 0.024, 1.588)))
+        add_hair_top(make_bevel_box(f"{nm}_PompWave", (0.228, 0.130, 0.088), m_hair, loc=(0.018, -0.092, 1.648), rot_deg=(-16, 8, -10), bevel=0.040))
+        add(make_sphere_part(f"{nm}_HairBack", (0.180, 0.118, 0.118), m_hair, loc=(0.0, 0.084, 1.505)), "Head")
         for sx in (-1, 1):
-            add(make_sphere_part(f"{nm}_SideHair_{sx}", (0.048, 0.075, 0.085), m_hair, loc=(sx * 0.168, -0.015, 1.545)), "Head")
+            add(make_sphere_part(f"{nm}_SideHair_{sx}", (0.036, 0.072, 0.044), m_hair, loc=(sx * 0.156, -0.008, 1.560)), "Head")
 
     elif hs == "layered_bob":
-        add(make_sphere_part(f"{nm}_HairCrown", (0.200, 0.190, 0.148), m_hair, loc=(0.0, 0.022, 1.568)), "Head")
-        add(make_sphere_part(f"{nm}_HairBackBob", (0.205, 0.145, 0.185), m_hair, loc=(0.0, 0.085, 1.455)), "Head")
-        for sx in (-1, 1):
-            add(make_bevel_box(f"{nm}_BobSide_{sx}", (0.085, 0.135, 0.24), m_hair, loc=(sx * 0.175, -0.005, 1.455), rot_deg=(0, sx * -8, 0), bevel=0.038), "Head")
-        for bx, by, bz in ((-0.085, -0.125, 1.598), (0.0, -0.136, 1.604), (0.085, -0.125, 1.598)):
-            add(make_sphere_part(f"{nm}_BobBang_{bx}", (0.068, 0.055, 0.048), m_hair, loc=(bx, by, bz)), "Head")
-        # Cute gold side hairclip!
+        add_hair_top(make_sphere_part(f"{nm}_HairCrown", (0.194, 0.186, 0.138), m_hair, loc=(0.0, 0.020, 1.582)))
         m_clip = make_pbr_mat(f"{nm}_HairClip", (0.85, 0.70, 0.18), rough=0.22, metal=0.8)
-        add(make_bevel_box(f"{nm}_Clip", (0.055, 0.018, 0.020), m_clip, loc=(0.145, -0.115, 1.585), rot_deg=(0, 12, -28), bevel=0.006), "Head")
+        add_hair_top(make_bevel_box(f"{nm}_Clip", (0.052, 0.016, 0.018), m_clip, loc=(0.140, -0.112, 1.596), rot_deg=(0, 12, -28), bevel=0.005))
+        # Chin-length sculpted bob cleared 10 cm ABOVE collar/shoulders & flared cleanly OUTSIDE ears!
+        add(make_sphere_part(f"{nm}_HairBackBob", (0.194, 0.126, 0.136), m_hair, loc=(0.0, 0.088, 1.498)), "Head")
+        for sx in (-1, 1):
+            add(make_bevel_box(f"{nm}_BobSide_{sx}", (0.068, 0.112, 0.178), m_hair, loc=(sx * 0.184, 0.010, 1.476), rot_deg=(0, sx * -10, 0), bevel=0.032), "Head")
+        for bx, by, bz in ((-0.080, -0.124, 1.594), (0.0, -0.134, 1.598), (0.080, -0.124, 1.594)):
+            add(make_sphere_part(f"{nm}_BobBang_{bx}", (0.062, 0.046, 0.036), m_hair, loc=(bx, by, bz)), "Head")
 
     elif hs == "neat_part":
-        add(make_sphere_part(f"{nm}_HairCrown", (0.192, 0.184, 0.128), m_hair, loc=(0.0, 0.022, 1.572)), "Head")
-        add(make_sphere_part(f"{nm}_HairBack", (0.184, 0.125, 0.142), m_hair, loc=(0.0, 0.086, 1.485)), "Head")
-        add(make_bevel_box(f"{nm}_SidePart", (0.23, 0.11, 0.068), m_hair, loc=(-0.03, -0.092, 1.618), rot_deg=(-8, -6, 8), bevel=0.032), "Head")
+        add_hair_top(make_sphere_part(f"{nm}_HairCrown", (0.188, 0.180, 0.122), m_hair, loc=(0.0, 0.020, 1.586)))
+        add_hair_top(make_bevel_box(f"{nm}_SidePart", (0.218, 0.104, 0.064), m_hair, loc=(-0.025, -0.088, 1.630), rot_deg=(-8, -6, 8), bevel=0.030))
+        add(make_sphere_part(f"{nm}_HairBack", (0.180, 0.118, 0.116), m_hair, loc=(0.0, 0.084, 1.504)), "Head")
+        for sx in (-1, 1):
+            add(make_sphere_part(f"{nm}_Sideburn_{sx}", (0.036, 0.044, 0.034), m_hair, loc=(sx * 0.162, -0.018, 1.558)), "Head")
 
     elif hs == "chef_cap":
-        add(make_sphere_part(f"{nm}_HairBack", (0.182, 0.128, 0.132), m_hair, loc=(0.0, 0.082, 1.48)), "Head")
-        # Cheerful red canteen cap + curved visor + friendly 3D mustache!
-        add(make_sphere_part(f"{nm}_CapDome", (0.198, 0.192, 0.132), m_acc, loc=(0.0, 0.010, 1.585)), "Head")
-        add(make_bevel_box(f"{nm}_CapVisor", (0.21, 0.14, 0.024), m_acc, loc=(0.0, -0.185, 1.578), rot_deg=(8, 0, 0), bevel=0.010), "Head")
+        add(make_sphere_part(f"{nm}_HairBack", (0.178, 0.118, 0.112), m_hair, loc=(0.0, 0.080, 1.500)), "Head")
+        # Cheerful red canteen cap cleared cleanly ABOVE ears & FaceCanvas brow + friendly 3D mustache!
+        add_hair_top(make_sphere_part(f"{nm}_CapDome", (0.194, 0.188, 0.122), m_acc, loc=(0.0, 0.012, 1.602)))
+        add_hair_top(make_bevel_box(f"{nm}_CapVisor", (0.198, 0.128, 0.022), m_acc, loc=(0.0, -0.172, 1.592), rot_deg=(8, 0, 0), bevel=0.009))
         for sx in (-1, 1):
-            add(make_sphere_part(f"{nm}_Stache_{sx}", (0.048, 0.022, 0.022), m_hair, loc=(sx * 0.038, -0.172, 1.435), rot_deg=(0, sx * -14, 0)), "Head")
+            add(make_sphere_part(f"{nm}_Stache_{sx}", (0.046, 0.020, 0.020), m_hair, loc=(sx * 0.036, -0.170, 1.445), rot_deg=(0, sx * -14, 0)), "Head")
 
-    # Glasses (3D metallic rims + sleek temple arms back to ears!)
+    # Glasses (3D metallic rims + sleek temple arms riding cleanly outside cheek straight to ears!)
     gl = spec["glasses"]
     if gl == "round_gold":
         m_gl = make_pbr_mat(f"{nm}_GoldRim", (0.86, 0.68, 0.22), rough=0.20, metal=0.88)
         for sx in (-1, 1):
-            add(make_torus_part(f"{nm}_Lens_{sx}", 0.056, 0.0085, m_gl, loc=(sx * 0.066, -0.174, 1.500), rot_deg=(90, 0, 0)), "Head")
-            add(make_bevel_box(f"{nm}_Temple_{sx}", (0.009, 0.165, 0.009), m_gl, loc=(sx * 0.148, -0.082, 1.506), rot_deg=(0, 0, sx * -16), bevel=0.002), "Head")
-        add(make_cyl_part(f"{nm}_Bridge", 0.006, 0.006, 0.032, m_gl, loc=(0.0, -0.174, 1.502), rot_deg=(0, 90, 0)), "Head")
+            add(make_torus_part(f"{nm}_Lens_{sx}", 0.054, 0.0082, m_gl, loc=(sx * 0.064, -0.174, 1.510), rot_deg=(90, 0, 0)), "Head")
+            add(make_bevel_box(f"{nm}_Temple_{sx}", (0.008, 0.172, 0.008), m_gl, loc=(sx * 0.154, -0.088, 1.512), rot_deg=(0, 0, sx * -17), bevel=0.002), "Head")
+        add(make_cyl_part(f"{nm}_Bridge", 0.0055, 0.0055, 0.030, m_gl, loc=(0.0, -0.174, 1.512), rot_deg=(0, 90, 0)), "Head")
     elif gl == "rect_silver":
-        # Hollow sleek silver rectangular frames (NEVER blocking eyes!)
+        # Hollow sleek silver rectangular frames + temple arms (NEVER blocking eyes!)
         m_gl = make_pbr_mat(f"{nm}_SilverRim", (0.72, 0.76, 0.80), rough=0.20, metal=0.88)
         for sx in (-1, 1):
-            cx = sx * 0.066
-            add(make_bevel_box(f"{nm}_RimTop_{sx}", (0.104, 0.012, 0.011), m_gl, loc=(cx, -0.174, 1.526), bevel=0.003), "Head")
-            add(make_bevel_box(f"{nm}_RimBot_{sx}", (0.104, 0.012, 0.011), m_gl, loc=(cx, -0.174, 1.474), bevel=0.003), "Head")
-            add(make_bevel_box(f"{nm}_RimIn_{sx}", (0.011, 0.012, 0.056), m_gl, loc=(cx - sx * 0.047, -0.174, 1.500), bevel=0.003), "Head")
-            add(make_bevel_box(f"{nm}_RimOut_{sx}", (0.011, 0.012, 0.056), m_gl, loc=(cx + sx * 0.047, -0.174, 1.500), bevel=0.003), "Head")
-        add(make_cyl_part(f"{nm}_RectBridge", 0.005, 0.005, 0.030, m_gl, loc=(0.0, -0.174, 1.504), rot_deg=(0, 90, 0)), "Head")
+            cx = sx * 0.064
+            add(make_bevel_box(f"{nm}_RimTop_{sx}", (0.100, 0.011, 0.010), m_gl, loc=(cx, -0.174, 1.535), bevel=0.003), "Head")
+            add(make_bevel_box(f"{nm}_RimBot_{sx}", (0.100, 0.011, 0.010), m_gl, loc=(cx, -0.174, 1.485), bevel=0.003), "Head")
+            add(make_bevel_box(f"{nm}_RimIn_{sx}", (0.010, 0.011, 0.054), m_gl, loc=(cx - sx * 0.045, -0.174, 1.510), bevel=0.003), "Head")
+            add(make_bevel_box(f"{nm}_RimOut_{sx}", (0.010, 0.011, 0.054), m_gl, loc=(cx + sx * 0.045, -0.174, 1.510), bevel=0.003), "Head")
+            add(make_bevel_box(f"{nm}_Temple_{sx}", (0.008, 0.172, 0.008), m_gl, loc=(sx * 0.152, -0.088, 1.512), rot_deg=(0, 0, sx * -17), bevel=0.002), "Head")
+        add(make_cyl_part(f"{nm}_RectBridge", 0.005, 0.005, 0.028, m_gl, loc=(0.0, -0.174, 1.514), rot_deg=(0, 90, 0)), "Head")
 
-    # Merge all R15 body parts into ONE single clean SkinnedMesh!
+    # Merge body into `{nm}_Body` + hat-toggleable hair into `{nm}_HairTop` (+ optional `{nm}_HairAhoge`)!
     body_mesh = _skin_parts_to_armature(arm, parts, f"{nm}_Body")
+    if hair_top_parts:
+        _skin_parts_to_armature(arm, hair_top_parts, f"{nm}_HairTop")
+    if hair_ahoge_parts:
+        _skin_parts_to_armature(arm, hair_ahoge_parts, f"{nm}_HairAhoge")
 
     # Build dedicated curved `FaceCanvas` SkinnedMesh skinned strictly to `Head`!
     prev_p = FACES_DIR / spec["preview_face"]
@@ -669,7 +702,7 @@ def build_r15_character(key: str) -> dict[str, Any]:
         hx * 1.018,
         hy * 1.018,
         hz * 1.018,
-        center=(0.0, 0.0, 1.492),
+        center=(0.0, 0.0, 1.502),
         mat=face_mat,
         yaw_span_deg=92.0,
         pitch_span_deg=76.0,
@@ -730,22 +763,22 @@ def build_r15_milo() -> dict[str, Any]:
 
     add(make_sphere_part("Milo_BodyBack", (0.135, 0.185, 0.128), m_org, loc=(0, 0.10, 0.22)), "Pelvis")
     add(make_sphere_part("Milo_BodyFront", (0.135, 0.168, 0.130), m_org, loc=(0, -0.07, 0.23)), "Chest")
-    # Tactile tabby saddle stripes on Milo's back + forehead!
-    for sy in (-0.04, 0.03, 0.10):
-        add(make_torus_part(f"Milo_BackStripe_{sy}", 0.128, 0.012, m_str, loc=(0, sy, 0.235), rot_deg=(90, 0, 0)), "Pelvis" if sy > 0.05 else "Chest")
+    # Flush dorsal tabby saddle ovals on Milo's upper back ONLY (zero belly/side ring clipping!)
+    for sy, bn in ((-0.04, "Chest"), (0.03, "Chest"), (0.10, "Pelvis")):
+        add(make_sphere_part(f"Milo_BackStripe_{sy}", (0.098, 0.022, 0.028), m_str, loc=(0, sy, 0.332)), bn)
     add(make_sphere_part("Milo_Belly", (0.102, 0.145, 0.078), m_crm, loc=(0, -0.04, 0.165)), "Chest")
-    add(make_torus_part("Milo_CollarM", 0.108, 0.019, m_col, loc=(0, -0.16, 0.27), rot_deg=(52, 0, 0)), "Chest")
-    add(make_sphere_part("Milo_BellM", (0.028, 0.028, 0.028), m_bel, loc=(0, -0.242, 0.22)), "Chest")
-    add(make_torus_part("Milo_BellSeam", 0.027, 0.004, m_col, loc=(0, -0.242, 0.22), rot_deg=(0, 0, 0)), "Chest")
+    add(make_torus_part("Milo_CollarM", 0.104, 0.018, m_col, loc=(0, -0.162, 0.272), rot_deg=(54, 0, 0)), "Chest")
+    add(make_sphere_part("Milo_BellM", (0.026, 0.026, 0.026), m_bel, loc=(0, -0.240, 0.222)), "Chest")
+    add(make_torus_part("Milo_BellSeam", 0.025, 0.0035, m_col, loc=(0, -0.240, 0.222), rot_deg=(0, 0, 0)), "Chest")
 
     hx, hy, hz = 0.158, 0.148, 0.140
     add(make_sphere_part("Milo_HeadM", (hx, hy, hz), m_org, loc=(0, -0.22, 0.35), segs=30), "Head")
-    for fx in (-0.038, 0.0, 0.038):
-        add(make_bevel_box(f"Milo_ForeheadMark_{fx}", (0.016, 0.042, 0.014), m_str, loc=(fx, -0.275, 0.468), rot_deg=(24, 0, 0), bevel=0.005), "Head")
+    for fx in (-0.034, 0.0, 0.034):
+        add(make_bevel_box(f"Milo_ForeheadMark_{fx}", (0.015, 0.036, 0.010), m_str, loc=(fx, -0.270, 0.464), rot_deg=(26, 0, 0), bevel=0.004), "Head")
     add(make_sphere_part("Milo_Cheeks", (0.128, 0.090, 0.068), m_crm, loc=(0, -0.272, 0.302)), "Head")
     for sx in (-1, 1):
-        add(make_cyl_part(f"Milo_Ear_{sx}", 0.052, 0.008, 0.115, m_org, loc=(sx * 0.106, -0.21, 0.482), rot_deg=(0, sx * -18, 0)), "Head")
-        add(make_cyl_part(f"Milo_EarIn_{sx}", 0.032, 0.005, 0.072, m_crm, loc=(sx * 0.102, -0.232, 0.476), rot_deg=(0, sx * -18, 0)), "Head")
+        add(make_cyl_part(f"Milo_Ear_{sx}", 0.052, 0.008, 0.115, m_org, loc=(sx * 0.106, -0.210, 0.482), rot_deg=(0, sx * -18, 0)), "Head")
+        add(make_cyl_part(f"Milo_EarIn_{sx}", 0.030, 0.005, 0.068, m_crm, loc=(sx * 0.102, -0.222, 0.474), rot_deg=(0, sx * -18, 0)), "Head")
 
     add(make_cyl_part("Milo_T1", 0.036, 0.032, 0.16, m_org, loc=(0.02, 0.285, 0.255), rot_deg=(-65, 0, -18)), "Tail1")
     add(make_cyl_part("Milo_T2", 0.032, 0.028, 0.15, m_str, loc=(0.07, 0.40, 0.31), rot_deg=(-56, 0, -28)), "Tail2")

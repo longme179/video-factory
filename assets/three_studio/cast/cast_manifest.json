@@ -3,42 +3,42 @@
   "characters": {
     "leo": {
       "file": "leo.glb",
-      "size_kb": 173.1,
+      "size_kb": 193.4,
       "eye_palette": "teal",
       "style": "hoodie_backpack",
       "bones": 20
     },
     "marcus": {
       "file": "marcus.glb",
-      "size_kb": 154.1,
+      "size_kb": 163.7,
       "eye_palette": "amber",
       "style": "varsity_jacket",
       "bones": 20
     },
     "maya": {
       "file": "maya.glb",
-      "size_kb": 159.3,
+      "size_kb": 169.1,
       "eye_palette": "warm_brown",
       "style": "sweater_skirt",
       "bones": 20
     },
     "mr_cole": {
       "file": "mr_cole.glb",
-      "size_kb": 140.5,
+      "size_kb": 158.6,
       "eye_palette": "steel",
       "style": "principal_blazer",
       "bones": 20
     },
     "chef_sam": {
       "file": "chef_sam.glb",
-      "size_kb": 148.4,
+      "size_kb": 158.1,
       "eye_palette": "gold",
       "style": "chef_apron",
       "bones": 20
     },
     "milo": {
       "file": "milo.glb",
-      "size_kb": 88.7,
+      "size_kb": 93.2,
       "bones": 11
     }
   }

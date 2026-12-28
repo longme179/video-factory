@@ -1104,10 +1104,21 @@ const R15Actor: React.FC<R15ActorProps> = ({
     });
   }, [cloned, faceRig]);
 
-  // Attach/detach party hat cleanly on Head bone
+  // Attach/detach party hat cleanly on Head bone + auto-tuck HairTop / HairAhoge so hair NEVER clips hats!
   useEffect(() => {
     const headBone = cloned.getObjectByName("Head");
     if (!headBone) return;
+    const hideHairTop = spec.party_hat === "knit_beanie";
+    const hideAhoge = Boolean(spec.party_hat);
+    cloned.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh) {
+        if (o.name.includes("HairTop")) {
+          o.visible = !hideHairTop;
+        } else if (o.name.includes("HairAhoge")) {
+          o.visible = !hideAhoge;
+        }
+      }
+    });
     if (spec.party_hat) {
       if (hatClone.parent !== headBone) {
         headBone.add(hatClone);
@@ -1117,14 +1128,14 @@ const R15Actor: React.FC<R15ActorProps> = ({
         hatClone.position.set(0, 0.16, 0.04);
         hatClone.rotation.set(0.65, 0, 0);
       } else if (spec.party_hat === "knit_beanie") {
-        // Hug Leo's wavy hair crown snugly without covering eyes or round gold glasses!
-        hatClone.position.set(0, 0.255, -0.015);
+        // Hug head crown cleanly above round gold glasses & tucked bangs (HairTop auto-hidden!)
+        hatClone.position.set(0, 0.258, -0.012);
         hatClone.rotation.set(-0.14, 0, 0);
       } else if (spec.party_hat === "gold_crown") {
-        hatClone.position.set(0, 0.29, 0.0);
+        hatClone.position.set(0, 0.305, 0.0);
         hatClone.rotation.set(-0.08, 0, 0);
       } else {
-        hatClone.position.set(0, 0.34, 0);
+        hatClone.position.set(0, 0.352, 0);
         hatClone.rotation.set(0, 0, 0);
       }
       hatClone.visible = true;
