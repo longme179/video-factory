@@ -7,6 +7,7 @@ import {
   ChromaticAberration,
   DepthOfField,
   EffectComposer,
+  N8AO,
   ToneMapping,
   Vignette,
 } from "@react-three/postprocessing";
@@ -100,118 +101,118 @@ interface MoodConfig {
 const MOOD_CONFIGS: Record<FilmicMood, MoodConfig> = {
   filmic_daylight: {
     bg: "#6ea2d6",
-    fog: "#8eb6dc",
-    fogDensity: 0.0085,
-    skyZenith: "#224e92",
-    skyMid: "#5b92cf",
-    skyHorizon: "#f2cfb0",
+    fog: "#9ec2e4",
+    fogDensity: 0.0072,
+    skyZenith: "#1c488f",
+    skyMid: "#548ecf",
+    skyHorizon: "#f6d2aa",
     showStars: false,
     moteColor: "#ffecc2",
-    exposure: 1.00,
-    hemiSky: "#a6d0f8",
-    hemiGround: "#1c2432",
-    hemiInt: 0.28,
-    keyColor: "#ffe4be",
-    keyInt: 3.75,
+    exposure: 1.02,
+    hemiSky: "#b2d8ff",
+    hemiGround: "#28221e",
+    hemiInt: 0.34,
+    keyColor: "#ffe2b6",
+    keyInt: 3.95,
     keyOffset: [16, 20, 14],
-    rimColor: "#78beff",
-    rimInt: 2.25,
+    rimColor: "#84ccff",
+    rimInt: 2.55,
     rimOffset: [-12, 10, -14],
-    fillColor: "#88b0e8",
-    fillInt: 0.22,
-    envInt: 0.20,
+    fillColor: "#8db8f0",
+    fillInt: 0.32,
+    envInt: 0.36,
   },
   filmic_twilight: {
-    bg: "#0e1629",
-    fog: "#16223d",
-    fogDensity: 0.024,
-    skyZenith: "#060a18",
-    skyMid: "#152348",
-    skyHorizon: "#5c4264",
+    bg: "#091224",
+    fog: "#111d38",
+    fogDensity: 0.015,
+    skyZenith: "#040815",
+    skyMid: "#101e42",
+    skyHorizon: "#6e4260",
     showStars: true,
-    moteColor: "#8cc2ff",
-    exposure: 1.04,
-    hemiSky: "#5270b0",
-    hemiGround: "#101322",
-    hemiInt: 0.34,
-    keyColor: "#ffbe76",
-    keyInt: 2.75,
+    moteColor: "#98ccff",
+    exposure: 1.03,
+    hemiSky: "#4d72b8",
+    hemiGround: "#0e101c",
+    hemiInt: 0.28,
+    keyColor: "#ffbe72",
+    keyInt: 3.15,
     keyOffset: [14, 13, 12],
-    rimColor: "#58b0ff",
-    rimInt: 2.35,
+    rimColor: "#48bcff",
+    rimInt: 3.25,
     rimOffset: [-9, 8, -11],
-    fillColor: "#6e8cd6",
-    fillInt: 0.28,
-    envInt: 0.24,
+    fillColor: "#5e82ce",
+    fillInt: 0.24,
+    envInt: 0.27,
   },
   filmic_dusk: {
     bg: "#201324",
-    fog: "#311e36",
-    fogDensity: 0.021,
-    skyZenith: "#0e0c22",
-    skyMid: "#3b1f42",
-    skyHorizon: "#e26e44",
+    fog: "#331e36",
+    fogDensity: 0.016,
+    skyZenith: "#0d0b24",
+    skyMid: "#422048",
+    skyHorizon: "#ee7242",
     showStars: true,
-    moteColor: "#ffc478",
-    exposure: 1.04,
-    hemiSky: "#d88052",
-    hemiGround: "#1a1224",
-    hemiInt: 0.34,
-    keyColor: "#ff9d54",
-    keyInt: 2.85,
+    moteColor: "#ffc87c",
+    exposure: 1.06,
+    hemiSky: "#e08452",
+    hemiGround: "#1c1226",
+    hemiInt: 0.38,
+    keyColor: "#ff9b4c",
+    keyInt: 3.25,
     keyOffset: [16, 10, 11],
-    rimColor: "#5cb4ff",
-    rimInt: 2.25,
+    rimColor: "#58b8ff",
+    rimInt: 2.85,
     rimOffset: [-10, 8, -11],
-    fillColor: "#a474c8",
-    fillInt: 0.32,
-    envInt: 0.26,
+    fillColor: "#a878ce",
+    fillInt: 0.36,
+    envInt: 0.40,
   },
   filmic_dark_academia: {
     bg: "#070b16",
     fog: "#0f172b",
-    fogDensity: 0.027,
+    fogDensity: 0.020,
     skyZenith: "#04060e",
     skyMid: "#0e162c",
-    skyHorizon: "#321c44",
+    skyHorizon: "#381e4c",
     showStars: true,
     moteColor: "#c6a4ff",
-    exposure: 1.04,
-    hemiSky: "#3c548a",
-    hemiGround: "#0c0f1c",
-    hemiInt: 0.28,
+    exposure: 1.06,
+    hemiSky: "#445e96",
+    hemiGround: "#0e101e",
+    hemiInt: 0.32,
     keyColor: "#ffc684",
-    keyInt: 2.45,
+    keyInt: 2.85,
     keyOffset: [10, 12, 10],
     rimColor: "#48a6ff",
-    rimInt: 2.45,
+    rimInt: 2.95,
     rimOffset: [-8, 7, -10],
-    fillColor: "#607cb8",
-    fillInt: 0.24,
-    envInt: 0.22,
+    fillColor: "#6482c0",
+    fillInt: 0.30,
+    envInt: 0.34,
   },
   filmic_eclipse: {
-    bg: "#010207",
-    fog: "#050712",
-    fogDensity: 0.018,
-    skyZenith: "#010104",
-    skyMid: "#040612",
-    skyHorizon: "#1c0a18",
+    bg: "#02030a",
+    fog: "#070916",
+    fogDensity: 0.014,
+    skyZenith: "#010105",
+    skyMid: "#060818",
+    skyHorizon: "#2a0c1e",
     showStars: true,
     moteColor: "#ff667e",
-    exposure: 1.06,
-    hemiSky: "#344a72",
-    hemiGround: "#06060c",
-    hemiInt: 0.20,
+    exposure: 1.08,
+    hemiSky: "#3e5684",
+    hemiGround: "#08060e",
+    hemiInt: 0.24,
     keyColor: "#dcebff",
-    keyInt: 2.65,
+    keyInt: 2.95,
     keyOffset: [10, 14, 10],
     rimColor: "#ff3c5c",
-    rimInt: 3.45,
+    rimInt: 3.85,
     rimOffset: [-8, 8, -10],
-    fillColor: "#486296",
-    fillInt: 0.18,
-    envInt: 0.16,
+    fillColor: "#4c689e",
+    fillInt: 0.24,
+    envInt: 0.28,
   },
 };
 
@@ -274,8 +275,21 @@ function getMoteTexture(): THREE.CanvasTexture {
   return _moteTex;
 }
 
-const AtmosphericSkyDome: React.FC<{ mood: FilmicMood; centerThree: Vec3 }> = ({ mood, centerThree }) => {
+/**
+ * Lighting V3.5 — Mie Atmospheric Sky Dome + Sun/Moon Forward-Scattering Halo + Stylized Clouds + Starfield!
+ * 100% NaN-proof GLSL (`clamp(..., 0.0001, 1.0)` before every `pow()`).
+ */
+const AtmosphericSkyDome: React.FC<{ mood: FilmicMood; centerThree: Vec3; t: number }> = ({
+  mood,
+  centerThree,
+  t,
+}) => {
   const cfg = MOOD_CONFIGS[mood];
+  const sunDir = useMemo(() => {
+    const v = new THREE.Vector3(cfg.keyOffset[0], Math.max(4.0, cfg.keyOffset[1] * 0.65), -Math.abs(cfg.keyOffset[2]));
+    return v.normalize();
+  }, [cfg.keyOffset]);
+
   const mat = useMemo(() => {
     return new THREE.ShaderMaterial({
       side: THREE.BackSide,
@@ -285,7 +299,10 @@ const AtmosphericSkyDome: React.FC<{ mood: FilmicMood; centerThree: Vec3 }> = ({
         uZenith: { value: new THREE.Color(cfg.skyZenith) },
         uMid: { value: new THREE.Color(cfg.skyMid) },
         uHorizon: { value: new THREE.Color(cfg.skyHorizon) },
+        uSunColor: { value: new THREE.Color(cfg.keyColor) },
+        uSunDir: { value: sunDir.clone() },
         uStars: { value: cfg.showStars ? 1.0 : 0.0 },
+        uTime: { value: 0.0 },
       },
       vertexShader: `
         varying vec3 vDir;
@@ -298,37 +315,194 @@ const AtmosphericSkyDome: React.FC<{ mood: FilmicMood; centerThree: Vec3 }> = ({
         uniform vec3 uZenith;
         uniform vec3 uMid;
         uniform vec3 uHorizon;
+        uniform vec3 uSunColor;
+        uniform vec3 uSunDir;
         uniform float uStars;
+        uniform float uTime;
         varying vec3 vDir;
-        float hash(vec3 p) {
+
+        float hash3(vec3 p) {
           p = fract(p * 0.3183099 + vec3(0.1, 0.2, 0.3));
           p *= 17.0;
           return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
         }
+
+        float hash2(vec2 p) {
+          return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+        }
+
+        float noise2(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          float a = hash2(i);
+          float b = hash2(i + vec2(1.0, 0.0));
+          float c = hash2(i + vec2(0.0, 1.0));
+          float d = hash2(i + vec2(1.0, 1.0));
+          return mix(mix(a, b, u.x), mix(c, d, u.x), u.y);
+        }
+
+        float fbmCloud(vec2 p) {
+          float v = 0.0;
+          float amp = 0.52;
+          for (int i = 0; i < 3; i++) {
+            v += amp * noise2(p);
+            p = p * 2.04 + vec2(13.7, 7.3);
+            amp *= 0.48;
+          }
+          return v;
+        }
+
         void main() {
-          float h = clamp(vDir.y, 0.0, 1.0);
+          vec3 d = normalize(vDir);
+          float h = clamp(d.y, 0.0, 1.0);
           vec3 col = mix(uHorizon, uMid, smoothstep(0.0, 0.28, h));
-          col = mix(col, uZenith, smoothstep(0.22, 0.82, h));
+          col = mix(col, uZenith, smoothstep(0.20, 0.80, h));
+
+          // Mie forward-scattering solar/lunar atmospheric bloom halo!
+          float sunDot = clamp(dot(d, normalize(uSunDir)), 0.0001, 1.0);
+          float mieWide = pow(sunDot, 5.0) * 0.38;
+          float mieCore = pow(sunDot, 42.0) * 0.72;
+          float disc = smoothstep(0.9965, 0.9992, sunDot) * 1.45;
+          col += uSunColor * (mieWide + mieCore) + vec3(1.0, 0.98, 0.94) * disc;
+
+          // Soft stylized volumetric cloud wisps lit along the horizon/sun edge
+          float cloudMask = 0.0;
+          if (h > 0.05) {
+            vec2 cuv = d.xz / (h + 0.24) * 1.35 + vec2(uTime * 0.012, -uTime * 0.006);
+            float n = fbmCloud(cuv);
+            cloudMask = smoothstep(0.48, 0.78, n) * smoothstep(0.05, 0.22, h) * smoothstep(0.88, 0.32, h);
+            vec3 cloudBase = mix(uMid * 1.15, uHorizon * 1.22, smoothstep(0.55, 0.08, h));
+            vec3 cloudLit = cloudBase + uSunColor * (0.28 + 0.55 * pow(sunDot, 4.0));
+            col = mix(col, cloudLit, cloudMask * (uStars > 0.5 ? 0.38 : 0.62));
+          }
+
+          // Twinkling starfield cleanly occluded behind clouds!
           if (uStars > 0.5 && h > 0.14) {
-            vec3 cell = floor(vDir * 140.0);
-            float n = hash(cell);
-            if (n > 0.9945) {
-              float tw = smoothstep(0.9945, 0.9995, n) * smoothstep(0.14, 0.45, h);
-              col += vec3(0.88, 0.94, 1.0) * tw * 0.85;
+            vec3 cell = floor(d * 145.0);
+            float n = hash3(cell);
+            if (n > 0.994) {
+              float tw = smoothstep(0.994, 0.9995, n) * smoothstep(0.14, 0.44, h) * (1.0 - cloudMask * 0.85);
+              float shimmer = 0.78 + 0.22 * sin(uTime * 3.5 + n * 180.0);
+              col += vec3(0.90, 0.95, 1.0) * tw * shimmer * 0.92;
             }
           }
           gl_FragColor = vec4(col, 1.0);
         }
       `,
     });
-  }, [cfg.skyZenith, cfg.skyMid, cfg.skyHorizon, cfg.showStars]);
+  }, [cfg.skyZenith, cfg.skyMid, cfg.skyHorizon, cfg.keyColor, cfg.showStars, sunDir]);
 
   useEffect(() => () => mat.dispose(), [mat]);
+  mat.uniforms.uTime.value = t;
 
   return (
     <mesh position={centerThree} material={mat}>
-      <sphereGeometry args={[165, 24, 16]} />
+      <sphereGeometry args={[165, 28, 18]} />
     </mesh>
+  );
+};
+
+/**
+ * Lighting V3.5 — Volumetric Diagonal God-Rays / Atmospheric Light Shafts (100% NaN-proof GLSL)!
+ * Streams soft translucent sunbeams / moonbeams from the Key Light vector down onto the HCMUE plaza.
+ */
+const VolumetricLightShafts3D: React.FC<{
+  mood: FilmicMood;
+  focusThree: Vec3;
+  t: number;
+}> = ({ mood, focusThree, t }) => {
+  const cfg = MOOD_CONFIGS[mood];
+  const shaftColor =
+    mood === "filmic_eclipse"
+      ? "#ff4a68"
+      : mood === "filmic_daylight"
+        ? "#ffe6ba"
+        : mood === "filmic_dusk"
+          ? "#ffaa62"
+          : "#ffd196";
+  const shaftIntensity =
+    mood === "filmic_eclipse"
+      ? 0.125
+      : mood === "filmic_daylight"
+        ? 0.11
+        : 0.145;
+
+  const shaftMat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+        uniforms: {
+          uColor: { value: new THREE.Color(shaftColor) },
+          uIntensity: { value: shaftIntensity },
+          uTime: { value: 0.0 },
+        },
+        vertexShader: `
+          varying vec2 vUv;
+          varying vec3 vNormalView;
+          varying vec3 vViewPos;
+          void main() {
+            vUv = uv;
+            vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+            vViewPos = -mvPos.xyz;
+            vNormalView = normalize(normalMatrix * normal);
+            gl_Position = projectionMatrix * mvPos;
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uColor;
+          uniform float uIntensity;
+          uniform float uTime;
+          varying vec2 vUv;
+          varying vec3 vNormalView;
+          varying vec3 vViewPos;
+          void main() {
+            float camDist = length(vViewPos);
+            float camFade = smoothstep(2.0, 5.2, camDist);
+            vec3 vDir = vViewPos / max(camDist, 0.001);
+            vec3 nDir = normalize(vNormalView);
+            // Soft silhouette roll-off so cone edges vanish invisibly into air!
+            float ndv = clamp(abs(dot(nDir, vDir)), 0.0001, 1.0);
+            float softEdge = pow(ndv, 1.85);
+            float vertical = smoothstep(0.0, 0.30, vUv.y) * smoothstep(1.0, 0.22, vUv.y);
+            float dustBand = 0.74 + 0.26 * sin(vUv.x * 18.849 + vUv.y * 8.0 - uTime * 0.75);
+            float alpha = clamp(softEdge * vertical * dustBand * camFade * uIntensity, 0.0, 0.45);
+            gl_FragColor = vec4(uColor, alpha);
+          }
+        `,
+      }),
+    [shaftColor, shaftIntensity]
+  );
+  useEffect(() => () => shaftMat.dispose(), [shaftMat]);
+  shaftMat.uniforms.uTime.value = t;
+
+  const shafts = useMemo(
+    () => [
+      { ox: -3.2, oy: 6.2, oz: -2.4, rTop: 0.55, rBot: 2.35, h: 15.5 },
+      { ox: 0.8, oy: 6.8, oz: -3.6, rTop: 0.65, rBot: 2.65, h: 16.5 },
+      { ox: 4.2, oy: 6.0, oz: -2.2, rTop: 0.50, rBot: 2.15, h: 15.0 },
+      { ox: -1.4, oy: 7.2, oz: -5.4, rTop: 0.75, rBot: 2.85, h: 17.5 },
+    ],
+    []
+  );
+
+  // Align cylinder +Y axis to point along keyOffset sun/moon direction!
+  const beamQuat = useMemo(() => {
+    const dir = new THREE.Vector3(cfg.keyOffset[0], cfg.keyOffset[1], cfg.keyOffset[2]).normalize();
+    return new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir);
+  }, [cfg.keyOffset]);
+
+  return (
+    <group position={focusThree}>
+      {shafts.map((s, idx) => (
+        <mesh key={idx} position={[s.ox, s.oy, s.oz]} quaternion={beamQuat} material={shaftMat}>
+          <cylinderGeometry args={[s.rTop, s.rBot, s.h, 18, 1, true]} />
+        </mesh>
+      ))}
+    </group>
   );
 };
 
@@ -391,68 +565,140 @@ const AtmosphericMotes3D: React.FC<{ focusBL: Vec3; mood: FilmicMood; t: number 
   );
 };
 
-const FilmicLighting: React.FC<{ mood: FilmicMood; focusBL: Vec3; fogDensityOverride?: number }> = ({
-  mood,
-  focusBL,
-  fogDensityOverride,
-}) => {
+/**
+ * Lighting V3.5 ("Cinema Look-Dev"):
+ *  1. Fixed target locking on ALL 3 directional lights + Camera-Relative 3-Point Hero Rim Rig
+ *  2. 4096x4096 PCFSoftShadowMap with Dynamic Adaptive Frustum (±8m closeup -> ±42m aerial)
+ *  3. Volumetric Diagonal God-Rays + Mie Atmospheric Sky Dome & Stylized Clouds
+ *  4. Practical HCMUE Block A Warm Architectural Lobby Lights (Teal & Orange contrast!)
+ *  5. Hero Eye-Catchlight & Soft Warm Ground-Bounce Fill
+ */
+const FilmicLighting: React.FC<{
+  mood: FilmicMood;
+  focusBL: Vec3;
+  camPosThree: THREE.Vector3;
+  zoneGlb: string;
+  t: number;
+  fogDensityOverride?: number;
+}> = ({ mood, focusBL, camPosThree, zoneGlb, t, fogDensityOverride }) => {
   const { gl, scene } = useThree();
   const cfg = MOOD_CONFIGS[mood];
   const f = blToThree(focusBL);
+  const fVec = useMemo(() => new THREE.Vector3(f[0], f[1], f[2]), [f[0], f[1], f[2]]);
+
   const keyRef = useRef<THREE.DirectionalLight>(null);
-  const keyTarget = useMemo(() => new THREE.Object3D(), []);
+  const rimRef = useRef<THREE.DirectionalLight>(null);
+  const fillRef = useRef<THREE.DirectionalLight>(null);
+  const sharedTarget = useMemo(() => new THREE.Object3D(), []);
+
+  // Compute Camera-Relative Rim Light position so EVERY camera angle gets a razor-crisp Pixar rim edge!
+  const camToFocus = useMemo(() => {
+    const d = new THREE.Vector3().subVectors(camPosThree, fVec);
+    const dist = d.length();
+    if (dist > 0.05) d.divideScalar(dist);
+    else d.set(0, 0, 1);
+    const right = new THREE.Vector3().crossVectors(new THREE.Vector3(0, 1, 0), d).normalize();
+    return { dir: d, right, dist };
+  }, [camPosThree.x, camPosThree.y, camPosThree.z, fVec]);
+
+  // Dynamic Adaptive Shadow Frustum: 4096x4096 over ±8m (3.9mm texels!) on ground shots, ±42m on aerials!
+  const shadowHalf = camToFocus.dist <= 8.5 ? 8.2 : camToFocus.dist <= 22.0 ? 16.5 : 42.0;
+
+  // Opposite-behind-camera Rim position (+elevated +slightly side-kicked for dramatic hair/glasses edge!)
+  const rimPos: Vec3 = [
+    f[0] - camToFocus.dir.x * 11.0 - camToFocus.right.x * 5.2,
+    f[1] + 7.2,
+    f[2] - camToFocus.dir.z * 11.0 - camToFocus.right.z * 5.2,
+  ];
+  const fillPos: Vec3 = [
+    f[0] + camToFocus.dir.x * 6.0 + camToFocus.right.x * 7.5,
+    f[1] + 5.2,
+    f[2] + camToFocus.dir.z * 6.0 + camToFocus.right.z * 7.5,
+  ];
+  // Camera-side eye/glasses catchlight & warm floor-bounce accent
+  const catchlightPos: Vec3 = [
+    f[0] + camToFocus.dir.x * 2.6 + camToFocus.right.x * 1.4,
+    f[1] + 1.85,
+    f[2] + camToFocus.dir.z * 2.6 + camToFocus.right.z * 1.4,
+  ];
+  const bouncePos: Vec3 = [
+    f[0] + camToFocus.dir.x * 1.6,
+    Math.max(0.28, f[1] - 0.72),
+    f[2] + camToFocus.dir.z * 1.6,
+  ];
+
+  // Practical HCMUE Block A warm lobby/portico lights (creates authentic Teal & Orange architectural glow!)
+  const isOutdoorCampus = zoneGlb === "campus_full" || zoneGlb === "zone1_block_a_gate";
+  const showBlockAPracticals = isOutdoorCampus && mood !== "filmic_daylight";
+  const pLobbyC = useMemo(() => blToThree([76.5, 11.4, 3.6]), []);
+  const pLobbyL = useMemo(() => blToThree([71.2, 10.6, 3.1]), []);
+  const pLobbyR = useMemo(() => blToThree([81.8, 10.6, 3.1]), []);
+  const practicalScale = mood === "filmic_eclipse" ? 0.55 : 1.0;
 
   useEffect(() => {
     gl.toneMapping = THREE.AgXToneMapping;
     gl.toneMappingExposure = cfg.exposure;
+    gl.shadowMap.type = THREE.PCFSoftShadowMap;
     scene.background = new THREE.Color(cfg.bg);
     scene.fog = new THREE.FogExp2(cfg.fog, fogDensityOverride ?? cfg.fogDensity);
   }, [gl, scene, cfg, fogDensityOverride]);
 
-  useEffect(() => {
-    keyTarget.position.set(f[0], f[1], f[2]);
-    keyTarget.updateMatrixWorld();
-    if (keyRef.current) {
-      keyRef.current.target = keyTarget;
-      keyRef.current.shadow.camera.updateProjectionMatrix();
+  // Synchronously lock ALL 3 directional targets & adaptive shadow frustum on every single frame!
+  sharedTarget.position.set(f[0], f[1], f[2]);
+  sharedTarget.updateMatrixWorld();
+  if (keyRef.current) {
+    keyRef.current.target = sharedTarget;
+    const sc = keyRef.current.shadow.camera;
+    if (sc.left !== -shadowHalf) {
+      sc.left = -shadowHalf;
+      sc.right = shadowHalf;
+      sc.top = shadowHalf;
+      sc.bottom = -shadowHalf;
+      sc.far = shadowHalf > 20 ? 115 : 68;
+      sc.updateProjectionMatrix();
     }
-  }, [f, keyTarget]);
+  }
+  if (rimRef.current) rimRef.current.target = sharedTarget;
+  if (fillRef.current) fillRef.current.target = sharedTarget;
 
   return (
     <>
-      <primitive object={keyTarget} />
-      <AtmosphericSkyDome mood={mood} centerThree={f} />
-      {/* 100% Offline, Zero-Suspense Studio IBL using procedural Lightformers */}
-      <Environment resolution={128} frames={1} environmentIntensity={cfg.envInt}>
+      <primitive object={sharedTarget} />
+      <AtmosphericSkyDome mood={mood} centerThree={f} t={t} />
+      {isOutdoorCampus && camToFocus.dist < 32.0 && (
+        <VolumetricLightShafts3D mood={mood} focusThree={f} t={t} />
+      )}
+      {/* 100% Offline, High-Res Studio Cinema IBL with Sky + Key + Rim + Warm Ground Bounce */}
+      <Environment resolution={256} frames={1} environmentIntensity={cfg.envInt}>
         <Lightformer
           form="ring"
-          intensity={1.6}
+          intensity={1.9}
           color={cfg.hemiSky}
-          scale={[18, 18, 1]}
-          position={[0, 12, 0]}
+          scale={[20, 20, 1]}
+          position={[0, 14, 0]}
           rotation={[Math.PI / 2, 0, 0]}
         />
         <Lightformer
           form="rect"
-          intensity={2.2}
+          intensity={2.8}
           color={cfg.keyColor}
-          scale={[10, 6, 1]}
+          scale={[12, 7, 1]}
           position={[12, 8, 10]}
           target={[0, 0, 0]}
         />
         <Lightformer
           form="rect"
-          intensity={1.8}
+          intensity={2.5}
           color={cfg.rimColor}
-          scale={[10, 5, 1]}
-          position={[-10, 6, -12]}
+          scale={[12, 6, 1]}
+          position={[-10, 7, -12]}
           target={[0, 0, 0]}
         />
         <Lightformer
           form="rect"
-          intensity={0.5}
-          color={cfg.hemiGround}
-          scale={[24, 24, 1]}
+          intensity={0.9}
+          color="#c88d58"
+          scale={[26, 26, 1]}
           position={[0, -6, 0]}
           rotation={[-Math.PI / 2, 0, 0]}
         />
@@ -464,45 +710,66 @@ const FilmicLighting: React.FC<{ mood: FilmicMood; focusBL: Vec3; fogDensityOver
         color={cfg.keyColor}
         intensity={cfg.keyInt}
         castShadow
-        shadow-mapSize={[2048, 2048]}
-        shadow-radius={4}
-        shadow-bias={-0.0005}
-        shadow-normalBias={0.032}
-        shadow-camera-left={-13}
-        shadow-camera-right={13}
-        shadow-camera-top={13}
-        shadow-camera-bottom={-13}
+        shadow-mapSize={[4096, 4096]}
+        shadow-radius={3.2}
+        shadow-bias={-0.00025}
+        shadow-normalBias={0.024}
+        shadow-camera-left={-shadowHalf}
+        shadow-camera-right={shadowHalf}
+        shadow-camera-top={shadowHalf}
+        shadow-camera-bottom={-shadowHalf}
         shadow-camera-near={1}
-        shadow-camera-far={70}
+        shadow-camera-far={72}
       />
+      {/* Camera-Relative Razor Rim Light (locked onto focusBL — separates hair, glasses & shoulders!) */}
       <directionalLight
-        position={[f[0] + cfg.rimOffset[0], f[1] + cfg.rimOffset[1], f[2] + cfg.rimOffset[2]]}
+        ref={rimRef}
+        position={rimPos}
         color={cfg.rimColor}
         intensity={cfg.rimInt}
       />
+      {/* Soft Cool/Ambient Shadow Fill (locked onto focusBL — never flattens contrast!) */}
       <directionalLight
-        position={[f[0] - cfg.keyOffset[0] * 0.5, f[1] + 6, f[2] + 8]}
+        ref={fillRef}
+        position={fillPos}
         color={cfg.fillColor}
         intensity={cfg.fillInt}
       />
-      {/* Warm cinema practical accent near hero for gentle skin/glasses pop */}
-      {mood !== "filmic_daylight" && (
-        <pointLight
-          position={[f[0] + 2.2, f[1] + 2.4, f[2] + 2.8]}
-          color={cfg.keyColor}
-          intensity={2.0}
-          distance={9.0}
-          decay={2}
-        />
+      {/* Hero Eye/Glasses Catchlight & Warm Ground-Bounce Uplight (calibrated to preserve deep mood shadows!) */}
+      <pointLight
+        position={catchlightPos}
+        color={cfg.keyColor}
+        intensity={mood === "filmic_daylight" ? 0.75 : 1.15}
+        distance={6.8}
+        decay={2}
+      />
+      <pointLight
+        position={bouncePos}
+        color={mood === "filmic_eclipse" ? "#ff5872" : "#ffaa66"}
+        intensity={mood === "filmic_daylight" ? 0.40 : 0.55}
+        distance={4.8}
+        decay={2}
+      />
+      {/* Practical Warm Tungsten Architectural Lights localized tightly inside HCMUE Block A Grand Portico */}
+      {showBlockAPracticals && (
+        <>
+          <pointLight position={pLobbyC} color="#ff9f42" intensity={12.5 * practicalScale} distance={14} decay={2.0} />
+          <pointLight position={pLobbyL} color="#ff8f36" intensity={8.5 * practicalScale} distance={12} decay={2.0} />
+          <pointLight position={pLobbyR} color="#ff8f36" intensity={8.5 * practicalScale} distance={12} decay={2.0} />
+        </>
       )}
     </>
   );
 };
 
 // ---------------------------------------------------------------------------
-// 2. Draco-Compressed HCMUE Zone Stage Loader
+// 2. Draco-Compressed HCMUE Zone Stage Loader (+ Evening Ground Specular Sheen!)
 // ---------------------------------------------------------------------------
-const ZoneStage: React.FC<{ zoneGlb: string; desaturate?: boolean }> = ({ zoneGlb, desaturate = false }) => {
+const ZoneStage: React.FC<{ zoneGlb: string; mood: FilmicMood; desaturate?: boolean }> = ({
+  zoneGlb,
+  mood,
+  desaturate = false,
+}) => {
   const gltf = useGLTF(staticFile(`three_studio/stages/${zoneGlb}.glb`), DRACO_PATH);
   useMemo(() => {
     if ((gltf.scene.userData as Record<string, unknown>).__v3Patched) return;
@@ -526,6 +793,7 @@ const ZoneStage: React.FC<{ zoneGlb: string; desaturate?: boolean }> = ({ zoneGl
           nm.includes("slab") ||
           nm.includes("terrain") ||
           nm.includes("sidewalk");
+        mesh.userData.__isFlatGround = isFlatGround;
         // Physically separate coplanar court/road overlays to eliminate 100% of Z-fighting!
         if (nm.includes("white_lines") || nm.includes("stall_lines") || nm.includes("lane_lines")) {
           mesh.position.y += 0.014;
@@ -544,6 +812,9 @@ const ZoneStage: React.FC<{ zoneGlb: string; desaturate?: boolean }> = ({ zoneGl
               std.color.multiplyScalar(0.76);
               std.roughness = Math.max(std.roughness, 0.72);
             }
+            if (std.userData.__origRoughness === undefined) {
+              std.userData.__origRoughness = std.roughness;
+            }
             if (mnm.includes("court_line") || nm.includes("line") || nm.includes("hoop")) {
               std.polygonOffset = true;
               std.polygonOffsetFactor = -2;
@@ -554,6 +825,29 @@ const ZoneStage: React.FC<{ zoneGlb: string; desaturate?: boolean }> = ({ zoneGl
       }
     });
   }, [gltf.scene]);
+
+  // Lighting V3.5: Subtle evening specular sheen on outdoor plaza pavement so it reflects twilight sky & VFX!
+  const isEveningMood = mood !== "filmic_daylight";
+  useMemo(() => {
+    gltf.scene.traverse((obj) => {
+      if (!(obj as THREE.Mesh).isMesh || !obj.userData.__isFlatGround) return;
+      const mesh = obj as THREE.Mesh;
+      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      for (const mat of mats) {
+        if (!mat || !("roughness" in mat)) continue;
+        const std = mat as THREE.MeshStandardMaterial;
+        const origR = (std.userData.__origRoughness as number) ?? 0.8;
+        if (isEveningMood) {
+          std.roughness = Math.min(origR, 0.36);
+          std.envMapIntensity = 1.55;
+        } else {
+          std.roughness = origR;
+          std.envMapIntensity = 1.0;
+        }
+      }
+    });
+  }, [gltf.scene, isEveningMood]);
+
   applyMaterialDesaturate(gltf.scene, desaturate);
   return <primitive object={gltf.scene} />;
 };
@@ -2078,8 +2372,15 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
 
   return (
     <>
-      <FilmicLighting mood={shot.mood} focusBL={shot.focus_bl} fogDensityOverride={shot.fog_density} />
-      <ZoneStage zoneGlb={shot.zone_glb} desaturate={Boolean(shot.world_desaturate)} />
+      <FilmicLighting
+        mood={shot.mood}
+        focusBL={shot.focus_bl}
+        camPosThree={camPos3}
+        zoneGlb={shot.zone_glb}
+        t={t}
+        fogDensityOverride={shot.fog_density}
+      />
+      <ZoneStage zoneGlb={shot.zone_glb} mood={shot.mood} desaturate={Boolean(shot.world_desaturate)} />
       {shot.enable_motes !== false && (
         <AtmosphericMotes3D focusBL={shot.focus_bl} mood={shot.mood} t={t} />
       )}
@@ -2156,7 +2457,18 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
         ))}
 
       <EffectComposer multisampling={4}>
-        <Bloom mipmapBlur luminanceThreshold={1.38} luminanceSmoothing={0.25} intensity={0.34} />
+        {enableN8AO ? (
+          <N8AO
+            halfRes
+            aoRadius={1.45}
+            intensity={2.65}
+            distanceFalloff={0.85}
+            color="#040714"
+          />
+        ) : (
+          <></>
+        )}
+        <Bloom mipmapBlur luminanceThreshold={1.32} luminanceSmoothing={0.28} intensity={0.38} />
         {bokehScale > 0 ? (
           <DepthOfField
             ref={dofRef}
@@ -2171,7 +2483,7 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
         {/* True Blender-5.2-identical AgX Tone Mapping inside HDR EffectComposer (zero NaN blotches!) */}
         <ToneMapping mode={ToneMappingMode.AGX} />
         <ChromaticAberration offset={caOffset} radialModulation modulationOffset={0.45} />
-        <Vignette offset={0.28} darkness={0.46} />
+        <Vignette offset={0.26} darkness={0.44} />
       </EffectComposer>
     </>
   );

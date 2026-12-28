@@ -320,7 +320,7 @@ export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }>
                 frame={frame}
                 t={nowSec}
                 visemes={timeline.visemes}
-                enableN8AO={false}
+                enableN8AO={timeline.enableN8AO ?? true}
                 enableDOF={timeline.enableDOF ?? true}
               />
             </Suspense>
