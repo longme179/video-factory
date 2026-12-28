@@ -833,7 +833,195 @@ def build_humanoid_actions_glb() -> dict[str, Any]:
         _torso(pb, sp_x=8.0 + 2.0 * s, ch_x=8.0)
         _arms(pb, -62.0, -62.0, -24.0, 24.0, -42.0, 42.0)
 
-    print("  [IK VALIDATION] Verifying all 19 full-body R15 animations (6-point biomech + anti-moonwalk + anti-glitch):")
+    # 19. Anime Aura Power-Up Charge (48f = 1.6s, SEAMLESS LOOP) — Super-Saiyan wide stance, fists clenched, power tremble!
+    def p_aura_charge(pb, u):
+        ph = 2.0 * math.pi * u
+        surge = 0.5 * (1.0 - math.cos(ph))  # smooth 0 -> 1 -> 0 power wave
+        vib = math.sin(ph * 4.0) * 1.8      # subtle high-energy power tremor
+        fl = (0.245, -0.09, ANKLE_GROUND_Z)
+        fr = (-0.245, 0.09, ANKLE_GROUND_Z)
+        ik.set_hips_world(
+            (0.0, 0.025 * surge, -0.145 - 0.045 * surge),
+            pitch_fwd_deg=11.0 + 4.0 * surge,
+            roll_left_deg=0.8 * vib,
+            yaw_ccw_deg=-4.0,
+            grounded_feet=[fl, fr],
+        )
+        ik.solve_leg("L", fl, pole_dir_world=(0.34, -1.0, 0.0), foot_yaw_deg=16.0)
+        ik.solve_leg("R", fr, pole_dir_world=(-0.34, -1.0, 0.0), foot_yaw_deg=-16.0)
+        _torso(pb, sp_x=4.0 + 3.0 * surge, ch_x=-5.0 - 7.0 * surge, ch_z=vib, hd_x=-10.0 - 6.0 * surge)
+        # Fists drawn tight at waist flaring outward with power surge!
+        _arms(
+            pb,
+            -38.0 - 16.0 * surge + vib,
+            -38.0 - 16.0 * surge - vib,
+            -36.0 - 14.0 * surge,
+            36.0 + 14.0 * surge,
+            -78.0 - 12.0 * surge,
+            78.0 + 12.0 * surge,
+            l_sh=-6.0 * surge,
+            r_sh=6.0 * surge,
+        )
+
+    # 20. Iconic Best-Friend Dap-Up Handshake (40f = 1.33s, ONESHOT) — wind-up -> crisp dap slap -> fist-bump pull-in!
+    def p_dap_up(pb, u):
+        # Smoothstep helper
+        def ss(x: float) -> float:
+            c = max(0.0, min(1.0, x))
+            return c * c * (3.0 - 2.0 * c)
+
+        wind = math.sin(min(1.0, u / 0.35) * math.pi) if u < 0.35 else 0.0
+        slap = ss((u - 0.25) / 0.25) * (1.0 - 0.35 * ss((u - 0.62) / 0.30))
+        bump = ss((u - 0.65) / 0.28)
+        step_k = ss(u / 0.42)
+
+        fl = (0.165, -0.04 - 0.14 * step_k, ANKLE_GROUND_Z)
+        fr = (-0.165, 0.04 + 0.10 * step_k, ANKLE_GROUND_Z)
+        ik.set_hips_world(
+            (0.02 * wind - 0.03 * slap, -0.05 * slap, -0.04 - 0.065 * step_k),
+            pitch_fwd_deg=4.0 + 7.0 * slap - 3.0 * bump,
+            yaw_ccw_deg=14.0 * wind - 18.0 * slap + 8.0 * bump,
+            grounded_feet=[fl, fr],
+        )
+        ik.solve_leg("L", fl, pole_dir_world=(0.20, -1.0, 0.0), foot_yaw_deg=10.0)
+        ik.solve_leg("R", fr, pole_dir_world=(-0.20, -1.0, 0.0), foot_yaw_deg=-14.0)
+        _torso(pb, sp_x=3.0 * slap, ch_x=4.0 * slap, ch_y=12.0 * wind - 16.0 * slap + 8.0 * bump, hd_x=-3.0 * bump)
+        # Right arm swings back on wind-up, whips forward into crisp dap contact, then pulls in for cool bump!
+        _arms(
+            pb,
+            -64.0 + 10.0 * slap,
+            -58.0 - 18.0 * wind + 56.0 * slap - 14.0 * bump,
+            -16.0,
+            18.0 - 28.0 * wind + 76.0 * slap - 16.0 * bump,
+            -26.0,
+            24.0 + 22.0 * wind - 12.0 * slap + 44.0 * bump,
+        )
+
+    # 21. Dramatic Bow / Drop-to-Knee in Awe (48f = 1.6s, ONESHOT) — crowd bowing to overwhelming Aura!
+    def p_bow_kneel(pb, u):
+        k = max(0.0, min(1.0, u / 0.65))
+        k = k * k * (3.0 - 2.0 * k)  # smoothstep drop
+        breath = math.sin(max(0.0, (u - 0.65) / 0.35) * math.pi) * 2.0
+        # Left foot stays solidly planted ahead; right foot steps back smoothly into deep respectful lunge/kneel!
+        fl = (0.175, -0.22 * k - 0.04, ANKLE_GROUND_Z)
+        fr = (-0.175, 0.24 * k + 0.04, ANKLE_GROUND_Z)
+        ik.set_hips_world(
+            (0.0, 0.04 * k, -0.035 - 0.315 * k),
+            pitch_fwd_deg=18.0 * k,
+            yaw_ccw_deg=-6.0 * k,
+            grounded_feet=[fl, fr],
+        )
+        ik.solve_leg("L", fl, pole_dir_world=(0.18, -1.0, 0.0), foot_yaw_deg=8.0)
+        ik.solve_leg("R", fr, pole_dir_world=(-0.18, -1.0, 0.0), foot_pitch_deg=-18.0 * k, foot_yaw_deg=-8.0)
+        _torso(pb, sp_x=18.0 * k, ch_x=22.0 * k + breath, hd_x=24.0 * k)
+        _arms(
+            pb,
+            -66.0 + 22.0 * k,
+            -66.0 + 22.0 * k,
+            -12.0 - 18.0 * k,
+            12.0 + 18.0 * k,
+            -22.0 - 30.0 * k,
+            22.0 + 30.0 * k,
+        )
+
+    # 22. Comedic Deadpan Facepalm & Head-Shake Sigh (60f = 2.0s, SEAMLESS LOOP)
+    def p_facepalm_sigh(pb, u):
+        ph = 2.0 * math.pi * u
+        s = math.sin(ph)
+        shake = math.sin(ph * 2.0)
+        fl = (0.175, -0.04, ANKLE_GROUND_Z)
+        fr = (-0.155, 0.04, ANKLE_GROUND_Z)
+        ik.set_hips_world(
+            (0.042 + 0.012 * s, 0.0, -0.042 - 0.014 * abs(s)),
+            pitch_fwd_deg=4.0 + 2.5 * s,
+            roll_left_deg=-4.5,
+            yaw_ccw_deg=6.0,
+            grounded_feet=[fl, fr],
+        )
+        ik.solve_leg("L", fl, pole_dir_world=(0.20, -1.0, 0.0), foot_yaw_deg=10.0)
+        ik.solve_leg("R", fr, pole_dir_world=(-0.16, -1.0, 0.0), foot_yaw_deg=-8.0)
+        _torso(pb, sp_x=3.0 + 2.0 * s, ch_x=5.0 + 3.0 * s, ch_y=-6.0, hd_x=10.0 + 3.0 * s, hd_y=11.0 * shake)
+        # Left hand resting on hip; right arm raised with forearm folded cleanly near forehead/glasses!
+        _arms(
+            pb,
+            -56.0,
+            24.0 + 5.0 * s,
+            -24.0,
+            46.0,
+            -58.0,
+            88.0 + 4.0 * s,
+        )
+
+    # 23. Renn-Style Hands-in-Pockets Cool Stroll (30f = 1.0s, SEAMLESS + ANTI-MOONWALK!)
+    def p_pocket_cool_walk(pb, u):
+        ph = 2.0 * math.pi * u
+        c = math.cos(ph)
+        s = math.sin(ph)
+        ly, lz, lp = _gait_foot_curve(u, stride=0.22, lift_h=0.085)
+        ry, rz, rp = _gait_foot_curve(u + 0.5, stride=0.22, lift_h=0.085)
+        fl = (0.13, ly, lz)
+        fr = (-0.13, ry, rz)
+        bob = abs(s)
+        ik.set_hips_world(
+            (0.022 * s, 0.0, -0.062 + 0.030 * bob),
+            pitch_fwd_deg=-2.0,
+            roll_left_deg=-2.8 * s,
+            yaw_ccw_deg=6.5 * c,
+        )
+        ik.solve_leg("L", fl, foot_pitch_deg=lp, foot_yaw_deg=6.0)
+        ik.solve_leg("R", fr, foot_pitch_deg=rp, foot_yaw_deg=-6.0)
+        _torso(pb, sp_x=-1.5, ch_x=-2.0, ch_y=-6.5 * c, hd_x=2.5 * bob, hd_z=3.0 * s)
+        # Hands tucked calmly at hips/pockets with relaxed shoulder swagger!
+        _arms(
+            pb,
+            -60.0 + 2.5 * c,
+            -60.0 - 2.5 * c,
+            -18.0 + 3.0 * c,
+            18.0 + 3.0 * c,
+            -44.0,
+            44.0,
+        )
+
+    # 24. Superhero 3-Point Impact Landing (40f = 1.33s, AIRBORNE ONESHOT) — drop from air -> deep 3-point crouch -> badass rise!
+    def p_hero_landing(pb, u):
+        # Smooth airborne descent [0..0.38] -> deep 3-point impact hold [0.38..0.72] -> dramatic rise [0.72..1.0]
+        if u < 0.38:
+            k = u / 0.38
+            air = math.cos(k * math.pi * 0.5)  # 1.0 -> 0.0 smoothly
+            crouch = math.sin(k * math.pi * 0.5)  # 0.0 -> 1.0 smoothly
+        elif u < 0.72:
+            air = 0.0
+            crouch = 1.0 - 0.08 * math.sin(((u - 0.38) / 0.34) * math.pi)
+        else:
+            k = (u - 0.72) / 0.28
+            sm = k * k * (3.0 - 2.0 * k)
+            air = 0.0
+            crouch = 1.0 - 0.78 * sm
+
+        hip_z = 0.42 * air - 0.315 * crouch - 0.03
+        fl = (0.21, -0.22 * crouch - 0.06, ANKLE_GROUND_Z + 0.36 * air)
+        fr = (-0.21, 0.22 * crouch + 0.06, ANKLE_GROUND_Z + 0.28 * air)
+        ik.set_hips_world(
+            (0.0, 0.02 * crouch, hip_z),
+            pitch_fwd_deg=24.0 * crouch - 8.0 * air,
+            yaw_ccw_deg=-14.0 * crouch,
+            grounded_feet=[fl, fr] if air < 0.02 else None,
+        )
+        ik.solve_leg("L", fl, pole_dir_world=(0.24, -1.0, 0.0), foot_pitch_deg=-20.0 * air, foot_yaw_deg=12.0)
+        ik.solve_leg("R", fr, pole_dir_world=(-0.24, -1.0, 0.0), foot_pitch_deg=-22.0 * air - 14.0 * crouch, foot_yaw_deg=-14.0)
+        _torso(pb, sp_x=14.0 * crouch, ch_x=18.0 * crouch - 6.0 * air, ch_y=14.0 * crouch, hd_x=-16.0 * crouch)
+        # Right fist punches downward toward ground; left arm sweeps back dramatically for superhero silhouette!
+        _arms(
+            pb,
+            -38.0 - 28.0 * air + 18.0 * crouch,
+            -48.0 + 38.0 * air - 12.0 * crouch,
+            -18.0 - 44.0 * crouch,
+            24.0 + 52.0 * crouch,
+            -26.0 - 18.0 * crouch,
+            24.0 + 10.0 * crouch,
+        )
+
+    print("  [IK VALIDATION] Verifying all 25 full-body R15 animations (6-point biomech + anti-moonwalk + anti-glitch):")
     add_clip("act_idle_breathe", 60, p_idle)
     add_clip("act_walk_natural", 30, p_walk, check_forward_gait=True)
     add_clip("act_sprint_urgent", 20, p_sprint, check_forward_gait=True)
@@ -853,6 +1041,12 @@ def build_humanoid_actions_glb() -> dict[str, Any]:
     add_clip("act_throw_overhand", 30, p_throw, allow_airborne=True, is_oneshot=True)
     add_clip("act_slap_swat", 24, p_strike)
     add_clip("act_sit_bench", 48, p_sit)
+    add_clip("act_aura_charge", 48, p_aura_charge)
+    add_clip("act_dap_up", 40, p_dap_up, is_oneshot=True)
+    add_clip("act_bow_kneel", 48, p_bow_kneel, is_oneshot=True)
+    add_clip("act_facepalm_sigh", 60, p_facepalm_sigh)
+    add_clip("act_pocket_cool_walk", 30, p_pocket_cool_walk, check_forward_gait=True)
+    add_clip("act_hero_landing", 40, p_hero_landing, allow_airborne=True, is_oneshot=True)
 
     for obj in list(bpy.data.objects):
         if obj.type == "MESH":
@@ -922,10 +1116,23 @@ def build_cat_actions_glb() -> dict[str, Any]:
         _rot(pb, "LegBR", 36.0 * hop, 0.0, 0.0)
         _rot(pb, "Tail1", 25.0, 0.0, 20.0 * math.sin(ph))
 
+    def c_boss_loaf(pb, u):
+        ph = 2.0 * math.pi * u
+        s = math.sin(ph)
+        _loc(pb, "Pelvis", 0.0, 0.0, 0.03 + 0.008 * s)
+        _rot(pb, "Pelvis", 22.0, 0.0, 3.0 * s)
+        _rot(pb, "Chest", 10.0, 0.0, -3.0 * s)
+        _rot(pb, "Head", -18.0 + 3.0 * s, 0.0, 10.0 * s)
+        _rot(pb, "LegFL", -14.0, 0.0, 8.0)
+        _rot(pb, "LegFR", -14.0, 0.0, -8.0)
+        _rot(pb, "Tail1", 28.0, 0.0, 36.0 * s)
+        _rot(pb, "Tail2", 18.0, 0.0, 42.0 * math.sin(ph - 0.45))
+
     add_clip("cat_idle", 48, c_idle)
     add_clip("cat_trot", 24, c_trot)
     add_clip("cat_beg_paw", 36, c_beg_paw)
     add_clip("cat_pounce", 30, c_pounce)
+    add_clip("cat_boss_loaf", 48, c_boss_loaf)
 
     for obj in list(bpy.data.objects):
         if obj.type == "MESH":

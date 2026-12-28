@@ -4,7 +4,7 @@
   "humanoid": {
     "file": "actions_humanoid_v3.glb",
     "fps": 30,
-    "size_kb": 364.4,
+    "size_kb": 494.9,
     "clips": [
       {
         "name": "act_idle_breathe",
@@ -309,13 +309,109 @@
           "max_step_deg": 0.3,
           "seam_deg": 0.0
         }
+      },
+      {
+        "name": "act_aura_charge",
+        "frames": 48,
+        "duration_s": 1.6,
+        "is_oneshot": false,
+        "biomech": {
+          "min_knee_fwd_m": 0.1742,
+          "min_hinge_dot": 1.0,
+          "min_ankle_z": 0.09,
+          "max_support_z": 0.09,
+          "swing_fwd_m": 0.0,
+          "stance_back_m": 0.0,
+          "max_step_deg": 2.1,
+          "seam_deg": 0.0
+        }
+      },
+      {
+        "name": "act_dap_up",
+        "frames": 40,
+        "duration_s": 1.333,
+        "is_oneshot": true,
+        "biomech": {
+          "min_knee_fwd_m": 0.1068,
+          "min_hinge_dot": 1.0,
+          "min_ankle_z": 0.09,
+          "max_support_z": 0.09,
+          "swing_fwd_m": 0.0,
+          "stance_back_m": 0.0,
+          "max_step_deg": 20.2,
+          "seam_deg": 40.04
+        }
+      },
+      {
+        "name": "act_bow_kneel",
+        "frames": 48,
+        "duration_s": 1.6,
+        "is_oneshot": true,
+        "biomech": {
+          "min_knee_fwd_m": 0.1002,
+          "min_hinge_dot": 1.0,
+          "min_ankle_z": 0.09,
+          "max_support_z": 0.09,
+          "swing_fwd_m": 0.0,
+          "stance_back_m": 0.0,
+          "max_step_deg": 3.9,
+          "seam_deg": 85.39
+        }
+      },
+      {
+        "name": "act_facepalm_sigh",
+        "frames": 60,
+        "duration_s": 2.0,
+        "is_oneshot": false,
+        "biomech": {
+          "min_knee_fwd_m": 0.1031,
+          "min_hinge_dot": 1.0,
+          "min_ankle_z": 0.09,
+          "max_support_z": 0.09,
+          "swing_fwd_m": 0.0,
+          "stance_back_m": 0.0,
+          "max_step_deg": 2.3,
+          "seam_deg": 0.0
+        }
+      },
+      {
+        "name": "act_pocket_cool_walk",
+        "frames": 30,
+        "duration_s": 1.0,
+        "is_oneshot": false,
+        "biomech": {
+          "min_knee_fwd_m": 0.0866,
+          "min_hinge_dot": 1.0,
+          "min_ankle_z": 0.09,
+          "max_support_z": 0.09,
+          "swing_fwd_m": 0.826,
+          "stance_back_m": 0.869,
+          "max_step_deg": 8.8,
+          "seam_deg": 0.0
+        }
+      },
+      {
+        "name": "act_hero_landing",
+        "frames": 40,
+        "duration_s": 1.333,
+        "is_oneshot": true,
+        "biomech": {
+          "min_knee_fwd_m": 0.0384,
+          "min_hinge_dot": 1.0,
+          "min_ankle_z": 0.09,
+          "max_support_z": 0.492,
+          "swing_fwd_m": 0.0,
+          "stance_back_m": 0.0,
+          "max_step_deg": 20.5,
+          "seam_deg": 42.71
+        }
       }
     ]
   },
   "cat": {
     "file": "actions_cat_v3.glb",
     "fps": 30,
-    "size_kb": 41.5,
+    "size_kb": 52.8,
     "clips": [
       {
         "name": "cat_idle",
@@ -336,6 +432,11 @@
         "name": "cat_pounce",
         "frames": 30,
         "duration_s": 1.0
+      },
+      {
+        "name": "cat_boss_loaf",
+        "frames": 48,
+        "duration_s": 1.6
       }
     ]
   }

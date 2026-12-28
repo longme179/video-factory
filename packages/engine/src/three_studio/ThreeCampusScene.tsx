@@ -46,7 +46,13 @@ import type {
 
 const DRACO_PATH = staticFile("draco/");
 
-const ONE_SHOT_CLIPS = new Set(["act_shock_recoil", "act_throw_overhand"]);
+const ONE_SHOT_CLIPS = new Set([
+  "act_shock_recoil",
+  "act_throw_overhand",
+  "act_dap_up",
+  "act_bow_kneel",
+  "act_hero_landing",
+]);
 
 const EYE_PALETTES: Record<string, string> = {
   leo: "teal",
@@ -742,12 +748,22 @@ const R15Actor: React.FC<R15ActorProps> = ({
     // For walk/sprint with `end_pos_bl`, lock animation playback speed to exact world ground speed
     // (`walk = 0.96 m/cycle`, `sprint = 1.36 m/cycle`) so planted feet stay glued to the pavement!
     let speed = spec.action_speed ?? 1.0;
-    if (spec.end_pos_bl && (spec.action === "act_walk_natural" || spec.action === "act_sprint_urgent")) {
+    if (
+      spec.end_pos_bl &&
+      (spec.action === "act_walk_natural" ||
+        spec.action === "act_pocket_cool_walk" ||
+        spec.action === "act_sprint_urgent")
+    ) {
       const distM = Math.hypot(
         spec.end_pos_bl[0] - spec.pos_bl[0],
         spec.end_pos_bl[1] - spec.pos_bl[1]
       );
-      const metersPerCycle = spec.action === "act_sprint_urgent" ? 1.36 : 0.96;
+      const metersPerCycle =
+        spec.action === "act_sprint_urgent"
+          ? 1.36
+          : spec.action === "act_pocket_cool_walk"
+            ? 0.88
+            : 0.96;
       const worldSpeedMps = distM / Math.max(0.1, shotDurS);
       if (distM > 0.15) {
         // Exact cycles/sec * clip.duration -> zero foot sliding!
