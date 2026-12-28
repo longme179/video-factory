@@ -290,10 +290,24 @@ def build_ep05_timeline() -> dict[str, Any]:
             "lens_mm": 30,
             "fstop": 2.8,
         },
-        "props": [{"id": "bball_linda", "glb": "basketball", "pos_bl": [SM_X - 0.35, SM_Y - 0.35, 0.14], "bounce_amp": 0.65, "bounce_hz": 2.4}],
+        "props": [
+            {
+                "id": "bball_linda",
+                "glb": "basketball",
+                "pos_bl": [SM_X - 0.35, SM_Y - 0.35, SM_Z + 0.132],
+                "sync": {
+                    "mode": "dribble",
+                    "actor_id": "linda",
+                    "hand": "R",
+                    "floor_z": SM_Z,
+                    "ball_radius": 0.132,
+                    "bounces_per_clip": 2,
+                },
+            }
+        ],
         "actors": [
-            {"id": "linda", "preset": "maya", "pos_bl": [SM_X, SM_Y, 0.0], "rot_z_deg": -20, "action": "act_dribble_ball", "look_at_bl": [SM_X - 2.0, SM_Y - 4.0, 1.4], "face": {"brow": "happy", "lid": "happy_crescent", "mouth": "smile"}},
-            {"id": "milo_sm", "preset": "milo", "pos_bl": [SM_X + 0.95, SM_Y - 0.45, 0.0], "rot_z_deg": 18, "action": "cat_boss_loaf", "keep_color": True},
+            {"id": "linda", "preset": "maya", "pos_bl": [SM_X, SM_Y, SM_Z], "rot_z_deg": -20, "action": "act_dribble_ball", "look_at_bl": [SM_X - 2.0, SM_Y - 4.0, 1.4], "face": {"brow": "happy", "lid": "happy_crescent", "mouth": "smile"}},
+            {"id": "milo_sm", "preset": "milo", "pos_bl": [SM_X + 0.95, SM_Y - 0.45, SM_Z], "rot_z_deg": 18, "action": "cat_boss_loaf", "keep_color": True},
         ],
     })
     add_shot({
@@ -312,10 +326,10 @@ def build_ep05_timeline() -> dict[str, Any]:
             "lens_mm": 38,
             "fstop": 2.4,
         },
-        "props": [{"id": "bball_l2", "glb": "basketball", "pos_bl": [SM_X - 0.25, SM_Y - 0.25, 0.14]}],
+        "props": [{"id": "bball_l2", "glb": "basketball", "pos_bl": [SM_X - 0.25, SM_Y - 0.25, SM_Z + 0.132]}],
         "actors": [
-            {"id": "linda", "preset": "maya", "pos_bl": [SM_X, SM_Y, 0.0], "rot_z_deg": 15, "action": "act_party_hop", "look_at_bl": [SM_X + 0.95, SM_Y - 0.45, 0.45], "face": {"brow": "happy", "lid": "open", "mouth": "smile"}},
-            {"id": "milo_sm", "preset": "milo", "pos_bl": [SM_X + 0.85, SM_Y - 0.45, 0.0], "rot_z_deg": -10, "action": "cat_beg_paw", "action_speed": 1.35, "keep_color": True},
+            {"id": "linda", "preset": "maya", "pos_bl": [SM_X, SM_Y, SM_Z], "rot_z_deg": 15, "action": "act_party_hop", "look_at_bl": [SM_X + 0.95, SM_Y - 0.45, 0.45], "face": {"brow": "happy", "lid": "open", "mouth": "smile"}},
+            {"id": "milo_sm", "preset": "milo", "pos_bl": [SM_X + 0.85, SM_Y - 0.45, SM_Z], "rot_z_deg": -10, "action": "cat_beg_paw", "action_speed": 1.35, "keep_color": True},
         ],
     })
     add_shot({
@@ -335,9 +349,9 @@ def build_ep05_timeline() -> dict[str, Any]:
             "punch_lens_mm": 56,
             "fstop": 2.1,
         },
-        "props": [{"id": "bball_l3", "glb": "basketball", "pos_bl": [SM_X + 0.25, SM_Y - 0.35, 0.14]}],
+        "props": [{"id": "bball_l3", "glb": "basketball", "pos_bl": [SM_X + 0.25, SM_Y - 0.35, SM_Z + 0.132]}],
         "actors": [
-            {"id": "milo_sm", "preset": "milo", "pos_bl": [SM_X + 0.85, SM_Y - 0.45, 0.0], "rot_z_deg": -6, "action": "cat_beg_paw", "action_speed": 1.45, "keep_color": True},
+            {"id": "milo_sm", "preset": "milo", "pos_bl": [SM_X + 0.85, SM_Y - 0.45, SM_Z], "rot_z_deg": -6, "action": "cat_beg_paw", "action_speed": 1.45, "keep_color": True},
         ],
         "vfx": [
             {"id": "q_milo", "kind": "question", "pos_bl": [SM_X + 0.85, SM_Y - 0.45, 0.92], "start_s": ex2_wins[2][0] + 0.1, "duration_s": 1.1, "scale": 0.95},
@@ -491,10 +505,24 @@ def build_ep05_timeline() -> dict[str, Any]:
             "lens_mm": 32,
             "fstop": 2.6,
         },
-        "props": [{"id": "bball_k", "glb": "basketball", "pos_bl": [SM_X + 0.15, SM_Y - 0.35, 0.14], "bounce_amp": 0.72, "bounce_hz": 2.8}],
+        "props": [
+            {
+                "id": "bball_k",
+                "glb": "basketball",
+                "pos_bl": [SM_X + 0.15, SM_Y - 0.35, SM_Z + 0.132],
+                "sync": {
+                    "mode": "dribble",
+                    "actor_id": "kevin",
+                    "hand": "R",
+                    "floor_z": SM_Z,
+                    "ball_radius": 0.132,
+                    "bounces_per_clip": 2,
+                },
+            }
+        ],
         "actors": [
-            {"id": "kevin", "preset": "marcus", "pos_bl": [SM_X + 0.55, SM_Y, 0.0], "rot_z_deg": -45, "action": "act_dribble_ball", "action_speed": 1.25, "look_at_bl": [SM_X - 0.9, SM_Y + 0.5, 1.4], "face": {"brow": "smug", "lid": "open", "mouth": "smile"}},
-            {"id": "leo", "preset": "leo", "pos_bl": [SM_X - 0.95, SM_Y + 0.5, 0.0], "rot_z_deg": 75, "action": "act_sprint_urgent", "party_hat": "knit_beanie", "look_at_bl": [SM_X + 0.55, SM_Y, 1.4], "face": {"brow": "worried", "lid": "open", "mouth": "O"}},
+            {"id": "kevin", "preset": "marcus", "pos_bl": [SM_X + 0.55, SM_Y, SM_Z], "rot_z_deg": -45, "action": "act_dribble_ball", "action_speed": 1.25, "look_at_bl": [SM_X - 0.9, SM_Y + 0.5, 1.4], "face": {"brow": "smug", "lid": "open", "mouth": "smile"}},
+            {"id": "leo", "preset": "leo", "pos_bl": [SM_X - 0.95, SM_Y + 0.5, SM_Z], "rot_z_deg": 75, "action": "act_sprint_urgent", "party_hat": "knit_beanie", "look_at_bl": [SM_X + 0.55, SM_Y, 1.4], "face": {"brow": "worried", "lid": "open", "mouth": "O"}},
         ],
     })
     add_shot({
@@ -514,10 +542,26 @@ def build_ep05_timeline() -> dict[str, Any]:
             "fstop": 2.8,
             "shake_amp": 0.012,
         },
-        "props": [{"id": "bball_arc", "glb": "basketball", "pos_bl": [SM_X + 0.4, SM_Y, 1.65], "end_pos_bl": [SM_X, SM_Y + 4.5, 3.1]}],
+        "props": [
+            {
+                "id": "bball_arc",
+                "glb": "basketball",
+                "pos_bl": [SM_X + 0.4, SM_Y, 1.65],
+                "end_pos_bl": [SM_X, SM_Y + 4.5, 3.1],
+                "sync": {
+                    "mode": "throw_release",
+                    "actor_id": "kevin",
+                    "hand": "R",
+                    "release_s": 0.48,
+                    "target_bl": [SM_X, SM_Y + 4.5, 3.1],
+                    "arc_height": 1.35,
+                    "ball_radius": 0.132,
+                },
+            }
+        ],
         "actors": [
-            {"id": "kevin", "preset": "marcus", "pos_bl": [SM_X + 0.45, SM_Y, 0.0], "rot_z_deg": 170, "action": "act_throw_overhand", "action_loop": False, "face": {"brow": "happy", "lid": "happy_crescent", "mouth": "smile"}},
-            {"id": "leo", "preset": "leo", "pos_bl": [SM_X - 0.9, SM_Y - 0.3, 0.0], "rot_z_deg": 120, "action": "act_facepalm_sigh", "party_hat": "knit_beanie", "face": {"brow": "sad", "lid": "half_tired", "mouth": "frown"}},
+            {"id": "kevin", "preset": "marcus", "pos_bl": [SM_X + 0.45, SM_Y, SM_Z], "rot_z_deg": 170, "action": "act_throw_overhand", "action_loop": False, "face": {"brow": "happy", "lid": "happy_crescent", "mouth": "smile"}},
+            {"id": "leo", "preset": "leo", "pos_bl": [SM_X - 0.9, SM_Y - 0.3, SM_Z], "rot_z_deg": 120, "action": "act_facepalm_sigh", "party_hat": "knit_beanie", "face": {"brow": "sad", "lid": "half_tired", "mouth": "frown"}},
         ],
     })
 
@@ -806,9 +850,24 @@ def build_ep05_timeline() -> dict[str, Any]:
         "mood": "filmic_dusk",
         "focus_bl": [SM_X, SM_Y, 1.3],
         "camera": {"mode": "custom", "loc_bl": [SM_X - 2.6, SM_Y - 3.2, 1.25], "end_loc_bl": [SM_X - 0.8, SM_Y - 2.6, 1.35], "target_bl": [SM_X, SM_Y, 1.3], "end_target_bl": [SM_X, SM_Y, 1.35], "lens_mm": 34, "fstop": 2.4, "shake_amp": 0.01},
+        "props": [
+            {
+                "id": "bball_flash",
+                "glb": "basketball",
+                "pos_bl": [SM_X + 0.2, SM_Y - 0.35, SM_Z + 0.132],
+                "sync": {
+                    "mode": "dribble",
+                    "actor_id": "kevin",
+                    "hand": "R",
+                    "floor_z": SM_Z,
+                    "ball_radius": 0.132,
+                    "bounces_per_clip": 2,
+                },
+            }
+        ],
         "actors": [
-            {"id": "kevin", "preset": "marcus", "pos_bl": [SM_X + 0.5, SM_Y, 0.0], "rot_z_deg": -55, "action": "act_dribble_ball", "face": {"brow": "happy", "lid": "happy_crescent", "mouth": "smile"}},
-            {"id": "leo", "preset": "leo", "pos_bl": [SM_X - 0.8, SM_Y + 0.2, 0.0], "rot_z_deg": 70, "action": "act_party_hop", "party_hat": "knit_beanie", "face": {"brow": "happy", "lid": "open", "mouth": "smile"}},
+            {"id": "kevin", "preset": "marcus", "pos_bl": [SM_X + 0.5, SM_Y, SM_Z], "rot_z_deg": -55, "action": "act_dribble_ball", "face": {"brow": "happy", "lid": "happy_crescent", "mouth": "smile"}},
+            {"id": "leo", "preset": "leo", "pos_bl": [SM_X - 0.8, SM_Y + 0.2, SM_Z], "rot_z_deg": 70, "action": "act_party_hop", "party_hat": "knit_beanie", "face": {"brow": "happy", "lid": "open", "mouth": "smile"}},
         ],
     })
     add_shot({

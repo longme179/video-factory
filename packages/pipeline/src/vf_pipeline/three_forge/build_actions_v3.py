@@ -840,27 +840,36 @@ def build_humanoid_actions_glb() -> dict[str, Any]:
         _torso(pb, ch_x=3.0, ch_y=12.0, ch_z=-6.0)
         _arms(pb, -54.0, -54.0, -22.0, 22.0, -56.0, 56.0)
 
-    # 15. TRUE ATHLETIC CROSSOVER BASKETBALL DRIBBLE (30f = 1.0s) — wide athletic stance, knees over toes, ZERO sideways tilt!
+    # 15. TRUE ATHLETIC CROSSOVER BASKETBALL DRIBBLE (30f = 1.0s, 2 bounces/clip) — Exact 2-Bone Arm IK!
     def p_dribble(pb, u):
         ph = 2.0 * math.pi * u
-        b = abs(math.sin(ph))
+        cycle = (u * 2.0) % 1.0  # 2 bounces per 1.0s clip: 0.0=floor bounce, 0.5=palm apex contact!
+        hand_lift = 0.5 - 0.5 * math.cos(cycle * 2.0 * math.pi)  # 0 at floor, 1 at apex contact!
         sw = math.sin(ph)
-        cr = 1.0 - b
+        cr = 1.0 - hand_lift
         # Wide staggered basketball triple-threat stance (both feet firmly planted!)
         fl = (0.235, -0.11, ANKLE_GROUND_Z)
         fr = (-0.235, 0.11, ANKLE_GROUND_Z)
         ik.set_hips_world(
-            (0.055 * sw, 0.03, -0.155 - 0.045 * cr),
-            pitch_fwd_deg=15.0 + 4.0 * cr,
-            roll_left_deg=-3.0 * sw,
-            yaw_ccw_deg=-12.0 + 6.0 * sw,
+            (0.045 * sw, 0.02, -0.150 - 0.038 * cr),
+            pitch_fwd_deg=15.0 + 3.5 * cr,
+            roll_left_deg=-2.5 * sw,
+            yaw_ccw_deg=-10.0 + 5.0 * sw,
             grounded_feet=[fl, fr],
         )
         # Athletic knees pushed cleanly forward & slightly out over sneakers!
         ik.solve_leg("L", fl, pole_dir_world=(0.32, -1.0, 0.0), foot_yaw_deg=14.0)
         ik.solve_leg("R", fr, pole_dir_world=(-0.32, -1.0, 0.0), foot_yaw_deg=-16.0)
-        _torso(pb, sp_x=6.0, ch_x=6.0, ch_y=12.0 - 6.0 * sw)
-        _arms(pb, -46.0, -48.0 + 28.0 * b, -34.0, 42.0, -56.0, 30.0 + 36.0 * b)
+        _torso(pb, sp_x=6.0, ch_x=6.0 + 2.0 * cr, ch_y=10.0 - 5.0 * sw)
+        # Left guard arm raised cleanly out; RIGHT hand driven by exact 2-Bone Arm IK cleanly outside right knee!
+        _arms(pb, -44.0, -44.0, -34.0, 0.0, -56.0, 0.0)
+        r_wrist = (
+            -0.36 + 0.02 * sw,
+            -0.41,
+            0.70 + 0.22 * hand_lift,
+        )
+        # Elbow points BACK & slightly out/up (real human basketball dribble — forearm extends FORWARD over ball!)
+        ik.solve_arm("R", r_wrist, pole_dir_world=(-0.28, 0.88, 0.38))
 
     # 16. Overhand Jump Shot / Throw (30f = 1.0s, one-shot) — 100% smooth crouch -> jump release -> soft land!
     def p_throw(pb, u):

@@ -4,7 +4,7 @@
   "humanoid": {
     "file": "actions_humanoid_v3.glb",
     "fps": 30,
-    "size_kb": 497.7,
+    "size_kb": 498.4,
     "clips": [
       {
         "name": "act_idle_breathe",
@@ -252,13 +252,13 @@
         "duration_s": 1.0,
         "is_oneshot": false,
         "biomech": {
-          "min_knee_fwd_m": 0.1463,
+          "min_knee_fwd_m": 0.1515,
           "min_hinge_dot": 1.0,
           "min_ankle_z": 0.09,
           "max_support_z": 0.09,
           "swing_fwd_m": 0.0,
           "stance_back_m": 0.0,
-          "max_step_deg": 7.5,
+          "max_step_deg": 9.0,
           "seam_deg": 0.0
         }
       },

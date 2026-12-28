@@ -226,6 +226,58 @@ def check_voice_contract(tl_path: Path, tl: dict[str, Any]) -> list[str]:
     return issues
 
 
+def check_prop_hand_sync(tl: dict[str, Any]) -> list[str]:
+    """
+    Ensure every hand-interactive prop (basketball dribble, overhand throw, bone-attached prop)
+    is strictly bound to a live skeleton bone via `prop.sync` — NEVER blind hardcoded world bounce/offsets!
+    """
+    issues: list[str] = []
+    for shot in tl.get("shots", []):
+        sid = shot.get("id", "?")
+        actors = shot.get("actors") or []
+        props = shot.get("props") or []
+        actor_ids = {a.get("id") for a in actors}
+
+        # 1. Validate every prop that declares `sync` or deprecated blind `bounce_amp`
+        dribble_bound_actors: set[str] = set()
+        throw_bound_actors: set[str] = set()
+        for p in props:
+            pid = p.get("id", "?")
+            sync = p.get("sync")
+            if isinstance(sync, dict):
+                aid = sync.get("actor_id")
+                mode = sync.get("mode")
+                if aid not in actor_ids:
+                    issues.append(f"{sid}/{pid}: sync.actor_id '{aid}' not found in shot actors {sorted(a for a in actor_ids if a)}")
+                if mode == "dribble" and aid:
+                    dribble_bound_actors.add(aid)
+                elif mode == "throw_release" and aid:
+                    throw_bound_actors.add(aid)
+            elif p.get("bounce_amp") and p.get("glb") == "basketball":
+                issues.append(
+                    f"{sid}/{pid}: basketball uses blind bounce_amp/bounce_hz without live bone `sync` (use sync.mode='dribble'!)"
+                )
+
+        # 2. Every actor dribbling MUST have a bone-synced dribble prop (no invisible air-dribbling or desync!)
+        for a in actors:
+            aid = a.get("id", "?")
+            act = a.get("action", "")
+            if act == "act_dribble_ball" and aid not in dribble_bound_actors:
+                issues.append(
+                    f"{sid}/{aid}: plays 'act_dribble_ball' without a prop bound via sync={{mode:'dribble', actor_id:'{aid}'}}"
+                )
+            if act == "act_throw_overhand":
+                has_blind_moving_ball = any(
+                    (p.get("glb") == "basketball" and p.get("end_pos_bl") and not p.get("sync"))
+                    for p in props
+                )
+                if has_blind_moving_ball and aid not in throw_bound_actors:
+                    issues.append(
+                        f"{sid}/{aid}: plays 'act_throw_overhand' with un-synced moving basketball (use sync.mode='throw_release'!)"
+                    )
+    return issues
+
+
 def run_preflight(
     tl_path: Path,
     disabled: set[str],
@@ -238,6 +290,7 @@ def run_preflight(
         ("action_exists", lambda p: check_action_exists(tl)),
         ("assets_exist", lambda p: check_assets_exist(tl)),
         ("gate_clearance", lambda p: check_gate_clearance(tl, p)),
+        ("prop_hand_sync", lambda p: check_prop_hand_sync(tl)),
         ("lipsync_visemes_present", lambda p: check_lipsync_visemes_present(tl)),
         ("voice_priority", lambda p: check_voice_priority(tl_path, tl, p)),
         ("voice_contract", lambda p: check_voice_contract(tl_path, tl)),

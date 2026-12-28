@@ -998,7 +998,75 @@ const CampusSetDressing3D: React.FC<{
 
 // ---------------------------------------------------------------------------
 // 3. Rigged R15 Vinyl-Pixar Actor + 4-Layer CanvasTexture Face + Look-At Gaze
+//    + Deterministic Live Bone World-Transform Snapshot (for Bone-Anchored Props!)
 // ---------------------------------------------------------------------------
+interface ActorLiveSnapshot {
+  cloned: THREE.Object3D;
+  mixer: THREE.AnimationMixer;
+  clip: THREE.AnimationClip | null;
+  shouldLoop: boolean;
+  evalT: number;
+  clipDur: number;
+  speed: number;
+  phaseOff: number;
+  shotDurS: number;
+  spec: ActorSpec;
+  curPosBL: Vec3;
+  posThree: Vec3;
+  rotYRad: number;
+}
+
+/**
+ * Lookup a skeleton bone resilient to Three.js GLTFLoader node-name sanitization
+ * (e.g. Blender's `Hand.R` -> Three.js `HandR`, `UpperArm.L` -> `UpperArmL`)!
+ */
+function findBone(root: THREE.Object3D, boneName: string): THREE.Object3D | null {
+  return (
+    root.getObjectByName(boneName) ||
+    root.getObjectByName(THREE.PropertyBinding.sanitizeNodeName(boneName)) ||
+    root.getObjectByName(boneName.replace(/\./g, "_")) ||
+    root.getObjectByName(boneName.replace(/\./g, "")) ||
+    null
+  );
+}
+
+/**
+ * Compute exact deterministic 3D world position of any skeleton bone relative to `clonedRoot`,
+ * walking the bone parent chain directly so we NEVER read stale React Three Fiber parent matrices!
+ */
+function getBoneWorldPosThree(
+  clonedRoot: THREE.Object3D,
+  boneName: string,
+  rootPosThree: Vec3,
+  rootRotYRad: number,
+  localOffsetThree: Vec3 = [0, 0.056, 0]
+): THREE.Vector3 | null {
+  const bone = findBone(clonedRoot, boneName);
+  if (!bone) return null;
+  const chain: THREE.Object3D[] = [];
+  let cur: THREE.Object3D | null = bone;
+  while (cur && cur !== clonedRoot) {
+    chain.push(cur);
+    cur = cur.parent;
+  }
+  const m = new THREE.Matrix4().compose(
+    new THREE.Vector3(rootPosThree[0], rootPosThree[1], rootPosThree[2]),
+    new THREE.Quaternion().setFromEuler(new THREE.Euler(0, rootRotYRad, 0)),
+    new THREE.Vector3(1, 1, 1)
+  );
+  clonedRoot.updateMatrix();
+  m.multiply(clonedRoot.matrix);
+  for (let i = chain.length - 1; i >= 0; i--) {
+    chain[i].updateMatrix();
+    m.multiply(chain[i].matrix);
+  }
+  return new THREE.Vector3(
+    localOffsetThree[0],
+    localOffsetThree[1],
+    localOffsetThree[2]
+  ).applyMatrix4(m);
+}
+
 interface R15ActorProps {
   spec: ActorSpec;
   shotTimeS: number;
@@ -1009,6 +1077,7 @@ interface R15ActorProps {
   worldDesaturate?: boolean;
   enablePBRTextures?: boolean;
   pbrNormalStrength?: number;
+  actorLiveMap?: Map<string, ActorLiveSnapshot>;
 }
 
 const R15Actor: React.FC<R15ActorProps> = ({
@@ -1021,6 +1090,7 @@ const R15Actor: React.FC<R15ActorProps> = ({
   worldDesaturate = false,
   enablePBRTextures = false,
   pbrNormalStrength = 1.0,
+  actorLiveMap,
 }) => {
   const isCat = spec.preset === "milo";
   const castGltf = useGLTF(staticFile(`three_studio/cast/${spec.preset}.glb`), DRACO_PATH);
@@ -1151,7 +1221,7 @@ const R15Actor: React.FC<R15ActorProps> = ({
   useEffect(() => {
     if (isCat) return;
     const handName = spec.held_prop?.hand === "L" ? "Hand.L" : "Hand.R";
-    const handBone = cloned.getObjectByName(handName);
+    const handBone = findBone(cloned, handName);
     if (!handBone) return;
     if (spec.held_prop) {
       if (heldClone.parent !== handBone) {
@@ -1196,6 +1266,11 @@ const R15Actor: React.FC<R15ActorProps> = ({
 
   let lookX = 0;
   let lookY = 0;
+  let evaluatedSpeed = spec.action_speed ?? 1.0;
+  let evaluatedPhaseOff = spec.phase_offset_s ?? 0.0;
+  let evaluatedLoop = spec.action_loop ?? !ONE_SHOT_CLIPS.has(spec.action);
+  let evaluatedT = 0;
+  let evaluatedDur = clip ? Math.max(0.01, clip.duration) : 1.0;
 
   if (clip) {
     mixer.stopAllAction();
@@ -1235,6 +1310,30 @@ const R15Actor: React.FC<R15ActorProps> = ({
       ? Math.min(clip.duration - 0.001, rawT)
       : rawT % Math.max(0.01, clip.duration);
     mixer.setTime(evalT);
+    evaluatedSpeed = speed;
+    evaluatedPhaseOff = phaseOff;
+    evaluatedLoop = shouldLoop;
+    evaluatedT = evalT;
+    evaluatedDur = Math.max(0.01, clip.duration);
+  }
+
+  // Publish live evaluated skeleton snapshot for bone-anchored PropInstance components in this render pass!
+  if (actorLiveMap) {
+    actorLiveMap.set(spec.id, {
+      cloned,
+      mixer,
+      clip,
+      shouldLoop: evaluatedLoop,
+      evalT: evaluatedT,
+      clipDur: evaluatedDur,
+      speed: evaluatedSpeed,
+      phaseOff: evaluatedPhaseOff,
+      shotDurS,
+      spec,
+      curPosBL,
+      posThree,
+      rotYRad,
+    });
   }
 
   // Resolve 30fps Audio Lip-Sync Viseme (checks speaking_role, actor.id, and preset!)
@@ -1328,15 +1427,19 @@ const R15Actor: React.FC<R15ActorProps> = ({
 const PropInstance: React.FC<{
   prop: PropSpec;
   shotProgressU: number;
+  shotTimeS: number;
   t: number;
   enablePBRTextures?: boolean;
   pbrNormalStrength?: number;
+  actorLiveMap?: Map<string, ActorLiveSnapshot>;
 }> = ({
   prop,
   shotProgressU,
+  shotTimeS,
   t,
   enablePBRTextures = false,
   pbrNormalStrength = 1.0,
+  actorLiveMap,
 }) => {
   const gltf = useGLTF(staticFile(`three_studio/props/${prop.glb}.glb`), DRACO_PATH);
   const cloned = useMemo(() => {
@@ -1346,6 +1449,7 @@ const PropInstance: React.FC<{
         const m = o as THREE.Mesh;
         m.castShadow = true;
         m.receiveShadow = true;
+        m.frustumCulled = false;
         if (Array.isArray(m.material)) m.material = m.material.map((mt) => mt.clone());
         else if (m.material) m.material = m.material.clone();
       }
@@ -1355,20 +1459,103 @@ const PropInstance: React.FC<{
 
   applyV4PbrToActorOrProp(cloned, enablePBRTextures, pbrNormalStrength);
 
-  const baseBL = prop.end_pos_bl ? lerp3(prop.pos_bl, prop.end_pos_bl, shotProgressU) : prop.pos_bl;
-  const bounceZ = prop.bounce_amp
-    ? prop.bounce_amp * Math.abs(Math.sin(t * (prop.bounce_hz || 4.0) * Math.PI))
-    : 0;
-  const p3 = blToThree([baseBL[0], baseBL[1], baseBL[2] + bounceZ]);
-  const r = prop.rot_deg || [0, 0, 0];
   const sc = prop.scale ?? 1.0;
+  let p3: Vec3;
+  let rotThree: Vec3;
+  let scaleThree: Vec3 = [sc, sc, sc];
+
+  const sync = prop.sync;
+  const live = sync ? actorLiveMap?.get(sync.actor_id) : undefined;
+
+  if (sync && live) {
+    const boneName = sync.bone || (sync.hand === "L" ? "Hand.L" : "Hand.R");
+    const ballR = (sync.ball_radius ?? 0.132) * sc;
+    const localOff: Vec3 = sync.offset_local ?? [0, 0.056, 0];
+
+    if (sync.mode === "dribble") {
+      // EXACT 1:1 LIVE PALM-TO-FLOOR PARABOLIC DRIBBLE SYNC!
+      const palm = getBoneWorldPosThree(live.cloned, boneName, live.posThree, live.rotYRad, localOff);
+      const bouncesPerClip = sync.bounces_per_clip ?? 2;
+      const cycle = ((live.evalT / Math.max(0.01, live.clipDur)) * bouncesPerClip) % 1.0;
+      // cycle=0.0/1.0 -> floor contact (parabola=0); cycle=0.5 -> palm apex contact (parabola=1)!
+      const parabola = Math.max(0, 1.0 - Math.pow(2.0 * cycle - 1.0, 2));
+      const floorY = (sync.floor_z ?? live.curPosBL[2]) + ballR;
+      const palmY = palm ? palm.y : floorY + 0.72;
+      // Top surface of ball kisses palm bottom cleanly at apex (3.2cm below palm center)!
+      const apexY = Math.max(floorY + 0.14, palmY - ballR - 0.032);
+      const ballY = floorY + parabola * (apexY - floorY);
+      p3 = palm ? [palm.x, ballY, palm.z] : blToThree([prop.pos_bl[0], prop.pos_bl[1], ballY]);
+      // Subtle athletic floor squash on impact + crisp forward basketball spin!
+      const impactSquash = parabola < 0.09 ? (1.0 - parabola / 0.09) * 0.065 : 0;
+      scaleThree = [
+        sc * (1 + impactSquash * 0.5),
+        sc * (1 - impactSquash),
+        sc * (1 + impactSquash * 0.5),
+      ];
+      rotThree = [shotTimeS * 7.5, live.rotYRad, 0];
+    } else if (sync.mode === "throw_release") {
+      // Locked 100% into live shooting hand until `release_s` (or `release_u`), then parabolic arc from EXACT release hand pos!
+      const releaseTimeS =
+        sync.release_s !== undefined
+          ? sync.release_s
+          : (sync.release_u ?? 0.46) * live.shotDurS;
+      const releaseU = Math.max(0.01, Math.min(0.98, releaseTimeS / Math.max(0.05, live.shotDurS)));
+      const gripOff: Vec3 = sync.offset_local ?? [0, 0.14, 0.0];
+      if (shotTimeS <= releaseTimeS) {
+        const handPos = getBoneWorldPosThree(live.cloned, boneName, live.posThree, live.rotYRad, gripOff);
+        p3 = handPos ? [handPos.x, handPos.y, handPos.z] : blToThree(prop.pos_bl);
+        rotThree = [shotTimeS * 2.5, live.rotYRad, 0];
+      } else {
+        // Deterministically evaluate actor's exact hand position at `releaseTimeS`, then immediately restore current frame!
+        let relPosThree: Vec3 = blToThree(prop.pos_bl);
+        if (live.clip) {
+          const rawRelT = Math.max(0, (releaseTimeS + live.phaseOff) * live.speed);
+          const evalRelT = !live.shouldLoop
+            ? Math.min(live.clip.duration - 0.001, rawRelT)
+            : rawRelT % Math.max(0.01, live.clip.duration);
+          const relPosBL = live.spec.end_pos_bl
+            ? lerp3(live.spec.pos_bl, live.spec.end_pos_bl, releaseU)
+            : live.spec.pos_bl;
+          live.mixer.setTime(evalRelT);
+          const rp = getBoneWorldPosThree(live.cloned, boneName, blToThree(relPosBL), live.rotYRad, gripOff);
+          live.mixer.setTime(live.evalT); // Restore current frame immediately!
+          if (rp) relPosThree = [rp.x, rp.y, rp.z];
+        }
+        const targetBL = sync.target_bl ?? prop.end_pos_bl ?? prop.pos_bl;
+        const targetThree = blToThree(targetBL);
+        const k = Math.max(0, Math.min(1, (shotTimeS - releaseTimeS) / Math.max(0.05, live.shotDurS - releaseTimeS)));
+        const arcH = sync.arc_height ?? 1.35;
+        const arcLift = arcH * 4.0 * k * (1.0 - k);
+        p3 = [
+          relPosThree[0] + (targetThree[0] - relPosThree[0]) * k,
+          relPosThree[1] + (targetThree[1] - relPosThree[1]) * k + arcLift,
+          relPosThree[2] + (targetThree[2] - relPosThree[2]) * k,
+        ];
+        rotThree = [-(shotTimeS * 11.0), live.rotYRad, 0];
+      }
+    } else {
+      // `follow_bone`: track exact live bone world position + offset_local
+      const bp = getBoneWorldPosThree(live.cloned, boneName, live.posThree, live.rotYRad, localOff);
+      p3 = bp ? [bp.x, bp.y, bp.z] : blToThree(prop.pos_bl);
+      const r = prop.rot_deg || [0, 0, 0];
+      rotThree = [(r[0] * Math.PI) / 180, (r[2] * Math.PI) / 180, (-r[1] * Math.PI) / 180];
+    }
+  } else {
+    const baseBL = prop.end_pos_bl ? lerp3(prop.pos_bl, prop.end_pos_bl, shotProgressU) : prop.pos_bl;
+    const bounceZ = prop.bounce_amp
+      ? prop.bounce_amp * Math.abs(Math.sin(t * (prop.bounce_hz || 4.0) * Math.PI))
+      : 0;
+    p3 = blToThree([baseBL[0], baseBL[1], baseBL[2] + bounceZ]);
+    const r = prop.rot_deg || [0, 0, 0];
+    rotThree = [(r[0] * Math.PI) / 180, (r[2] * Math.PI) / 180, (-r[1] * Math.PI) / 180];
+  }
 
   return (
     <primitive
       object={cloned}
       position={p3}
-      rotation={[(r[0] * Math.PI) / 180, (r[2] * Math.PI) / 180, (-r[1] * Math.PI) / 180]}
-      scale={[sc, sc, sc]}
+      rotation={rotThree}
+      scale={scaleThree}
     />
   );
 };
@@ -2605,31 +2792,41 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
         <FallingStars3D focusBL={shot.focus_bl} t={t} starColor={shot.star_color} />
       )}
 
-      {shot.actors.map((actor) => (
-        <R15Actor
-          key={`${shot.id}_${actor.id}`}
-          spec={actor}
-          shotTimeS={shotTimeS}
-          shotDurS={shotDur}
-          shotProgressU={u}
-          frame={frame}
-          visemes={visemes}
-          worldDesaturate={Boolean(shot.world_desaturate)}
-          enablePBRTextures={renderProfile?.enablePBRTextures ?? false}
-          pbrNormalStrength={renderProfile?.pbrNormalStrength ?? 1.0}
-        />
-      ))}
+      {(() => {
+        const actorLiveMap = new Map<string, ActorLiveSnapshot>();
+        return (
+          <>
+            {shot.actors.map((actor) => (
+              <R15Actor
+                key={`${shot.id}_${actor.id}`}
+                spec={actor}
+                shotTimeS={shotTimeS}
+                shotDurS={shotDur}
+                shotProgressU={u}
+                frame={frame}
+                visemes={visemes}
+                worldDesaturate={Boolean(shot.world_desaturate)}
+                enablePBRTextures={renderProfile?.enablePBRTextures ?? false}
+                pbrNormalStrength={renderProfile?.pbrNormalStrength ?? 1.0}
+                actorLiveMap={actorLiveMap}
+              />
+            ))}
 
-      {(shot.props || []).map((prop) => (
-        <PropInstance
-          key={`${shot.id}_${prop.id}`}
-          prop={prop}
-          shotProgressU={u}
-          t={t}
-          enablePBRTextures={renderProfile?.enablePBRTextures ?? false}
-          pbrNormalStrength={renderProfile?.pbrNormalStrength ?? 1.0}
-        />
-      ))}
+            {(shot.props || []).map((prop) => (
+              <PropInstance
+                key={`${shot.id}_${prop.id}`}
+                prop={prop}
+                shotProgressU={u}
+                shotTimeS={shotTimeS}
+                t={t}
+                enablePBRTextures={renderProfile?.enablePBRTextures ?? false}
+                pbrNormalStrength={renderProfile?.pbrNormalStrength ?? 1.0}
+                actorLiveMap={actorLiveMap}
+              />
+            ))}
+          </>
+        );
+      })()}
 
       {(shot.string_lights || []).map((sl, i) => (
         <StringLights3D key={`${shot.id}_sl_${i}`} spec={sl} />

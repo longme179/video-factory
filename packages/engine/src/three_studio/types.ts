@@ -57,6 +57,29 @@ export interface BalloonSpec {
   bob_phase?: number;
 }
 
+export interface PropSyncSpec {
+  mode: "dribble" | "throw_release" | "follow_bone";
+  actor_id: string;
+  hand?: "L" | "R";
+  bone?: string;
+  /** Local offset in bone space (Three.js meters; default palm center [0, 0.056, 0]) */
+  offset_local?: Vec3;
+  /** Floor height in Blender Z meters (defaults to actor ground Z) */
+  floor_z?: number;
+  /** Prop spherical radius for exact floor & palm surface contact (default 0.132 for basketball) */
+  ball_radius?: number;
+  /** Bounce cycles per animation clip loop (default 2 for act_dribble_ball) */
+  bounces_per_clip?: number;
+  /** Exact seconds into shot when ball releases from hand during throw_release (overrides release_u) */
+  release_s?: number;
+  /** Normalized shot progress [0..1] when ball releases from hand during throw_release (default 0.46) */
+  release_u?: number;
+  /** Target world Blender [X,Y,Z] after release_u (defaults to prop.end_pos_bl) */
+  target_bl?: Vec3;
+  /** Parabolic arc apex lift in meters after release (default 1.35) */
+  arc_height?: number;
+}
+
 export interface PropSpec {
   id: string;
   glb: string;
@@ -66,6 +89,8 @@ export interface PropSpec {
   scale?: number;
   bounce_amp?: number;
   bounce_hz?: number;
+  /** Live bone-anchored spatial sync (guarantees 1:1 palm-to-prop contact!) */
+  sync?: PropSyncSpec;
 }
 
 export interface StringLightSpec {

@@ -26,6 +26,12 @@
         "max_z_m": 2.35
       }
     },
+    "prop_hand_sync": {
+      "stage": "pre",
+      "enabled": true,
+      "severity": "error",
+      "description": "Enforce live bone-anchored PropSpec.sync on all hand-interactive props (dribble/throw_release/follow_bone) — prevents out-of-sync blind bouncing, premature ball throws, air-dribbling, or invalid sync.actor_id."
+    },
     "lipsync_visemes_present": {
       "stage": "pre",
       "enabled": true,
