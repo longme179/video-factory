@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+exec "${REPO_ROOT}/tools/GPT-SoVITS/.venv/bin/python" \
+  "${REPO_ROOT}/tools/edgerunners_voice_training/synth_edgerunners.py" "$@"

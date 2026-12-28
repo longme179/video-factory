@@ -29,11 +29,14 @@ BLENDER_VER="5.2.6"
 BLENDER_URL="https://download.blender.org/release/Blender5.2/blender-${BLENDER_VER}-linux-x64.tar.xz"
 SOUNDCRAFT_VER="v0.21.0"
 VOICE_RELEASE_BASE="https://github.com/longme179/video-factory/releases/download/v3.3-models"
+EDGERUNNERS_RELEASE_BASE="https://github.com/longme179/video-factory/releases/download/edgerunners-voices-v1"
 
 DO_GPTSOVITS=0
+DO_EDGERUNNERS=0
 for arg in "$@"; do
   case "$arg" in
-    --gptsovits) DO_GPTSOVITS=1 ;;
+    --gptsovits) DO_GPTSOVITS=1; DO_EDGERUNNERS=1 ;;
+    --edgerunners) DO_EDGERUNNERS=1 ;;
   esac
 done
 
@@ -94,6 +97,25 @@ setup_gptsovits_leo() {
   fi
 }
 
+setup_gptsovits_edgerunners() {
+  echo "==> Downloading David Martinez & Lucy fine-tuned GPT-SoVITS v2 voice weights..."
+  clone_if_missing "https://github.com/RVC-Boss/GPT-SoVITS.git" "$REPO_ROOT/tools/GPT-SoVITS"
+  for spec in \
+    "david GPT_weights_v2 david_v2-e15.ckpt" \
+    "david SoVITS_weights_v2 david_v2_e12_s252.pth" \
+    "lucy GPT_weights_v2 lucy_v2-e15.ckpt" \
+    "lucy SoVITS_weights_v2 lucy_v2_e12_s252.pth"; do
+    set -- $spec
+    local ch="$1" sub="$2" fname="$3"
+    local dst="$REPO_ROOT/models/edgerunners_voices/$ch/$sub/$fname"
+    mkdir -p "$(dirname "$dst")"
+    if [ ! -f "$dst" ]; then
+      echo "    Downloading $ch/$fname..."
+      curl -fL -o "$dst" "$EDGERUNNERS_RELEASE_BASE/$fname" || echo "    [WARN] Failed to download $fname from $EDGERUNNERS_RELEASE_BASE"
+    fi
+  done
+}
+
 import_voices() {
   local vs_bin="$REPO_ROOT/tools/voicestudio/VoiceStudio"
   if [ ! -x "$vs_bin" ]; then
@@ -112,6 +134,9 @@ if [ "${1:-}" = "--voices" ]; then
   exit 0
 elif [ "${1:-}" = "--mcp" ]; then
   setup_blender_mcp
+  exit 0
+elif [ "${1:-}" = "--edgerunners" ]; then
+  setup_gptsovits_edgerunners
   exit 0
 fi
 
@@ -200,11 +225,12 @@ ln -sfn "../../tools/roblox_native/roblox-in-this-town-spec" "$REPO_ROOT/.agents
 ln -sfn "../../tools/roblox_native/roblox-style-video/skills/roblox-style-video" "$REPO_ROOT/.agents/skills/roblox-style-video"
 ln -sfn "../../tools/roblox_native/roblox-reels-skill/skills/roblox-reels" "$REPO_ROOT/.agents/skills/roblox-reels"
 
-echo "==> [9/9] Checking GPT-SoVITS Leo voice & optional VoiceStudio..."
+echo "==> [9/9] Checking GPT-SoVITS Leo / Edgerunners voices & optional VoiceStudio..."
 if [ "$DO_GPTSOVITS" -eq 1 ]; then
   setup_gptsovits_leo
+  setup_gptsovits_edgerunners
 else
-  echo "    [TIP] Run './scripts/bootstrap.sh --gptsovits' to install GPT-SoVITS v2 + Leo fine-tuned voice checkpoints."
+  echo "    [TIP] Run './scripts/bootstrap.sh --gptsovits' to install GPT-SoVITS v2 + Leo/David/Lucy voice checkpoints."
 fi
 import_voices
 

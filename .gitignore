@@ -49,6 +49,14 @@ models/*
 models/itt_gptsovits/*
 !models/itt_gptsovits/prompts/
 !models/rotoichoi_vieneu_lora/
+!models/edgerunners_voices/
+models/edgerunners_voices/*
+!models/edgerunners_voices/david/
+models/edgerunners_voices/david/*
+!models/edgerunners_voices/david/prompts/
+!models/edgerunners_voices/lucy/
+models/edgerunners_voices/lucy/*
+!models/edgerunners_voices/lucy/prompts/
 tools/blender/
 tools/voicestudio/
 tools/roblox_blender/
@@ -100,3 +108,8 @@ tools/itt_voice_training/exp/
 tools/vi_voice_training/dataset/
 tools/vi_voice_training/stems/
 tools/vi_voice_training/ref_gold.*
+tools/edgerunners_voice_training/dataset_*/
+tools/edgerunners_voice_training/exp/
+tools/edgerunners_voice_training/tmp_candidates/
+tools/edgerunners_voice_training/stage1_candidates.json
+projects/*/audio/
