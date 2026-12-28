@@ -130,12 +130,15 @@ def make_bevel_box(
     if bevel > 0.0:
         bmesh.ops.bevel(
             bm,
-            geom=list(bm.edges),
-            offset=min(bevel, min(size_xyz) * 0.42),
+            geom=list(bm.verts) + list(bm.edges),
+            offset=min(bevel, min(size_xyz) * 0.40),
+            offset_type="OFFSET",
             segments=segments,
+            profile=0.5,
             affect="EDGES",
             clamp_overlap=True,
         )
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     return _create_mesh_obj(name, bm, mat, loc=loc, rot_deg=rot_deg)
 
 
@@ -516,9 +519,9 @@ def build_r15_character(key: str) -> dict[str, Any]:
         # Beveled R15 Forearm + ribbed cuff!
         add(make_bevel_box(f"{nm}_FArm_{side}", (0.21, 0.122, 0.124), m_slv, loc=(sx * 0.56, 0.0, 1.20), bevel=0.032), f"Forearm.{side}")
         add(make_bevel_box(f"{nm}_Cuff_{side}", (0.042, 0.132, 0.134), m_acc if style in ("hoodie_backpack", "varsity_jacket") else m_slv, loc=(sx * 0.655, 0.0, 1.20), bevel=0.014), f"Forearm.{side}")
-        # Stylized Vinyl-Toy Mitten Hand (rounded palm + cute thumb nub — ZERO 5-finger horror!)
-        add(make_bevel_box(f"{nm}_Hand_{side}", (0.115, 0.095, 0.088), m_skin, loc=(sx * 0.73, 0.0, 1.20), bevel=0.036), f"Hand.{side}")
-        add(make_sphere_part(f"{nm}_Thumb_{side}", (0.028, 0.024, 0.024), m_skin, loc=(sx * 0.705, -0.052, 1.205)), f"Hand.{side}")
+        # Stylized Vinyl-Toy Mitten Hand (solid rounded palm + seamlessly tucked thumb nub — ZERO 5-finger horror!)
+        add(make_bevel_box(f"{nm}_Hand_{side}", (0.118, 0.096, 0.088), m_skin, loc=(sx * 0.728, 0.0, 1.20), bevel=0.034), f"Hand.{side}")
+        add(make_sphere_part(f"{nm}_Thumb_{side}", (0.032, 0.026, 0.025), m_skin, loc=(sx * 0.712, -0.044, 1.202)), f"Hand.{side}")
 
     # -----------------------------------------------------------------------
     # 3. ANATOMICAL BALL-JOINTED R15 LEGS & CHUNKY SNEAKERS (Zero Cracked Gaps!)

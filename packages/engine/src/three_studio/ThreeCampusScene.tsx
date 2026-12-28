@@ -897,6 +897,9 @@ const R15Actor: React.FC<R15ActorProps> = ({
         const m = o as THREE.Mesh;
         m.castShadow = true;
         m.receiveShadow = true;
+        // CRITICAL: Never let Three.js frustum-cull SkinnedMesh primitives (Hair/Glasses/Face)
+        // using stale T-pose rest bounds when characters crouch, jump, or land!
+        m.frustumCulled = false;
         // Clone materials per actor instance so FaceCanvasMat is unique per character!
         if (Array.isArray(m.material)) {
           m.material = m.material.map((mat) => mat.clone());
@@ -913,6 +916,7 @@ const R15Actor: React.FC<R15ActorProps> = ({
     h.traverse((o) => {
       if ((o as THREE.Mesh).isMesh) {
         o.castShadow = true;
+        o.frustumCulled = false;
       }
     });
     return h;
@@ -923,6 +927,7 @@ const R15Actor: React.FC<R15ActorProps> = ({
     h.traverse((o) => {
       if ((o as THREE.Mesh).isMesh) {
         o.castShadow = true;
+        o.frustumCulled = false;
       }
     });
     return h;
