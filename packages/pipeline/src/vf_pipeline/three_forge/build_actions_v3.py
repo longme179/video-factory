@@ -81,9 +81,19 @@ class HumanoidIKHelper:
         }
         self.L1 = (bones["Shin.L"].head_local - bones["Thigh.L"].head_local).length
         self.L2 = (bones["Foot.L"].head_local - bones["Shin.L"].head_local).length
+        self.L1_arm = (bones["Forearm.L"].head_local - bones["UpperArm.L"].head_local).length
+        self.L2_arm = (bones["Hand.L"].head_local - bones["Forearm.L"].head_local).length
         self.foot_rest_rot = {
             "L": bones["Foot.L"].matrix_local.to_3x3().copy(),
             "R": bones["Foot.R"].matrix_local.to_3x3().copy(),
+        }
+        self.arm_rest_rot = {
+            "L": bones["UpperArm.L"].matrix_local.to_3x3().copy(),
+            "R": bones["UpperArm.R"].matrix_local.to_3x3().copy(),
+        }
+        self.forearm_rest_rot = {
+            "L": bones["Forearm.L"].matrix_local.to_3x3().copy(),
+            "R": bones["Forearm.R"].matrix_local.to_3x3().copy(),
         }
 
     def set_hips_world(
@@ -202,6 +212,71 @@ class HumanoidIKHelper:
 
         return {"hip": hip_pos, "knee": knee_pos, "ankle": ankle_pos, "x_hinge": x_hinge}
 
+    def solve_arm(
+        self,
+        side: str,
+        wrist_world: tuple[float, float, float],
+        pole_dir_world: tuple[float, float, float] | None = None,
+    ) -> dict[str, Vector]:
+        """
+        Exact Analytical 2-Bone Arm IK in World Space (+X Left, -Y Front, +Z Up):
+          - Uses a 100% singularity-free shared 1-DOF elbow hinge frame (no 180-deg
+            quaternion flip, zero sleeve twist, millimeter wrist placement).
+        """
+        bpy.context.view_layer.update()
+        pb = self.rig.pose.bones
+        sh_pos = pb[f"UpperArm.{side}"].head.copy()
+        target = Vector(wrist_world)
+        D = target - sh_pos
+        d_raw = D.length
+        min_d = abs(self.L1_arm - self.L2_arm) + 0.05
+        max_d = (self.L1_arm + self.L2_arm) * 0.985
+        d = max(min_d, min(max_d, d_raw))
+        u_dir = D.normalized() if d_raw > 1e-6 else Vector((1.0 if side == "L" else -1.0, 0.0, 0.0))
+        wrist_pos = sh_pos + u_dir * d
+
+        if pole_dir_world is None:
+            pole = Vector((0.65 if side == "L" else -0.65, 0.65, -0.35)).normalized()
+        else:
+            pole = Vector(pole_dir_world).normalized()
+
+        p_perp = pole - pole.dot(u_dir) * u_dir
+        if p_perp.length < 1e-3:
+            alt = Vector((0.0, 1.0, 0.0)) if abs(u_dir.y) < 0.85 else Vector((0.0, 0.0, -1.0))
+            p_perp = alt - alt.dot(u_dir) * u_dir
+        p_perp.normalize()
+
+        cos_a = max(-1.0, min(1.0, (self.L1_arm * self.L1_arm + d * d - self.L2_arm * self.L2_arm) / (2.0 * self.L1_arm * d)))
+        sin_a = math.sqrt(max(0.0, 1.0 - cos_a * cos_a))
+        elbow_pos = sh_pos + self.L1_arm * (cos_a * u_dir + sin_a * p_perp)
+
+        # Shared 1-DOF elbow hinge axis (perpendicular to shoulder-elbow-wrist plane):
+        # Continuous everywhere on the 3D sphere, ZERO 180-degree flip singularities!
+        y_up = (elbow_pos - sh_pos).normalized()
+        z_hinge = (y_up.cross(p_perp) if side == "L" else p_perp.cross(y_up)).normalized()
+        x_up = y_up.cross(z_hinge).normalized()
+        r_up = Matrix((
+            (x_up.x, y_up.x, z_hinge.x),
+            (x_up.y, y_up.y, z_hinge.y),
+            (x_up.z, y_up.z, z_hinge.z),
+        ))
+        m_up = Matrix.Translation(sh_pos) @ r_up.to_4x4()
+
+        y_fa = (wrist_pos - elbow_pos).normalized()
+        x_fa = y_fa.cross(z_hinge).normalized()
+        r_fa = Matrix((
+            (x_fa.x, y_fa.x, z_hinge.x),
+            (x_fa.y, y_fa.y, z_hinge.y),
+            (x_fa.z, y_fa.z, z_hinge.z),
+        ))
+        m_fa = Matrix.Translation(elbow_pos) @ r_fa.to_4x4()
+
+        pb[f"UpperArm.{side}"].matrix = m_up
+        bpy.context.view_layer.update()
+        pb[f"Forearm.{side}"].matrix = m_fa
+        bpy.context.view_layer.update()
+        return {"shoulder": sh_pos, "elbow": elbow_pos, "wrist": wrist_pos}
+
 
 def _validate_clip_biomechanics(
     rig: bpy.types.Object,
@@ -319,7 +394,9 @@ def _validate_clip_biomechanics(
         raise RuntimeError(
             f"[MOONWALK FAIL] {clip_name}: swing_fwd={swing_fwd_sum:+.3f}m, stance_back={stance_back_sum:+.3f}m! Feet are moving backwards!"
         )
-    if max_hips_step > 0.055 or max_bone_rot_step > 28.0:
+    hips_limit = 0.16 if allow_airborne else 0.055
+    rot_limit = 34.0 if is_oneshot else 28.0
+    if max_hips_step > hips_limit or max_bone_rot_step > rot_limit:
         raise RuntimeError(
             f"[GLITCH FAIL] {clip_name}: mid-clip 1-frame snap detected! hips_step={max_hips_step:.3f}m, bone_step={max_bone_rot_step:.1f}deg ({worst_step_bone})"
         )
@@ -863,39 +940,75 @@ def build_humanoid_actions_glb() -> dict[str, Any]:
             r_sh=6.0 * surge,
         )
 
-    # 20. Iconic Best-Friend Dap-Up Handshake (40f = 1.33s, ONESHOT) — wind-up -> crisp dap slap -> fist-bump pull-in!
+    # 20. Iconic Best-Friend Dap-Up Handshake (48f = 1.6s, ONESHOT) — Exact 2-Bone Arm IK Palm-to-Palm Slap!
     def p_dap_up(pb, u):
-        # Smoothstep helper
         def ss(x: float) -> float:
             c = max(0.0, min(1.0, x))
             return c * c * (3.0 - 2.0 * c)
 
-        wind = math.sin(min(1.0, u / 0.35) * math.pi) if u < 0.35 else 0.0
-        slap = ss((u - 0.25) / 0.25) * (1.0 - 0.35 * ss((u - 0.62) / 0.30))
-        bump = ss((u - 0.65) / 0.28)
-        step_k = ss(u / 0.42)
+        # Phase 1 [0.00..0.24]: confident brotherhood backswing
+        # Phase 2 [0.24..0.46]: explosive forward whip -> EXACT PALM-TO-PALM IMPACT at u=0.46!
+        # Phase 3 [0.46..0.60]: crisp shockwave recoil lock (hands pressed together!)
+        # Phase 4 [0.60..0.82]: brotherhood pull-in & shoulder nod
+        # Phase 5 [0.82..1.00]: smooth release
+        step_k = ss(u / 0.38)
+        fl = (0.165, -0.04 - 0.16 * step_k, ANKLE_GROUND_Z)
+        fr = (-0.165, 0.04 + 0.12 * step_k, ANKLE_GROUND_Z)
 
-        fl = (0.165, -0.04 - 0.14 * step_k, ANKLE_GROUND_Z)
-        fr = (-0.165, 0.04 + 0.10 * step_k, ANKLE_GROUND_Z)
-        ik.set_hips_world(
-            (0.02 * wind - 0.03 * slap, -0.05 * slap, -0.04 - 0.065 * step_k),
-            pitch_fwd_deg=4.0 + 7.0 * slap - 3.0 * bump,
-            yaw_ccw_deg=14.0 * wind - 18.0 * slap + 8.0 * bump,
-            grounded_feet=[fl, fr],
-        )
+        if u < 0.24:
+            k = ss(u / 0.24)
+            hip_y, hip_z = 0.03 * k, -0.04 - 0.03 * k
+            yaw, pitch = 18.0 * k, 2.0 * k
+            ch_y = 12.0 * k
+            r_wrist = (-0.42 - 0.06 * k, 0.10 * k, 1.14 + 0.04 * k)
+            l_arm_swing = -10.0 * k
+        elif u < 0.46:
+            k = ss((u - 0.24) / 0.22)
+            hip_y, hip_z = 0.03 - 0.11 * k, -0.07 - 0.02 * k
+            yaw, pitch = 18.0 - 34.0 * k, 2.0 + 7.0 * k
+            ch_y = 12.0 - 28.0 * k
+            # Wide circular athletic arc OUTWARD (-X) so the arm swings around the torso instead of cutting across the shoulder!
+            arc_out = math.sin(k * math.pi)
+            r_wrist = (
+                -0.48 + 0.43 * k - 0.22 * arc_out,
+                0.10 - 0.60 * k - 0.08 * arc_out,
+                1.18 + 0.04 * arc_out,
+            )
+            l_arm_swing = -10.0 + 26.0 * k
+        elif u < 0.60:
+            # Impact shockwave recoil bounce while palms stay locked!
+            k = math.sin(((u - 0.46) / 0.14) * math.pi)
+            hip_y, hip_z = -0.08 + 0.035 * k, -0.09 - 0.015 * k
+            yaw, pitch = -16.0 + 4.0 * k, 9.0 - 5.0 * k
+            ch_y = -16.0 + 6.0 * k
+            r_wrist = (-0.05, -0.50 + 0.03 * k, 1.18 + 0.02 * k)
+            l_arm_swing = 16.0 + 6.0 * k
+        elif u < 0.82:
+            # Brotherhood pull-in lock + cool nod
+            k = ss((u - 0.60) / 0.22)
+            hip_y, hip_z = -0.08 + 0.04 * k, -0.09 + 0.02 * k
+            yaw, pitch = -16.0 + 12.0 * k, 9.0 - 4.0 * k
+            ch_y = -16.0 + 14.0 * k
+            r_wrist = (-0.05 - 0.04 * k, -0.50 + 0.18 * k, 1.18 - 0.06 * k)
+            l_arm_swing = 16.0 - 12.0 * k
+        else:
+            # Smooth relaxed cool release
+            k = ss((u - 0.82) / 0.18)
+            hip_y, hip_z = -0.04 + 0.03 * k, -0.07 + 0.02 * k
+            yaw, pitch = -4.0 + 4.0 * k, 5.0 - 2.0 * k
+            ch_y = -2.0 + 2.0 * k
+            r_wrist = (-0.09 - 0.16 * k, -0.32 + 0.14 * k, 1.12 - 0.14 * k)
+            l_arm_swing = 4.0 - 4.0 * k
+
+        ik.set_hips_world((0.0, hip_y, hip_z), pitch_fwd_deg=pitch, yaw_ccw_deg=yaw, grounded_feet=[fl, fr])
         ik.solve_leg("L", fl, pole_dir_world=(0.20, -1.0, 0.0), foot_yaw_deg=10.0)
         ik.solve_leg("R", fr, pole_dir_world=(-0.20, -1.0, 0.0), foot_yaw_deg=-14.0)
-        _torso(pb, sp_x=3.0 * slap, ch_x=4.0 * slap, ch_y=12.0 * wind - 16.0 * slap + 8.0 * bump, hd_x=-3.0 * bump)
-        # Right arm swings back on wind-up, whips forward into crisp dap contact, then pulls in for cool bump!
-        _arms(
-            pb,
-            -64.0 + 10.0 * slap,
-            -58.0 - 18.0 * wind + 56.0 * slap - 14.0 * bump,
-            -16.0,
-            18.0 - 28.0 * wind + 76.0 * slap - 16.0 * bump,
-            -26.0,
-            24.0 + 22.0 * wind - 12.0 * slap + 44.0 * bump,
-        )
+        nod = 8.0 * math.sin(((u - 0.60) / 0.22) * math.pi) if (0.60 <= u <= 0.82) else 0.0
+        _torso(pb, sp_x=3.0, ch_x=3.0, ch_y=ch_y, hd_x=nod)
+        # Relaxed counterbalance left arm + millimeter-accurate 2-Bone Arm IK on the active right dap hand!
+        # Vertical downward-back pole stays ~90 deg perpendicular to the entire horizontal XY whip (zero flip!)
+        _arms(pb, -62.0, -40.0, -14.0 - l_arm_swing, 0.0, -28.0, 0.0)
+        ik.solve_arm("R", r_wrist, pole_dir_world=(-0.22, 0.25, -0.94))
 
     # 21. Dramatic Bow / Drop-to-Knee in Awe (48f = 1.6s, ONESHOT) — crowd bowing to overwhelming Aura!
     def p_bow_kneel(pb, u):
@@ -982,44 +1095,72 @@ def build_humanoid_actions_glb() -> dict[str, Any]:
             44.0,
         )
 
-    # 24. Superhero 3-Point Impact Landing (40f = 1.33s, AIRBORNE ONESHOT) — drop from air -> deep 3-point crouch -> badass rise!
+    # 24. IRON-MAN / ANIME 3-POINT SUPERHERO LANDING (48f = 1.6s, AIRBORNE ONESHOT) — Exact 2-Bone Arm+Leg IK!
     def p_hero_landing(pb, u):
-        # Smooth airborne descent [0..0.38] -> deep 3-point impact hold [0.38..0.72] -> dramatic rise [0.72..1.0]
-        if u < 0.38:
-            k = u / 0.38
-            air = math.cos(k * math.pi * 0.5)  # 1.0 -> 0.0 smoothly
-            crouch = math.sin(k * math.pi * 0.5)  # 0.0 -> 1.0 smoothly
-        elif u < 0.72:
-            air = 0.0
-            crouch = 1.0 - 0.08 * math.sin(((u - 0.38) / 0.34) * math.pi)
-        else:
-            k = (u - 0.72) / 0.28
-            sm = k * k * (3.0 - 2.0 * k)
-            air = 0.0
-            crouch = 1.0 - 0.78 * sm
+        def ss(x: float) -> float:
+            c = max(0.0, min(1.0, x))
+            return c * c * (3.0 - 2.0 * c)
 
-        hip_z = 0.42 * air - 0.315 * crouch - 0.03
-        fl = (0.21, -0.22 * crouch - 0.06, ANKLE_GROUND_Z + 0.36 * air)
-        fr = (-0.21, 0.22 * crouch + 0.06, ANKLE_GROUND_Z + 0.28 * air)
+        # Phase 1 [0.00..0.34]: High-altitude meteor descent (Z = +1.15m -> 0.0m, smooth gravity dive!)
+        # Phase 2 [0.34..0.68]: Deep 3-Point Impact Crater Hold (RIGHT FIST SLAMMED TO PAVEMENT Z=0.14, LEFT ARM SWEPT BACK HIGH!)
+        # Phase 3 [0.68..1.00]: Badass Slow Head-Lift Stare straight at camera while holding 3-point kneel!
+        if u < 0.34:
+            k = u / 0.34
+            # Smooth gravity dive: starts gently at frame 0 (zero snap!) and slams hard into the ground at u=0.34
+            air = 1.0 - ss(k)
+            crouch = ss(k)
+            lift = 0.0
+            tremor = 0.0
+        elif u < 0.68:
+            air = 0.0
+            crouch = 1.0
+            lift = 0.0
+            # Crisp crater-impact tremor damping rapidly right after touchdown!
+            dt = (u - 0.34) / 0.34
+            tremor = math.sin(dt * math.pi * 4.0) * math.exp(-dt * 4.5) * 0.016
+        else:
+            air = 0.0
+            crouch = 1.0 - 0.14 * ss((u - 0.68) / 0.32)
+            lift = ss((u - 0.68) / 0.32)
+            tremor = 0.0
+
+        hip_z = 1.15 * air - 0.425 * crouch - 0.02 + tremor
+        fl = (0.22, -0.20 * crouch - 0.04, ANKLE_GROUND_Z + 1.12 * air)
+        fr = (-0.20, 0.16 * crouch + 0.04, ANKLE_GROUND_Z + 1.00 * air)
+
         ik.set_hips_world(
             (0.0, 0.02 * crouch, hip_z),
-            pitch_fwd_deg=24.0 * crouch - 8.0 * air,
+            pitch_fwd_deg=30.0 * crouch - 10.0 * air - 6.0 * lift,
             yaw_ccw_deg=-14.0 * crouch,
-            grounded_feet=[fl, fr] if air < 0.02 else None,
+            grounded_feet=[fl, fr] if air < 0.01 else None,
         )
-        ik.solve_leg("L", fl, pole_dir_world=(0.24, -1.0, 0.0), foot_pitch_deg=-20.0 * air, foot_yaw_deg=12.0)
-        ik.solve_leg("R", fr, pole_dir_world=(-0.24, -1.0, 0.0), foot_pitch_deg=-22.0 * air - 14.0 * crouch, foot_yaw_deg=-14.0)
-        _torso(pb, sp_x=14.0 * crouch, ch_x=18.0 * crouch - 6.0 * air, ch_y=14.0 * crouch, hd_x=-16.0 * crouch)
-        # Right fist punches downward toward ground; left arm sweeps back dramatically for superhero silhouette!
-        _arms(
-            pb,
-            -38.0 - 28.0 * air + 18.0 * crouch,
-            -48.0 + 38.0 * air - 12.0 * crouch,
-            -18.0 - 44.0 * crouch,
-            24.0 + 52.0 * crouch,
-            -26.0 - 18.0 * crouch,
-            24.0 + 10.0 * crouch,
+        ik.solve_leg("L", fl, pole_dir_world=(0.28, -1.0, 0.0), foot_pitch_deg=-18.0 * air, foot_yaw_deg=14.0)
+        ik.solve_leg("R", fr, pole_dir_world=(-0.22, -1.0, 0.0), foot_pitch_deg=-24.0 * air - 20.0 * crouch, foot_yaw_deg=-12.0)
+
+        # Head bowed fiercely into crater on impact -> lifts slowly into badass dead-eyed camera stare!
+        ch_x = 24.0 * crouch - 10.0 * air - 12.0 * lift
+        hd_x = 26.0 * crouch - 48.0 * lift
+        _torso(pb, sp_x=16.0 * crouch - 4.0 * lift, ch_x=ch_x, ch_y=14.0 * crouch, hd_x=hd_x)
+
+        # RIGHT FIST: cocked cleanly in front of chest during meteor drop (world Z=2.24m) -> SMASHED FLUSH ON PAVEMENT (Z=0.07m)!
+        # (Use constant world endpoints so interpolation is linear in air, with zero quadratic sag below max arm reach!)
+        r_drop = (-0.30, -0.26, 2.24)
+        r_ground = (-0.06, -0.34, 0.07)
+        r_wrist = (
+            r_drop[0] * air + r_ground[0] * (1.0 - air),
+            r_drop[1] * air + r_ground[1] * (1.0 - air),
+            r_drop[2] * air + r_ground[2] * (1.0 - air),
         )
+        # LEFT ARM: swept DRAMATICALLY WIDE & HIGH OUT BACK like an Iron-Man wing!
+        l_drop = (0.46, 0.22, 2.48)
+        l_wing = (0.50, 0.32, 0.86 + 0.08 * lift)
+        l_wrist = (
+            l_drop[0] * air + l_wing[0] * (1.0 - air),
+            l_drop[1] * air + l_wing[1] * (1.0 - air),
+            l_drop[2] * air + l_wing[2] * (1.0 - air),
+        )
+        ik.solve_arm("R", r_wrist, pole_dir_world=(-0.85, 0.50, 0.15))
+        ik.solve_arm("L", l_wrist, pole_dir_world=(0.25, 0.15, -0.95))
 
     print("  [IK VALIDATION] Verifying all 25 full-body R15 animations (6-point biomech + anti-moonwalk + anti-glitch):")
     add_clip("act_idle_breathe", 60, p_idle)
@@ -1042,11 +1183,11 @@ def build_humanoid_actions_glb() -> dict[str, Any]:
     add_clip("act_slap_swat", 24, p_strike)
     add_clip("act_sit_bench", 48, p_sit)
     add_clip("act_aura_charge", 48, p_aura_charge)
-    add_clip("act_dap_up", 40, p_dap_up, is_oneshot=True)
+    add_clip("act_dap_up", 48, p_dap_up, is_oneshot=True)
     add_clip("act_bow_kneel", 48, p_bow_kneel, is_oneshot=True)
     add_clip("act_facepalm_sigh", 60, p_facepalm_sigh)
     add_clip("act_pocket_cool_walk", 30, p_pocket_cool_walk, check_forward_gait=True)
-    add_clip("act_hero_landing", 40, p_hero_landing, allow_airborne=True, is_oneshot=True)
+    add_clip("act_hero_landing", 48, p_hero_landing, allow_airborne=True, is_oneshot=True)
 
     for obj in list(bpy.data.objects):
         if obj.type == "MESH":

@@ -1182,42 +1182,287 @@ const SparkBurst3D: React.FC<{ vfx: VfxSpec; t: number }> = ({ vfx, t }) => {
 };
 
 /**
- * 3D Glowing Anime Crescent Motion Ribbon (`slash_arc`) whipping around action shots!
+ * THEATRICAL ANIME SHOCKWAVE + PRISMATIC LIGHT-BENDING LENS + TAPERED PLASMA SLASH CRESCENTS
+ * + 12 CRACKLING 3D LIGHTNING BOLTS (`slash_arc`)!
+ * 100% NaN-proof custom GLSL shaders (`clamp(..., 0.0001, 1.0)`).
  */
 const EnergyArc3D: React.FC<{ vfx: VfxSpec; t: number }> = ({ vfx, t }) => {
+  const { camera } = useThree();
+  const col = vfx.color || "#48e2ff";
+  const secCol = vfx.secondary_color || "#ffd447";
+  const sc = vfx.scale ?? 1.0;
+
+  // Shader 1: Gravitational Light-Bending Prismatic Dispersion Shell (chromatic R/G/B rim split!)
+  const lensMat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+        uniforms: {
+          uPrimary: { value: new THREE.Color(col) },
+          uSecondary: { value: new THREE.Color(secCol) },
+          uOpacity: { value: 0.9 },
+          uTime: { value: 0.0 },
+        },
+        vertexShader: `
+          varying vec3 vNormalView;
+          varying vec3 vViewPos;
+          varying vec3 vLocalPos;
+          void main() {
+            vLocalPos = position;
+            vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+            vViewPos = -mvPos.xyz;
+            vNormalView = normalize(normalMatrix * normal);
+            gl_Position = projectionMatrix * mvPos;
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uPrimary;
+          uniform vec3 uSecondary;
+          uniform float uOpacity;
+          uniform float uTime;
+          varying vec3 vNormalView;
+          varying vec3 vViewPos;
+          varying vec3 vLocalPos;
+          void main() {
+            float camDist = length(vViewPos);
+            float camFade = smoothstep(0.6, 2.2, camDist);
+            vec3 vDir = vViewPos / max(camDist, 0.001);
+            vec3 nDir = normalize(vNormalView);
+            float ndv = clamp(abs(dot(nDir, vDir)), 0.0, 1.0);
+            float inv = clamp(1.0 - ndv, 0.0001, 1.0);
+            // Prismatic chromatic dispersion bands simulating light bending through warped air!
+            float rimWide = pow(inv, 1.45);
+            float rimMid = pow(inv, 2.8);
+            float rimHot = pow(inv, 5.2);
+            float az = atan(vLocalPos.z, vLocalPos.x);
+            float ripple = 0.78 + 0.22 * sin(az * 16.0 + vLocalPos.y * 18.0 - uTime * 18.0);
+            vec3 prism = uPrimary * rimWide * 0.85 + uSecondary * rimMid * 1.15 + vec3(1.0, 0.98, 0.95) * rimHot * 1.65;
+            float alpha = clamp((rimWide * 0.42 + rimMid * 0.65 + rimHot * 0.95) * ripple * camFade * uOpacity, 0.0, 1.0);
+            gl_FragColor = vec4(prism, alpha);
+          }
+        `,
+      }),
+    [col, secCol]
+  );
+
+  // Shader 2: Razor-Tapered Turbulent Anime Plasma Slash Crescent Ribbon!
+  const slashMat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+        uniforms: {
+          uColor: { value: new THREE.Color(col) },
+          uEdge: { value: new THREE.Color(secCol) },
+          uOpacity: { value: 0.95 },
+          uTime: { value: 0.0 },
+        },
+        vertexShader: `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uColor;
+          uniform vec3 uEdge;
+          uniform float uOpacity;
+          uniform float uTime;
+          varying vec2 vUv;
+          void main() {
+            // Taper sharply to razor points at arc ends (vUv.x=0 & 1) and thin smoothly across width (vUv.y)
+            float along = pow(clamp(sin(vUv.x * 3.14159265), 0.0001, 1.0), 1.45);
+            float across = pow(clamp(sin(vUv.y * 3.14159265), 0.0001, 1.0), 1.85);
+            float plasma = 0.72 + 0.28 * sin(vUv.x * 26.0 - uTime * 24.0 + vUv.y * 10.0);
+            float core = pow(clamp(across, 0.0001, 1.0), 2.4);
+            vec3 c = mix(uEdge, uColor, across) + vec3(1.0, 0.98, 0.94) * core * 0.95;
+            gl_FragColor = vec4(c, along * across * plasma * uOpacity);
+          }
+        `,
+      }),
+    [col, secCol]
+  );
+
+  // Shader 3: Soft Anamorphic Diamond Starburst Lens Flare (ZERO hard rectangular edges!)
+  const flareMat = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+        uniforms: {
+          uColor: { value: new THREE.Color(col) },
+          uSecondary: { value: new THREE.Color(secCol) },
+          uOpacity: { value: 1.0 },
+        },
+        vertexShader: `
+          varying vec2 vUv;
+          void main() {
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uColor;
+          uniform vec3 uSecondary;
+          uniform float uOpacity;
+          varying vec2 vUv;
+          void main() {
+            vec2 p = (vUv - 0.5) * 2.0;
+            float r = length(p);
+            float core = exp(-r * 6.5);
+            float hStreak = exp(-abs(p.y) * 26.0) * exp(-abs(p.x) * 2.4);
+            float vStreak = exp(-abs(p.x) * 28.0) * exp(-abs(p.y) * 3.8);
+            float diag1 = exp(-abs(p.x + p.y) * 22.0) * exp(-r * 3.2) * 0.45;
+            float diag2 = exp(-abs(p.x - p.y) * 22.0) * exp(-r * 3.2) * 0.45;
+            float intensity = clamp(core * 1.45 + hStreak * 1.15 + vStreak * 0.85 + diag1 + diag2, 0.0, 2.0);
+            float edgeFade = smoothstep(1.0, 0.72, r);
+            vec3 c = uColor * (hStreak + vStreak) + uSecondary * (diag1 + diag2) + vec3(1.0, 0.99, 0.96) * (core + hStreak * 0.65);
+            gl_FragColor = vec4(c, clamp(intensity * edgeFade * uOpacity, 0.0, 1.0));
+          }
+        `,
+      }),
+    [col, secCol]
+  );
+
+  useEffect(
+    () => () => {
+      lensMat.dispose();
+      slashMat.dispose();
+      flareMat.dispose();
+    },
+    [lensMat, slashMat, flareMat]
+  );
+
+  const bolts = useMemo(() => {
+    const arr: { a: number; elev: number; len: number; jag: number }[] = [];
+    for (let i = 0; i < 12; i++) {
+      arr.push({
+        a: (i / 12.0) * Math.PI * 2 + (i % 3) * 0.14,
+        elev: -0.45 + ((i * 37) % 100) / 100 * 1.15,
+        len: 0.55 + (i % 4) * 0.28,
+        jag: (i % 2 === 0 ? 1 : -1) * 0.22,
+      });
+    }
+    return arr;
+  }, []);
+
   const dt = t - vfx.start_s;
   if (dt < 0 || dt > vfx.duration_s || !vfx.pos_bl) return null;
   const u = clamp01(dt / Math.max(0.08, vfx.duration_s));
+  const ease = 1.0 - Math.pow(1.0 - u, 3.0);
+  const fade = u < 0.08 ? smoothstep(u / 0.08) : Math.pow(Math.max(0.0001, 1.0 - u), 1.15);
   const origin = blToThree(vfx.pos_bl);
-  const sc = vfx.scale ?? 1.0;
-  const col = vfx.color || "#48e2ff";
-  const fade = Math.sin(u * Math.PI);
-  const spinY = -1.2 + u * 4.4;
+
+  lensMat.uniforms.uOpacity.value = 0.95 * fade;
+  lensMat.uniforms.uTime.value = t;
+  slashMat.uniforms.uOpacity.value = 0.98 * fade;
+  slashMat.uniforms.uTime.value = t;
+  flareMat.uniforms.uOpacity.value = clamp01(1.0 - u * 1.65);
+
+  const lensR = lerp(0.18, 2.85 * sc, ease);
+  const slashR = lerp(0.45, 2.45 * sc, ease);
+  const flareScale = (0.75 + 1.85 * ease) * Math.pow(Math.max(0.0001, 1.0 - u * 1.5), 1.2) * sc;
 
   return (
-    <group position={origin} rotation={[0.42, spinY, 0.25]} scale={[sc, sc, sc]}>
-      <mesh>
-        <torusGeometry args={[0.92, 0.018 * fade + 0.004, 8, 32, Math.PI * 0.88]} />
+    <group position={origin}>
+      {/* 1. Expanding 3D Gravitational Light-Bending Prismatic Refraction Shell */}
+      <mesh material={lensMat} scale={[lensR, lensR, lensR]}>
+        <sphereGeometry args={[1, 36, 22]} />
+      </mesh>
+
+      {/* 2. Dual Sweeping Razor-Tapered Anime Plasma Slash Crescents (bold, high-contrast 3D arcs!) */}
+      <group rotation={[0.42, -1.8 + ease * 4.2, 0.28]} scale={[slashR, sc * (0.58 + 0.42 * fade), slashR]}>
+        <mesh material={slashMat}>
+          <cylinderGeometry args={[1.0, 0.82, 0.62, 44, 1, true, 0, Math.PI * 1.35]} />
+        </mesh>
+      </group>
+      <group rotation={[-0.48, 1.5 - ease * 3.8, -0.38]} scale={[slashR * 1.14, sc * (0.48 + 0.36 * fade), slashR * 1.14]}>
+        <mesh material={slashMat}>
+          <cylinderGeometry args={[1.0, 0.84, 0.54, 44, 1, true, 0, Math.PI * 1.2]} />
+        </mesh>
+      </group>
+
+      {/* 3. Ground/Air Mach Shockwave Disk expanding horizontally */}
+      <mesh rotation={[-Math.PI / 2 + 0.14, 0, ease * 2.0]}>
+        <ringGeometry args={[Math.max(0.05, lensR * 0.82), lensR * 1.08, 48]} />
         <meshBasicMaterial
-          color={col}
+          color="#ffffff"
           transparent
-          opacity={0.72 * fade}
+          opacity={0.78 * fade}
           blending={THREE.AdditiveBlending}
           depthWrite={false}
+          side={THREE.DoubleSide}
           toneMapped={false}
         />
       </mesh>
-      <mesh rotation={[0.15, 0.35, -0.18]}>
-        <torusGeometry args={[1.08, 0.011 * fade + 0.003, 8, 32, Math.PI * 0.68]} />
-        <meshBasicMaterial
-          color="#ffe066"
-          transparent
-          opacity={0.62 * fade}
-          blending={THREE.AdditiveBlending}
-          depthWrite={false}
-          toneMapped={false}
-        />
-      </mesh>
+
+      {/* 4. 12 Razor-Thin Jagged 3-Segment 3D Electric Lightning Arcs bursting from impact center! */}
+      {bolts.map((b, idx) => {
+        const rr = lerp(0.18, 1.95 * sc, ease) * (0.68 + (idx % 3) * 0.18);
+        const flick = ((Math.floor(t * 30) + idx) % 3 === 0) ? 1.0 : 0.42;
+        const bx = Math.cos(b.a) * Math.cos(b.elev) * rr;
+        const by = Math.sin(b.elev) * rr;
+        const bz = Math.sin(b.a) * Math.cos(b.elev) * rr;
+        const segLen = b.len * 0.42 * sc;
+        const k = b.jag * 1.85;
+        return (
+          <group key={idx} position={[bx, by, bz]} rotation={[b.elev, -b.a, b.jag]}>
+            <mesh rotation={[0, 0, k * 0.9]}>
+              <boxGeometry args={[segLen, 0.011, 0.011]} />
+              <meshBasicMaterial
+                color="#ffffff"
+                transparent
+                opacity={0.95 * fade * flick}
+                blending={THREE.AdditiveBlending}
+                depthWrite={false}
+                toneMapped={false}
+              />
+            </mesh>
+            <mesh position={[segLen * 0.82, segLen * 0.24 * (idx % 2 === 0 ? 1 : -1), 0]} rotation={[0, 0, -k * 1.6]}>
+              <boxGeometry args={[segLen * 0.85, 0.009, 0.009]} />
+              <meshBasicMaterial
+                color={col}
+                transparent
+                opacity={0.90 * fade * flick}
+                blending={THREE.AdditiveBlending}
+                depthWrite={false}
+                toneMapped={false}
+              />
+            </mesh>
+            <mesh position={[segLen * 1.48, -segLen * 0.14 * (idx % 2 === 0 ? 1 : -1), 0]} rotation={[0, 0, k * 1.2]}>
+              <boxGeometry args={[segLen * 0.62, 0.007, 0.007]} />
+              <meshBasicMaterial
+                color={secCol}
+                transparent
+                opacity={0.82 * fade * flick}
+                blending={THREE.AdditiveBlending}
+                depthWrite={false}
+                toneMapped={false}
+              />
+            </mesh>
+          </group>
+        );
+      })}
+
+      {/* 5. Soft GLSL Anamorphic Diamond Starburst Flare (zero hard rectangular edges!) */}
+      {flareScale > 0.02 && (
+        <group quaternion={camera.quaternion}>
+          <mesh material={flareMat} scale={[3.8 * flareScale, 2.6 * flareScale, 1]}>
+            <planeGeometry args={[1, 1]} />
+          </mesh>
+        </group>
+      )}
+
+      {/* Crisp dynamic rim-light flash illuminating both characters without blowing out faces! */}
+      <pointLight position={[0, 0, 0]} color={col} intensity={9.5 * fade} distance={10} decay={2} />
     </group>
   );
 };
@@ -1819,12 +2064,15 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
 
   const hasImpactHit = (shot.vfx || []).some(
     (v) =>
-      (v.kind === "impact_flash" || v.kind === "spark_burst") &&
+      (v.kind === "impact_flash" ||
+        v.kind === "impact_silhouette" ||
+        v.kind === "slash_arc" ||
+        v.kind === "spark_burst") &&
       t >= v.start_s &&
-      t <= v.start_s + 0.14
+      t <= v.start_s + 0.26
   );
   const caOffset = useMemo(
-    () => (hasImpactHit ? new THREE.Vector2(0.0014, 0.0007) : new THREE.Vector2(0.00022, 0.00016)),
+    () => (hasImpactHit ? new THREE.Vector2(0.0046, 0.0022) : new THREE.Vector2(0.00024, 0.00018)),
     [hasImpactHit]
   );
 

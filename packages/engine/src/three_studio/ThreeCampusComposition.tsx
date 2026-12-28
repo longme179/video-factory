@@ -220,6 +220,21 @@ export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }>
     (v) => v.kind === "impact_silhouette" && nowSec >= v.start_s && nowSec <= v.start_s + v.duration_s
   );
 
+  // Screen-Space Gravitational Light-Bending Refractive Shockwave Ring (triggers on slash_arc / aura_shockwave!)
+  const activeLightBend = (activeShot?.vfx || []).find(
+    (v) =>
+      (v.kind === "slash_arc" || v.kind === "aura_shockwave") &&
+      nowSec >= v.start_s &&
+      nowSec <= v.start_s + Math.min(0.62, v.duration_s)
+  );
+  const lbU = activeLightBend
+    ? Math.max(0, Math.min(1, (nowSec - activeLightBend.start_s) / Math.min(0.62, activeLightBend.duration_s)))
+    : 0;
+  const lbEase = 1 - Math.pow(1 - lbU, 2.8);
+  const lbFade = activeLightBend ? Math.pow(1 - lbU, 1.1) : 0;
+  const lbRadiusPct = 6 + lbEase * 84;
+  const lbRingW = 6.5 + lbEase * 7.5;
+
   const activeSpeed = (activeShot?.vfx || []).find(
     (v) => v.kind === "speedlines" && nowSec >= v.start_s && nowSec <= v.start_s + v.duration_s
   );
@@ -388,6 +403,31 @@ export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }>
             mixBlendMode: "screen",
           }}
         />
+      )}
+
+      {/* Screen-Space Gravitational Light-Bending / Refractive Shockwave Ring! */}
+      {activeLightBend && lbFade > 0.02 && (
+        <>
+          {/* Layer A: Live Optical Refraction & Air-Warp Ring (bends/brightens background campus pixels!) */}
+          <AbsoluteFill
+            style={{
+              pointerEvents: "none",
+              backdropFilter: `blur(${(3.2 * lbFade).toFixed(1)}px) contrast(${(1 + 0.55 * lbFade).toFixed(2)}) saturate(${(1 + 0.85 * lbFade).toFixed(2)}) brightness(${(1 + 0.24 * lbFade).toFixed(2)})`,
+              WebkitBackdropFilter: `blur(${(3.2 * lbFade).toFixed(1)}px) contrast(${(1 + 0.55 * lbFade).toFixed(2)}) saturate(${(1 + 0.85 * lbFade).toFixed(2)}) brightness(${(1 + 0.24 * lbFade).toFixed(2)})`,
+              WebkitMaskImage: `radial-gradient(circle at 50% 48%, transparent ${Math.max(0, lbRadiusPct - lbRingW).toFixed(1)}%, black ${lbRadiusPct.toFixed(1)}%, transparent ${(lbRadiusPct + lbRingW).toFixed(1)}%)`,
+              maskImage: `radial-gradient(circle at 50% 48%, transparent ${Math.max(0, lbRadiusPct - lbRingW).toFixed(1)}%, black ${lbRadiusPct.toFixed(1)}%, transparent ${(lbRadiusPct + lbRingW).toFixed(1)}%)`,
+            }}
+          />
+          {/* Layer B: Prismatic Chromatic Dispersion Light-Bend Halo (Cyan -> White -> Gold/Crimson!) */}
+          <AbsoluteFill
+            style={{
+              pointerEvents: "none",
+              mixBlendMode: "screen",
+              opacity: 0.82 * lbFade,
+              background: `radial-gradient(circle at 50% 48%, transparent ${Math.max(0, lbRadiusPct - lbRingW * 0.95).toFixed(1)}%, rgba(72,226,255,0.58) ${Math.max(0, lbRadiusPct - lbRingW * 0.35).toFixed(1)}%, rgba(255,252,240,0.92) ${lbRadiusPct.toFixed(1)}%, ${activeLightBend.color === "#ff1e3c" ? "rgba(255,30,60,0.68)" : "rgba(255,212,71,0.65)"} ${(lbRadiusPct + lbRingW * 0.42).toFixed(1)}%, transparent ${(lbRadiusPct + lbRingW * 1.15).toFixed(1)}%)`,
+            }}
+          />
+        </>
       )}
 
       {/* Anime Impact Silhouette Sunburst Flash (2-4 frames on climax impact!) */}

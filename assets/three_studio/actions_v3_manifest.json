@@ -4,7 +4,7 @@
   "humanoid": {
     "file": "actions_humanoid_v3.glb",
     "fps": 30,
-    "size_kb": 494.9,
+    "size_kb": 497.7,
     "clips": [
       {
         "name": "act_idle_breathe",
@@ -328,18 +328,18 @@
       },
       {
         "name": "act_dap_up",
-        "frames": 40,
-        "duration_s": 1.333,
+        "frames": 48,
+        "duration_s": 1.6,
         "is_oneshot": true,
         "biomech": {
-          "min_knee_fwd_m": 0.1068,
+          "min_knee_fwd_m": 0.0829,
           "min_hinge_dot": 1.0,
           "min_ankle_z": 0.09,
           "max_support_z": 0.09,
           "swing_fwd_m": 0.0,
           "stance_back_m": 0.0,
-          "max_step_deg": 20.2,
-          "seam_deg": 40.04
+          "max_step_deg": 30.6,
+          "seam_deg": 91.65
         }
       },
       {
@@ -392,18 +392,18 @@
       },
       {
         "name": "act_hero_landing",
-        "frames": 40,
-        "duration_s": 1.333,
+        "frames": 48,
+        "duration_s": 1.6,
         "is_oneshot": true,
         "biomech": {
-          "min_knee_fwd_m": 0.0384,
+          "min_knee_fwd_m": 0.0383,
           "min_hinge_dot": 1.0,
           "min_ankle_z": 0.09,
-          "max_support_z": 0.492,
+          "max_support_z": 1.23,
           "swing_fwd_m": 0.0,
           "stance_back_m": 0.0,
-          "max_step_deg": 20.5,
-          "seam_deg": 42.71
+          "max_step_deg": 30.0,
+          "seam_deg": 105.72
         }
       }
     ]
