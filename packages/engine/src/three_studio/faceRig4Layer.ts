@@ -9,7 +9,7 @@ export interface FaceLayerParams {
   lid: string;
   brow: string;
   mouth: string;
-  fx: "blush" | "sweat" | "none";
+  fx: "blush" | "sweat" | "silver_glow" | "gold_glow" | "none";
   fxStrength: number;
 }
 
@@ -127,8 +127,49 @@ export function drawFaceCanvas(
     ctx.drawImage(mouth, 0, 0, size, size);
   }
 
-  // Optional Blush / Anime Sweat Drop FX
-  if (params.fx !== "none" && params.fxStrength > 0.01) {
+  // Optional Blush / Anime Sweat Drop / Luminous Aura Eye Glow Trails FX
+  if (params.fx === "silver_glow" || params.fx === "gold_glow") {
+    const strength = Math.max(0.15, Math.min(1, params.fxStrength || 0.95));
+    const isSilver = params.fx === "silver_glow";
+    const coreCol = isSilver ? "rgba(245, 252, 255, 1.0)" : "rgba(255, 250, 215, 1.0)";
+    const haloCol = isSilver ? "rgba(120, 225, 255, 0.78)" : "rgba(255, 200, 60, 0.78)";
+    const trailCol = isSilver ? "rgba(175, 240, 255, 0.55)" : "rgba(255, 215, 95, 0.55)";
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    ctx.globalAlpha = strength;
+    const eyeCenters: [number, number][] = [
+      [size * 0.34, size * 0.45],
+      [size * 0.66, size * 0.45],
+    ];
+    for (const [ex, ey] of eyeCenters) {
+      // Glowing iris halo
+      const g = ctx.createRadialGradient(ex, ey, size * 0.015, ex, ey, size * 0.13);
+      g.addColorStop(0, coreCol);
+      g.addColorStop(0.32, haloCol);
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(ex, ey, size * 0.13, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Wispy luminous smoke trails streaming outward/upward from outer corners
+      const dir = ex < size * 0.5 ? -1 : 1;
+      ctx.strokeStyle = trailCol;
+      ctx.lineCap = "round";
+      ctx.lineWidth = size * 0.022;
+      ctx.beginPath();
+      ctx.moveTo(ex, ey);
+      ctx.quadraticCurveTo(ex + dir * size * 0.11, ey - size * 0.04, ex + dir * size * 0.19, ey - size * 0.14);
+      ctx.stroke();
+
+      ctx.lineWidth = size * 0.012;
+      ctx.beginPath();
+      ctx.moveTo(ex, ey + size * 0.015);
+      ctx.quadraticCurveTo(ex + dir * size * 0.09, ey - size * 0.09, ex + dir * size * 0.14, ey - size * 0.19);
+      ctx.stroke();
+    }
+    ctx.restore();
+  } else if (params.fx !== "none" && params.fxStrength > 0.01) {
     const fxImg = IMAGE_CACHE.get(`face_layers/fx/${params.fx}.png`);
     if (fxImg) {
       ctx.save();

@@ -2,9 +2,9 @@
   "schema_version": "1.0.0",
   "generated_at": "2026-12-27",
   "dataset_summary": {
-    "total_references": 7,
-    "combined_views": 50059116,
-    "combined_likes": 7322993,
+    "total_references": 10,
+    "combined_views": 54615516,
+    "combined_likes": 8326193,
     "combined_shares": 1087929,
     "co_authors": [
       "Lead Director & Technical Architect",
@@ -55,7 +55,13 @@
         "world_rule": "Every transaction must be paid with a dance proportional to item value.",
         "protagonist_anomaly": "Protagonist cannot dance at all -> his golden dog steps up as the best dancer in town.",
         "crisis_or_gimmick_s": 4.3,
-        "rehook_timestamps_s": [10.7, 21.5, 32.5, 40.6, 48.9],
+        "rehook_timestamps_s": [
+          10.7,
+          21.5,
+          32.5,
+          40.6,
+          48.9
+        ],
         "escalation_ladder": [
           "Shopper dances for milk (0:04)",
           "Mayor breakdances for new car (0:10)",
@@ -70,7 +76,15 @@
       },
       "staging_and_motion": {
         "location_count": 7,
-        "locations": ["Grocery counter", "Car dealership", "Candy store", "Dentist office", "Mansion exterior", "Luxury velvet sofa interior", "Backyard doghouse"],
+        "locations": [
+          "Grocery counter",
+          "Car dealership",
+          "Candy store",
+          "Dentist office",
+          "Mansion exterior",
+          "Luxury velvet sofa interior",
+          "Backyard doghouse"
+        ],
         "motion_technique": "Genuine fluid mocap/emote dance clips (real weight, rhythm, hip sway) contrasted with 1 deliberate stiff awkward human pose.",
         "camera_grammar": "Wide/medium holds (4.1-6.2s uninterrupted!) during dance payoffs so physical comedy reads cleanly; fast setup cuts in between."
       },
@@ -79,7 +93,10 @@
         "Animal companion + Rule-of-3 escalating absurd locations + clean role-reversal punchline = highest share rate in TikTok history.",
         "Contrasting 1 intentionally stiff human pose against ultra-fluid mocap amplifies comedy 10x."
       ],
-      "antipatterns_avoided": ["Never over-cut during physical comedy.", "Never talk over the music drop."]
+      "antipatterns_avoided": [
+        "Never over-cut during physical comedy.",
+        "Never talk over the music drop."
+      ]
     },
     {
       "id": "ref00_idlemerchantrng",
@@ -119,7 +136,13 @@
         "world_rule": "Deadpan hero's 'missed' pebble orbits Earth and strikes from behind.",
         "protagonist_anomaly": "Renn speaks only 9 words total across 60s, maximizing deadpan aura.",
         "crisis_or_gimmick_s": 0.8,
-        "rehook_timestamps_s": [8.5, 20.1, 26.5, 36.0, 49.0],
+        "rehook_timestamps_s": [
+          8.5,
+          20.1,
+          26.5,
+          36.0,
+          49.0
+        ],
         "escalation_ladder": [
           "Pebble flick parts sky clouds (0:01)",
           "World Tour Act 1: Mountain -> Desert -> Penguins -> Town -> Earth Orbit (0:09-0:19)",
@@ -134,7 +157,14 @@
       },
       "staging_and_motion": {
         "location_count": 6,
-        "locations": ["Sunset hill", "Snowy mountain", "Desert dunes", "Aurora penguin icefield", "Lantern market", "Earth orbit"],
+        "locations": [
+          "Sunset hill",
+          "Snowy mountain",
+          "Desert dunes",
+          "Aurora penguin icefield",
+          "Lantern market",
+          "Earth orbit"
+        ],
         "motion_technique": "Weighted snap-to-pose body language, foreground-vs-background parallax comedy, crisp 2D facial micro-acting, extreme focal contrast (macro pebble -> orbital wide).",
         "camera_grammar": "Never two consecutive shots at same focal length; deliberate 3-5s comic holds contrasting with 0.8-1.2s montage hits."
       },
@@ -143,7 +173,10 @@
         "11s of pure music-free silence + foley footsteps right before climax makes the bass drop hit 10x harder.",
         "Seamless loop ('And that's why...' -> 'In this town...') boosts completion >100%."
       ],
-      "antipatterns_avoided": ["Zero monologue exposition.", "Zero captions cluttering action montages."]
+      "antipatterns_avoided": [
+        "Zero monologue exposition.",
+        "Zero captions cluttering action montages."
+      ]
     },
     {
       "id": "ref02",
@@ -182,7 +215,14 @@
         "world_rule": "Invisible guardian angels save people at the moment of death, leaving behind 1 golden feather.",
         "protagonist_anomaly": "7-year-old sister Lily already has 11 golden feathers in a jar (most people get 1 in a lifetime). Red herring: 'I bet it's Grandpa.'",
         "crisis_or_gimmick_s": 7.7,
-        "rehook_timestamps_s": [21.7, 39.4, 58.5, 79.8, 92.8, 124.6],
+        "rehook_timestamps_s": [
+          21.7,
+          39.4,
+          58.5,
+          79.8,
+          92.8,
+          124.6
+        ],
         "escalation_ladder": [
           "Proof of rule: skyscraper save + school bus save + golden feather (0:07-0:19)",
           "Anomaly: Lily's 11 feathers + Grandpa red herring (0:19-0:34)",
@@ -198,7 +238,16 @@
       },
       "staging_and_motion": {
         "location_count": 8,
-        "locations": ["Town street/skyscraper", "Hill road", "Lily's bedroom", "School walk sidewalk", "Corner candy shop", "Family dining table", "Railway crossing at dusk", "Night bedroom rug"],
+        "locations": [
+          "Town street/skyscraper",
+          "Hill road",
+          "Lily's bedroom",
+          "School walk sidewalk",
+          "Corner candy shop",
+          "Family dining table",
+          "Railway crossing at dusk",
+          "Night bedroom rug"
+        ],
         "motion_technique": "Proves rigid R6 limbs still feel vibrant via whole-body pose leaning, head tilt, beat-synced 2D face swaps (tears/smiles/panic), and 1.5s framing variety.",
         "camera_grammar": "Strict 1-New-Story-Fact-Per-Shot across 90 cuts; lighting palette tracks emotion (bright day -> neon candy shop -> cozy indoor -> crimson dusk -> amber nightlamp)."
       },
@@ -207,7 +256,10 @@
         "Plant 4-5 innocent, visually verifiable domestic clues in Act 2 so Act 3's Domino Rewind forces viewers to REWATCH (>130% avg watch time) and SHARE.",
         "Loyal pet companion (Biscuit the dog) who can see the truth is an effortless emotional multiplier."
       ],
-      "antipatterns_avoided": ["Zero filler shots.", "No cheap unearned twist."]
+      "antipatterns_avoided": [
+        "Zero filler shots.",
+        "No cheap unearned twist."
+      ]
     },
     {
       "id": "ref01",
@@ -246,7 +298,14 @@
         "world_rule": "Glowing night footprints color-code species: Blue=human, Green=animal, White=ghost, Red=unknown terror ('never follow them').",
         "protagonist_anomaly": "Parents leave house every midnight for secret 'work' -> protagonist opens front door and sees two RED trails leaving his own home.",
         "crisis_or_gimmick_s": 0.5,
-        "rehook_timestamps_s": [23.4, 39.6, 62.6, 78.3, 93.5, 119.7],
+        "rehook_timestamps_s": [
+          23.4,
+          39.6,
+          62.6,
+          78.3,
+          93.5,
+          119.7
+        ],
         "escalation_ladder": [
           "Color taxonomy ladder: Blue -> Green -> White -> forbidden RED (0:00-0:26)",
           "Iron Rule from parents: 'Run, never follow red' (0:27-0:36)",
@@ -263,7 +322,15 @@
       },
       "staging_and_motion": {
         "location_count": 7,
-        "locations": ["Wet night street", "Ghost alley", "Living room couch", "Bedroom/porch", "Abandoned parking lot", "Foggy forest trail", "Forest clearing"],
+        "locations": [
+          "Wet night street",
+          "Ghost alley",
+          "Living room couch",
+          "Bedroom/porch",
+          "Abandoned parking lot",
+          "Foggy forest trail",
+          "Forest clearing"
+        ],
         "motion_technique": "Unhurried 3-4s dread camera moves, volumetric flashlight cone slicing fog, custom limb-stretching rig morph at climax.",
         "camera_grammar": "High-contrast cyan moonlight vs crimson footprint glow; over-the-shoulder peeking past tree trunk; low-angle monster reveal."
       },
@@ -272,7 +339,9 @@
         "Reserving spoken dialogue exclusively for the climax (only 2 lines in 137s!) turns dialogue into a jumpscare.",
         "Leaving 1 deliberate unanswered logical implication ('what color are HIS footprints?') explodes comment velocity and rewatches."
       ],
-      "antipatterns_avoided": ["Never rush horror at 4.5 wps — 2.83 wps lets dread breathe."]
+      "antipatterns_avoided": [
+        "Never rush horror at 4.5 wps — 2.83 wps lets dread breathe."
+      ]
     },
     {
       "id": "ref03",
@@ -312,7 +381,13 @@
         "world_rule": "Xianxia regression power fantasy: 500-year memory rebirth as a 'Rank C' underdog.",
         "protagonist_anomaly": "Labeled 'trash' (Rank C) at ceremony, but secretly holds 500 years of future knowledge and solo-clears the entire school gate.",
         "crisis_or_gimmick_s": 0.0,
-        "rehook_timestamps_s": [14.5, 34.7, 57.2, 79.8, 90.9],
+        "rehook_timestamps_s": [
+          14.5,
+          34.7,
+          57.2,
+          79.8,
+          90.9
+        ],
         "escalation_ladder": [
           "Cold open: 10 heroes vs 1 -> time-reversal rebirth (0:00-0:19)",
           "Public humiliation at Rank Ceremony: Rank C vs twin Rank A (0:20-0:55)",
@@ -327,14 +402,24 @@
       },
       "staging_and_motion": {
         "location_count": 10,
-        "locations": ["Cliffside battle", "Academy classroom", "Light-walk ceremony hall", "School corridors", "School gate night ambush", "Elder watchtower", "Multiple stitched arcs"],
+        "locations": [
+          "Cliffside battle",
+          "Academy classroom",
+          "Light-walk ceremony hall",
+          "School corridors",
+          "School gate night ambush",
+          "Elder watchtower",
+          "Multiple stitched arcs"
+        ],
         "motion_technique": "Fast 1.65s anime-edit pacing with dark phonk drops on cold one-liners ('10 seconds later, no one was laughing.').",
         "camera_grammar": "Low-angle aura framing, glowing eye close-ups, rapid humiliation-to-domination contrast cuts."
       },
       "lessons_to_adopt": [
         "Archetype C is a POST-VALIDATION HARVEST MULTIPLIER: validate 5-8 tight serialized episodes first, then stitch them into an 'ALL PARTS' movie to harvest 2%+ save rates and huge total watch-time."
       ],
-      "antipatterns_avoided": ["Do NOT start a cold channel with a 17-minute episode before validating Part 1."]
+      "antipatterns_avoided": [
+        "Do NOT start a cold channel with a 17-minute episode before validating Part 1."
+      ]
     },
     {
       "id": "ref04",
@@ -374,7 +459,15 @@
         "world_rule": "Running a closed loop around any object or person makes you its legal/magical owner; touching an active line breaks it; owning a runner transfers their line.",
         "protagonist_anomaly": "Slowest runner in town — and the only one who knows where villain Rook started (and why!).",
         "crisis_or_gimmick_s": 4.8,
-        "rehook_timestamps_s": [13.5, 26.0, 43.2, 69.2, 104.4, 126.3, 152.5],
+        "rehook_timestamps_s": [
+          13.5,
+          26.0,
+          43.2,
+          69.2,
+          104.4,
+          126.3,
+          152.5
+        ],
         "escalation_ladder": [
           "Instant 0:05 ticking clock: fastest kid is 3 streets from owning the whole town",
           "Cascading rule demo at 0:26: Rook circles Tess -> steals her red park line",
@@ -390,7 +483,13 @@
       },
       "staging_and_motion": {
         "location_count": 5,
-        "locations": ["Bakery street", "Park", "Fruit cart hideout", "School perimeter", "Old swing set mark"],
+        "locations": [
+          "Bakery street",
+          "Park",
+          "Fruit cart hideout",
+          "School perimeter",
+          "Old swing set mark"
+        ],
         "motion_technique": "Basic Roblox running/stopping with glowing color-shifting ground trails (visual rule clarity beats fancy rendering for retention!).",
         "camera_grammar": "Rapid 1.8s action cuts tracking spatial geometry of circles."
       },
@@ -441,7 +540,13 @@
         "world_rule": "Three stone rules: (1) Kid picks game, (2) Monster plays fair, (3) If it loses it leaves forever; if kid loses, it eats them publicly.",
         "protagonist_anomaly": "Worst game player in town (loses tic-tac-toe and Go Fish to a 4-year-old) -> receives the white selection card.",
         "crisis_or_gimmick_s": 86.7,
-        "rehook_timestamps_s": [31.0, 46.4, 81.8, 106.2, 128.6],
+        "rehook_timestamps_s": [
+          31.0,
+          46.4,
+          81.8,
+          106.2,
+          128.6
+        ],
         "escalation_ladder": [
           "EXPOSITION SWAMP (0:06-1:26 — 80 SECONDS!): Stone rules -> 3 past victims -> town chess training -> white card -> neighbor casseroles -> 4th past victim Mia -> 4AM basement mystery sheet",
           "Actual confrontation finally begins at 1:26 in town square",
@@ -456,7 +561,14 @@
       },
       "staging_and_motion": {
         "location_count": 6,
-        "locations": ["Town square stone", "Library/recess", "Bedroom/home", "Basement", "Town square duel", "Christmas-lit square epilogue"],
+        "locations": [
+          "Town square stone",
+          "Library/recess",
+          "Bedroom/home",
+          "Basement",
+          "Town square duel",
+          "Christmas-lit square epilogue"
+        ],
         "motion_technique": "Clean prop reveals (sheet pull -> mirror reflection) and funny seasonal epilogue visual.",
         "camera_grammar": "Standard 1.7s exposition cuts; strongest visual framing only arrives in final 40 seconds."
       },
@@ -466,6 +578,120 @@
       "antipatterns_avoided": [
         "CRITICAL WARNING (7.4x View Penalty vs ref04!): NEVER spend 80+ seconds on backstory/lore before the live confrontation starts. Compress rules + 1 victim + white card into <25s!",
         "REJECT: Crushed LRA 1.6 LU & 4.52 wps voiceover fatigue."
+      ]
+    },
+    {
+      "id": "ref07_idlemerchantrng_hands",
+      "tiktok_id": "7722979559385107725",
+      "url": "https://www.tiktok.com/@idlemerchantrng/video/7722979559385107725",
+      "author_handle": "@idlemerchantrng",
+      "region": "US",
+      "archetype": "B_deadpan_cosmic_overreaction",
+      "metrics": {
+        "plays": 1400000,
+        "likes": 267200,
+        "comments": 1750,
+        "reposts": 28700,
+        "like_rate_pct": 19.09,
+        "repost_rate_pct": 2.05
+      },
+      "technical_dna": {
+        "duration_s": 61.42,
+        "resolution": "1080x1920",
+        "fps": 24,
+        "shot_count": 33,
+        "avg_shot_s": 1.86,
+        "cuts_per_min": 32.2,
+        "voice_coverage_pct": 14,
+        "max_silent_payoff_s": 15.9,
+        "medium": "Stylized blocky 3D CGI + 24fps AI-enhanced cinematic lighting & cosmic VFX",
+        "caption_style": "Dual-hierarchy: quiet white serif ('It's cold.', 'One king asked.') vs screaming ALL-CAPS gold stroke ('SHOW ME YOUR HANDS!', 'PUT IT BACK!')"
+      },
+      "narrative_anatomy": {
+        "hook_0_to_5s": "In this town, you never ask Renn to show his hands. One king asked. Once.",
+        "world_rule": "Deadpan hero keeps hands in pockets; exposing even ONE hand splits the Moon and Earth in half.",
+        "twist_mechanism": "Cosmic Overreaction -> Cozy Mundane Anti-Climax: terrified Lich King collapses and gently puts cozy red mittens on Renn ('My mitten. Here, it's cold.')."
+      },
+      "lessons_to_adopt": [
+        "Only 14% voice coverage across 61s — let 15.9s of pure visual cosmic payoff + SFX breathe with zero narration.",
+        "Dual-hierarchy captions (whisper serif vs screaming gold uppercase) amplify deadpan vs panic contrast.",
+        "Macro prop/hand close-up (#9 pocket pull) right before cosmic scale jump maximizes tension."
+      ]
+    },
+    {
+      "id": "ref08_idlemerchantrng_aura_movie",
+      "tiktok_id": "7723395019175922958",
+      "url": "https://www.tiktok.com/@idlemerchantrng/video/7723395019175922958",
+      "author_handle": "@idlemerchantrng",
+      "region": "US",
+      "archetype": "C_widescreen_lore_movie_callback",
+      "metrics": {
+        "plays": 2200000,
+        "likes": 562900,
+        "comments": 2896,
+        "reposts": 92800,
+        "like_rate_pct": 25.59,
+        "repost_rate_pct": 4.22
+      },
+      "technical_dna": {
+        "duration_s": 291.5,
+        "resolution": "1920x1080",
+        "fps": 24,
+        "shot_count": 183,
+        "avg_shot_s": 1.59,
+        "cuts_per_min": 37.7,
+        "voice_coverage_pct": 28,
+        "max_silent_payoff_s": 21.8,
+        "medium": "Widescreen 16:9 24fps stylized blocky 3D CGI + AI-enhanced film + 2-frame anime impact silhouettes",
+        "caption_style": "Minimal cinematic subtitles + title card ('THE FORBIDDEN DAP')"
+      },
+      "narrative_anatomy": {
+        "hook_0_to_5s": "In this town, it's against the law for me and my best friend to dap up. Because last time we broke a planet and woke something up.",
+        "world_rule": "Two best friends' casual dap creates stars/shatters planets; a giant must stand between them all day.",
+        "twist_mechanism": "Full-Circle Domestic Callback: after cosmic dragon battle & king legalizing one dap night per year, Mom yells from the house 'Did you dap up again?' -> 'No, mom.'"
+      },
+      "lessons_to_adopt": [
+        "2-frame pitch-black Anime Impact Silhouette Flash (#10 at 15.5s) on climax impact delivers instant dopamine.",
+        "Recurring duo banter ('You good?' 'Yeah bro.' 'You forgot the bump.') creates franchise rewatchability (25.6% like rate, 4.2% repost rate!).",
+        "Domestic full-circle punchline ('No, mom.') grounds epic scale in relatable comedy."
+      ]
+    },
+    {
+      "id": "ref09_idlemerchantrng_aura_stone",
+      "tiktok_id": "7719548484214361358",
+      "url": "https://www.tiktok.com/@idlemerchantrng/video/7719548484214361358",
+      "author_handle": "@idlemerchantrng",
+      "region": "US",
+      "archetype": "D_underdog_selective_color_aura_reveal",
+      "metrics": {
+        "plays": 956400,
+        "likes": 173100,
+        "comments": 898,
+        "reposts": 16200,
+        "like_rate_pct": 18.1,
+        "repost_rate_pct": 1.69
+      },
+      "technical_dna": {
+        "duration_s": 106.26,
+        "resolution": "1080x1920",
+        "fps": 30,
+        "shot_count": 67,
+        "avg_shot_s": 1.59,
+        "cuts_per_min": 37.3,
+        "voice_coverage_pct": 64,
+        "sfx_hits": 23,
+        "medium": "100% 30fps stylized 3D CGI render (Roblox/Blender town square) + volumetric aura pillars + selective-color monochrome world freeze",
+        "caption_style": "Top hook badge ('MY AURA BROKE THE STONE') + fast 1-line bold captions with inline keyword color highlight + A/B comment bait"
+      },
+      "narrative_anatomy": {
+        "hook_0_to_5s": "In this town, the Aura Stone shows every kid's aura. Mine broke it.",
+        "world_rule": "Everyone gets an aura beam proportional to power; stable boy triggers nothing -> crowd laughs -> silence -> stone splits -> world turns B&W -> dragon bows.",
+        "twist_mechanism": "Delayed Silent Power Reveal + Cold One-Liner ('Your aura shows off. Mine doesn't have to.') + A/B Comment Bait in description."
+      },
+      "lessons_to_adopt": [
+        "Selective-Color Monochrome Time-Freeze (draining world & crowd to stone-grey while ONLY hero keeps vivid color + glowing silver eyes) is 100% buildable natively in Three.js.",
+        "Noon-to-Eclipse Sky Shift with falling silver stars pooling around hero's feet sells cosmic aura with zero AI video generation.",
+        "Explicit A/B question in TikTok caption ('Coldest moment? A) ... B) ... Comment A or B.') multiplies comment velocity."
       ]
     }
   ]

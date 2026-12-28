@@ -30,9 +30,16 @@ This Master Bible consolidates every locked technical, visual, animation, audio,
    - Render exclusively via `tools/bin/render-three-studio <timeline.json> <out.mp4> 4 18` (RTX ANGLE-EGL hardware WebGL2 at **~18–21 FPS = ~2.5 min per 100s episode**).
    - Keep `<ToneMapping mode={ToneMappingMode.AGX} />` inside `<EffectComposer>`, `4.5:1` Key:Fill + strong Rim Backlight (`2.2–2.5`), `THREE.FogExp2` + procedural sky dome + dust motes, and animated post-AgX 35mm `<FilmGrainOverlay />`.
    - Lock `<ThreeCanvas camera={{ near: 0.25, far: 220 }} />` and sync `DepthOfField` (`resolutionScale={1.0}`) ONLY on tight OTS/Close-Up lenses (`fstop <= 2.15`) with `-0.25m` near-safety bias so faces/hands are **100% tack-sharp**.
-3. **9:16 Portrait Slide & Prop Framing Law:**
+3. **9:16 Portrait Slide, Prop & Aura Cinema VFX Law (V3.4 Upgrades):**
    - In-world 16:9 screens (`screen_slide`) MUST be sized `<= 3.15m × 1.78m` with camera `>= 5.8m` back (`28mm`) so zero text clips off the left/right vertical edges.
    - Attach handheld props (`magnifying_glass`, `ruler_prop`, `red_grading_pen`, `linguistics_textbook`) directly via `ActorSpec.held_prop` and headgear (`knit_beanie`, `party_hat_*`) via `ActorSpec.party_hat`.
+   - **V3.4 Aura Cinema Weapons (adapted from 4.55M-view `rea-video` breakdown of `@idlemerchantrng`):**
+     - `world_desaturate: true` (TRUE 3D Selective Color Time-Freeze: stage & non-hero actors turn monochrome stone-grey while hero `keep_color` stays 100% vivid).
+     - `mood: "filmic_eclipse"` + `enable_falling_stars: true` (instant noon-to-eclipse night sky with falling luminous star streaks pooling around hero's feet).
+     - `face.fx: "silver_glow" | "gold_glow"` (luminous glowing eyes + wispy upward eye-smoke light trails on the 4-layer CanvasTexture face rig).
+     - `vfx.kind: "aura_pillar"` (Fresnel-feathered volumetric sky beam + ground halo ring) & `"impact_silhouette"` (2–4 frame high-contrast anime impact silhouette flash on climax collisions).
+     - **Dual-Hierarchy Captions + Top Hook Badge:** use `style: "whisper"` (clean italic serif, zero pill box) for deadpan hero lines, `style: "shout"` (58px ALL-CAPS gold stroke) for climax screams, `*KEYWORD*` inline gold highlights, `top_badge` for 0–3s hook framing, and `silent_caption_windows` for 6–15s pure-visual climax breathing!
+     - **Reference Reverse-Engineering CLI:** `tools/bin/rea-video decompose <ref.mp4> -o <out> --lang en --ocr-lang en` + agent visual `review`/`apply-review` (skill linked at `.agents/skills/rea-video`).
 
 ### Character Rigging & Animation Laws
 4. **Ball-Jointed R15 Vinyl-Pixar Anatomy (Zero Cracked Gaps):**

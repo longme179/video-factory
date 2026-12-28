@@ -4,14 +4,15 @@ export type FilmicMood =
   | "filmic_daylight"
   | "filmic_twilight"
   | "filmic_dusk"
-  | "filmic_dark_academia";
+  | "filmic_dark_academia"
+  | "filmic_eclipse";
 
 export interface FaceStateSpec {
   brow?: "neutral" | "happy" | "worried" | "angry" | "smug" | "shock" | "sad" | "deadpan";
   lid?: "open" | "half_smug" | "half_tired" | "closed_blink" | "happy_crescent";
   mouth?: "closed" | "A" | "E" | "I" | "O" | "U" | "F" | "M" | "smile" | "smirk" | "frown" | "shock_O";
   pupil?: "normal" | "tiny";
-  fx?: "blush" | "sweat" | "none";
+  fx?: "blush" | "sweat" | "silver_glow" | "gold_glow" | "none";
   fx_strength?: number;
   speaking_role?: string;
 }
@@ -38,6 +39,8 @@ export interface ActorSpec {
   face?: FaceStateSpec;
   party_hat?: "party_hat_blue" | "party_hat_orange" | "party_hat_mini_gold" | "knit_beanie" | null;
   held_prop?: HeldPropSpec | null;
+  /** Keep actor in vivid full color when shot.world_desaturate is true (defaults true for leo) */
+  keep_color?: boolean;
 }
 
 export interface ScreenSlideSpec {
@@ -83,9 +86,11 @@ export interface VfxSpec {
     | "exclamation"
     | "question"
     | "impact_flash"
+    | "impact_silhouette"
     | "speedlines"
     | "spark_burst"
-    | "slash_arc";
+    | "slash_arc"
+    | "aura_pillar";
   pos_bl?: Vec3;
   start_s: number;
   duration_s: number;
@@ -141,14 +146,20 @@ export interface ShotEntry {
   fog_density?: number;
   enable_motes?: boolean;
   enable_confetti?: boolean;
+  /** True 3D selective-color time-freeze: desaturates stage & crowd to monochrome while hero stays vivid */
+  world_desaturate?: boolean;
+  /** Falling glowing star-streaks drifting down into a luminous pool around focus_bl */
+  enable_falling_stars?: boolean;
+  /** Optional bold hook badge at top of frame (e.g., "MY AURA BROKE THE CURVE") */
+  top_badge?: string;
   film_grain?: number;
 }
 
 export interface ThreeCue {
   id: string;
-  role: "minh" | "khai" | "linh" | "hung" | "chu_nam";
+  role: "minh" | "khai" | "linh" | "hung" | "chu_nam" | "leo" | "kevin" | "linda" | "professor" | "student";
   speaker: string;
-  style: "hook" | "calm" | "authority" | "shout" | "taunt" | "hype" | "warm" | "punch";
+  style: "hook" | "calm" | "whisper" | "authority" | "shout" | "taunt" | "hype" | "warm" | "punch";
   text: string;
   start: number;
   end: number;

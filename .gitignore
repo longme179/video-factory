@@ -79,6 +79,9 @@ assets/voice_tests/
 .agents/skills/roblox-in-this-town
 .agents/skills/roblox-reels
 .agents/skills/roblox-style-video
+.agents/skills/rea-video
+tools/rea-video/
+tools/bin/rea-video
 
 # OS & editor junk
 .DS_Store

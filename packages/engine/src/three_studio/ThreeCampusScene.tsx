@@ -184,7 +184,53 @@ const MOOD_CONFIGS: Record<FilmicMood, MoodConfig> = {
     fillInt: 0.24,
     envInt: 0.22,
   },
+  filmic_eclipse: {
+    bg: "#02040a",
+    fog: "#070c18",
+    fogDensity: 0.022,
+    skyZenith: "#010206",
+    skyMid: "#050916",
+    skyHorizon: "#101a32",
+    showStars: true,
+    moteColor: "#b8ecff",
+    exposure: 1.08,
+    hemiSky: "#4a6c9e",
+    hemiGround: "#080b14",
+    hemiInt: 0.26,
+    keyColor: "#d8f0ff",
+    keyInt: 2.55,
+    keyOffset: [10, 14, 10],
+    rimColor: "#78e2ff",
+    rimInt: 3.1,
+    rimOffset: [-8, 8, -10],
+    fillColor: "#5476b0",
+    fillInt: 0.22,
+    envInt: 0.2,
+  },
 };
+
+function applyMaterialDesaturate(root: THREE.Object3D, desaturate: boolean): void {
+  root.traverse((obj) => {
+    if (!(obj as THREE.Mesh).isMesh) return;
+    const mesh = obj as THREE.Mesh;
+    const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+    for (const mat of mats) {
+      if (!mat || !("color" in mat)) continue;
+      const std = mat as THREE.MeshStandardMaterial;
+      if (std.name && std.name.includes("FaceCanvasMat")) continue;
+      if (!std.userData.__origColor) {
+        std.userData.__origColor = std.color.clone();
+      }
+      const orig = std.userData.__origColor as THREE.Color;
+      if (desaturate) {
+        const lum = orig.r * 0.299 + orig.g * 0.587 + orig.b * 0.114;
+        std.color.setRGB(lum * 0.94, lum * 0.97, lum * 1.04);
+      } else {
+        std.color.copy(orig);
+      }
+    }
+  });
+}
 
 // Cached soft radial CanvasTextures for ground contact shadows & atmospheric dust motes
 let _contactShadowTex: THREE.CanvasTexture | null = null;
@@ -449,7 +495,7 @@ const FilmicLighting: React.FC<{ mood: FilmicMood; focusBL: Vec3; fogDensityOver
 // ---------------------------------------------------------------------------
 // 2. Draco-Compressed HCMUE Zone Stage Loader
 // ---------------------------------------------------------------------------
-const ZoneStage: React.FC<{ zoneGlb: string }> = ({ zoneGlb }) => {
+const ZoneStage: React.FC<{ zoneGlb: string; desaturate?: boolean }> = ({ zoneGlb, desaturate = false }) => {
   const gltf = useGLTF(staticFile(`three_studio/stages/${zoneGlb}.glb`), DRACO_PATH);
   useMemo(() => {
     if ((gltf.scene.userData as Record<string, unknown>).__v3Patched) return;
@@ -501,6 +547,7 @@ const ZoneStage: React.FC<{ zoneGlb: string }> = ({ zoneGlb }) => {
       }
     });
   }, [gltf.scene]);
+  applyMaterialDesaturate(gltf.scene, desaturate);
   return <primitive object={gltf.scene} />;
 };
 
@@ -514,9 +561,18 @@ interface R15ActorProps {
   shotProgressU: number;
   frame: number;
   visemes?: Record<string, Record<string, string>>;
+  worldDesaturate?: boolean;
 }
 
-const R15Actor: React.FC<R15ActorProps> = ({ spec, shotTimeS, shotDurS, shotProgressU, frame, visemes }) => {
+const R15Actor: React.FC<R15ActorProps> = ({
+  spec,
+  shotTimeS,
+  shotDurS,
+  shotProgressU,
+  frame,
+  visemes,
+  worldDesaturate = false,
+}) => {
   const isCat = spec.preset === "milo";
   const castGltf = useGLTF(staticFile(`three_studio/cast/${spec.preset}.glb`), DRACO_PATH);
   const animGltf = useGLTF(
@@ -766,6 +822,10 @@ const R15Actor: React.FC<R15ActorProps> = ({ spec, shotTimeS, shotDurS, shotProg
     });
     faceRig.texture.needsUpdate = true;
   }
+
+  // Selective-Color Time-Freeze: non-hero actors turn stone monochrome while hero stays vivid!
+  const shouldDesatActor = worldDesaturate && !(spec.keep_color ?? spec.preset === "leo");
+  applyMaterialDesaturate(cloned, shouldDesatActor);
 
   const contactTex = useMemo(() => getContactShadowTexture(), []);
 
@@ -1142,6 +1202,155 @@ const EnergyArc3D: React.FC<{ vfx: VfxSpec; t: number }> = ({ vfx, t }) => {
 };
 
 /**
+ * Volumetric Sky-Piercing 3D Aura Pillar + Pulsing Ground Ring (V3.4 Aura Cinema).
+ */
+const AuraPillar3D: React.FC<{ vfx: VfxSpec; t: number }> = ({ vfx, t }) => {
+  const col = vfx.color || "#48e2ff";
+  const sc = vfx.scale ?? 1.0;
+
+  const matOuter = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+        uniforms: { uColor: { value: new THREE.Color(col) }, uOpacity: { value: 0.7 } },
+        vertexShader: `
+          varying vec2 vUv;
+          varying vec3 vNormalView;
+          varying vec3 vViewDir;
+          void main() {
+            vUv = uv;
+            vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+            vNormalView = normalize(normalMatrix * normal);
+            vViewDir = normalize(-mvPos.xyz);
+            gl_Position = projectionMatrix * mvPos;
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uColor;
+          uniform float uOpacity;
+          varying vec2 vUv;
+          varying vec3 vNormalView;
+          varying vec3 vViewDir;
+          void main() {
+            float fres = pow(abs(dot(vNormalView, vViewDir)), 1.4);
+            float vert = smoothstep(0.0, 0.08, vUv.y) * smoothstep(1.0, 0.45, vUv.y);
+            gl_FragColor = vec4(uColor, fres * vert * uOpacity);
+          }
+        `,
+      }),
+    [col]
+  );
+  useEffect(() => () => matOuter.dispose(), [matOuter]);
+
+  const dt = t - vfx.start_s;
+  if (dt < 0 || dt > vfx.duration_s || !vfx.pos_bl) return null;
+  const u = clamp01(dt / Math.max(0.1, vfx.duration_s));
+  const ramp = u < 0.12 ? smoothstep(u / 0.12) : u > 0.88 ? smoothstep((1 - u) / 0.12) : 1.0;
+  const pulse = 1.0 + 0.09 * Math.sin(t * 14.0);
+  matOuter.uniforms.uOpacity.value = 0.44 * ramp;
+  const origin = blToThree(vfx.pos_bl);
+
+  return (
+    <group position={origin}>
+      {/* Outer Fresnel aura column */}
+      <mesh position={[0, 8.5, 0]} material={matOuter} scale={[sc * pulse, 1, sc * pulse]}>
+        <cylinderGeometry args={[0.92, 0.58, 17, 24, 1, true]} />
+      </mesh>
+      {/* Inner incandescent core */}
+      <mesh position={[0, 8.5, 0]} scale={[sc * 0.28 * pulse, 1, sc * 0.28 * pulse]}>
+        <cylinderGeometry args={[0.68, 0.42, 17, 16, 1, true]} />
+        <meshBasicMaterial
+          color="#ffffff"
+          transparent
+          opacity={0.22 * ramp}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+          toneMapped={false}
+        />
+      </mesh>
+      {/* Glowing ground aura pool ring */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.05, 0]} scale={[sc * pulse, sc * pulse, 1]}>
+        <ringGeometry args={[0.45, 1.35, 32]} />
+        <meshBasicMaterial
+          color={col}
+          transparent
+          opacity={0.62 * ramp}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+          side={THREE.DoubleSide}
+          toneMapped={false}
+        />
+      </mesh>
+      <pointLight position={[0, 1.8, 0]} color={col} intensity={4.8 * ramp} distance={12} decay={2} />
+    </group>
+  );
+};
+
+/**
+ * Slow Falling Luminous Silver Stars drifting down across an Eclipse sky & pooling at hero's feet!
+ */
+const FallingStars3D: React.FC<{ focusBL: Vec3; t: number }> = ({ focusBL, t }) => {
+  const f = blToThree(focusBL);
+  const stars = useMemo(() => {
+    const arr: { bx: number; by: number; bz: number; sp: number; len: number; ph: number }[] = [];
+    for (let i = 0; i < 48; i++) {
+      const a = i * 2.3999632;
+      const rad = 0.65 + ((i * 29) % 100) / 100 * 6.5;
+      arr.push({
+        bx: Math.cos(a) * rad,
+        by: ((i * 41) % 100) / 100 * 7.5,
+        bz: Math.sin(a) * rad,
+        sp: 0.75 + (i % 5) * 0.22,
+        len: 0.22 + (i % 4) * 0.09,
+        ph: i * 0.77,
+      });
+    }
+    return arr;
+  }, []);
+
+  return (
+    <group>
+      {stars.map((s, i) => {
+        const y = ((s.by - t * s.sp) % 7.5 + 7.5) % 7.5 + 0.06;
+        const nearFloor = y < 0.35;
+        return (
+          <mesh
+            key={i}
+            position={[f[0] + s.bx, y, f[2] + s.bz]}
+            rotation={nearFloor ? [-Math.PI / 2, 0, s.ph] : [0, 0, 0.08]}
+          >
+            <boxGeometry args={[0.022, nearFloor ? 0.022 : s.len, 0.022]} />
+            <meshBasicMaterial
+              color={i % 3 === 0 ? "#ffffff" : "#a8ecff"}
+              transparent
+              opacity={nearFloor ? 0.92 : 0.78}
+              blending={THREE.AdditiveBlending}
+              depthWrite={false}
+              toneMapped={false}
+            />
+          </mesh>
+        );
+      })}
+      {/* Luminous starlight puddle pooling on the pavement around the hero's feet */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[f[0], 0.03, f[2]]}>
+        <circleGeometry args={[1.75, 32]} />
+        <meshBasicMaterial
+          color="#88dcff"
+          transparent
+          opacity={0.22 + 0.06 * Math.sin(t * 3.0)}
+          blending={THREE.AdditiveBlending}
+          depthWrite={false}
+          toneMapped={false}
+        />
+      </mesh>
+    </group>
+  );
+};
+
+/**
  * 84 Tumbling Metallic Celebration Confetti Ribbons drifting through party & disco shots!
  */
 const ConfettiShower3D: React.FC<{ focusBL: Vec3; t: number }> = ({ focusBL, t }) => {
@@ -1360,11 +1569,12 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
   return (
     <>
       <FilmicLighting mood={shot.mood} focusBL={shot.focus_bl} fogDensityOverride={shot.fog_density} />
-      <ZoneStage zoneGlb={shot.zone_glb} />
+      <ZoneStage zoneGlb={shot.zone_glb} desaturate={Boolean(shot.world_desaturate)} />
       {shot.enable_motes !== false && (
         <AtmosphericMotes3D focusBL={shot.focus_bl} mood={shot.mood} t={t} />
       )}
       {shot.enable_confetti && <ConfettiShower3D focusBL={shot.focus_bl} t={t} />}
+      {shot.enable_falling_stars && <FallingStars3D focusBL={shot.focus_bl} t={t} />}
 
       {shot.actors.map((actor) => (
         <R15Actor
@@ -1375,6 +1585,7 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
           shotProgressU={u}
           frame={frame}
           visemes={visemes}
+          worldDesaturate={Boolean(shot.world_desaturate)}
         />
       ))}
 
@@ -1417,6 +1628,12 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
         .filter((v) => v.kind === "slash_arc")
         .map((v) => (
           <EnergyArc3D key={v.id} vfx={v} t={t} />
+        ))}
+
+      {(shot.vfx || [])
+        .filter((v) => v.kind === "aura_pillar")
+        .map((v) => (
+          <AuraPillar3D key={v.id} vfx={v} t={t} />
         ))}
 
       <EffectComposer multisampling={4}>

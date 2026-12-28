@@ -214,31 +214,60 @@ export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }>
     ? Math.pow(1 - (nowSec - activeFlash.start_s) / Math.max(0.05, activeFlash.duration_s), 2) * 0.72
     : 0;
 
+  // 2-4 Frame Anime Impact Silhouette Frame (adapted from @idlemerchantrng 2.2M-view Aura Movie!)
+  const activeImpactSil = (activeShot?.vfx || []).find(
+    (v) => v.kind === "impact_silhouette" && nowSec >= v.start_s && nowSec <= v.start_s + v.duration_s
+  );
+
   const activeSpeed = (activeShot?.vfx || []).find(
     (v) => v.kind === "speedlines" && nowSec >= v.start_s && nowSec <= v.start_s + v.duration_s
   );
 
   const isHook = activeCue?.style === "hook";
-  const isIntense = activeCue?.style === "shout" || activeCue?.style === "taunt" || activeCue?.style === "hype";
-  const scale = isIntense ? 0.94 + 0.09 * cuePop : 0.96 + 0.05 * cuePop;
+  const isWhisper = activeCue?.style === "whisper";
+  const isShout = activeCue?.style === "shout";
+  const isIntense = isShout || activeCue?.style === "taunt" || activeCue?.style === "hype";
+  const scale = isShout ? 0.92 + 0.14 * cuePop : isIntense ? 0.94 + 0.09 * cuePop : 0.96 + 0.05 * cuePop;
 
   const textColor =
-    activeCue?.role === "khai"
-      ? "#FF9EB0"
-      : activeCue?.role === "hung" && activeCue?.style === "authority"
-        ? "#FFE066"
-        : activeCue?.role === "linh"
-          ? "#FFE57F"
-          : activeCue?.style === "punch"
-            ? "#FFEE75"
-            : "#FFFFFF";
+    isShout
+      ? "#FFE45E"
+      : activeCue?.role === "khai" || activeCue?.role === "kevin"
+        ? "#FF9EB0"
+        : (activeCue?.role === "hung" || activeCue?.role === "professor") && activeCue?.style === "authority"
+          ? "#FFE066"
+          : activeCue?.role === "linh" || activeCue?.role === "linda"
+            ? "#FFE57F"
+            : activeCue?.style === "punch"
+              ? "#FFEE75"
+              : "#FFFFFF";
+
+  // Parse inline `*KEYWORD*` highlight tokens so key aura/twist words pop in vivid gold!
+  const renderedPhrase = useMemo(() => {
+    if (!visiblePhrase) return null;
+    const parts = visiblePhrase.split(/(\*[^*]+\*)/g);
+    return parts.map((part, idx) => {
+      if (part.startsWith("*") && part.endsWith("*") && part.length > 2) {
+        return (
+          <span key={idx} style={{ color: "#FFE047" }}>
+            {part.slice(1, -1)}
+          </span>
+        );
+      }
+      return <React.Fragment key={idx}>{part}</React.Fragment>;
+    });
+  }, [visiblePhrase]);
+
+  const canvasFilter = activeImpactSil
+    ? "contrast(680%) saturate(0%) brightness(1.38)"
+    : "contrast(1.09) saturate(1.12)";
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#060810", overflow: "hidden" }}>
       {timeline.audioSrc && <Audio src={staticFile(timeline.audioSrc)} />}
 
       {activeShot && (
-        <AbsoluteFill style={{ filter: "contrast(1.09) saturate(1.12)" }}>
+        <AbsoluteFill style={{ filter: canvasFilter }}>
           <ThreeCanvas
             width={width}
             height={height}
@@ -326,6 +355,52 @@ export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }>
         />
       )}
 
+      {/* Anime Impact Silhouette Sunburst Flash (2-4 frames on climax impact!) */}
+      {activeImpactSil && (
+        <AbsoluteFill
+          style={{
+            pointerEvents: "none",
+            background: `radial-gradient(circle at 50% 48%, ${activeImpactSil.color || "#FFF4B8"} 0%, rgba(255,212,80,0.42) 38%, rgba(0,0,0,0) 76%)`,
+            mixBlendMode: "screen",
+            opacity: 0.92,
+          }}
+        />
+      )}
+
+      {/* Optional Top Hook Badge (V3.4 Viral Hook Banner!) */}
+      {activeShot?.top_badge && (
+        <div
+          style={{
+            position: "absolute",
+            top: 246,
+            left: 56,
+            right: 56,
+            display: "flex",
+            justifyContent: "center",
+            pointerEvents: "none",
+          }}
+        >
+          <div
+            style={{
+              background: "linear-gradient(180deg, rgba(16,20,34,0.88) 0%, rgba(8,10,18,0.92) 100%)",
+              border: "2.5px solid rgba(255, 224, 92, 0.78)",
+              borderRadius: 18,
+              padding: "10px 26px",
+              fontFamily: "'Montserrat', sans-serif",
+              fontWeight: 900,
+              fontSize: 34,
+              letterSpacing: 1.4,
+              color: "#FFE46B",
+              textTransform: "uppercase",
+              boxShadow: "0 8px 26px rgba(0,0,0,0.65)",
+              textShadow: "0 3px 8px rgba(0,0,0,0.95)",
+            }}
+          >
+            {activeShot.top_badge}
+          </div>
+        </div>
+      )}
+
       {/* Channel Watermark (@longme179) */}
       {timeline.showWatermark && (
         <div
@@ -346,7 +421,7 @@ export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }>
         </div>
       )}
 
-      {/* Bold Montserrat-900 Sans-Serif Captions (Studio V2/V3 Golden Standard!) */}
+      {/* Dual-Hierarchy Cinema Captions: Quiet Serif Whisper vs Bold Montserrat-900 vs Screaming Gold Shout */}
       {activeCue && visiblePhrase && (
         <div
           style={{
@@ -362,26 +437,30 @@ export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }>
           <div
             style={{
               transform: `scale(${scale.toFixed(3)})`,
-              backgroundColor: "rgba(10, 12, 20, 0.64)",
-              padding: "14px 28px",
+              backgroundColor: isWhisper || isShout ? "transparent" : "rgba(10, 12, 20, 0.64)",
+              padding: isWhisper || isShout ? "6px 14px" : "14px 28px",
               borderRadius: 22,
-              border: "2px solid rgba(255, 255, 255, 0.14)",
-              boxShadow: "0 10px 28px rgba(0, 0, 0, 0.55)",
+              border: isWhisper || isShout ? "none" : "2px solid rgba(255, 255, 255, 0.14)",
+              boxShadow: isWhisper || isShout ? "none" : "0 10px 28px rgba(0, 0, 0, 0.55)",
               maxWidth: 940,
               textAlign: "center",
-              fontFamily: "'Montserrat', sans-serif",
-              fontWeight: 900,
-              fontSize: isIntense ? 48 : 44,
-              lineHeight: 1.22,
-              letterSpacing: 0.4,
+              fontFamily: isWhisper ? "Georgia, 'Times New Roman', serif" : "'Montserrat', sans-serif",
+              fontStyle: isWhisper ? "italic" : "normal",
+              fontWeight: isWhisper ? 600 : 900,
+              fontSize: isShout ? 58 : isWhisper ? 46 : isIntense ? 48 : 44,
+              lineHeight: 1.18,
+              letterSpacing: isShout ? 1.2 : 0.4,
+              textTransform: isShout ? ("uppercase" as const) : ("none" as const),
               textWrap: "balance" as const,
               color: textColor,
-              WebkitTextStroke: "2.4px #090B12",
+              WebkitTextStroke: isShout ? "3.4px #090B12" : isWhisper ? "1.6px #090B12" : "2.4px #090B12",
               paintOrder: "stroke fill",
-              textShadow: "0 4px 12px rgba(0,0,0,0.95)",
+              textShadow: isShout
+                ? "0 6px 20px rgba(0,0,0,0.98), 0 0 28px rgba(255,212,64,0.45)"
+                : "0 4px 12px rgba(0,0,0,0.95)",
             }}
           >
-            {visiblePhrase}
+            {renderedPhrase}
           </div>
         </div>
       )}
