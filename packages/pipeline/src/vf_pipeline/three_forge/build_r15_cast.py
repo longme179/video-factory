@@ -93,6 +93,18 @@ def make_face_canvas_mat(name: str = "FaceCanvasMat", preview_png: Path | None =
 def _create_mesh_obj(name: str, bm: bmesh.types.BMesh, mat: bpy.types.Material, loc=(0, 0, 0), rot_deg=(0, 0, 0)) -> bpy.types.Object:
     mesh = bpy.data.meshes.new(f"{name}_Mesh")
     bm.normal_update()
+    # V4.0 Auto Metric Box-UV Projection: guarantees 100% UV coverage for PBR fabrics, wood, stucco & fur!
+    uv_layer = bm.loops.layers.uv.verify()
+    for f in bm.faces:
+        nx, ny, nz = abs(f.normal.x), abs(f.normal.y), abs(f.normal.z)
+        for loop in f.loops:
+            co = loop.vert.co
+            if nz >= nx and nz >= ny:
+                loop[uv_layer].uv = (co.x, co.y)
+            elif ny >= nx:
+                loop[uv_layer].uv = (co.x, co.z)
+            else:
+                loop[uv_layer].uv = (co.y, co.z)
     bm.to_mesh(mesh)
     bm.free()
     for p in mesh.polygons:
@@ -456,55 +468,74 @@ def build_r15_character(key: str) -> dict[str, Any]:
 
     style = spec["style"]
     if style == "hoodie_backpack":
-        # Draped hood resting behind collar + front kangaroo pocket + twin cream drawstrings!
+        # Draped hood resting behind collar + front kangaroo pocket + stitched hem + twin drawstrings with metal aglets!
         add(make_bevel_box(f"{nm}_HoodDrape", (0.32, 0.13, 0.11), m_top, loc=(0.0, 0.145, 1.235), rot_deg=(18, 0, 0), bevel=0.042), "Chest")
         add(make_torus_part(f"{nm}_HoodCollar", 0.115, 0.030, m_top, loc=(0.0, 0.0, 1.255), rot_deg=(12, 0, 0)), "Chest")
         add(make_bevel_box(f"{nm}_KangarooPocket", (0.25, 0.04, 0.11), m_top, loc=(0.0, -0.118, 0.97), bevel=0.015), "Spine")
+        add(make_bevel_box(f"{nm}_PocketTrimTop", (0.23, 0.012, 0.012), m_acc, loc=(0.0, -0.138, 1.022), bevel=0.004), "Spine")
+        m_aglet = make_pbr_mat(f"{nm}_Chrome", (0.78, 0.80, 0.82), rough=0.20, metal=0.88)
         for sx in (-0.045, 0.045):
+            add(make_torus_part(f"{nm}_Eyelet_{sx}", 0.012, 0.004, m_aglet, loc=(sx, -0.123, 1.225), rot_deg=(90, 0, 0)), "Chest")
             add(make_cyl_part(f"{nm}_Drawstring_{sx}", 0.008, 0.008, 0.14, m_acc, loc=(sx, -0.125, 1.155)), "Chest")
-            add(make_sphere_part(f"{nm}_DrawTip_{sx}", (0.012, 0.012, 0.016), m_acc, loc=(sx, -0.125, 1.08)), "Chest")
-        # Stylized campus backpack on back!
+            add(make_cyl_part(f"{nm}_DrawAglet_{sx}", 0.010, 0.009, 0.024, m_aglet, loc=(sx, -0.125, 1.078)), "Chest")
+        # Stylized campus backpack on back + shoulder straps wrapping cleanly over shoulders + top carry handle + zipper bar!
         m_pack = make_pbr_mat(f"{nm}_Backpack", (0.18, 0.22, 0.34), rough=0.52)
         add(make_bevel_box(f"{nm}_PackMain", (0.29, 0.13, 0.34), m_pack, loc=(0.0, 0.185, 1.06), bevel=0.042), "Chest")
         add(make_bevel_box(f"{nm}_PackPocket", (0.22, 0.05, 0.14), m_acc, loc=(0.0, 0.255, 0.99), bevel=0.018), "Chest")
+        add(make_bevel_box(f"{nm}_PackZipper", (0.20, 0.016, 0.012), m_aglet, loc=(0.0, 0.282, 1.045), bevel=0.003), "Chest")
+        add(make_torus_part(f"{nm}_PackHandle", 0.046, 0.010, m_acc, loc=(0.0, 0.185, 1.245), rot_deg=(90, 0, 0)), "Chest")
+        for sx in (-0.135, 0.135):
+            add(make_bevel_box(f"{nm}_PackStrap_{sx}", (0.042, 0.26, 0.022), m_pack, loc=(sx, 0.015, 1.262), rot_deg=(8, 0, 0), bevel=0.008), "Chest")
+            add(make_bevel_box(f"{nm}_PackStrapFront_{sx}", (0.038, 0.024, 0.22), m_pack, loc=(sx, -0.118, 1.145), bevel=0.008), "Chest")
 
     elif style == "varsity_jacket":
-        # Varsity collar + crimson front snap strip + jacket side pockets
+        # Varsity striped collar + crimson front snap strip + metallic snap buttons + hip welt pockets + chest patch!
         add(make_torus_part(f"{nm}_VarCollar", 0.11, 0.024, m_acc, loc=(0.0, 0.0, 1.255)), "Chest")
+        add(make_torus_part(f"{nm}_VarCollarStripe", 0.116, 0.008, m_slv, loc=(0.0, 0.0, 1.268)), "Chest")
+        add(make_bevel_box(f"{nm}_VarHemStripe", (0.362, 0.228, 0.016), m_slv, loc=(0.0, 0.0, 0.905), bevel=0.006), "Spine")
         add(make_bevel_box(f"{nm}_FrontStrip", (0.042, 0.025, 0.34), m_acc, loc=(0.0, -0.118, 1.07), bevel=0.008), "Chest")
+        m_snap = make_pbr_mat(f"{nm}_SnapMetal", (0.80, 0.80, 0.82), rough=0.22, metal=0.85)
         for bz in (0.98, 1.06, 1.14, 1.21):
-            add(make_sphere_part(f"{nm}_Snap_{bz}", (0.014, 0.010, 0.014), m_slv, loc=(0.0, -0.132, bz)), "Chest")
-        # Embroidered letter patch "M" block on left chest (+X)
+            add(make_sphere_part(f"{nm}_Snap_{bz}", (0.014, 0.010, 0.014), m_snap, loc=(0.0, -0.132, bz)), "Chest")
+        for sx in (-1, 1):
+            add(make_bevel_box(f"{nm}_WeltPkt_{sx}", (0.075, 0.016, 0.020), m_slv, loc=(sx * 0.105, -0.118, 0.975), rot_deg=(0, sx * 24, 0), bevel=0.005), "Spine")
+        # Embroidered letter patch block on left chest (+X)
         add(make_bevel_box(f"{nm}_Patch", (0.068, 0.016, 0.068), m_acc, loc=(0.10, -0.122, 1.16), bevel=0.006), "Chest")
+        add(make_bevel_box(f"{nm}_PatchInner", (0.044, 0.018, 0.044), m_slv, loc=(0.10, -0.125, 1.16), bevel=0.004), "Chest")
 
     elif style == "sweater_skirt":
-        # White Peter-Pan shirt collar + pleated A-line navy skirt!
+        # White Peter-Pan shirt collar + cardigan knit buttons + pleated A-line navy skirt with hem trim!
         for sx in (-1, 1):
             add(make_bevel_box(f"{nm}_Collar_{sx}", (0.11, 0.09, 0.022), m_acc, loc=(sx * 0.062, -0.052, 1.258), rot_deg=(12, sx * -16, sx * 12), bevel=0.008), "Chest")
+        for bz in (1.02, 1.10, 1.18):
+            add(make_sphere_part(f"{nm}_SwBtn_{bz}", (0.012, 0.009, 0.012), m_acc, loc=(0.0, -0.124, bz)), "Chest")
         # Sculpted flared A-line skirt covering hips & upper thighs
         add(make_cyl_part(f"{nm}_Skirt", 0.255, 0.185, 0.27, m_bot, loc=(0.0, 0.0, 0.72), segs=22), "Hips")
+        add(make_torus_part(f"{nm}_SkirtTrim", 0.246, 0.010, m_acc, loc=(0.0, 0.0, 0.605)), "Hips")
 
     elif style == "principal_blazer":
         m_jkt = make_pbr_mat(f"{nm}_Blazer", spec["jacket"], rough=0.48)
         m_brass = make_pbr_mat(f"{nm}_Brass", (0.78, 0.62, 0.18), rough=0.22, metal=0.85)
-        # Open charcoal blazer panels flanking crisp white dress shirt + 3D knotted crimson necktie!
+        # Open charcoal blazer panels flanking crisp white dress shirt + 3D knotted crimson necktie + pocket square!
         for sx in (-1, 1):
             add(make_bevel_box(f"{nm}_BlazerPanel_{sx}", (0.145, 0.255, 0.37), m_jkt, loc=(sx * 0.128, 0.005, 1.075), bevel=0.025), "Chest")
             add(make_bevel_box(f"{nm}_Lapel_{sx}", (0.055, 0.03, 0.18), m_jkt, loc=(sx * 0.068, -0.128, 1.16), rot_deg=(0, 0, sx * -14), bevel=0.008), "Chest")
         add(make_bevel_box(f"{nm}_BlazerBack", (0.39, 0.09, 0.37), m_jkt, loc=(0.0, 0.092, 1.075), bevel=0.025), "Chest")
+        add(make_bevel_box(f"{nm}_PocketSq", (0.048, 0.012, 0.026), m_top, loc=(0.125, -0.132, 1.175), rot_deg=(0, 12, 0), bevel=0.004), "Chest")
         # 3D Tie knot + tie blade
         add(make_bevel_box(f"{nm}_TieKnot", (0.048, 0.032, 0.042), m_acc, loc=(0.0, -0.128, 1.225), bevel=0.008), "Chest")
         add(make_bevel_box(f"{nm}_TieBlade", (0.044, 0.022, 0.23), m_acc, loc=(0.0, -0.126, 1.085), bevel=0.006, taper_top_xy=(0.75, 1.0)), "Chest")
         add(make_sphere_part(f"{nm}_BrassBtn", (0.015, 0.010, 0.015), m_brass, loc=(0.09, -0.138, 1.00)), "Chest")
 
     elif style == "chef_apron":
-        # Double-breasted dark buttons + crimson apron + waist tie!
+        # Double-breasted dark buttons + crimson apron + waist tie + pocket stitch!
         for sx in (-0.055, 0.055):
             for bz in (1.06, 1.13, 1.20):
                 add(make_sphere_part(f"{nm}_ChefBtn_{sx}_{bz}", (0.013, 0.010, 0.013), m_dark, loc=(sx, -0.125, bz)), "Chest")
         add(make_bevel_box(f"{nm}_ApronWaist", (0.385, 0.245, 0.052), m_acc, loc=(0.0, 0.0, 0.89), bevel=0.014), "Hips")
         add(make_bevel_box(f"{nm}_ApronFront", (0.33, 0.04, 0.30), m_acc, loc=(0.0, -0.118, 0.74), bevel=0.014), "Hips")
         add(make_bevel_box(f"{nm}_ApronPocket", (0.18, 0.025, 0.09), m_acc, loc=(0.0, -0.142, 0.72), bevel=0.008), "Hips")
+        add(make_bevel_box(f"{nm}_ApronPktTrim", (0.17, 0.012, 0.012), m_top, loc=(0.0, -0.155, 0.76), bevel=0.003), "Hips")
 
     # -----------------------------------------------------------------------
     # 2. TRUE T-POSE ARTICULATED R15 ARMS (+X = Left, -X = Right!)
@@ -541,10 +572,14 @@ def build_r15_character(key: str) -> dict[str, Any]:
         add(make_bevel_box(f"{nm}_Shin_{side}", (0.128, 0.132, 0.340), m_shin, loc=(lx, -0.006, 0.255), bevel=0.028, taper_top_xy=(1.12, 1.12)), f"Shin.{side}")
         # Overlapping Ankle ball-joint (smooth sock/pant cuff meeting shoe collar!)
         add(make_sphere_part(f"{nm}_Ankle_{side}", (0.064, 0.066, 0.056), m_shin, loc=(lx, 0.0, 0.095)), f"Shin.{side}")
-        # Sleek Chunky Sneaker / Shoe (centered cleanly under ankle at Z=0.000!)
+        # Sleek Chunky Sneaker / Shoe + Sculpted Lace Bars & Foxing Trim (centered cleanly under ankle at Z=0.000!)
         add(make_bevel_box(f"{nm}_ShoeSole_{side}", (0.146, 0.240, 0.038), m_sole, loc=(lx, -0.042, 0.019), bevel=0.012), f"Foot.{side}")
         add(make_bevel_box(f"{nm}_ShoeUpper_{side}", (0.142, 0.224, 0.078), m_shoe, loc=(lx, -0.036, 0.072), bevel=0.024), f"Foot.{side}")
         add(make_sphere_part(f"{nm}_ToeCap_{side}", (0.063, 0.052, 0.032), m_sole if style != "principal_blazer" else m_shoe, loc=(lx, -0.132, 0.052)), f"Foot.{side}")
+        if style != "principal_blazer":
+            for li, (ly_off, lz_off) in enumerate(((-0.105, 0.108), (-0.082, 0.113), (-0.058, 0.115))):
+                add(make_bevel_box(f"{nm}_ShoeLace_{side}_{li}", (0.068, 0.014, 0.010), m_sole, loc=(lx, ly_off, lz_off), bevel=0.003), f"Foot.{side}")
+            add(make_bevel_box(f"{nm}_ShoeHeelTab_{side}", (0.052, 0.018, 0.028), m_acc, loc=(lx, 0.072, 0.110), bevel=0.005), f"Foot.{side}")
 
     # -----------------------------------------------------------------------
     # 4. STYLIZED VINYL-PIXAR HEAD, EARS, SCULPTED HAIR & ACCESSORIES
@@ -604,12 +639,13 @@ def build_r15_character(key: str) -> dict[str, Any]:
         for sx in (-1, 1):
             add(make_sphere_part(f"{nm}_Stache_{sx}", (0.048, 0.022, 0.022), m_hair, loc=(sx * 0.038, -0.172, 1.435), rot_deg=(0, sx * -14, 0)), "Head")
 
-    # Glasses (3D metallic rims!)
+    # Glasses (3D metallic rims + sleek temple arms back to ears!)
     gl = spec["glasses"]
     if gl == "round_gold":
         m_gl = make_pbr_mat(f"{nm}_GoldRim", (0.86, 0.68, 0.22), rough=0.20, metal=0.88)
         for sx in (-1, 1):
             add(make_torus_part(f"{nm}_Lens_{sx}", 0.056, 0.0085, m_gl, loc=(sx * 0.066, -0.174, 1.500), rot_deg=(90, 0, 0)), "Head")
+            add(make_bevel_box(f"{nm}_Temple_{sx}", (0.009, 0.165, 0.009), m_gl, loc=(sx * 0.148, -0.082, 1.506), rot_deg=(0, 0, sx * -16), bevel=0.002), "Head")
         add(make_cyl_part(f"{nm}_Bridge", 0.006, 0.006, 0.032, m_gl, loc=(0.0, -0.174, 1.502), rot_deg=(0, 90, 0)), "Head")
     elif gl == "rect_silver":
         # Hollow sleek silver rectangular frames (NEVER blocking eyes!)
@@ -694,12 +730,18 @@ def build_r15_milo() -> dict[str, Any]:
 
     add(make_sphere_part("Milo_BodyBack", (0.135, 0.185, 0.128), m_org, loc=(0, 0.10, 0.22)), "Pelvis")
     add(make_sphere_part("Milo_BodyFront", (0.135, 0.168, 0.130), m_org, loc=(0, -0.07, 0.23)), "Chest")
+    # Tactile tabby saddle stripes on Milo's back + forehead!
+    for sy in (-0.04, 0.03, 0.10):
+        add(make_torus_part(f"Milo_BackStripe_{sy}", 0.128, 0.012, m_str, loc=(0, sy, 0.235), rot_deg=(90, 0, 0)), "Pelvis" if sy > 0.05 else "Chest")
     add(make_sphere_part("Milo_Belly", (0.102, 0.145, 0.078), m_crm, loc=(0, -0.04, 0.165)), "Chest")
     add(make_torus_part("Milo_CollarM", 0.108, 0.019, m_col, loc=(0, -0.16, 0.27), rot_deg=(52, 0, 0)), "Chest")
     add(make_sphere_part("Milo_BellM", (0.028, 0.028, 0.028), m_bel, loc=(0, -0.242, 0.22)), "Chest")
+    add(make_torus_part("Milo_BellSeam", 0.027, 0.004, m_col, loc=(0, -0.242, 0.22), rot_deg=(0, 0, 0)), "Chest")
 
     hx, hy, hz = 0.158, 0.148, 0.140
     add(make_sphere_part("Milo_HeadM", (hx, hy, hz), m_org, loc=(0, -0.22, 0.35), segs=30), "Head")
+    for fx in (-0.038, 0.0, 0.038):
+        add(make_bevel_box(f"Milo_ForeheadMark_{fx}", (0.016, 0.042, 0.014), m_str, loc=(fx, -0.275, 0.468), rot_deg=(24, 0, 0), bevel=0.005), "Head")
     add(make_sphere_part("Milo_Cheeks", (0.128, 0.090, 0.068), m_crm, loc=(0, -0.272, 0.302)), "Head")
     for sx in (-1, 1):
         add(make_cyl_part(f"Milo_Ear_{sx}", 0.052, 0.008, 0.115, m_org, loc=(sx * 0.106, -0.21, 0.482), rot_deg=(0, sx * -18, 0)), "Head")

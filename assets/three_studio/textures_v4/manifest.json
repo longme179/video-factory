@@ -1,0 +1,96 @@
+{
+  "version": "4.0",
+  "size": 512,
+  "sets": {
+    "plaster_stucco": {
+      "albedo": "plaster_stucco_albedo.webp",
+      "normal": "plaster_stucco_normal.webp",
+      "rough": "plaster_stucco_rough.webp"
+    },
+    "terrazzo_sanhb": {
+      "albedo": "terrazzo_sanhb_albedo.webp",
+      "normal": "terrazzo_sanhb_normal.webp",
+      "rough": "terrazzo_sanhb_rough.webp"
+    },
+    "asphalt_saigon": {
+      "albedo": "asphalt_saigon_albedo.webp",
+      "normal": "asphalt_saigon_normal.webp",
+      "rough": "asphalt_saigon_rough.webp"
+    },
+    "terracotta_tile": {
+      "albedo": "terracotta_tile_albedo.webp",
+      "normal": "terracotta_tile_normal.webp",
+      "rough": "terracotta_tile_rough.webp"
+    },
+    "acrylic_court": {
+      "albedo": "acrylic_court_albedo.webp",
+      "normal": "acrylic_court_normal.webp",
+      "rough": "acrylic_court_rough.webp"
+    },
+    "concrete_roof": {
+      "albedo": "concrete_roof_albedo.webp",
+      "normal": "concrete_roof_normal.webp",
+      "rough": "concrete_roof_rough.webp"
+    },
+    "baobab_bark": {
+      "albedo": "baobab_bark_albedo.webp",
+      "normal": "baobab_bark_normal.webp",
+      "rough": "baobab_bark_rough.webp"
+    },
+    "foliage_leaf": {
+      "albedo": "foliage_leaf_albedo.webp",
+      "normal": "foliage_leaf_normal.webp",
+      "rough": "foliage_leaf_rough.webp"
+    },
+    "wood_desk": {
+      "albedo": "wood_desk_albedo.webp",
+      "normal": "wood_desk_normal.webp",
+      "rough": "wood_desk_rough.webp"
+    },
+    "chalkboard_slate": {
+      "albedo": "chalkboard_slate_albedo.webp",
+      "normal": "chalkboard_slate_normal.webp",
+      "rough": "chalkboard_slate_rough.webp"
+    },
+    "carpet_aisle": {
+      "albedo": "carpet_aisle_albedo.webp",
+      "normal": "carpet_aisle_normal.webp",
+      "rough": "carpet_aisle_rough.webp"
+    },
+    "fabric_fleece": {
+      "albedo": "fabric_fleece_albedo.webp",
+      "normal": "fabric_fleece_normal.webp",
+      "rough": "fabric_fleece_rough.webp"
+    },
+    "fabric_wool_knit": {
+      "albedo": "fabric_wool_knit_albedo.webp",
+      "normal": "fabric_wool_knit_normal.webp",
+      "rough": "fabric_wool_knit_rough.webp"
+    },
+    "fabric_denim": {
+      "albedo": "fabric_denim_albedo.webp",
+      "normal": "fabric_denim_normal.webp",
+      "rough": "fabric_denim_rough.webp"
+    },
+    "leather_sneaker": {
+      "albedo": "leather_sneaker_albedo.webp",
+      "normal": "leather_sneaker_normal.webp",
+      "rough": "leather_sneaker_rough.webp"
+    },
+    "stylized_hair": {
+      "albedo": "stylized_hair_albedo.webp",
+      "normal": "stylized_hair_normal.webp",
+      "rough": "stylized_hair_rough.webp"
+    },
+    "vinyl_skin": {
+      "albedo": "vinyl_skin_albedo.webp",
+      "normal": "vinyl_skin_normal.webp",
+      "rough": "vinyl_skin_rough.webp"
+    },
+    "cat_fur": {
+      "albedo": "cat_fur_albedo.webp",
+      "normal": "cat_fur_normal.webp",
+      "rough": "cat_fur_rough.webp"
+    }
+  }
+}

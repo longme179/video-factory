@@ -1,7 +1,34 @@
 {
-  "version": "3.5",
+  "version": "4.0",
   "default_preset": "aura_cinema_v35",
   "presets": {
+    "cinema_v4_tactile": {
+      "description": "VF Studio V4.0 Tactile Toy-Cinema (18 seamless PBR Albedo/Normal/Roughness sets, World-Space Box-UVs, HCMUE lived-in set-dressing, upgraded R15 micro-detail, N8AO, 4K shadows, God-Rays, Light-Bending VFX).",
+      "render": {
+        "concurrency": 4,
+        "crf": 18
+      },
+      "renderProfile": {
+        "enableN8AO": true,
+        "enableDOF": true,
+        "enableGodRays": true,
+        "enableBlockAPracticals": true,
+        "enableGroundSheen": true,
+        "enableMieClouds": true,
+        "enableLightBending": true,
+        "enablePBRTextures": true,
+        "enableSetDressing": true,
+        "pbrNormalStrength": 1.0,
+        "shadowMapSize": 4096,
+        "aoRadius": 1.45,
+        "aoIntensity": 2.65,
+        "filmGrain": 0.04
+      },
+      "audio": {
+        "targetLufs": -11.5,
+        "truePeakDbfs": -1.0
+      }
+    },
     "aura_cinema_v35": {
       "description": "Blockbuster Anime/Pixar Aura Cinema (Ep04 Remaster V3.5 standard: N8AO, 4K shadows, God-Rays, Block A practicals, Light-Bending VFX, glossy evening plaza).",
       "render": {

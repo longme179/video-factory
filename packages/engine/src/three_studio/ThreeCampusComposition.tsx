@@ -14,6 +14,7 @@ import {
   useVideoConfig,
 } from "remotion";
 import { preloadAllFaceSprites } from "./faceRig4Layer";
+import { getV4SetDressingGlbUrls, preloadAllV4PbrTextures } from "./pbrLibraryV4";
 import { ThreeCampusScene } from "./ThreeCampusScene";
 import type { ThreeStudioTimeline } from "./types";
 
@@ -109,6 +110,11 @@ export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }>
       staticFile("three_studio/props/party_hat_blue.glb"),
       staticFile("three_studio/props/red_grading_pen.glb"),
     ]);
+    if (timeline.renderProfile?.enableSetDressing) {
+      for (const sdUrl of getV4SetDressingGlbUrls()) {
+        glbs.add(sdUrl);
+      }
+    }
     const texs = new Set<string>();
     for (const s of timeline.shots) {
       glbs.add(staticFile(`three_studio/stages/${s.zone_glb}.glb`));
@@ -147,10 +153,14 @@ export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }>
   const releasedRef = useRef(false);
 
   useEffect(() => {
-    preloadAllFaceSprites()
+    const tasks: Promise<unknown>[] = [preloadAllFaceSprites()];
+    if (timeline.renderProfile?.enablePBRTextures) {
+      tasks.push(preloadAllV4PbrTextures());
+    }
+    Promise.all(tasks)
       .then(() => setFacesReady(true))
       .catch(() => setFacesReady(true));
-  }, []);
+  }, [timeline.renderProfile?.enablePBRTextures]);
 
   const handleThreeDecoded = useCallback(() => {
     setThreeReady(true);

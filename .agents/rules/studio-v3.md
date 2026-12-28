@@ -1,7 +1,7 @@
 ---
 trigger: always_on
 ---
-# VF Studio (Video Factory Studio V3.6) — Workspace Turnkey Rules
+# VF Studio (Video Factory Studio V4.0) — Workspace Turnkey Rules
 
 Whenever working inside this repository (`video-factory`, canonical system name: **VF Studio**, brand handle `@longme179`), follow these locked production standards:
 
@@ -9,9 +9,10 @@ Whenever working inside this repository (`video-factory`, canonical system name:
    - **Master Bible (Single Source of Truth):** `docs/VF_STUDIO_MASTER_BIBLE.md`
    - Deep-Dives: `docs/STUDIO_V3_THREEJS_BLENDERMCP.md`, `docs/GOLDEN_STANDARD_STUDIO_V2.md`, `docs/MOTION_CAMERA_VFX_BIBLE.md`, `docs/TIKTOK_STORYTELLING_FRAMEWORK.md`
    - Primary Authoring Skill: `.agents/skills/video-factory/SKILL.md`
-2. **Default Engine for `"In this school..."` / Vietnamese HCMUE 3D Shorts — VF Studio V3.6 (`ThreeCampusStudio` @ 30fps):**
+2. **Default Engine for `"In this school..."` / Vietnamese HCMUE 3D Shorts — VF Studio V4.0 (`ThreeCampusStudio` @ 30fps):**
    - ALWAYS set `"zone_glb": "campus_full"` for outdoor/open-lobby scenes (100% uncut HCMUE campus — Block A, Sảnh B Self-Study, `I ❤️ HCMUE`, Baobab, Sân M) or `"stage_lecture_hall_v3"` for classroom/lecture scenes.
-   - ALWAYS render via `tools/bin/render-three-studio <timeline.json> <out.mp4> [--preset aura_cinema_v35|campus_comedy_v35|dark_mystery_v35|fast_draft] [--qa]` — it automatically applies the preset's `renderProfile`, runs **Pre-Render Guardrails** (`tools/bin/vf-guard check-pre`), stages hardlinks into `packages/engine/public/three_studio/` + `draco/`, renders via RTX ANGLE-EGL, and runs **Post-Render Guardrails** (`zero_black_frames`, `audio_loudness_lufs`, optional `--qa`).
+   - ALWAYS render via `tools/bin/render-three-studio <timeline.json> <out.mp4> [--preset cinema_v4_tactile|aura_cinema_v35|campus_comedy_v35|dark_mystery_v35|fast_draft] [--qa]` — it automatically applies the preset's `renderProfile`, runs **Pre-Render Guardrails** (`tools/bin/vf-guard check-pre`), stages hardlinks into `packages/engine/public/three_studio/` + `draco/`, renders via RTX ANGLE-EGL, and runs **Post-Render Guardrails** (`zero_black_frames`, `audio_loudness_lufs`, optional `--qa`).
+   - **V4.0 Tactile Toy-Cinema (`--preset cinema_v4_tactile`):** Enables 18 seamless 512×512 WebP PBR texture sets (`assets/three_studio/textures_v4/`, `pbrLibraryV4.ts`, World-Space Metric Box-UVs, preloaded before Frame 0) + automatic HCMUE lived-in set-dressing (`CampusSetDressing3D`: Sảnh B LED ceiling lamps, notebooks/`cà phê sữa đá`/thermos/backpack clutter, HCMUE club bulletin board, Baobab fallen leaves, frontyard planters) + full-UV R15 micro-geometry (hoodie straps/aglets, varsity stripes/snaps, sneaker laces, ribbed knit beanie, Milo tabby fur).
    - **Preview Before Full Render:** When staging new HCMUE landmarks or lighting changes, ALWAYS capture 2–4 targeted `remotion still` previews (`cd packages/engine && npx remotion still src/index.ts ThreeCampusStudio <out.png> --frame=N --gl=angle-egl`) and visually inspect them via `read_file` BEFORE launching a full multi-minute render.
    - **Presets & Toggleable Guardrails:** Manage reusable visual/render presets in `config/presets/vf_presets.json` and toggle individual guardrails on/off via `config/guardrails.json` or `tools/bin/vf-guard toggle <rule_id> on|off` (bypass per-run with `--no-rule <id>` or `--skip-guardrails`).
    - ALWAYS extract 30fps WAV lip-sync visemes via `packages/pipeline/src/vf_pipeline/three_forge/audio_visemes.py` (supports English + Vietnamese `NFKD` diacritics).

@@ -1,7 +1,7 @@
-# VF Studio (Video Factory Studio) — Master Production Bible (v3.6)
+# VF Studio (Video Factory Studio) — Master Production Bible (v4.0)
 
 > **Canonical System Name:** **VF Studio** *(short for **Video Factory Studio**, channel brand **`@longme179`**, repository `longme179/video-factory`)*.
-> Whenever referencing this production toolkit, engine, pipeline, or agent skill across episodes, docs, or fresh machines, use the unified name **VF Studio** (current generation: **VF Studio V3.6**).
+> Whenever referencing this production toolkit, engine, pipeline, or agent skill across episodes, docs, or fresh machines, use the unified name **VF Studio** (current generation: **VF Studio V4.0 — Tactile Toy-Cinema**).
 
 This Master Bible consolidates every locked technical, visual, animation, audio, and storytelling law earned across Episodes 01–05 into **one single source of truth**. Detailed deep-dives remain linked below.
 
@@ -129,3 +129,21 @@ Every rule can be flipped ON/OFF permanently (`tools/bin/vf-guard toggle <rule_i
 
 - **Cold Monochrome Selective Color:** When `world_desaturate: true` and `star_color !== "#ff2a48"`, `FilmicLighting` switches rim & bounce lights to icy moonlight-blue (`#84c6ff` / `#5c88c4`) instead of crimson, preventing red wall bleed and making colored props (e.g. 400 blue pens) pop vividly.
 - **Exact Action-Impact Sync & Fast Pre-Render Stills:** Match `act_dap_up` palm contact (`0.736s` into clip) by starting the shot at `t_slap - 0.736` (`phase_offset_s: 0.0`). Always capture 2–4 targeted `remotion still` frames (`cd packages/engine && npx remotion still ... --frame=N --gl=angle-egl`) before launching a full 4,000+ frame render.
+
+---
+
+## 10. VF Studio V4.0 — Tactile Toy-Cinema Overhaul (`cinema_v4_tactile`)
+
+Upgrades the entire HCMUE world, Lecture Hall, R15 cast, and props from smooth flat albedos to rich **Stylized Pixar / Tactile Toy-Cinema** micro-detail at **~16 FPS on RTX 4050** with only **1.98 MB** of texture assets:
+
+1. **Compact Seamless PBR Texture Pack (`assets/three_studio/textures_v4/`, `build_pbr_textures_v4.py`):**
+   - 18 seamless 512×512 WebP PBR sets (`*_albedo.webp`, `*_normal.webp`, `*_rough.webp` = 54 files, `1.98 MB` total): `plaster_stucco`, `terrazzo_sanhb`, `asphalt_saigon`, `terracotta_tile`, `acrylic_court`, `concrete_roof`, `baobab_bark`, `foliage_leaf`, `wood_desk`, `chalkboard_slate`, `carpet_aisle`, `fabric_fleece`, `fabric_wool_knit`, `fabric_denim`, `leather_sneaker`, `stylized_hair`, `vinyl_skin`, `cat_fur`.
+   - Runtime auto-mapped in `packages/engine/src/three_studio/pbrLibraryV4.ts` with deterministic **World-Space Metric Box-UVs** on untextured architectural meshes (zero stretch, preserving all baked signs/Pepsi/compass/`FaceCanvasMat`) and pre-decoded before Frame 0 in `ThreeCampusComposition.tsx`.
+2. **Automatic Lived-In HCMUE Set-Dressing (`build_v4_set_dressing.py`, `CampusSetDressing3D`):**
+   - Toggleable via `renderProfile.enableSetDressing`: recessed Sảnh B LED ceiling panels (`Z=4.19m`), student study clutter (open spiral notebook, `cà phê sữa đá` cup + straw, mint thermos, floor backpack on `StudyTable_12..13`), HCMUE club bulletin board beside the Pepsi machine, golden fallen leaves under Baobab Tree, and frontyard terracotta planters.
+   - `stage_lecture_hall_v3.glb` upgraded to **139/139 UV coverage** with round wall clock, chalk tray + colored chalks + board eraser, and ceiling structural beam ribs.
+3. **Full-UV R15 Cast & Headgear Micro-Geometry (`build_r15_cast.py`, `build_ep03_assets.py`):**
+   - Automatic metric Box-UVs in `_create_mesh_obj` guarantee **100% UV coverage** on all 6 cast rigs (fixing `maya.glb`), `knit_beanie.glb` (16 sculpted vertical knit rib cords), and all props.
+   - Zero bone changes (100% compatible with all 30 IK actions); adds hoodie drawstring eyelets/aglets + pocket trim + backpack straps/handle/zipper, varsity collar/hem stripes + metallic snaps + welt pockets, sneaker lace bars + heel tabs, glasses temple arms, and Milo tabby saddle/forehead stripes.
+4. **Toggleable Preset (`config/presets/vf_presets.json`):**
+   - Use `--preset cinema_v4_tactile` (`enablePBRTextures: true`, `enableSetDressing: true`, `pbrNormalStrength: 1.0`, `N8AO`, `4K shadows`, `God-Rays`), while keeping `aura_cinema_v35` intact for side-by-side comparison.

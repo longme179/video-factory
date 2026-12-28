@@ -178,6 +178,9 @@ export interface RenderProfileSpec {
   enableGroundSheen?: boolean;
   enableMieClouds?: boolean;
   enableLightBending?: boolean;
+  enablePBRTextures?: boolean;
+  enableSetDressing?: boolean;
+  pbrNormalStrength?: number;
   shadowMapSize?: 1024 | 2048 | 4096;
   aoRadius?: number;
   aoIntensity?: number;

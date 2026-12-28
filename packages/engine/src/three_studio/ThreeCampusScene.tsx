@@ -33,6 +33,10 @@ import {
   drawFaceCanvas,
   naturalBlinkLid,
 } from "./faceRig4Layer";
+import {
+  applyV4PbrToActorOrProp,
+  applyV4PbrToStage,
+} from "./pbrLibraryV4";
 import type {
   ActorSpec,
   BalloonSpec,
@@ -810,11 +814,15 @@ const ZoneStage: React.FC<{
   mood: FilmicMood;
   desaturate?: boolean;
   enableGroundSheen?: boolean;
+  enablePBRTextures?: boolean;
+  pbrNormalStrength?: number;
 }> = ({
   zoneGlb,
   mood,
   desaturate = false,
   enableGroundSheen = true,
+  enablePBRTextures = false,
+  pbrNormalStrength = 1.0,
 }) => {
   const gltf = useGLTF(staticFile(`three_studio/stages/${zoneGlb}.glb`), DRACO_PATH);
   useMemo(() => {
@@ -897,8 +905,95 @@ const ZoneStage: React.FC<{
     });
   }, [gltf.scene, isEveningMood]);
 
+  applyV4PbrToStage(gltf.scene, enablePBRTextures, pbrNormalStrength);
   applyMaterialDesaturate(gltf.scene, desaturate);
   return <primitive object={gltf.scene} />;
+};
+
+/**
+ * VF Studio V4.0 — Automatic Lived-In HCMUE Environmental Set-Dressing Layer
+ * Mounts recessed Sảnh B LED ceiling panels, study table notebooks + cà phê sữa đá + backpack,
+ * HCMUE club bulletin board, Baobab fallen golden leaves, and terracotta frontyard planters!
+ */
+const SetDressingInstance: React.FC<{
+  glb: string;
+  posBL: Vec3;
+  rotZDeg?: number;
+  scale?: number;
+  enablePBR?: boolean;
+  pbrNormalStrength?: number;
+  desaturate?: boolean;
+}> = ({ glb, posBL, rotZDeg = 0, scale = 1.0, enablePBR = true, pbrNormalStrength = 1.0, desaturate = false }) => {
+  const gltf = useGLTF(staticFile(`three_studio/props/${glb}.glb`), DRACO_PATH);
+  const cloned = useMemo(() => {
+    const c = gltf.scene.clone(true);
+    c.traverse((o) => {
+      if ((o as THREE.Mesh).isMesh) {
+        const m = o as THREE.Mesh;
+        m.castShadow = !glb.includes("fallen_leaves") && !glb.includes("ceiling_lamps");
+        m.receiveShadow = true;
+        if (Array.isArray(m.material)) m.material = m.material.map((mt) => mt.clone());
+        else if (m.material) m.material = m.material.clone();
+      }
+    });
+    return c;
+  }, [gltf.scene, glb]);
+
+  applyV4PbrToActorOrProp(cloned, enablePBR, pbrNormalStrength);
+  applyMaterialDesaturate(cloned, desaturate);
+
+  return (
+    <primitive
+      object={cloned}
+      position={blToThree(posBL)}
+      rotation={[0, (rotZDeg * Math.PI) / 180, 0]}
+      scale={[scale, scale, scale]}
+    />
+  );
+};
+
+const CampusSetDressing3D: React.FC<{
+  zoneGlb: string;
+  focusBL: Vec3;
+  desaturate?: boolean;
+  enablePBR?: boolean;
+  pbrNormalStrength?: number;
+}> = ({ zoneGlb, focusBL, desaturate = false, enablePBR = true, pbrNormalStrength = 1.0 }) => {
+  if (zoneGlb !== "campus_full") return null;
+  const nearBlockB = focusBL[1] >= 62.0 && focusBL[1] <= 102.0;
+  const nearBaobab = focusBL[0] >= 32.0 && focusBL[0] <= 66.0 && focusBL[1] >= 102.0 && focusBL[1] <= 136.0;
+  const nearFrontYard = focusBL[1] <= 24.0;
+
+  return (
+    <group>
+      {nearBlockB && (
+        <>
+          {/* Recessed LED Ceiling Fixtures flush under Block B Sảnh B slab (Z=4.19m) */}
+          <SetDressingInstance glb="sd_sanhb_ceiling_lamps" posBL={[73.0, 80.2, 4.19]} enablePBR={enablePBR} pbrNormalStrength={pbrNormalStrength} desaturate={desaturate} />
+          <SetDressingInstance glb="sd_sanhb_ceiling_lamps" posBL={[78.5, 80.2, 4.19]} enablePBR={enablePBR} pbrNormalStrength={pbrNormalStrength} desaturate={desaturate} />
+          <SetDressingInstance glb="sd_sanhb_ceiling_lamps" posBL={[82.5, 80.8, 4.19]} enablePBR={enablePBR} pbrNormalStrength={pbrNormalStrength} desaturate={desaturate} />
+          <SetDressingInstance glb="sd_sanhb_ceiling_lamps" posBL={[82.5, 75.0, 4.19]} enablePBR={enablePBR} pbrNormalStrength={pbrNormalStrength} desaturate={desaturate} />
+          <SetDressingInstance glb="sd_sanhb_ceiling_lamps" posBL={[75.5, 75.0, 4.19]} enablePBR={enablePBR} pbrNormalStrength={pbrNormalStrength} desaturate={desaturate} />
+          {/* Lived-In Student Study Clutter (open notebook, cà phê sữa đá, thermos, floor backpack) on BlockB_StudyTable_13 & 12 */}
+          <SetDressingInstance glb="sd_study_clutter_pack" posBL={[82.5, 80.8, 1.175]} rotZDeg={6} enablePBR={enablePBR} pbrNormalStrength={pbrNormalStrength} desaturate={desaturate} />
+          <SetDressingInstance glb="sd_study_clutter_pack" posBL={[82.5, 74.2, 1.175]} rotZDeg={172} enablePBR={enablePBR} pbrNormalStrength={pbrNormalStrength} desaturate={desaturate} />
+          {/* HCMUE Club & Event Noticeboard mounted cleanly on Sảnh B Elevator Core East Wall beside Pepsi machine */}
+          <SetDressingInstance glb="sd_hcmue_bulletin_board" posBL={[76.26, 85.4, 2.05]} rotZDeg={90} enablePBR={enablePBR} pbrNormalStrength={pbrNormalStrength} desaturate={desaturate} />
+        </>
+      )}
+      {nearBaobab && (
+        <SetDressingInstance glb="sd_baobab_fallen_leaves" posBL={[47.0, 118.0, 0.0]} enablePBR={enablePBR} pbrNormalStrength={pbrNormalStrength} desaturate={desaturate} />
+      )}
+      {nearFrontYard && (
+        <>
+          <SetDressingInstance glb="sd_frontyard_planter_pot" posBL={[70.2, 6.8, 0.03]} enablePBR={enablePBR} pbrNormalStrength={pbrNormalStrength} desaturate={desaturate} />
+          <SetDressingInstance glb="sd_frontyard_planter_pot" posBL={[82.8, 6.8, 0.03]} rotZDeg={48} enablePBR={enablePBR} pbrNormalStrength={pbrNormalStrength} desaturate={desaturate} />
+          <SetDressingInstance glb="sd_frontyard_planter_pot" posBL={[95.4, 8.9, 0.03]} rotZDeg={22} enablePBR={enablePBR} pbrNormalStrength={pbrNormalStrength} desaturate={desaturate} />
+          <SetDressingInstance glb="sd_frontyard_planter_pot" posBL={[104.6, 8.9, 0.03]} rotZDeg={-35} enablePBR={enablePBR} pbrNormalStrength={pbrNormalStrength} desaturate={desaturate} />
+        </>
+      )}
+    </group>
+  );
 };
 
 // ---------------------------------------------------------------------------
@@ -912,6 +1007,8 @@ interface R15ActorProps {
   frame: number;
   visemes?: Record<string, Record<string, string>>;
   worldDesaturate?: boolean;
+  enablePBRTextures?: boolean;
+  pbrNormalStrength?: number;
 }
 
 const R15Actor: React.FC<R15ActorProps> = ({
@@ -922,6 +1019,8 @@ const R15Actor: React.FC<R15ActorProps> = ({
   frame,
   visemes,
   worldDesaturate = false,
+  enablePBRTextures = false,
+  pbrNormalStrength = 1.0,
 }) => {
   const isCat = spec.preset === "milo";
   const castGltf = useGLTF(staticFile(`three_studio/cast/${spec.preset}.glb`), DRACO_PATH);
@@ -1191,6 +1290,9 @@ const R15Actor: React.FC<R15ActorProps> = ({
     faceRig.texture.needsUpdate = true;
   }
 
+  // V4.0 Tactile Fabric / Knit / Denim / Fur PBR auto-mapping on actor & headgear!
+  applyV4PbrToActorOrProp(cloned, enablePBRTextures, pbrNormalStrength);
+
   // Selective-Color Time-Freeze: non-hero actors turn stone monochrome while hero stays vivid!
   const shouldDesatActor = worldDesaturate && !(spec.keep_color ?? spec.preset === "leo");
   applyMaterialDesaturate(cloned, shouldDesatActor);
@@ -1212,22 +1314,35 @@ const R15Actor: React.FC<R15ActorProps> = ({
 // ---------------------------------------------------------------------------
 // 4. Props, Glowing Party String Lights, Disco Rig & Stylized 3D VFX Popups
 // ---------------------------------------------------------------------------
-const PropInstance: React.FC<{ prop: PropSpec; shotProgressU: number; t: number }> = ({
+const PropInstance: React.FC<{
+  prop: PropSpec;
+  shotProgressU: number;
+  t: number;
+  enablePBRTextures?: boolean;
+  pbrNormalStrength?: number;
+}> = ({
   prop,
   shotProgressU,
   t,
+  enablePBRTextures = false,
+  pbrNormalStrength = 1.0,
 }) => {
   const gltf = useGLTF(staticFile(`three_studio/props/${prop.glb}.glb`), DRACO_PATH);
   const cloned = useMemo(() => {
     const c = gltf.scene.clone(true);
     c.traverse((o) => {
       if ((o as THREE.Mesh).isMesh) {
-        o.castShadow = true;
-        o.receiveShadow = true;
+        const m = o as THREE.Mesh;
+        m.castShadow = true;
+        m.receiveShadow = true;
+        if (Array.isArray(m.material)) m.material = m.material.map((mt) => mt.clone());
+        else if (m.material) m.material = m.material.clone();
       }
     });
     return c;
   }, [gltf.scene]);
+
+  applyV4PbrToActorOrProp(cloned, enablePBRTextures, pbrNormalStrength);
 
   const baseBL = prop.end_pos_bl ? lerp3(prop.pos_bl, prop.end_pos_bl, shotProgressU) : prop.pos_bl;
   const bounceZ = prop.bounce_amp
@@ -2459,7 +2574,18 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
         mood={shot.mood}
         desaturate={Boolean(shot.world_desaturate)}
         enableGroundSheen={renderProfile?.enableGroundSheen ?? true}
+        enablePBRTextures={renderProfile?.enablePBRTextures ?? false}
+        pbrNormalStrength={renderProfile?.pbrNormalStrength ?? 1.0}
       />
+      {renderProfile?.enableSetDressing && (
+        <CampusSetDressing3D
+          zoneGlb={shot.zone_glb}
+          focusBL={shot.focus_bl}
+          desaturate={Boolean(shot.world_desaturate)}
+          enablePBR={renderProfile?.enablePBRTextures ?? true}
+          pbrNormalStrength={renderProfile?.pbrNormalStrength ?? 1.0}
+        />
+      )}
       {shot.enable_motes !== false && (
         <AtmosphericMotes3D focusBL={shot.focus_bl} mood={shot.mood} t={t} />
       )}
@@ -2478,11 +2604,20 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
           frame={frame}
           visemes={visemes}
           worldDesaturate={Boolean(shot.world_desaturate)}
+          enablePBRTextures={renderProfile?.enablePBRTextures ?? false}
+          pbrNormalStrength={renderProfile?.pbrNormalStrength ?? 1.0}
         />
       ))}
 
       {(shot.props || []).map((prop) => (
-        <PropInstance key={`${shot.id}_${prop.id}`} prop={prop} shotProgressU={u} t={t} />
+        <PropInstance
+          key={`${shot.id}_${prop.id}`}
+          prop={prop}
+          shotProgressU={u}
+          t={t}
+          enablePBRTextures={renderProfile?.enablePBRTextures ?? false}
+          pbrNormalStrength={renderProfile?.pbrNormalStrength ?? 1.0}
+        />
       ))}
 
       {(shot.string_lights || []).map((sl, i) => (

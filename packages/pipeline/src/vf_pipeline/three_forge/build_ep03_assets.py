@@ -148,7 +148,21 @@ def build_lecture_hall_stage() -> float:
     # Wide Green Chalkboard + Giant Central Projector Screen Housing at (0, +7.20, 2.75)
     make_bevel_box("LH_Chalkboard", (8.6, 0.08, 2.15), m_board, loc=(0.0, 7.22, 2.45), bevel=0.015)
     make_bevel_box("LH_BoardFrameTop", (8.72, 0.12, 0.10), m_frame, loc=(0.0, 7.20, 3.55), bevel=0.01)
-    make_bevel_box("LH_BoardFrameBot", (8.72, 0.16, 0.10), m_frame, loc=(0.0, 7.18, 1.35), bevel=0.01)
+    make_bevel_box("LH_BoardFrameBot", (8.72, 0.18, 0.10), m_frame, loc=(0.0, 7.18, 1.35), bevel=0.01)
+    # V4.0 Tactile Classroom Details: Chalk Sticks, Wooden Board Eraser & Round Wall Clock!
+    m_chalk_w = make_pbr_mat("LH_ChalkWhite", (0.78, 0.78, 0.76), rough=0.92)
+    m_chalk_y = make_pbr_mat("LH_ChalkYellow", (0.78, 0.72, 0.28), rough=0.92)
+    make_bevel_box("LH_BoardEraser", (0.18, 0.07, 0.055), m_wainscot, loc=(-1.35, 7.12, 1.43), bevel=0.008)
+    make_cyl_part("LH_ChalkStick1", 0.009, 0.009, 0.10, m_chalk_w, loc=(-0.95, 7.12, 1.415), rot_deg=(0, 90, 12))
+    make_cyl_part("LH_ChalkStick2", 0.009, 0.009, 0.08, m_chalk_y, loc=(-0.78, 7.12, 1.415), rot_deg=(0, 90, -18))
+    # Round Classroom Wall Clock above right side of chalkboard!
+    make_cyl_part("LH_ClockRim", 0.34, 0.34, 0.08, m_frame, loc=(3.65, 7.26, 4.35), rot_deg=(90, 0, 0), segs=28)
+    make_cyl_part("LH_ClockFace", 0.30, 0.30, 0.09, m_chalk_w, loc=(3.65, 7.25, 4.35), rot_deg=(90, 0, 0), segs=28)
+    make_bevel_box("LH_ClockHandH", (0.024, 0.02, 0.16), m_metal, loc=(3.65, 7.19, 4.41), rot_deg=(0, 28, 0), bevel=0.004)
+    make_bevel_box("LH_ClockHandM", (0.018, 0.02, 0.22), m_metal, loc=(3.72, 7.19, 4.37), rot_deg=(0, -68, 0), bevel=0.003)
+    # Ceiling Structural Beam Ribs for authentic auditorium architectural depth!
+    for by in (-4.4, -0.6, 3.2):
+        make_bevel_box(f"LH_CeilBeam_{by}", (13.2, 0.28, 0.22), m_wainscot, loc=(0.0, by, 5.30), bevel=0.015)
     # Projector screen cassette & backing frame (screen slide mounts at Y = 7.04, Z = 2.78!)
     make_bevel_box("LH_ScreenCase", (4.55, 0.18, 0.16), m_metal, loc=(0.0, 7.10, 4.10), bevel=0.02)
     make_bevel_box("LH_ScreenFrame", (4.36, 0.06, 2.48), m_metal, loc=(0.0, 7.12, 2.78), bevel=0.01)
@@ -204,14 +218,21 @@ def build_lecture_hall_stage() -> float:
 def build_ep03_props() -> dict[str, float]:
     out: dict[str, float] = {}
 
-    # 1. Knit Beanie (warm crimson-burgundy ribbed knit beanie with folded brim + cute pom-pom!)
+    # 1. Knit Beanie V4 (warm crimson-burgundy ribbed knit beanie with 16 sculpted vertical rib ridges + folded brim + pom-pom!)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     m_knit = make_pbr_mat("Beanie_Knit", (0.64, 0.16, 0.20), rough=0.86)
     m_cuff = make_pbr_mat("Beanie_Cuff", (0.50, 0.12, 0.16), rough=0.88)
     m_pom = make_pbr_mat("Beanie_Pom", (0.76, 0.72, 0.66), rough=0.90)
     # Dome sitting cleanly on Head crown (origin at brim center!)
-    make_sphere_part("Beanie_Dome", (0.212, 0.205, 0.155), m_knit, loc=(0.0, 0.015, 0.055), segs=28, rings=16)
-    make_torus_part("Beanie_Brim", 0.206, 0.038, m_cuff, loc=(0.0, 0.012, 0.005), rot_deg=(8, 0, 0))
+    make_sphere_part("Beanie_Dome", (0.210, 0.203, 0.155), m_knit, loc=(0.0, 0.015, 0.055), segs=32, rings=18)
+    # 16 sculpted vertical knit rib cords wrapping dome & cuff for unmistakable cozy wool silhouette!
+    for ri in range(16):
+        ang = ri * (math.tau / 16.0)
+        rx = math.cos(ang) * 0.208
+        ry = math.sin(ang) * 0.201 + 0.015
+        make_sphere_part(f"Beanie_Rib_{ri}", (0.015, 0.015, 0.072), m_knit, loc=(rx * 0.92, ry * 0.92, 0.088), rot_deg=(0, 0, math.degrees(ang)), segs=8, rings=6)
+        make_sphere_part(f"Beanie_CuffRib_{ri}", (0.016, 0.016, 0.036), m_cuff, loc=(rx, ry, 0.008), rot_deg=(0, 0, math.degrees(ang)), segs=8, rings=6)
+    make_torus_part("Beanie_Brim", 0.204, 0.036, m_cuff, loc=(0.0, 0.012, 0.005), rot_deg=(8, 0, 0))
     make_sphere_part("Beanie_PomPom", (0.048, 0.048, 0.048), m_pom, loc=(0.0, 0.035, 0.215))
     out["knit_beanie"] = _export_scene_glb(PROPS_OUT / "knit_beanie.glb")
 
