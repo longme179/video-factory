@@ -1300,14 +1300,17 @@ const R15Actor: React.FC<R15ActorProps> = ({
         hatClone.position.set(0, 0.16, 0.04);
         hatClone.rotation.set(0.65, 0, 0);
       } else if (spec.party_hat === "knit_beanie") {
-        // Hug head crown cleanly above round gold glasses & tucked bangs (HairTop auto-hidden!)
-        hatClone.position.set(0, 0.258, -0.012);
+        // Hug sleek V4.2 human head crown cleanly above round gold glasses & tucked bangs (HairTop auto-hidden!)
+        hatClone.scale.setScalar(0.81);
+        hatClone.position.set(0, 0.246, 0.010);
         hatClone.rotation.set(-0.14, 0, 0);
       } else if (spec.party_hat === "gold_crown") {
-        hatClone.position.set(0, 0.305, 0.0);
+        hatClone.scale.setScalar(0.84);
+        hatClone.position.set(0, 0.292, 0.0);
         hatClone.rotation.set(-0.08, 0, 0);
       } else {
-        hatClone.position.set(0, 0.352, 0);
+        hatClone.scale.setScalar(0.88);
+        hatClone.position.set(0, 0.338, 0);
         hatClone.rotation.set(0, 0, 0);
       }
       hatClone.visible = true;
