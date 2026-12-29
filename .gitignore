@@ -70,6 +70,7 @@ assets/cinematic_3d/earth/
 assets/cinematic_3d/_download_log.json
 assets/campus_studio/scout/
 assets/campus_studio/showreel/
+assets/three_studio/base_meshes
 assets/voice_tests/
 *.hdr
 *.exr

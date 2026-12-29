@@ -1127,6 +1127,17 @@ const CrowdActorInstance: React.FC<CrowdActorProps> = ({
       fxStrength: 0,
     });
     faceRig.texture.needsUpdate = true;
+    const blinkVal = lid === "closed" ? 1.0 : lid === "half" ? 0.45 : 0.0;
+    const mouthVal = mouth === "closed" || mouth === "smile" || mouth === "smirk" ? 0.0 : 0.42;
+    cloned.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (m.isMesh && m.morphTargetDictionary && m.morphTargetInfluences) {
+        const bi = m.morphTargetDictionary["blink"];
+        if (bi !== undefined) m.morphTargetInfluences[bi] = blinkVal;
+        const mi = m.morphTargetDictionary["mouthOpen"];
+        if (mi !== undefined) m.morphTargetInfluences[mi] = mouthVal;
+      }
+    });
   }
 
   applyV4PbrToActorOrProp(cloned, enablePBRTextures, pbrNormalStrength);

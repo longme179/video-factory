@@ -1,23 +1,23 @@
 """
-VF Studio V4.2 Asset Forge — Organic Unified-Manifold Stylized Human Cast
-(100% True Mixamo/CMU R15_TPose_21Bones Skeleton Compatible!)
+VF Studio V5.0 Asset Forge — Artist-Sculpted Pixar/Blender-Studio Human Cast
+(Built on Official Blender Studio CC0 Human Base Meshes + Automatic Bone Heat
+R15_TPose_21Bones Rigging + Face-Set Tailored Draped Clothing + 3D Morph Targets!)
 
-Upgrades from V4.1 blocky R15 primitives -> True Pixar/Anime-Stylized Human Characters:
-  - Single-piece watertight manifold Catmull-Clark Subsurf Upper Body (Neck -> Sloped
-    Shoulders -> Seamless Armhole Bridge -> Continuous Deltoid/Bicep/Elbow/Forearm ->
-    Sculpted Arched Palm + Fingers + Angled Thumb) — ZERO block seams & ZERO joint marbles!
-  - Single-piece watertight manifold Subsurf Trousers (Waist -> Hips/Seat -> Manifold
-    Crotch Fork -> Continuous Thigh/Knee/Calf/Hem) OR Organic Bare Legs + 36-Pleat
-    Undulating A-Line Skirt!
-  - Distinct anatomical Male vs Female silhouettes (sloped shoulders, tapered waist,
-    soft bust/hip curve, slender limbs/hands).
-  - Sculpted Stylized Human Head (oval cranium, soft tapered jawline & chin, cheekbones,
-    delicate Pixar nose, C-shaped outer ears) + BVH-projected curved `FaceCanvas`
-    (material `FaceCanvasMat`, clean [0..1] UVs) for 4-Layer 39-sprite live facial animation!
-  - Multi-strand curved hair locks (Catmull-Rom swept ribbons + smooth nape shell) with
-    hat-toggleable `{nm}_HairTop` & `{nm}_HairAhoge` SkinnedMeshes.
-  - Smooth analytical cosine multi-bone Linear-Blend Skinning (normalized <= 4 bones/vert)
-    verified across walk, sit, wave, idle, and dance clips in `actions_humanoid_v3.glb`.
+Key V5.0 Architecture:
+  - Uses official Blender Studio CC0 `GEO-body_male_stylized` & `GEO-body_female_stylized`
+    (100% Public Domain, artist-sculpted anatomy: real eyelids, 3D eyeballs, nose, lips,
+    ears, clavicles, elbows, 5-finger hands, knees, calves, ankles).
+  - Automatic A-Pose -> True Horizontal T-Pose conversion via Blender Bone Heat, then
+    re-rigged to exact `R15_TPose_21Bones` (20 bones, 100% compatible with all 42 IK
+    animations in `actions_humanoid_v3.glb` & `actions_cat_v3.glb`).
+  - Tailored 3D Clothing extracted directly from anatomical Face Sets with cloth drape
+    relaxation, Solidify thickness, Decimate optimization, and `DATA_TRANSFER` skinning
+    from body -> clothes (ZERO body-through-cloth clipping!).
+  - Razor-sharp packed 256x256 Pixar Eye Textures (iris gradient + limbal ring + glossy
+    specular catchlights) + 3D sculpted eyebrows & upper lash rims + sculpted multi-strand
+    hair (`{nm}_HairTop` & `{nm}_HairAhoge` cleanly separable for hats/beanies!).
+  - Real glTF 2.0 3D Morph Targets (`blink`, `mouthOpen`) on every human head so Three.js
+    blinks 3D eyelids and lip-syncs 3D mouths directly to 30fps WAV visemes!
 """
 
 from __future__ import annotations
@@ -33,7 +33,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import bmesh
 import bpy
 from mathutils import Matrix, Vector
-from mathutils.bvhtree import BVHTree
+from PIL import Image, ImageDraw
 
 from vf_pipeline.campus_studio.color_grading import (
     apply_filmic_eevee_settings,
@@ -43,11 +43,21 @@ from vf_pipeline.campus_studio.color_grading import (
 
 REPO_ROOT = Path(__file__).resolve().parents[5]
 CAST_OUT = REPO_ROOT / "assets" / "three_studio" / "cast"
+EYE_TEX_DIR = CAST_OUT / "textures"
 FACES_DIR = REPO_ROOT / "assets" / "campus_studio" / "faces"
+BASE_BUNDLE = REPO_ROOT / "assets" / "three_studio" / "base_meshes" / "blender_human_bundle" / "human_base_meshes_bundle.blend"
+
+EYE_PALETTE_RGB: dict[str, tuple[int, int, int]] = {
+    "teal": (30, 152, 142),
+    "amber": (192, 118, 28),
+    "warm_brown": (94, 52, 26),
+    "steel": (68, 102, 140),
+    "gold": (176, 124, 30),
+}
 
 
 # ---------------------------------------------------------------------------
-# Helpers: AgX-Safe PBR Materials, Box-UVs & Smoothstep Math
+# Helpers: AgX-Safe PBR Materials, Packed Pixar Eye Textures & Clean Box UVs
 # ---------------------------------------------------------------------------
 def smoothstep(e0: float, e1: float, x: float) -> float:
     t = max(0.0, min(1.0, (x - e0) / (e1 - e0 + 1e-9)))
@@ -57,7 +67,7 @@ def smoothstep(e0: float, e1: float, x: float) -> float:
 def make_pbr_mat(
     name: str,
     rgb: tuple[float, float, float],
-    rough: float = 0.48,
+    rough: float = 0.50,
     metal: float = 0.0,
     coat: float = 0.0,
     subsurface: float = 0.0,
@@ -77,81 +87,128 @@ def make_pbr_mat(
     if subsurface > 0.0 and "Subsurface Weight" in bsdf.inputs:
         bsdf.inputs["Subsurface Weight"].default_value = subsurface
         if "Subsurface Scale" in bsdf.inputs:
-            bsdf.inputs["Subsurface Scale"].default_value = 0.014
+            bsdf.inputs["Subsurface Scale"].default_value = 0.012
     return m
 
 
-def make_face_canvas_mat(name: str = "FaceCanvasMat", preview_png: Path | None = None) -> bpy.types.Material:
-    m = bpy.data.materials.new(name)
-    m.use_nodes = True
-    nt = m.node_tree
-    nt.nodes.clear()
-    out = nt.nodes.new("ShaderNodeOutputMaterial")
-    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
-    bsdf.inputs["Roughness"].default_value = 0.42
-    if "Specular IOR Level" in bsdf.inputs:
-        bsdf.inputs["Specular IOR Level"].default_value = 0.14
-    if preview_png and preview_png.exists():
+def ensure_pixar_eye_textures() -> dict[str, Path]:
+    EYE_TEX_DIR.mkdir(parents=True, exist_ok=True)
+    out_map: dict[str, Path] = {}
+    sz = 256
+    cx, cy = sz * 0.5, sz * 0.5
+    for pal, (ir, ig, ib) in EYE_PALETTE_RGB.items():
+        p = EYE_TEX_DIR / f"pixar_eye_{pal}.png"
+        img = Image.new("RGB", (sz, sz), (242, 240, 238))
+        px = img.load()
+        for y in range(sz):
+            for x in range(sz):
+                dx, dy = (x - cx) / (sz * 0.5), (y - cy) / (sz * 0.5)
+                r = math.hypot(dx, dy)
+                if r < 0.27:
+                    px[x, y] = (10, 11, 16)
+                elif r < 0.555:
+                    ang = math.atan2(dy, dx)
+                    t_r = (r - 0.27) / 0.285
+                    fiber = 0.92 + 0.08 * math.sin(ang * 28.0) * math.cos(t_r * 6.0)
+                    shade = (1.22 - 0.34 * (dy / 0.555)) * fiber
+                    limbal = 0.42 if r > 0.505 else 1.0
+                    px[x, y] = (
+                        max(0, min(255, int(ir * shade * limbal))),
+                        max(0, min(255, int(ig * shade * limbal))),
+                        max(0, min(255, int(ib * shade * limbal))),
+                    )
+                elif r < 0.585:
+                    px[x, y] = (198, 200, 204)
+                else:
+                    v = max(210, int(244 - max(0.0, r - 0.65) * 45))
+                    px[x, y] = (v, v - 2, v - 4)
+        draw = ImageDraw.Draw(img)
+        draw.ellipse([cx - 38, cy - 38, cx - 12, cy - 12], fill=(255, 255, 255))
+        draw.ellipse([cx + 16, cy + 18, cx + 28, cy + 30], fill=(242, 248, 255))
+        img.save(p, format="PNG", optimize=True)
+        out_map[pal] = p
+    return out_map
+
+
+def apply_pixar_eye_uv_mat(eye_obj: bpy.types.Object, mat_name: str, png_path: Path) -> None:
+    me = eye_obj.data
+    verts = [v.co for v in me.vertices]
+    ec = sum(verts, Vector()) / len(verts)
+    r_eye = max((v - ec).length for v in verts)
+    bm = bmesh.new()
+    bm.from_mesh(me)
+    uv_l = bm.loops.layers.uv.verify()
+    for f in bm.faces:
+        f.material_index = 0
+        f.smooth = True
+        for lp in f.loops:
+            d = lp.vert.co - ec
+            if d.y < 0.0:
+                u = 0.5 + (d.x / (r_eye * 2.0))
+                v = 0.5 + (d.z / (r_eye * 2.0))
+            else:
+                u, v = 0.05, 0.05
+            lp[uv_l].uv = (max(0.0, min(1.0, u)), max(0.0, min(1.0, v)))
+    bm.to_mesh(me)
+    bm.free()
+
+    m = bpy.data.materials.get(mat_name)
+    if m is None:
+        m = bpy.data.materials.new(mat_name)
+        m.use_nodes = True
+        nt = m.node_tree
+        nt.nodes.clear()
+        out = nt.nodes.new("ShaderNodeOutputMaterial")
+        bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+        bsdf.inputs["Roughness"].default_value = 0.06
+        if "Coat Weight" in bsdf.inputs:
+            bsdf.inputs["Coat Weight"].default_value = 1.0
         tex = nt.nodes.new("ShaderNodeTexImage")
-        tex.image = bpy.data.images.load(str(preview_png), check_existing=True)
-        tex.extension = "CLIP"
+        img = bpy.data.images.load(str(png_path), check_existing=True)
+        img.pack()
+        tex.image = img
         nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
-        nt.links.new(tex.outputs["Alpha"], bsdf.inputs["Alpha"])
-    else:
-        bsdf.inputs["Base Color"].default_value = (0.76, 0.62, 0.52, 1.0)
-    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
-    return m
+        nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    me.materials.clear()
+    me.materials.append(m)
 
 
-def _apply_box_uvs(mesh: bpy.types.Mesh) -> None:
+def apply_box_uvs(mesh: bpy.types.Mesh) -> None:
     bm = bmesh.new()
     bm.from_mesh(mesh)
     bm.normal_update()
-    uv_layer = bm.loops.layers.uv.verify()
+    uv_l = bm.loops.layers.uv.verify()
     for f in bm.faces:
         nx, ny, nz = abs(f.normal.x), abs(f.normal.y), abs(f.normal.z)
-        for loop in f.loops:
-            co = loop.vert.co
+        for lp in f.loops:
+            co = lp.vert.co
             if nz >= nx and nz >= ny:
-                loop[uv_layer].uv = (co.x, co.y)
+                lp[uv_l].uv = (co.x, co.y)
             elif ny >= nx:
-                loop[uv_layer].uv = (co.x, co.z)
+                lp[uv_l].uv = (co.x, co.z)
             else:
-                loop[uv_layer].uv = (co.y, co.z)
+                lp[uv_l].uv = (co.y, co.z)
     bm.to_mesh(mesh)
     bm.free()
     for p in mesh.polygons:
         p.use_smooth = True
 
 
-def _finalize_bmesh(
-    name: str,
-    bm: bmesh.types.BMesh,
-    mats: list[bpy.types.Material],
-    subsurf_levels: int = 0,
-) -> bpy.types.Object:
+def _finalize_bmesh(name: str, bm: bmesh.types.BMesh, mats: list[bpy.types.Material]) -> bpy.types.Object:
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    mesh = bpy.data.meshes.new(f"{name}_Mesh")
-    bm.to_mesh(mesh)
+    me = bpy.data.meshes.new(f"{name}_Mesh")
+    bm.to_mesh(me)
     bm.free()
-    obj = bpy.data.objects.new(name, mesh)
+    apply_box_uvs(me)
+    obj = bpy.data.objects.new(name, me)
     for m in mats:
         obj.data.materials.append(m)
     bpy.context.scene.collection.objects.link(obj)
-    if subsurf_levels > 0:
-        sub = obj.modifiers.new("Subsurf", "SUBSURF")
-        sub.levels = subsurf_levels
-        sub.render_levels = subsurf_levels
-        bpy.context.view_layer.objects.active = obj
-        obj.select_set(True)
-        bpy.ops.object.modifier_apply(modifier="Subsurf")
-        obj.select_set(False)
-    _apply_box_uvs(obj.data)
     return obj
 
 
 # ---------------------------------------------------------------------------
-# Organic BMesh Primitives (Lofts, Tubes, Curved Ribbons, Bevel Details)
+# Sculpting Primitives (Lofts, Hair Locks, Splines, Accessories)
 # ---------------------------------------------------------------------------
 def loft_rings(
     bm: bmesh.types.BMesh,
@@ -160,36 +217,31 @@ def loft_rings(
     cap_end: bool = True,
     mat_idx: int = 0,
     row_mats: list[int] | None = None,
-) -> list[list[bmesh.types.BMVert]]:
-    bm_rings = [[bm.verts.new(p) for p in ring] for ring in rings]
+) -> None:
+    bm_r = [[bm.verts.new(p) for p in ring] for ring in rings]
     n_seg = len(rings[0])
-    for r in range(len(bm_rings) - 1):
+    for r in range(len(bm_r) - 1):
         mi = row_mats[r] if row_mats is not None else mat_idx
-        r0, r1 = bm_rings[r], bm_rings[r + 1]
+        r0, r1 = bm_r[r], bm_r[r + 1]
         for i in range(n_seg):
             ni = (i + 1) % n_seg
             f = bm.faces.new((r0[i], r0[ni], r1[ni], r1[i]))
             f.material_index = mi
             f.smooth = True
     if cap_start:
-        c = sum((v.co for v in bm_rings[0]), Vector()) / n_seg
-        vc = bm.verts.new(c)
+        vc = bm.verts.new(sum((v.co for v in bm_r[0]), Vector()) / n_seg)
         mi0 = row_mats[0] if row_mats is not None else mat_idx
         for i in range(n_seg):
-            ni = (i + 1) % n_seg
-            f = bm.faces.new((bm_rings[0][ni], bm_rings[0][i], vc))
+            f = bm.faces.new((bm_r[0][(i + 1) % n_seg], bm_r[0][i], vc))
             f.material_index = mi0
             f.smooth = True
     if cap_end:
-        c = sum((v.co for v in bm_rings[-1]), Vector()) / n_seg
-        vc = bm.verts.new(c)
+        vc = bm.verts.new(sum((v.co for v in bm_r[-1]), Vector()) / n_seg)
         mi1 = row_mats[-1] if row_mats is not None else mat_idx
         for i in range(n_seg):
-            ni = (i + 1) % n_seg
-            f = bm.faces.new((bm_rings[-1][i], bm_rings[-1][ni], vc))
+            f = bm.faces.new((bm_r[-1][i], bm_r[-1][(i + 1) % n_seg], vc))
             f.material_index = mi1
             f.smooth = True
-    return bm_rings
 
 
 def add_spline_tube(
@@ -204,27 +256,15 @@ def add_spline_tube(
     n = len(pts_r)
     for idx, (x, y, z, r) in enumerate(pts_r):
         p_c = Vector((x, y, z))
-        if idx < n - 1:
-            p_o = Vector(pts_r[idx + 1][:3])
-            tang = (p_o - p_c).normalized()
-        else:
-            p_p = Vector(pts_r[idx - 1][:3])
-            tang = (p_c - p_p).normalized()
+        tang = (Vector(pts_r[idx + 1][:3]) - p_c).normalized() if idx < n - 1 else (p_c - Vector(pts_r[idx - 1][:3])).normalized()
         up_ref = Vector((0, 0, 1)) if abs(tang.z) < 0.92 else Vector((0, 1, 0))
-        side_v = tang.cross(up_ref).normalized()
-        up_v = side_v.cross(tang).normalized()
-        ring = [
-            tuple(
-                p_c
-                + side_v * (math.cos(2.0 * math.pi * j / segs_c) * r)
-                + up_v * (math.sin(2.0 * math.pi * j / segs_c) * r * squash_z)
-            )
-            for j in range(segs_c)
-        ]
+        sv = tang.cross(up_ref).normalized()
+        uv = sv.cross(tang).normalized()
+        ring = [tuple(p_c + sv * (math.cos(2.0 * math.pi * j / segs_c) * r) + uv * (math.sin(2.0 * math.pi * j / segs_c) * r * squash_z)) for j in range(segs_c)]
         if flip:
             ring.reverse()
         rings.append(ring)
-    loft_rings(bm, rings, cap_start=True, cap_end=True, mat_idx=mat_idx)
+    loft_rings(bm, rings, True, True, mat_idx)
 
 
 def add_hair_lock(
@@ -232,11 +272,11 @@ def add_hair_lock(
     ctrl_pts: list[tuple[float, float, float]],
     w0: float,
     t0: float,
-    w1: float = 0.007,
-    t1: float = 0.004,
-    segs_u: int = 10,
-    segs_c: int = 8,
-    head_center: tuple[float, float, float] = (0.0, 0.0, 1.502),
+    w1: float = 0.005,
+    t1: float = 0.003,
+    segs_u: int = 9,
+    segs_c: int = 7,
+    hc: tuple[float, float, float] = (0.0, -0.01, 1.54),
     mat_idx: int = 0,
 ) -> None:
     rings, samples = [], []
@@ -246,28 +286,23 @@ def add_hair_lock(
         tf = u * (n_c - 1)
         idx = min(n_c - 2, int(tf))
         f = tf - idx
-        p0 = Vector(ctrl_pts[max(0, idx - 1)])
-        p1 = Vector(ctrl_pts[idx])
-        p2 = Vector(ctrl_pts[min(n_c - 1, idx + 1)])
-        p3 = Vector(ctrl_pts[min(n_c - 1, idx + 2)])
+        p0, p1 = Vector(ctrl_pts[max(0, idx - 1)]), Vector(ctrl_pts[idx])
+        p2, p3 = Vector(ctrl_pts[min(n_c - 1, idx + 1)]), Vector(ctrl_pts[min(n_c - 1, idx + 2)])
         f2, f3 = f * f, f * f * f
         pt = 0.5 * ((2.0 * p1) + (-p0 + p2) * f + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * f2 + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * f3)
         samples.append((pt, u))
-    hc = Vector(head_center)
+    hc_v = Vector(hc)
     for idx, (pt, u) in enumerate(samples):
         tang = (samples[idx + 1][0] - pt).normalized() if idx < len(samples) - 1 else (pt - samples[idx - 1][0]).normalized()
-        out_n = pt - hc
+        out_n = pt - hc_v
         out_n = out_n - tang * out_n.dot(tang)
         out_n = out_n.normalized() if out_n.length > 1e-5 else Vector((0, 0, 1))
         side = tang.cross(out_n).normalized()
-        env = math.sin(min(1.0, u * 1.25) * math.pi * 0.5) if u < 0.2 else (1.0 - smoothstep(0.45, 1.0, u))
+        env = math.sin(min(1.0, u * 1.3) * math.pi * 0.5) if u < 0.18 else (1.0 - smoothstep(0.42, 1.0, u))
         w = w1 + (w0 - w1) * max(0.0, env)
         th = t1 + (t0 - t1) * max(0.0, env)
-        rings.append([
-            tuple(pt + side * (math.cos(2.0 * math.pi * j / segs_c) * w) + out_n * (math.sin(2.0 * math.pi * j / segs_c) * th))
-            for j in range(segs_c)
-        ])
-    loft_rings(bm, rings, cap_start=True, cap_end=True, mat_idx=mat_idx)
+        rings.append([tuple(pt + side * (math.cos(2.0 * math.pi * j / segs_c) * w) + out_n * (math.sin(2.0 * math.pi * j / segs_c) * th)) for j in range(segs_c)])
+    loft_rings(bm, rings, True, True, mat_idx)
 
 
 def add_bevel_box_bm(
@@ -301,16 +336,14 @@ def add_bevel_box_bm(
             clamp_overlap=True,
         )
     bmesh.ops.recalc_face_normals(tmp, faces=tmp.faces)
-    mat_xform = (
+    mx = (
         Matrix.Translation(loc)
         @ Matrix.Rotation(math.radians(rot_deg[2]), 4, "Z")
         @ Matrix.Rotation(math.radians(rot_deg[1]), 4, "Y")
         @ Matrix.Rotation(math.radians(rot_deg[0]), 4, "X")
     )
-    bmesh.ops.transform(tmp, matrix=mat_xform, verts=tmp.verts)
-    vmap = {}
-    for v in tmp.verts:
-        vmap[v] = bm.verts.new(v.co)
+    bmesh.ops.transform(tmp, matrix=mx, verts=tmp.verts)
+    vmap = {v: bm.verts.new(v.co) for v in tmp.verts}
     for f in tmp.faces:
         nf = bm.faces.new([vmap[v] for v in f.verts])
         nf.material_index = mat_idx
@@ -334,13 +367,13 @@ def add_sphere_bm(
         v.co.x *= rx
         v.co.y *= ry
         v.co.z *= rz
-    mat_xform = (
+    mx = (
         Matrix.Translation(loc)
         @ Matrix.Rotation(math.radians(rot_deg[2]), 4, "Z")
         @ Matrix.Rotation(math.radians(rot_deg[1]), 4, "Y")
         @ Matrix.Rotation(math.radians(rot_deg[0]), 4, "X")
     )
-    bmesh.ops.transform(tmp, matrix=mat_xform, verts=tmp.verts)
+    bmesh.ops.transform(tmp, matrix=mx, verts=tmp.verts)
     vmap = {v: bm.verts.new(v.co) for v in tmp.verts}
     for f in tmp.faces:
         nf = bm.faces.new([vmap[v] for v in f.verts])
@@ -356,10 +389,10 @@ def add_torus_bm(
     loc: tuple[float, float, float],
     mat_idx: int,
     rot_deg: tuple[float, float, float] = (0.0, 0.0, 0.0),
-    maj_s: int = 24,
-    min_s: int = 8,
+    maj_s: int = 22,
+    min_s: int = 7,
 ) -> None:
-    mat_xform = (
+    mx = (
         Matrix.Translation(loc)
         @ Matrix.Rotation(math.radians(rot_deg[2]), 4, "Z")
         @ Matrix.Rotation(math.radians(rot_deg[1]), 4, "Y")
@@ -372,19 +405,14 @@ def add_torus_bm(
         c_pt = Vector((ca * major_r, sa * major_r, 0.0))
         r_dir = Vector((ca, sa, 0.0))
         z_dir = Vector((0.0, 0.0, 1.0))
-        ring = []
-        for j in range(min_s):
-            b = 2.0 * math.pi * j / min_s
-            pt = mat_xform @ (c_pt + r_dir * (math.cos(b) * minor_r) + z_dir * (math.sin(b) * minor_r))
-            ring.append(tuple(pt))
-        rings.append(ring)
-    loft_rings(bm, rings, cap_start=False, cap_end=False, mat_idx=mat_idx)
+        rings.append([tuple(mx @ (c_pt + r_dir * (math.cos(2.0 * math.pi * j / min_s) * minor_r) + z_dir * (math.sin(2.0 * math.pi * j / min_s) * minor_r))) for j in range(min_s)])
+    loft_rings(bm, rings, False, False, mat_idx)
 
 
 # ---------------------------------------------------------------------------
-# True T-Pose 20-Bone Mixamo/CMU-Compatible Armature (EXACT V3/V4 Contract!)
+# True T-Pose 20-Bone Skeleton (`R15_TPose_21Bones` Contract)
 # ---------------------------------------------------------------------------
-def build_tpose_armature(name: str = "R15_Armature") -> bpy.types.Object:
+def build_tpose_armature(name: str = "R15_Armature", metrics: dict[str, Any] | None = None) -> bpy.types.Object:
     arm_data = bpy.data.armatures.new(f"{name}_Data")
     arm_obj = bpy.data.objects.new(name, arm_data)
     bpy.context.scene.collection.objects.link(arm_obj)
@@ -393,7 +421,7 @@ def build_tpose_armature(name: str = "R15_Armature") -> bpy.types.Object:
     bpy.ops.object.mode_set(mode="EDIT")
     eb = arm_data.edit_bones
 
-    def _b(bn: str, h: tuple[float, float, float], t: tuple[float, float, float], parent: str | None = None):
+    def _b(bn: str, h, t, parent: str | None = None):
         b = eb.new(bn)
         b.head = Vector(h)
         b.tail = Vector(t)
@@ -401,34 +429,47 @@ def build_tpose_armature(name: str = "R15_Armature") -> bpy.types.Object:
             b.parent = eb[parent]
         return b
 
+    m = metrics or {}
+    sh_z = float(m.get("sh_z", 1.20))
+    sh_x = float(m.get("sh_x", 0.21))
+    el_x = float(m.get("el_x", 0.45))
+    wr_x = float(m.get("wr_x", 0.67))
+    hd_x = wr_x + 0.11
+    head_z = float(m.get("head_z", 1.33))
+    target_h = float(m.get("target_h", 1.67))
+    neck_z = sh_z + 0.055
+    hip_x = float(m.get("hip_x", 0.095))
+    kn_z = float(m.get("kn_z", 0.45))
+    an_x = float(m.get("an_x", 0.092))
+    an_z = float(m.get("an_z", 0.10))
+
     _b("Root", (0.0, 0.0, 0.00), (0.0, 0.0, 0.14), None)
     _b("Hips", (0.0, 0.0, 0.78), (0.0, 0.0, 0.91), "Root")
     _b("Spine", (0.0, 0.0, 0.91), (0.0, 0.0, 1.07), "Hips")
-    _b("Chest", (0.0, 0.0, 1.07), (0.0, 0.0, 1.25), "Spine")
-    _b("Neck", (0.0, 0.0, 1.25), (0.0, 0.0, 1.33), "Chest")
-    _b("Head", (0.0, 0.0, 1.33), (0.0, 0.0, 1.67), "Neck")
+    _b("Chest", (0.0, 0.0, 1.07), (0.0, 0.0, neck_z), "Spine")
+    _b("Neck", (0.0, 0.0, neck_z), (0.0, 0.0, head_z), "Chest")
+    _b("Head", (0.0, 0.0, head_z), (0.0, 0.0, target_h), "Neck")
 
-    _b("Shoulder.L", (0.08, 0.0, 1.20), (0.21, 0.0, 1.20), "Chest")
-    _b("UpperArm.L", (0.21, 0.0, 1.20), (0.45, 0.0, 1.20), "Shoulder.L")
-    _b("Forearm.L", (0.45, 0.0, 1.20), (0.67, 0.0, 1.20), "UpperArm.L")
-    _b("Hand.L", (0.67, 0.0, 1.20), (0.78, 0.0, 1.20), "Forearm.L")
+    _b("Shoulder.L", (0.06, 0.0, sh_z), (sh_x, 0.0, sh_z), "Chest")
+    _b("UpperArm.L", (sh_x, 0.0, sh_z), (el_x, 0.0, sh_z), "Shoulder.L")
+    _b("Forearm.L", (el_x, 0.0, sh_z), (wr_x, 0.0, sh_z), "UpperArm.L")
+    _b("Hand.L", (wr_x, 0.0, sh_z), (hd_x, 0.0, sh_z), "Forearm.L")
 
-    _b("Shoulder.R", (-0.08, 0.0, 1.20), (-0.21, 0.0, 1.20), "Chest")
-    _b("UpperArm.R", (-0.21, 0.0, 1.20), (-0.45, 0.0, 1.20), "Shoulder.R")
-    _b("Forearm.R", (-0.45, 0.0, 1.20), (-0.67, 0.0, 1.20), "UpperArm.R")
-    _b("Hand.R", (-0.67, 0.0, 1.20), (-0.78, 0.0, 1.20), "Forearm.R")
+    _b("Shoulder.R", (-0.06, 0.0, sh_z), (-sh_x, 0.0, sh_z), "Chest")
+    _b("UpperArm.R", (-sh_x, 0.0, sh_z), (-el_x, 0.0, sh_z), "Shoulder.R")
+    _b("Forearm.R", (-el_x, 0.0, sh_z), (-wr_x, 0.0, sh_z), "UpperArm.R")
+    _b("Hand.R", (-wr_x, 0.0, sh_z), (-hd_x, 0.0, sh_z), "Forearm.R")
 
-    _b("Thigh.L", (0.115, 0.0, 0.78), (0.115, -0.012, 0.42), "Hips")
-    _b("Shin.L", (0.115, -0.012, 0.42), (0.115, 0.0, 0.09), "Thigh.L")
-    _b("Foot.L", (0.115, 0.0, 0.09), (0.115, -0.15, 0.02), "Shin.L")
+    _b("Thigh.L", (hip_x, 0.0, 0.78), (an_x, -0.012, kn_z), "Hips")
+    _b("Shin.L", (an_x, -0.012, kn_z), (an_x, 0.0, an_z), "Thigh.L")
+    _b("Foot.L", (an_x, 0.0, an_z), (an_x, -0.15, 0.02), "Shin.L")
 
-    _b("Thigh.R", (-0.115, 0.0, 0.78), (-0.115, -0.012, 0.42), "Hips")
-    _b("Shin.R", (-0.115, -0.012, 0.42), (-0.115, 0.0, 0.09), "Thigh.R")
-    _b("Foot.R", (-0.115, 0.0, 0.09), (-0.115, -0.15, 0.02), "Shin.R")
+    _b("Thigh.R", (-hip_x, 0.0, 0.78), (-an_x, -0.012, kn_z), "Hips")
+    _b("Shin.R", (-an_x, -0.012, kn_z), (-an_x, 0.0, an_z), "Thigh.R")
+    _b("Foot.R", (-an_x, 0.0, an_z), (-an_x, -0.15, 0.02), "Shin.R")
 
     for bn in ("Thigh.L", "Shin.L", "Foot.L", "Thigh.R", "Shin.R", "Foot.R"):
         eb[bn].roll = 0.0
-
     bpy.ops.object.mode_set(mode="OBJECT")
     for pb in arm_obj.pose.bones:
         pb.rotation_mode = "XYZ"
@@ -436,1318 +477,436 @@ def build_tpose_armature(name: str = "R15_Armature") -> bpy.types.Object:
 
 
 # ---------------------------------------------------------------------------
-# Smooth Analytical Multi-Bone Linear-Blend Skinning
+# Load & Convert Official Blender Studio CC0 Stylized Base Mesh -> Clean T-Pose
 # ---------------------------------------------------------------------------
-def assign_smooth_humanoid_weights(
-    mesh_obj: bpy.types.Object,
-    arm_obj: bpy.types.Object,
-    mode: str = "body",
-) -> None:
-    """
-    Smoothly skins organic continuous geometry to R15_TPose_21Bones:
-      - mode="body": full torso/neck/arms/hands/hips/legs/feet smooth transitions
-      - mode="head": 100% Head bone (FaceCanvas, HairTop, HairAhoge)
-      - mode="skirt": Hips + gentle Thigh.L/R sway falloff so pleated skirts & Ao Dai
-        panels drape organically over walking/sitting legs!
-      - mode="upper_detail": Chest/Spine/Neck/Hips transitions (backpacks, lapels, ties, pockets)
-    """
-    for b in arm_obj.data.bones:
-        if b.name not in mesh_obj.vertex_groups:
-            mesh_obj.vertex_groups.new(name=b.name)
-    vgs = {vg.name: vg for vg in mesh_obj.vertex_groups}
+def load_tpose_blender_studio_base(female: bool) -> tuple[bpy.types.Object, bpy.types.Object, bpy.types.Object, dict[str, Any]]:
+    base_nm = "GEO-body_female_stylized" if female else "GEO-body_male_stylized"
+    target_h = 1.60 if female else 1.67
+    with bpy.data.libraries.load(str(BASE_BUNDLE), link=False) as (_, dt):
+        dt.objects = [base_nm, f"{base_nm}.eye.L", f"{base_nm}.eye.R"]
+    body = bpy.data.objects[base_nm]
+    eye_l = bpy.data.objects[f"{base_nm}.eye.L"]
+    eye_r = bpy.data.objects[f"{base_nm}.eye.R"]
+    for o in (body, eye_l, eye_r):
+        bpy.context.scene.collection.objects.link(o)
+        for md in list(o.modifiers):
+            o.modifiers.remove(md)
 
-    for v in mesh_obj.data.vertices:
-        x, y, z = v.co.x, v.co.y, v.co.z
-        w: dict[str, float] = {}
+    bpy.context.view_layer.update()
+    bb = [body.matrix_world @ Vector(c) for c in body.bound_box]
+    cx = 0.5 * (min(p.x for p in bb) + max(p.x for p in bb))
+    zmin = min(p.z for p in bb)
+    sf = target_h / (max(p.z for p in bb) - zmin)
 
-        if mode == "head":
-            w["Head"] = 1.0
-        elif mode == "skirt":
-            # Smooth hip-to-thigh fabric follow (allows seated/walking legs to push skirt gently!)
-            t_low = smoothstep(0.84, 0.56, z)
-            side = "L" if x >= 0 else "R"
-            lat = smoothstep(0.015, 0.120, abs(x))
-            wt = 0.42 * t_low * lat
-            w["Hips"] = 1.0 - wt
-            if wt > 1e-4:
-                w[f"Thigh.{side}"] = wt
-        elif mode == "upper_detail":
-            if z < 0.87:
-                w["Hips"] = 1.0
-            elif z < 0.96:
-                t = smoothstep(0.87, 0.96, z)
-                w["Hips"], w["Spine"] = 1.0 - t, t
-            elif z < 1.03:
-                w["Spine"] = 1.0
-            elif z < 1.11:
-                t = smoothstep(1.03, 1.11, z)
-                w["Spine"], w["Chest"] = 1.0 - t, t
-            else:
-                w["Chest"] = 1.0
-        elif abs(x) > 0.160 and z > 1.06:
-            # Continuous Arm -> Hand chain
-            side = "L" if x > 0 else "R"
-            ax = abs(x)
-            if ax < 0.245:
-                t = smoothstep(0.160, 0.245, ax)
-                w["Chest"] = (1.0 - t) * 0.55
-                w[f"Shoulder.{side}"] = (1.0 - t) * 0.45 + t * 0.30
-                w[f"UpperArm.{side}"] = t * 0.70
-            elif ax < 0.42:
-                t = smoothstep(0.21, 0.29, ax)
-                w[f"Shoulder.{side}"] = (1.0 - t) * 0.30
-                w[f"UpperArm.{side}"] = 1.0 - (1.0 - t) * 0.30
-            elif ax < 0.49:
-                t = smoothstep(0.42, 0.49, ax)
-                w[f"UpperArm.{side}"] = 1.0 - t
-                w[f"Forearm.{side}"] = t
-            elif ax < 0.648:
-                w[f"Forearm.{side}"] = 1.0
-            elif ax < 0.695:
-                t = smoothstep(0.648, 0.695, ax)
-                w[f"Forearm.{side}"] = 1.0 - t
-                w[f"Hand.{side}"] = t
-            else:
-                w[f"Hand.{side}"] = 1.0
-        elif z < 0.790:
-            # Continuous Pelvis -> Thigh -> Knee -> Shin -> Foot chain
-            side = "L" if x >= 0 else "R"
-            if z > 0.680:
-                t_z = smoothstep(0.790, 0.680, z)
-                t_lat = smoothstep(0.015, 0.080, abs(x))
-                wt = t_z * t_lat
-                w["Hips"] = 1.0 - wt
-                w[f"Thigh.{side}"] = wt
-            elif z > 0.465:
-                w[f"Thigh.{side}"] = 1.0
-            elif z > 0.375:
-                t = smoothstep(0.465, 0.375, z)
-                w[f"Thigh.{side}"] = 1.0 - t
-                w[f"Shin.{side}"] = t
-            elif z > 0.115:
-                w[f"Shin.{side}"] = 1.0
-            elif z > 0.082:
-                t = smoothstep(0.115, 0.082, z)
-                w[f"Shin.{side}"] = 1.0 - t
-                w[f"Foot.{side}"] = t
-            else:
-                w[f"Foot.{side}"] = 1.0
-        else:
-            # Torso -> Neck -> Head chain
-            if z < 0.87:
-                w["Hips"] = 1.0
-            elif z < 0.96:
-                t = smoothstep(0.87, 0.96, z)
-                w["Hips"], w["Spine"] = 1.0 - t, t
-            elif z < 1.03:
-                w["Spine"] = 1.0
-            elif z < 1.12:
-                t = smoothstep(1.03, 1.12, z)
-                w["Spine"], w["Chest"] = 1.0 - t, t
-            elif z < 1.245:
-                w["Chest"] = 1.0
-            elif z < 1.295:
-                t = smoothstep(1.245, 1.295, z)
-                w["Chest"], w["Neck"] = 1.0 - t, t
-            elif z < 1.355:
-                t = smoothstep(1.295, 1.355, z)
-                w["Neck"], w["Head"] = 1.0 - t, t
-            else:
-                w["Head"] = 1.0
+    for o in (body, eye_l, eye_r):
+        mw = o.matrix_world.copy()
+        o.parent = None
+        o.matrix_world = Matrix.Identity(4)
+        for v in o.data.vertices:
+            p = mw @ v.co
+            v.co = Vector(((p.x - cx) * sf, p.y * sf, (p.z - zmin) * sf))
+        o.data.update()
 
-        tot = sum(w.values()) or 1.0
-        for bn, val in w.items():
-            if val > 1e-4:
-                vgs[bn].add([v.index], val / tot, "REPLACE")
+    fs_a = body.data.attributes.get(".sculpt_face_set")
+    fs_polys: dict[int, list[bpy.types.MeshPolygon]] = {}
+    for poly, d in zip(body.data.polygons, fs_a.data):
+        fs_polys.setdefault(d.value, []).append(poly)
 
+    def fs_b(f1: int, f2: int, side: int = 1) -> Vector:
+        v1 = {vi for p in fs_polys[f1] if p.center.x * side > 0.005 for vi in p.vertices}
+        v2 = {vi for p in fs_polys[f2] if p.center.x * side > 0.005 for vi in p.vertices}
+        pts = [body.data.vertices[vi].co for vi in (v1 & v2)]
+        return sum(pts, Vector()) / len(pts)
 
-def _join_skinned_meshes(arm_obj: bpy.types.Object, objs: list[bpy.types.Object], out_name: str) -> bpy.types.Object:
+    hip_l = fs_b(258, 256, +1)
+    y_shift = hip_l.y
+    for o in (body, eye_l, eye_r):
+        for v in o.data.vertices:
+            v.co.y -= y_shift
+        o.data.update()
+
+    sh_l = fs_b(260, 263, +1)
+    el_l = fs_b(263, 262, +1)
+    wr_l = fs_b(262, 273, +1)
+    hip_l = fs_b(258, 256, +1)
+    kn_l = fs_b(256, 257, +1)
+    an_l = fs_b(257, 288, +1)
+
+    # Temporary A-Pose Helper Armature -> Bone Heat -> Rotate arms cleanly to TRUE T-Pose -> Bake!
+    ad = bpy.data.armatures.new("TmpA_Data")
+    aa = bpy.data.objects.new("TmpA", ad)
+    bpy.context.scene.collection.objects.link(aa)
+    bpy.context.view_layer.objects.active = aa
+    aa.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    eb = ad.edit_bones
+
+    def _b(bn, h, t, p=None):
+        b = eb.new(bn)
+        b.head = Vector(h)
+        b.tail = Vector(t)
+        if p:
+            b.parent = eb[p]
+        return b
+
+    _b("Hips", (0, 0, hip_l.z), (0, 0, hip_l.z + 0.16), None)
+    _b("Spine", (0, 0, hip_l.z + 0.16), (0, 0, sh_l.z - 0.12), "Hips")
+    _b("Chest", (0, 0, sh_l.z - 0.12), (0, 0, sh_l.z + 0.07), "Spine")
+    _b("Neck", (0, 0, sh_l.z + 0.07), (0, 0, sh_l.z + 0.16), "Chest")
+    _b("Head", (0, 0, sh_l.z + 0.16), (0, 0, target_h), "Neck")
+    for side, sgn in (("L", 1.0), ("R", -1.0)):
+        sh = Vector((sgn * abs(sh_l.x), sh_l.y, sh_l.z))
+        el = Vector((sgn * abs(el_l.x), el_l.y, el_l.z))
+        wr = Vector((sgn * abs(wr_l.x), wr_l.y, wr_l.z))
+        ht = wr + (wr - el).normalized() * 0.14
+        _b(f"Shoulder.{side}", (sgn * 0.055, sh.y, sh.z), sh, "Chest")
+        _b(f"UpperArm.{side}", sh, el, f"Shoulder.{side}")
+        _b(f"Forearm.{side}", el, wr, f"UpperArm.{side}")
+        _b(f"Hand.{side}", wr, ht, f"Forearm.{side}")
+        hp = Vector((sgn * abs(hip_l.x), hip_l.y, hip_l.z))
+        kn = Vector((sgn * abs(kn_l.x), kn_l.y, kn_l.z))
+        an = Vector((sgn * abs(an_l.x), an_l.y, an_l.z))
+        _b(f"Thigh.{side}", hp, kn, "Hips")
+        _b(f"Shin.{side}", kn, an, f"Thigh.{side}")
+        _b(f"Foot.{side}", an, (hp.x, an.y - 0.14, 0.02), f"Shin.{side}")
+    bpy.ops.object.mode_set(mode="OBJECT")
+
     bpy.ops.object.select_all(action="DESELECT")
-    bpy.context.view_layer.objects.active = objs[0]
-    for o in objs:
-        o.select_set(True)
-    if len(objs) > 1:
-        bpy.ops.object.join()
-    merged = bpy.context.active_object
-    merged.name = out_name
-    merged.parent = arm_obj
-    mod = merged.modifiers.new(name="Armature", type="ARMATURE")
-    mod.object = arm_obj
-    return merged
+    body.select_set(True)
+    aa.select_set(True)
+    bpy.context.view_layer.objects.active = aa
+    bpy.ops.object.parent_set(type="ARMATURE_AUTO")
+
+    for side, sgn in (("L", 1.0), ("R", -1.0)):
+        pb_u = aa.pose.bones[f"UpperArm.{side}"]
+        pb_f = aa.pose.bones[f"Forearm.{side}"]
+        pb_u.rotation_mode = "QUATERNION"
+        pb_f.rotation_mode = "QUATERNION"
+        bu = aa.data.bones[f"UpperArm.{side}"]
+        cur_u = (bu.tail_local - bu.head_local).normalized()
+        tgt = Vector((sgn, 0.0, 0.0))
+        q_w = cur_u.rotation_difference(tgt)
+        mr = bu.matrix_local.to_3x3()
+        pb_u.rotation_quaternion = (mr.inverted() @ q_w.to_matrix() @ mr).to_quaternion()
+        bpy.context.view_layer.update()
+        cur_f = (pb_f.tail - pb_f.head).normalized()
+        q_fw = cur_f.rotation_difference(tgt)
+        mf = pb_f.matrix.to_3x3()
+        pb_f.rotation_quaternion = (mf.inverted() @ q_fw.to_matrix() @ mf).to_quaternion()
+        bpy.context.view_layer.update()
+
+    bpy.ops.object.select_all(action="DESELECT")
+    body.select_set(True)
+    bpy.context.view_layer.objects.active = body
+    bpy.ops.object.modifier_apply(modifier=next(md.name for md in body.modifiers if md.type == "ARMATURE"))
+    body.parent = None
+    body.vertex_groups.clear()
+    bpy.data.objects.remove(aa, do_unlink=True)
+
+    # Measure exact head/eye/arm/ankle metrics on the baked T-pose base mesh
+    head_vs = [body.data.vertices[vi].co for p, d in zip(body.data.polygons, body.data.attributes.get(".sculpt_face_set").data) if d.value in (44, 46, 49) for vi in p.vertices]
+    ec_l = sum((v.co for v in eye_l.data.vertices), Vector()) / len(eye_l.data.vertices)
+    upper_arm_len = (el_l - sh_l).length
+    forearm_len = (wr_l - el_l).length
+    metrics = {
+        "z_top": max(v.z for v in head_vs),
+        "z_bot": min(v.z for v in head_vs),
+        "y_front": min(v.y for v in head_vs),
+        "y_back": max(v.y for v in head_vs),
+        "hc_y": 0.5 * (min(v.y for v in head_vs) + max(v.y for v in head_vs)),
+        "hc_z": 0.5 * (max(v.z for v in head_vs) + min(v.z for v in head_vs)) + 0.01,
+        "ec_l": ec_l,
+        "sh_x": abs(sh_l.x),
+        "sh_z": sh_l.z,
+        "el_x": abs(sh_l.x) + upper_arm_len,
+        "wr_x": abs(sh_l.x) + upper_arm_len + forearm_len,
+        "head_z": sh_l.z + 0.125,
+        "hip_x": max(0.085, abs(hip_l.x)),
+        "hip_z": hip_l.z,
+        "kn_z": kn_l.z,
+        "an_x": abs(an_l.x),
+        "an_z": an_l.z,
+        "target_h": target_h,
+    }
+    return body, eye_l, eye_r, metrics
 
 
 # ---------------------------------------------------------------------------
-# 15 Authentic Stylized Humanoid Cast Specifications (Original 5 + 10 HCMUE)
+# Tailored 3D Garment Extraction Directly Over Real Sculpted Anatomy
 # ---------------------------------------------------------------------------
-CAST_SPECS: dict[str, dict[str, Any]] = {
-    "leo": {
-        "name": "Leo",
-        "female": False,
-        "skin": (0.76, 0.60, 0.49),
-        "hair": (0.12, 0.14, 0.24),
-        "top": (0.15, 0.57, 0.51),
-        "top_rib": (0.11, 0.46, 0.41),
-        "top_accent": (0.78, 0.76, 0.70),
-        "bottom": (0.14, 0.18, 0.28),
-        "shoe": (0.14, 0.52, 0.48),
-        "style": "hoodie_backpack",
-        "glasses": "round_gold",
-        "hair_style": "wavy_tuft",
-        "eye_palette": "teal",
-        "preview_face": "minh_happy.png",
-    },
-    "marcus": {
-        "name": "Marcus",
-        "female": False,
-        "skin": (0.73, 0.56, 0.44),
-        "hair": (0.09, 0.09, 0.12),
-        "top": (0.11, 0.12, 0.16),
-        "top_rib": (0.64, 0.14, 0.18),
-        "top_accent": (0.68, 0.14, 0.18),
-        "sleeve": (0.73, 0.72, 0.69),
-        "bottom": (0.12, 0.13, 0.16),
-        "shoe": (0.68, 0.14, 0.18),
-        "style": "varsity_jacket",
-        "glasses": "none",
-        "hair_style": "swept_pomp",
-        "eye_palette": "amber",
-        "preview_face": "khai_smirk.png",
-    },
-    "maya": {
-        "name": "Maya",
-        "female": True,
-        "skin": (0.77, 0.62, 0.52),
-        "hair": (0.42, 0.23, 0.13),
-        "top": (0.76, 0.56, 0.15),
-        "top_rib": (0.66, 0.46, 0.11),
-        "top_accent": (0.78, 0.77, 0.75),
-        "bottom": (0.15, 0.20, 0.34),
-        "shoe": (0.28, 0.16, 0.11),
-        "style": "sweater_skirt",
-        "glasses": "none",
-        "hair_style": "layered_bob",
-        "eye_palette": "warm_brown",
-        "preview_face": "linh_cheerful.png",
-    },
-    "mr_cole": {
-        "name": "MrCole",
-        "female": False,
-        "skin": (0.74, 0.58, 0.48),
-        "hair": (0.58, 0.60, 0.65),
-        "top": (0.76, 0.77, 0.78),
-        "top_rib": (0.20, 0.22, 0.28),
-        "top_accent": (0.68, 0.12, 0.14),
-        "jacket": (0.20, 0.22, 0.28),
-        "sleeve": (0.20, 0.22, 0.28),
-        "bottom": (0.18, 0.20, 0.25),
-        "shoe": (0.12, 0.10, 0.09),
-        "style": "principal_blazer",
-        "glasses": "rect_silver",
-        "hair_style": "neat_part",
-        "eye_palette": "steel",
-        "preview_face": "hung_strict.png",
-    },
-    "chef_sam": {
-        "name": "ChefSam",
-        "female": False,
-        "skin": (0.72, 0.54, 0.42),
-        "hair": (0.22, 0.16, 0.13),
-        "top": (0.76, 0.76, 0.74),
-        "top_rib": (0.70, 0.70, 0.68),
-        "top_accent": (0.70, 0.16, 0.16),
-        "bottom": (0.16, 0.18, 0.22),
-        "shoe": (0.14, 0.12, 0.12),
-        "style": "chef_apron",
-        "glasses": "none",
-        "hair_style": "chef_cap",
-        "eye_palette": "gold",
-        "preview_face": "chu_nam_warm.png",
-    },
-    "sv_pe_male": {
-        "name": "SvPeMale",
-        "female": False,
-        "skin": (0.75, 0.59, 0.48),
-        "hair": (0.09, 0.10, 0.13),
-        "top": (0.14, 0.34, 0.72),
-        "top_rib": (0.76, 0.77, 0.78),
-        "top_accent": (0.76, 0.77, 0.78),
-        "sleeve": (0.16, 0.36, 0.74),
-        "bottom": (0.11, 0.15, 0.26),
-        "shoe": (0.74, 0.75, 0.76),
-        "style": "hcmue_pe",
-        "short_sleeves": True,
-        "glasses": "none",
-        "hair_style": "short_neat",
-        "eye_palette": "warm_brown",
-        "preview_face": "minh_happy.png",
-    },
-    "sv_pe_female": {
-        "name": "SvPeFemale",
-        "female": True,
-        "skin": (0.77, 0.62, 0.52),
-        "hair": (0.12, 0.10, 0.12),
-        "top": (0.15, 0.36, 0.74),
-        "top_rib": (0.76, 0.77, 0.78),
-        "top_accent": (0.76, 0.77, 0.78),
-        "sleeve": (0.17, 0.38, 0.76),
-        "bottom": (0.11, 0.15, 0.26),
-        "shoe": (0.75, 0.76, 0.77),
-        "style": "hcmue_pe",
-        "short_sleeves": True,
-        "glasses": "none",
-        "hair_style": "high_ponytail",
-        "eye_palette": "warm_brown",
-        "preview_face": "linh_cheerful.png",
-    },
-    "sv_aodai": {
-        "name": "SvAoDai",
-        "female": True,
-        "skin": (0.78, 0.64, 0.54),
-        "hair": (0.08, 0.08, 0.10),
-        "top": (0.77, 0.77, 0.76),
-        "top_rib": (0.77, 0.77, 0.76),
-        "top_accent": (0.58, 0.70, 0.80),
-        "sleeve": (0.77, 0.77, 0.76),
-        "bottom": (0.13, 0.17, 0.30),
-        "shoe": (0.16, 0.14, 0.16),
-        "style": "ao_dai",
-        "glasses": "none",
-        "hair_style": "long_straight",
-        "eye_palette": "warm_brown",
-        "preview_face": "linh_cheerful.png",
-    },
-    "sv_shirt_male": {
-        "name": "SvShirtMale",
-        "female": False,
-        "skin": (0.75, 0.60, 0.49),
-        "hair": (0.11, 0.10, 0.12),
-        "top": (0.76, 0.77, 0.78),
-        "top_rib": (0.12, 0.13, 0.16),
-        "top_accent": (0.52, 0.60, 0.70),
-        "sleeve": (0.76, 0.77, 0.78),
-        "bottom": (0.14, 0.15, 0.19),
-        "shoe": (0.16, 0.22, 0.34),
-        "style": "shirt_backpack",
-        "glasses": "rect_silver",
-        "hair_style": "clean_swept",
-        "eye_palette": "steel",
-        "preview_face": "minh_happy.png",
-    },
-    "sv_pastel_female": {
-        "name": "SvPastelFemale",
-        "female": True,
-        "skin": (0.77, 0.63, 0.53),
-        "hair": (0.24, 0.15, 0.11),
-        "top": (0.76, 0.56, 0.66),
-        "top_rib": (0.68, 0.48, 0.58),
-        "top_accent": (0.77, 0.76, 0.74),
-        "sleeve": (0.76, 0.56, 0.66),
-        "bottom": (0.14, 0.18, 0.32),
-        "shoe": (0.70, 0.50, 0.56),
-        "style": "cardigan_skirt_tote",
-        "glasses": "none",
-        "hair_style": "layered_bob",
-        "eye_palette": "warm_brown",
-        "preview_face": "linh_cheerful.png",
-    },
-    "sv_club_polo": {
-        "name": "SvClubPolo",
-        "female": False,
-        "skin": (0.74, 0.58, 0.46),
-        "hair": (0.14, 0.11, 0.10),
-        "top": (0.12, 0.20, 0.44),
-        "top_rib": (0.12, 0.20, 0.44),
-        "top_accent": (0.78, 0.62, 0.18),
-        "sleeve": (0.12, 0.20, 0.44),
-        "bottom": (0.62, 0.52, 0.36),
-        "shoe": (0.20, 0.26, 0.38),
-        "style": "club_polo",
-        "short_sleeves": True,
-        "glasses": "round_gold",
-        "hair_style": "wavy_tuft",
-        "eye_palette": "amber",
-        "preview_face": "khai_smirk.png",
-    },
-    "guard_bac": {
-        "name": "GuardBac",
-        "female": False,
-        "skin": (0.69, 0.53, 0.42),
-        "hair": (0.36, 0.37, 0.40),
-        "top": (0.48, 0.66, 0.78),
-        "top_rib": (0.10, 0.14, 0.26),
-        "top_accent": (0.10, 0.14, 0.26),
-        "sleeve": (0.48, 0.66, 0.78),
-        "bottom": (0.10, 0.14, 0.26),
-        "shoe": (0.09, 0.09, 0.10),
-        "style": "security_guard",
-        "short_sleeves": True,
-        "glasses": "none",
-        "hair_style": "guard_kepi",
-        "eye_palette": "steel",
-        "preview_face": "chu_nam_warm.png",
-    },
-    "lecturer_ms_lan": {
-        "name": "LecturerMsLan",
-        "female": True,
-        "skin": (0.76, 0.61, 0.51),
-        "hair": (0.15, 0.10, 0.09),
-        "top": (0.12, 0.48, 0.46),
-        "top_rib": (0.12, 0.48, 0.46),
-        "top_accent": (0.76, 0.66, 0.38),
-        "sleeve": (0.12, 0.48, 0.46),
-        "bottom": (0.13, 0.15, 0.22),
-        "shoe": (0.12, 0.14, 0.16),
-        "style": "lecturer_jade",
-        "glasses": "rect_silver",
-        "hair_style": "refined_bun",
-        "eye_palette": "warm_brown",
-        "preview_face": "linh_cheerful.png",
-    },
-    "canteen_co": {
-        "name": "CanteenCo",
-        "female": True,
-        "skin": (0.73, 0.57, 0.45),
-        "hair": (0.16, 0.12, 0.10),
-        "top": (0.77, 0.71, 0.60),
-        "top_rib": (0.62, 0.14, 0.18),
-        "top_accent": (0.62, 0.14, 0.18),
-        "sleeve": (0.77, 0.71, 0.60),
-        "bottom": (0.16, 0.16, 0.20),
-        "shoe": (0.15, 0.13, 0.12),
-        "style": "canteen_apron",
-        "short_sleeves": True,
-        "glasses": "none",
-        "hair_style": "refined_bun",
-        "eye_palette": "gold",
-        "preview_face": "chu_nam_warm.png",
-    },
-    "thth_student": {
-        "name": "ThthStudent",
-        "female": True,
-        "skin": (0.77, 0.62, 0.52),
-        "hair": (0.09, 0.09, 0.12),
-        "top": (0.77, 0.77, 0.78),
-        "top_rib": (0.12, 0.20, 0.44),
-        "top_accent": (0.12, 0.20, 0.44),
-        "sleeve": (0.77, 0.77, 0.78),
-        "bottom": (0.12, 0.16, 0.30),
-        "shoe": (0.74, 0.75, 0.77),
-        "style": "thth_uniform",
-        "short_sleeves": True,
-        "glasses": "none",
-        "hair_style": "short_bob_thth",
-        "eye_palette": "teal",
-        "preview_face": "linh_cheerful.png",
-    },
-}
-
-
-# ---------------------------------------------------------------------------
-# 1. Unified Manifold Upper Body (Torso + Neck + Continuous Arms + Sculpted Hands)
-# ---------------------------------------------------------------------------
-def _build_unified_upper(
+def extract_draped_garment(
+    src_obj: bpy.types.Object,
     name: str,
-    mats: list[bpy.types.Material],
-    female: bool,
-    short_sleeves: bool,
-    style: str,
+    fs_ids: set[int],
+    inflate: float = 0.014,
+    smooth_iters: int = 8,
+    solidify: float = 0.006,
+    mat: bpy.types.Material | None = None,
+    z_min: float | None = None,
+    z_max: float | None = None,
+    abs_x_max: float | None = None,
+    relax_waist: bool = False,
+    relax_legs: bool = False,
+    wide_trousers: bool = False,
+    open_v_front: bool = False,
+    decimate_ratio: float = 0.52,
 ) -> bpy.types.Object:
-    """
-    Material slots:
-      0 = skin, 1 = top, 2 = top_rib (hem/cuff/belt), 3 = sleeve, 4 = accent
-    """
+    dup = src_obj.copy()
+    dup.data = src_obj.data.copy()
+    dup.name = name
+    bpy.context.scene.collection.objects.link(dup)
+
+    fs_a = dup.data.attributes.get(".sculpt_face_set")
     bm = bmesh.new()
-    is_tucked = style in ("shirt_backpack", "security_guard", "thth_uniform", "club_polo", "hcmue_pe")
-    hem_mat = 2 if (style in ("hoodie_backpack", "varsity_jacket", "sweater_skirt", "cardigan_skirt_tote") or is_tucked) else 1
-    slv_cuff_mat = 2 if style in ("hoodie_backpack", "varsity_jacket", "hcmue_pe", "club_polo", "thth_uniform") else 3
-    if style == "principal_blazer":
-        torso_mat = 1  # shirt core visible at center; blazer overlay hugs cleanly outside
-    else:
-        torso_mat = 1
+    bm.from_mesh(dup.data)
+    bm.faces.ensure_lookup_table()
+    to_del = []
+    for f, d in zip(bm.faces, fs_a.data):
+        keep = d.value in fs_ids
+        c = f.calc_center_median()
+        if keep and z_min is not None and c.z < z_min:
+            keep = False
+        if keep and z_max is not None and c.z > z_max:
+            keep = False
+        if keep and abs_x_max is not None and abs(c.x) > abs_x_max:
+            keep = False
+        if keep and open_v_front and c.y < -0.025:
+            # Open V-front jacket/blazer/cardigan cleanly revealing inner shirt & tie!
+            v_half = 0.042 + 0.025 * smoothstep(1.05, 1.28, c.z)
+            if abs(c.x) < v_half:
+                keep = False
+        if not keep:
+            to_del.append(f)
+    bmesh.ops.delete(bm, geom=to_del, context="FACES")
 
-    if female:
-        rows = [
-            (0.835, 0.142, 0.094,  0.002, hem_mat),
-            (0.872, 0.146, 0.098,  0.002, torso_mat),
-            (0.930, 0.130, 0.088,  0.000, torso_mat),  # sculpted natural waist
-            (1.000, 0.138, 0.095, -0.004, torso_mat),
-            (1.075, 0.150, 0.112, -0.013, torso_mat),  # soft feminine bust contour
-            (1.135, 0.156, 0.104, -0.006, torso_mat),  # ARMHOLE ROW 0
-            (1.198, 0.162, 0.096,  0.000, torso_mat),  # ARMHOLE ROW 1
-            (1.250, 0.148, 0.086,  0.002, torso_mat),  # ARMHOLE ROW 2
-            (1.276, 0.084, 0.070,  0.004, 0),
-            (1.298, 0.055, 0.054,  0.002, 0),
-            (1.345, 0.053, 0.053,  0.000, 0),
-            (1.395, 0.064, 0.064,  0.000, 0),
-        ]
-    else:
-        rows = [
-            (0.822, 0.156, 0.104,  0.002, hem_mat),
-            (0.865, 0.162, 0.108,  0.002, torso_mat),
-            (0.935, 0.156, 0.105,  0.000, torso_mat),
-            (1.010, 0.160, 0.109, -0.003, torso_mat),
-            (1.078, 0.170, 0.115, -0.006, torso_mat),
-            (1.135, 0.176, 0.111, -0.004, torso_mat),  # ARMHOLE ROW 0
-            (1.200, 0.182, 0.104,  0.000, torso_mat),  # ARMHOLE ROW 1
-            (1.254, 0.164, 0.093,  0.002, torso_mat),  # ARMHOLE ROW 2
-            (1.278, 0.092, 0.078,  0.004, 0),
-            (1.300, 0.060, 0.058,  0.002, 0),
-            (1.345, 0.057, 0.056,  0.000, 0),
-            (1.395, 0.068, 0.068,  0.000, 0),
-        ]
+    for _ in range(smooth_iters):
+        bmesh.ops.smooth_vert(bm, verts=bm.verts, factor=0.48, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+    bm.normal_update()
 
-    n_seg = 12
-    ring_angs = [math.radians(a) for a in (0, 32, 62, 90, 118, 148, 180, 212, 242, 270, 298, 328)]
-    v_grid = []
-    for z, rx, ry, dy, _ in rows:
-        ring = []
-        for ang in ring_angs:
-            ca, sa = math.cos(ang), math.sin(ang)
-            px = math.copysign(abs(ca) ** 0.93, ca) * rx
-            py = dy + math.copysign(abs(sa) ** 0.93, sa) * ry
-            ring.append(bm.verts.new((px, py, z)))
-        v_grid.append(ring)
+    for v in bm.verts:
+        extra = 0.0
+        if relax_waist and 0.78 <= v.co.z <= 1.12 and abs(v.co.x) < 0.20:
+            extra += 0.017 * math.exp(-((v.co.z - 0.94) / 0.11) ** 2)
+        if relax_legs and 0.11 <= v.co.z <= 0.72:
+            extra += 0.012 * math.exp(-((v.co.z - 0.44) / 0.16) ** 2) + 0.007
+        if wide_trousers and 0.08 <= v.co.z <= 0.70:
+            # Graceful flowing wide Vietnamese Áo Dài silk trousers!
+            extra += 0.010 + 0.028 * smoothstep(0.66, 0.12, v.co.z)
+        v.co += v.normal * (inflate + extra)
 
-    for r in range(len(rows) - 1):
-        mi = rows[r][4]
-        for c in range(n_seg):
-            nc = (c + 1) % n_seg
-            if r in (5, 6) and c in (11, 0, 5, 6):
-                continue
-            f = bm.faces.new((v_grid[r][c], v_grid[r][nc], v_grid[r + 1][nc], v_grid[r + 1][c]))
-            f.material_index = mi
-            f.smooth = True
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(dup.data)
+    bm.free()
 
-    bm.verts.remove(v_grid[6][0])
-    bm.verts.remove(v_grid[6][6])
+    if solidify > 0:
+        sol = dup.modifiers.new("Solidify", "SOLIDIFY")
+        sol.thickness = solidify
+        sol.offset = 1.0
+        bpy.context.view_layer.objects.active = dup
+        dup.select_set(True)
+        bpy.ops.object.modifier_apply(modifier="Solidify")
+        dup.select_set(False)
 
-    # Recessed hem thickness + cap
-    hem_in = [bm.verts.new((v.co.x * 0.88, v.co.y * 0.88, rows[0][0] + 0.014)) for v in v_grid[0]]
-    for c in range(n_seg):
-        nc = (c + 1) % n_seg
-        f = bm.faces.new((v_grid[0][nc], v_grid[0][c], hem_in[c], hem_in[nc]))
-        f.material_index = hem_mat
-        f.smooth = True
-    c_bot = bm.verts.new((0.0, 0.0, rows[0][0] + 0.018))
-    c_top = bm.verts.new((0.0, 0.0, rows[-1][0]))
-    for c in range(n_seg):
-        nc = (c + 1) % n_seg
-        f1 = bm.faces.new((hem_in[nc], hem_in[c], c_bot))
-        f1.material_index = hem_mat
-        f1.smooth = True
-        f2 = bm.faces.new((v_grid[-1][c], v_grid[-1][nc], c_top))
-        f2.material_index = 0
-        f2.smooth = True
+    if 0.25 < decimate_ratio < 0.99:
+        dec = dup.modifiers.new("Decimate", "DECIMATE")
+        dec.ratio = decimate_ratio
+        bpy.context.view_layer.objects.active = dup
+        dup.select_set(True)
+        bpy.ops.object.modifier_apply(modifier="Decimate")
+        dup.select_set(False)
 
-    arm_angs = [math.radians(a) for a in (-135, -90, -45, 0, 45, 90, 135, 180)]
-    s = 0.85 if female else 1.0
-
-    if short_sleeves:
-        arm_sections = [
-            (0.215, 0.066 * s, 0.066 * s,  0.002, 3),
-            (0.275, 0.058 * s, 0.059 * s,  0.000, 3),
-            (0.340, 0.057 * s, 0.058 * s, -0.001, 3),  # short sleeve opening
-            (0.365, 0.059 * s, 0.060 * s, -0.001, slv_cuff_mat),  # sleeve hem band
-            (0.370, 0.044 * s, 0.045 * s, -0.001, 0),  # organic bare upper arm emerging cleanly!
-            (0.425, 0.043 * s, 0.044 * s, -0.001, 0),
-            (0.455, 0.042 * s, 0.043 * s,  0.000, 0),  # elbow
-            (0.485, 0.043 * s, 0.044 * s,  0.000, 0),
-            (0.555, 0.040 * s, 0.041 * s,  0.001, 0),  # bare forearm
-            (0.625, 0.035 * s, 0.034 * s,  0.000, 0),
-            (0.672, 0.031 * s, 0.028 * s,  0.000, 0),  # slim wrist
-            (0.710, 0.043 * s, 0.022 * s, -0.003, 0),  # arched palm
-            (0.738, 0.042 * s, 0.018 * s, -0.005, 0),  # knuckles
-            (0.766, 0.034 * s, 0.014 * s, -0.012, 0),  # mid fingers
-            (0.788, 0.021 * s, 0.010 * s, -0.021, 0),  # fingertips
-        ]
-    else:
-        arm_sections = [
-            (0.215, 0.067 * s, 0.067 * s,  0.002, 3),
-            (0.275, 0.057 * s, 0.059 * s,  0.000, 3),
-            (0.355, 0.053 * s, 0.055 * s, -0.002, 3),
-            (0.425, 0.049 * s, 0.050 * s, -0.001, 3),
-            (0.455, 0.048 * s, 0.049 * s,  0.000, 3),  # elbow
-            (0.485, 0.049 * s, 0.050 * s,  0.000, 3),
-            (0.555, 0.046 * s, 0.047 * s,  0.001, 3),
-            (0.625, 0.042 * s, 0.043 * s,  0.000, 3),
-            (0.636, 0.045 * s, 0.045 * s,  0.000, slv_cuff_mat),
-            (0.665, 0.041 * s, 0.041 * s,  0.000, slv_cuff_mat),
-            (0.668, 0.031 * s, 0.028 * s,  0.000, 0),  # wrist inset
-            (0.686, 0.033 * s, 0.026 * s,  0.000, 0),
-            (0.712, 0.043 * s, 0.022 * s, -0.003, 0),  # palm
-            (0.738, 0.042 * s, 0.018 * s, -0.005, 0),  # knuckles
-            (0.766, 0.034 * s, 0.014 * s, -0.012, 0),  # fingers
-            (0.788, 0.021 * s, 0.010 * s, -0.021, 0),  # fingertips
-        ]
-
-    left_loop = [
-        v_grid[5][11], v_grid[5][0], v_grid[5][1], v_grid[6][1],
-        v_grid[7][1], v_grid[7][0], v_grid[7][11], v_grid[6][11],
-    ]
-    right_loop = [
-        v_grid[5][7], v_grid[5][6], v_grid[5][5], v_grid[6][5],
-        v_grid[7][5], v_grid[7][6], v_grid[7][7], v_grid[6][7],
-    ]
-
-    for sx, start_loop in ((1.0, left_loop), (-1.0, right_loop)):
-        prev = start_loop
-        for ax, ry, rz, dz, mi in arm_sections:
-            cur = [bm.verts.new((sx * ax, math.cos(a) * ry, 1.200 + dz + math.sin(a) * rz)) for a in arm_angs]
-            for i in range(8):
-                ni = (i + 1) % 8
-                f = bm.faces.new((prev[i], prev[ni], cur[ni], cur[i]) if sx > 0 else (prev[ni], prev[i], cur[i], cur[ni]))
-                f.material_index = mi
-                f.smooth = True
-            prev = cur
-        tip = bm.verts.new((sx * 0.795, -0.002, 1.175))
-        for i in range(8):
-            ni = (i + 1) % 8
-            f = bm.faces.new((prev[i], prev[ni], tip) if sx > 0 else (prev[ni], prev[i], tip))
-            f.material_index = 0
-            f.smooth = True
-
-        # Organic sculpted thumb curving naturally from palm base
-        add_spline_tube(
-            bm,
-            [
-                (sx * 0.692, -0.021 * s, 1.196, 0.0145 * s),
-                (sx * 0.712, -0.041 * s, 1.189, 0.0125 * s),
-                (sx * 0.732, -0.053 * s, 1.183, 0.0105 * s),
-                (sx * 0.745, -0.057 * s, 1.179, 0.0075 * s),
-            ],
-            mat_idx=0,
-            segs_c=8,
-            squash_z=0.88,
-            flip=(sx < 0),
-        )
-
-    return _finalize_bmesh(name, bm, mats, subsurf_levels=1)
+    apply_box_uvs(dup.data)
+    dup.data.materials.clear()
+    if mat:
+        dup.data.materials.append(mat)
+    return dup
 
 
-# ---------------------------------------------------------------------------
-# 2. Unified Manifold Lower Body (Trousers OR Organic Bare Legs + Socks)
-# ---------------------------------------------------------------------------
-def _build_unified_lower(
+def build_sculpted_shoes(
     name: str,
-    mats: list[bpy.types.Material],
-    female: bool,
-    style: str,
+    m_shoe: bpy.types.Material,
+    m_sole: bpy.types.Material,
+    m_acc: bpy.types.Material,
+    lx_val: float = 0.095,
+    female: bool = False,
+    is_dress: bool = False,
 ) -> bpy.types.Object:
-    """
-    Material slots: 0 = skin, 1 = bottom (trousers/brief), 2 = sock, 3 = accent
-    """
     bm = bmesh.new()
-    is_skirted = style in ("sweater_skirt", "cardigan_skirt_tote", "thth_uniform")
-    is_wide_hem = style == "ao_dai"
-
-    pelv_angs = [math.radians(a) for a in (0, 30, 62, 90, 118, 150, 180, 210, 242, 270, 298, 330)]
-    hip_w = 0.166 if female else 0.158
-    p_rows = [
-        (0.892, hip_w * 0.88, 0.095, 0.000),
-        (0.838, hip_w * 0.96, 0.103, 0.004),
-        (0.785, hip_w * 1.02, 0.109, 0.008),
-        (0.735, hip_w * 1.00, 0.105, 0.006),
-    ]
-    p_grid = []
-    for z, rx, ry, dy in p_rows:
-        p_grid.append([
-            bm.verts.new((math.copysign(abs(math.cos(a)) ** 0.94, math.cos(a)) * rx, dy + math.copysign(abs(math.sin(a)) ** 0.94, math.sin(a)) * ry, z))
-            for a in pelv_angs
-        ])
-
-    for r in range(len(p_rows) - 1):
-        for c in range(12):
-            nc = (c + 1) % 12
-            f = bm.faces.new((p_grid[r + 1][c], p_grid[r + 1][nc], p_grid[r][nc], p_grid[r][c]))
-            f.material_index = 1
-            f.smooth = True
-    c_w = bm.verts.new((0.0, 0.0, p_rows[0][0]))
-    for c in range(12):
-        nc = (c + 1) % 12
-        f = bm.faces.new((p_grid[0][c], p_grid[0][nc], c_w))
-        f.material_index = 1
-        f.smooth = True
-
-    v_crotch = bm.verts.new((0.0, 0.006, 0.708))
-    left_start = [p_grid[3][0], p_grid[3][1], p_grid[3][2], p_grid[3][3], v_crotch, p_grid[3][9], p_grid[3][10], p_grid[3][11]]
-    right_start = [v_crotch, p_grid[3][3], p_grid[3][4], p_grid[3][5], p_grid[3][6], p_grid[3][7], p_grid[3][8], p_grid[3][9]]
-
-    leg_angs = [math.radians(a) for a in (0, 45, 90, 135, 180, 225, 270, 315)]
-    ls = 0.88 if is_skirted else (0.93 if female else 1.0)
-    m_th = 0 if is_skirted else 1
-    m_sh = 2 if is_skirted else 1  # Socks below knee/mid-calf for skirted uniforms!
-
-    if is_wide_hem:
-        # Flowing wide Vietnamese Áo Dài silk trousers!
-        leg_sections = [
-            (0.675, 0.078 * ls, 0.084 * ls,  0.002, 1),
-            (0.580, 0.074 * ls, 0.078 * ls, -0.004, 1),
-            (0.475, 0.072 * ls, 0.074 * ls, -0.009, 1),
-            (0.420, 0.071 * ls, 0.073 * ls, -0.011, 1),
-            (0.365, 0.072 * ls, 0.074 * ls, -0.005, 1),
-            (0.260, 0.075 * ls, 0.078 * ls,  0.001, 1),
-            (0.145, 0.079 * ls, 0.082 * ls,  0.000, 1),
-            (0.095, 0.082 * ls, 0.085 * ls,  0.000, 1),
-            (0.086, 0.050 * ls, 0.052 * ls,  0.000, 1),
+    s = 0.92 if female else 1.0
+    for sx in (1.0, -1.0):
+        lx = sx * lx_val
+        slices = [
+            ( 0.085 * s, 0.035 * s, 0.007, 0.094 if not is_dress else 0.080),
+            ( 0.060 * s, 0.047 * s, 0.000, 0.104 if not is_dress else 0.086),
+            ( 0.012 * s, 0.051 * s, 0.000, 0.100 if not is_dress else 0.080),
+            (-0.042 * s, 0.054 * s, 0.000, 0.090 if not is_dress else 0.072),
+            (-0.095 * s, 0.056 * s, 0.000, 0.071 if not is_dress else 0.058),
+            (-0.140 * s, 0.049 * s, 0.003, 0.051 if not is_dress else 0.044),
+            (-0.168 * s, 0.033 * s, 0.009, 0.037 if not is_dress else 0.032),
+            (-0.178 * s, 0.017 * s, 0.015, 0.024 if not is_dress else 0.021),
         ]
-    elif is_skirted:
-        # Slender sculpted bare legs + knee/mid-calf cream socks!
-        leg_sections = [
-            (0.675, 0.076 * ls, 0.082 * ls,  0.002, 0),
-            (0.580, 0.068 * ls, 0.073 * ls, -0.005, 0),
-            (0.475, 0.058 * ls, 0.061 * ls, -0.010, 0),
-            (0.420, 0.054 * ls, 0.057 * ls, -0.012, 0),  # graceful bare knee
-            (0.365, 0.056 * ls, 0.059 * ls, -0.005, 0),
-            (0.300, 0.059 * ls, 0.063 * ls,  0.004, 0),  # anatomical calf curve
-            (0.245, 0.056 * ls, 0.059 * ls,  0.003, 2),  # sock cuff top!
-            (0.228, 0.052 * ls, 0.055 * ls,  0.002, 2),
-            (0.155, 0.044 * ls, 0.046 * ls,  0.000, 2),  # slender ankle
-            (0.095, 0.041 * ls, 0.043 * ls,  0.000, 2),
-        ]
-    else:
-        # Tailored joggers / slacks / track pants
-        leg_sections = [
-            (0.675, 0.080 * ls, 0.086 * ls,  0.002, m_th),
-            (0.580, 0.072 * ls, 0.077 * ls, -0.005, m_th),
-            (0.475, 0.064 * ls, 0.068 * ls, -0.010, m_th),
-            (0.420, 0.061 * ls, 0.064 * ls, -0.012, m_th),
-            (0.365, 0.062 * ls, 0.065 * ls, -0.005, m_sh),
-            (0.295, 0.063 * ls, 0.067 * ls,  0.004, m_sh),
-            (0.205, 0.056 * ls, 0.059 * ls,  0.002, m_sh),
-            (0.130, 0.052 * ls, 0.054 * ls,  0.000, m_sh),
-            (0.108, 0.055 * ls, 0.056 * ls,  0.000, m_sh),
-            (0.095, 0.043 * ls, 0.044 * ls,  0.000, m_sh),
-        ]
-
-    for sx, start_loop in ((1.0, left_start), (-1.0, right_start)):
-        lx = sx * 0.115
-        prev = start_loop
-        for lz, rx, ry, dy, mi in leg_sections:
-            cur = [bm.verts.new((lx + math.cos(a) * rx, dy + math.sin(a) * ry, lz)) for a in leg_angs]
-            for i in range(8):
-                ni = (i + 1) % 8
-                f = bm.faces.new((cur[i], cur[ni], prev[ni], prev[i]))
-                f.material_index = mi
-                f.smooth = True
-            prev = cur
-        c_end = bm.verts.new((lx, 0.0, 0.092))
-        for i in range(8):
-            ni = (i + 1) % 8
-            f = bm.faces.new((prev[ni], prev[i], c_end))
-            f.material_index = leg_sections[-1][4]
-            f.smooth = True
-
-    return _finalize_bmesh(name, bm, mats, subsurf_levels=2 if is_skirted else 1)
+        s_r, u_r = [], []
+        for y, hw, zb, zt in slices:
+            zm = zb + (0.018 if is_dress else 0.026)
+            sr, ur = [], []
+            for i in range(16):
+                a = 2.0 * math.pi * i / 16
+                ca, sa = math.cos(a), math.sin(a)
+                sr.append((lx + ca * hw * 1.05, y, zb + (sa * 0.5 + 0.5) * (zm - zb)))
+                tf = 0.78 if sa > 0 else 1.0
+                ur.append((lx + ca * hw * tf, y, (zm - 0.004) + (sa * 0.5 + 0.5) * max(0.012, zt - zm + 0.004)))
+            s_r.append(sr)
+            u_r.append(ur)
+        loft_rings(bm, s_r, True, True, 1)
+        loft_rings(bm, u_r, True, True, 0)
+        if not is_dress:
+            for ly, lz in ((-0.088, 0.078), (-0.064, 0.086), (-0.040, 0.093)):
+                add_bevel_box_bm(bm, (0.048 * s, 0.010, 0.006), (lx, ly * s, lz), 1, bevel=0.002)
+            add_bevel_box_bm(bm, (0.032 * s, 0.010, 0.018), (lx, 0.064 * s, 0.098), 2, bevel=0.003)
+    return _finalize_bmesh(name, bm, [m_shoe, m_sole, m_acc])
 
 
-# ---------------------------------------------------------------------------
-# 3. Sculpted Pleated A-Line Skirt / Flowing Áo Dài Panels (Soft Thigh-Blended)
-# ---------------------------------------------------------------------------
-def _build_skirt_or_aodai_panels(
+def build_pleated_skirt_or_aodai(
     name: str,
-    mats: list[bpy.types.Material],
     style: str,
+    mats: list[bpy.types.Material],
+    hip_z: float,
 ) -> bpy.types.Object | None:
-    """mats: 0 = main fabric (bottom or top), 1 = accent trim"""
     if style in ("sweater_skirt", "cardigan_skirt_tote", "thth_uniform"):
         bm = bmesh.new()
-        n_p = 36
-        pleats = 12
-        # Multi-pleated undulating A-line skirt cleanly enclosing hips & swinging thighs!
-        skirt_rows = [
-            (0.870, 0.146, 0.099, 0.002, 0),
-            (0.815, 0.174, 0.118, 0.006, 0),
-            (0.745, 0.212, 0.146, 0.011, 0),
-            (0.670, 0.246, 0.172, 0.015, 0),
-            (0.618, 0.264, 0.186, 0.016, 1),  # crisp hem accent stripe
-            (0.598, 0.270, 0.190, 0.016, 0),
-            (0.602, 0.252, 0.176, 0.010, 0),  # turned inner hem thickness!
+        n_p, pleats = 36, 12
+        # Clean waist anchored right around real female hip_z + flared sinusoidal pleats!
+        z_top = hip_z + 0.165
+        rows = [
+            (z_top,        0.132, 0.096, 0.002, 0),
+            (z_top - 0.06, 0.158, 0.114, 0.006, 0),
+            (z_top - 0.14, 0.194, 0.142, 0.011, 0),
+            (z_top - 0.22, 0.228, 0.166, 0.015, 0),
+            (z_top - 0.28, 0.246, 0.180, 0.016, 1),
+            (z_top - 0.30, 0.252, 0.184, 0.016, 0),
+            (z_top - 0.295, 0.236, 0.172, 0.010, 0),
         ]
-        rings = []
-        row_mats = []
-        for idx, (z, rx, ry, amp, mi) in enumerate(skirt_rows):
-            ring = []
-            for i in range(n_p):
-                a = 2.0 * math.pi * i / n_p
-                wave = 1.0 + (amp / rx) * math.sin(a * pleats)
-                ring.append((math.cos(a) * rx * wave, 0.003 + math.sin(a) * ry * wave, z))
-            rings.append(ring)
-            if idx < len(skirt_rows) - 1:
-                row_mats.append(mi)
-        loft_rings(bm, rings, cap_start=False, cap_end=False, row_mats=row_mats)
-        return _finalize_bmesh(name, bm, mats, subsurf_levels=0)
+        rings = [
+            [(math.cos(2.0 * math.pi * i / n_p) * rx * (1.0 + (amp / rx) * math.sin(2.0 * math.pi * i / n_p * pleats)),
+              0.002 + math.sin(2.0 * math.pi * i / n_p) * ry * (1.0 + (amp / rx) * math.sin(2.0 * math.pi * i / n_p * pleats)),
+              z)
+             for i in range(n_p)]
+            for z, rx, ry, amp, _ in rows
+        ]
+        loft_rings(bm, rings, False, False, row_mats=[r[4] for r in rows[:-1]])
+        return _finalize_bmesh(name, bm, mats)
 
     if style == "ao_dai":
         bm = bmesh.new()
-        # Flowing curved Vietnamese Áo Dài front & back silk `tà áo` panels draping gracefully to mid-calf!
+        z_w = hip_z + 0.145
         for side_y in (-1.0, 1.0):
-            # Build curved ribbon sheet (10 verts wide x 8 rows tall) with thickness
             nx, nz = 10, 8
-            grid_f, grid_b = [], []
+            gf, gb = [], []
             for j in range(nz):
                 t = j / float(nz - 1)
-                z = 0.875 - t * 0.495  # waist 0.875 -> graceful below-knee 0.380!
-                hw = 0.125 + t * 0.052  # gently flares downward
-                y_base = side_y * (0.106 + t * 0.088 + 0.016 * math.sin(t * math.pi))
+                z = z_w - t * 0.50
+                hw = 0.116 + t * 0.050
+                y_b = side_y * (0.104 + t * 0.082 + 0.015 * math.sin(t * math.pi))
                 rf, rb = [], []
                 for i in range(nx):
                     u = (i / float(nx - 1)) * 2.0 - 1.0
-                    x = u * hw
-                    # Gentle cylindrical curve hugging hips at top, softly billowing below
-                    y_curve = y_base - side_y * (0.032 * (1.0 - 0.45 * t) * (u * u))
-                    rf.append(bm.verts.new((x, y_curve, z)))
-                    rb.append(bm.verts.new((x, y_curve - side_y * 0.009, z)))
-                grid_f.append(rf)
-                grid_b.append(rb)
+                    yc = y_b - side_y * (0.030 * (1.0 - 0.45 * t) * (u * u))
+                    rf.append(bm.verts.new((u * hw, yc, z)))
+                    rb.append(bm.verts.new((u * hw, yc - side_y * 0.008, z)))
+                gf.append(rf)
+                gb.append(rb)
             for j in range(nz - 1):
                 for i in range(nx - 1):
                     if side_y < 0:
-                        f1 = bm.faces.new((grid_f[j][i], grid_f[j][i + 1], grid_f[j + 1][i + 1], grid_f[j + 1][i]))
-                        f2 = bm.faces.new((grid_b[j][i + 1], grid_b[j][i], grid_b[j + 1][i], grid_b[j + 1][i + 1]))
+                        f1 = bm.faces.new((gf[j][i], gf[j][i + 1], gf[j + 1][i + 1], gf[j + 1][i]))
+                        f2 = bm.faces.new((gb[j][i + 1], gb[j][i], gb[j + 1][i], gb[j + 1][i + 1]))
                     else:
-                        f1 = bm.faces.new((grid_f[j][i + 1], grid_f[j][i], grid_f[j + 1][i], grid_f[j + 1][i + 1]))
-                        f2 = bm.faces.new((grid_b[j][i], grid_b[j][i + 1], grid_b[j + 1][i + 1], grid_b[j + 1][i]))
+                        f1 = bm.faces.new((gf[j][i + 1], gf[j][i], gf[j + 1][i], gf[j + 1][i + 1]))
+                        f2 = bm.faces.new((gb[j][i], gb[j][i + 1], gb[j + 1][i + 1], gb[j + 1][i]))
                     f1.material_index = 0
                     f2.material_index = 0
                     f1.smooth = True
                     f2.smooth = True
-            # Stitch perimeter edges
-            for i in range(nx - 1):
-                for row_idx, flip_e in ((0, side_y > 0), (nz - 1, side_y < 0)):
-                    a, b, c, d = grid_f[row_idx][i], grid_f[row_idx][i + 1], grid_b[row_idx][i + 1], grid_b[row_idx][i]
-                    f = bm.faces.new((a, b, c, d) if flip_e else (d, c, b, a))
-                    f.material_index = 0
-                    f.smooth = True
-            for j in range(nz - 1):
-                for col_idx, flip_e in ((0, side_y < 0), (nx - 1, side_y > 0)):
-                    a, b, c, d = grid_f[j][col_idx], grid_f[j + 1][col_idx], grid_b[j + 1][col_idx], grid_b[j][col_idx]
-                    f = bm.faces.new((a, b, c, d) if flip_e else (d, c, b, a))
-                    f.material_index = 0
-                    f.smooth = True
-        return _finalize_bmesh(name, bm, mats, subsurf_levels=0)
+        return _finalize_bmesh(name, bm, mats)
 
     if style == "lecturer_jade":
         bm = bmesh.new()
         n_p = 28
-        peplum_rows = [
-            (0.875, 0.148, 0.100, 0),
-            (0.810, 0.172, 0.118, 0),
-            (0.745, 0.194, 0.134, 1),
-            (0.730, 0.198, 0.138, 0),
-            (0.734, 0.184, 0.126, 0),
-        ]
-        rings = [
-            [(math.cos(2.0 * math.pi * i / n_p) * rx, 0.002 + math.sin(2.0 * math.pi * i / n_p) * ry, z) for i in range(n_p)]
-            for z, rx, ry, _ in peplum_rows
-        ]
-        loft_rings(bm, rings, cap_start=False, cap_end=False, row_mats=[r[3] for r in peplum_rows[:-1]])
-        return _finalize_bmesh(name, bm, mats, subsurf_levels=0)
+        z_w = hip_z + 0.145
+        rows = [(z_w, 0.136, 0.100, 0), (z_w - 0.08, 0.164, 0.120, 0), (z_w - 0.15, 0.184, 0.136, 1), (z_w - 0.17, 0.188, 0.140, 0)]
+        rings = [[(math.cos(2.0 * math.pi * i / n_p) * rx, 0.002 + math.sin(2.0 * math.pi * i / n_p) * ry, z) for i in range(n_p)] for z, rx, ry, _ in rows]
+        loft_rings(bm, rings, False, False, row_mats=[r[3] for r in rows[:-1]])
+        return _finalize_bmesh(name, bm, mats)
 
     if style in ("chef_apron", "canteen_apron"):
         bm = bmesh.new()
-        # Contoured curved waist apron draping over front hips & upper thighs (zero thigh clip!)
         nx, nz = 12, 6
-        grid_f, grid_b = [], []
+        z_w = hip_z + 0.145
+        gf, gb = [], []
         for j in range(nz):
             t = j / float(nz - 1)
-            z = 0.885 - t * 0.255
-            ang_span = math.radians(150.0 - t * 14.0)
-            rx = 0.168 + t * 0.022
-            ry = 0.116 + t * 0.026
+            z = z_w - t * 0.28
+            span = math.radians(150.0 - t * 14.0)
+            rx = 0.166 + t * 0.022
+            ry = 0.120 + t * 0.026
             rf, rb = [], []
             for i in range(nx):
                 u = (i / float(nx - 1)) - 0.5
-                ang = -math.pi * 0.5 + u * ang_span
-                px = math.cos(ang) * rx
-                py = math.sin(ang) * ry
+                ang = -math.pi * 0.5 + u * span
+                px, py = math.cos(ang) * rx, math.sin(ang) * ry
                 rf.append(bm.verts.new((px, py, z)))
                 rb.append(bm.verts.new((px * 0.94, py * 0.94, z)))
-            grid_f.append(rf)
-            grid_b.append(rb)
+            gf.append(rf)
+            gb.append(rb)
         for j in range(nz - 1):
             for i in range(nx - 1):
-                f1 = bm.faces.new((grid_f[j][i], grid_f[j][i + 1], grid_f[j + 1][i + 1], grid_f[j + 1][i]))
-                f2 = bm.faces.new((grid_b[j][i + 1], grid_b[j][i], grid_b[j + 1][i], grid_b[j + 1][i + 1]))
+                f1 = bm.faces.new((gf[j][i], gf[j][i + 1], gf[j + 1][i + 1], gf[j + 1][i]))
+                f2 = bm.faces.new((gb[j][i + 1], gb[j][i], gb[j + 1][i], gb[j + 1][i + 1]))
                 f1.material_index = 1
                 f2.material_index = 1
                 f1.smooth = True
                 f2.smooth = True
-        # Apron pocket & trim
-        add_bevel_box_bm(bm, (0.145, 0.018, 0.078), (0.0, -0.132, 0.745), 1, rot_deg=(-8, 0, 0), bevel=0.006)
-        add_bevel_box_bm(bm, (0.138, 0.010, 0.010), (0.0, -0.142, 0.782), 0, rot_deg=(-8, 0, 0), bevel=0.003)
-        return _finalize_bmesh(name, bm, mats, subsurf_levels=0)
+        add_bevel_box_bm(bm, (0.142, 0.016, 0.074), (0.0, -0.138, z_w - 0.14), 1, rot_deg=(-8, 0, 0), bevel=0.005)
+        add_bevel_box_bm(bm, (0.134, 0.010, 0.010), (0.0, -0.147, z_w - 0.105), 0, rot_deg=(-8, 0, 0), bevel=0.003)
+        return _finalize_bmesh(name, bm, mats)
 
     return None
 
 
 # ---------------------------------------------------------------------------
-# 4. Sculpted Organic Footwear + Outfit Details (Pockets, Collars, Blazers, Bags)
+# Sculpted Pixar Hair (12 Styles) + 3D Eyebrows + Lash Rim + Clear Glasses
 # ---------------------------------------------------------------------------
-def _build_shoes_and_outfit_details(
+def build_hair_brows_glasses(
     nm: str,
     spec: dict[str, Any],
-    mats: dict[str, bpy.types.Material],
-) -> tuple[bpy.types.Object, bpy.types.Object | None]:
-    """Returns (shoes_obj [body-skinned], outfit_details_obj [upper_detail-skinned])."""
-    style = spec["style"]
-    female = bool(spec.get("female", False))
-    is_dress = style in ("principal_blazer", "security_guard", "lecturer_jade", "ao_dai", "canteen_apron", "sweater_skirt", "cardigan_skirt_tote")
-
-    # A. Sculpted Curved Organic Footwear (Sneakers / Loafers / Dress Shoes)
-    bm_sh = bmesh.new()
-    sh_mats = [mats["shoe"], mats["sole"], mats["dark"], mats["accent"], mats["top"]]
-    sole_m = 2 if style in ("principal_blazer", "security_guard", "lecturer_jade", "ao_dai", "canteen_apron") else 1
-    sh_s = 0.92 if female else 1.0
-
-    for sx in (1.0, -1.0):
-        lx = sx * 0.115
-        shoe_slices = [
-            ( 0.075 * sh_s, 0.042 * sh_s, 0.007, 0.094 if not is_dress else 0.082),
-            ( 0.050 * sh_s, 0.056 * sh_s, 0.000, 0.104 if not is_dress else 0.088),
-            ( 0.004 * sh_s, 0.060 * sh_s, 0.000, 0.100 if not is_dress else 0.082),
-            (-0.046 * sh_s, 0.062 * sh_s, 0.000, 0.092 if not is_dress else 0.074),
-            (-0.095 * sh_s, 0.064 * sh_s, 0.000, 0.074 if not is_dress else 0.060),
-            (-0.138 * sh_s, 0.057 * sh_s, 0.003, 0.054 if not is_dress else 0.046),
-            (-0.166 * sh_s, 0.039 * sh_s, 0.009, 0.039 if not is_dress else 0.034),
-            (-0.175 * sh_s, 0.020 * sh_s, 0.015, 0.026 if not is_dress else 0.023),
-        ]
-        sole_rings, up_rings = [], []
-        for y, hw, zb, zt in shoe_slices:
-            z_mid = zb + (0.020 if is_dress else 0.028)
-            sr, ur = [], []
-            for i in range(16):
-                a = 2.0 * math.pi * i / 16
-                ca, sa = math.cos(a), math.sin(a)
-                sr.append((lx + ca * hw * 1.04, y, zb + (sa * 0.5 + 0.5) * (z_mid - zb)))
-                tf = 0.78 if sa > 0 else 1.0
-                ur.append((lx + ca * hw * tf, y, (z_mid - 0.004) + (sa * 0.5 + 0.5) * max(0.012, zt - z_mid + 0.004)))
-            sole_rings.append(sr)
-            up_rings.append(ur)
-        loft_rings(bm_sh, sole_rings, True, True, sole_m)
-        loft_rings(bm_sh, up_rings, True, True, 0)
-        if not is_dress:
-            for ly, lz in ((-0.090, 0.080), (-0.066, 0.089), (-0.042, 0.095)):
-                add_bevel_box_bm(bm_sh, (0.056 * sh_s, 0.011, 0.007), (lx, ly * sh_s, lz), 1, bevel=0.002)
-            add_bevel_box_bm(bm_sh, (0.038 * sh_s, 0.012, 0.022), (lx, 0.062 * sh_s, 0.102), 3, bevel=0.004)
-
-    # PE Track-pant outer stripes (sit right along thighs/shins so skinned with shoes/body!)
-    if style == "hcmue_pe":
-        for sx in (1.0, -1.0):
-            lx = sx * 0.115
-            add_spline_tube(
-                bm_sh,
-                [
-                    (lx + sx * 0.078, 0.002, 0.715, 0.008),
-                    (lx + sx * 0.068, -0.006, 0.545, 0.0075),
-                    (lx + sx * 0.061, -0.012, 0.420, 0.0075),
-                    (lx + sx * 0.063, 0.003, 0.295, 0.0075),
-                    (lx + sx * 0.052, 0.000, 0.130, 0.007),
-                ],
-                mat_idx=3,
-                segs_c=6,
-                flip=(sx < 0),
-            )
-
-    shoes_obj = _finalize_bmesh(f"{nm}_Shoes", bm_sh, sh_mats, subsurf_levels=0)
-
-    # B. Tailored Upper Outfit Details (Cleanly proud of Subsurf torso, ZERO Z-fighting!)
-    bm_d = bmesh.new()
-    det_mats = [mats["top"], mats["accent"], mats["sleeve"], mats["dark"], mats["metal"], mats["extra"], mats["bottom"]]
-    # slot map: 0=top, 1=accent, 2=sleeve, 3=dark, 4=metal, 5=extra(pack/blazer/tote/gold), 6=bottom
-
-    if style == "hoodie_backpack":
-        # Draped organic hood cleanly OUTSIDE back wall (+Y shifted +0.028 so zero back Z-fighting!)
-        hood_rings = [
-            [(math.cos(2 * math.pi * i / 18) * rx, cy + math.sin(2 * math.pi * i / 18) * ry, cz) for i in range(18)]
-            for cy, cz, rx, ry in (
-                (0.020, 1.276, 0.096, 0.086),
-                (0.062, 1.264, 0.118, 0.082),
-                (0.118, 1.240, 0.128, 0.064),
-                (0.158, 1.206, 0.118, 0.046),
-                (0.172, 1.174, 0.088, 0.026),
-            )
-        ]
-        loft_rings(bm_d, hood_rings, True, True, 0)
-        # Sculpted kangaroo pocket sitting cleanly proud on hoodie front belly (Y=-0.118)
-        pkt_rings = [
-            [(math.cos(2 * math.pi * i / 16) * rx, -0.116 + math.sin(2 * math.pi * i / 16) * ry, pz) for i in range(16)]
-            for pz, rx, ry in ((0.880, 0.114, 0.018), (0.920, 0.112, 0.024), (0.964, 0.090, 0.020), (0.992, 0.074, 0.010))
-        ]
-        loft_rings(bm_d, pkt_rings, True, True, 0)
-        # Curved hoodie drawstrings + metallic aglets
-        for sx in (-0.036, 0.036):
-            add_spline_tube(
-                bm_d,
-                [(sx, -0.098, 1.258, 0.0055), (sx * 1.06, -0.120, 1.212, 0.0055), (sx * 1.10, -0.126, 1.148, 0.0055), (sx * 1.06, -0.121, 1.092, 0.0055)],
-                mat_idx=1,
-                segs_c=6,
-            )
-            add_sphere_bm(bm_d, (0.007, 0.007, 0.012), (sx * 1.06, -0.121, 1.080), 4, segs=8, rings=6)
-        # Sleek contoured backpack + shoulder straps cleanly hugging collar/chest
-        add_bevel_box_bm(bm_d, (0.256, 0.118, 0.320), (0.0, 0.186, 1.045), 5, bevel=0.042, segments=3)
-        add_bevel_box_bm(bm_d, (0.194, 0.044, 0.130), (0.0, 0.250, 0.980), 1, bevel=0.016, segments=2)
-        add_bevel_box_bm(bm_d, (0.175, 0.012, 0.009), (0.0, 0.272, 1.032), 4, bevel=0.003)
-        for sx in (-0.112, 0.112):
-            add_spline_tube(
-                bm_d,
-                [(sx, 0.135, 1.200, 0.014), (sx, 0.060, 1.258, 0.014), (sx, -0.040, 1.262, 0.014), (sx, -0.116, 1.195, 0.014), (sx, -0.120, 1.055, 0.014), (sx, -0.105, 0.945, 0.013)],
-                mat_idx=5,
-                segs_c=8,
-                squash_z=0.55,
-            )
-
-    elif style == "varsity_jacket":
-        add_torus_bm(bm_d, 0.098, 0.020, (0.0, 0.004, 1.266), 1, rot_deg=(10, 0, 0))
-        add_torus_bm(bm_d, 0.102, 0.007, (0.0, 0.004, 1.278), 2, rot_deg=(10, 0, 0))
-        add_bevel_box_bm(bm_d, (0.036, 0.018, 0.355), (0.0, -0.118, 1.062), 1, bevel=0.006)
-        for bz in (0.96, 1.04, 1.12, 1.20):
-            add_sphere_bm(bm_d, (0.011, 0.008, 0.011), (0.0, -0.128, bz), 4, segs=10, rings=6)
-        add_bevel_box_bm(bm_d, (0.060, 0.012, 0.060), (0.088, -0.118, 1.155), 1, bevel=0.004)
-        add_bevel_box_bm(bm_d, (0.038, 0.014, 0.038), (0.088, -0.121, 1.155), 2, bevel=0.003)
-
-    elif style == "sweater_skirt":
-        for sx in (-1.0, 1.0):
-            add_bevel_box_bm(bm_d, (0.088, 0.068, 0.018), (sx * 0.050, -0.044, 1.266), 1, rot_deg=(14, sx * -16, sx * 12), bevel=0.006)
-        for bz in (1.01, 1.09, 1.17):
-            add_sphere_bm(bm_d, (0.010, 0.007, 0.010), (0.0, -0.120, bz), 1, segs=10, rings=6)
-
-    elif style == "principal_blazer":
-        # Sculpted organic wrap-around charcoal blazer shell (contours smoothly around torso, open V-front!)
-        b_rows = [
-            (0.805, 0.170, 0.118, 0.044),
-            (0.925, 0.168, 0.116, 0.044),
-            (1.045, 0.178, 0.124, 0.052),
-            (1.145, 0.186, 0.122, 0.064),
-            (1.228, 0.172, 0.106, 0.076),
-            (1.262, 0.114, 0.088, 0.068),
-        ]
-        n_arc = 22
-        outer_grid, inner_grid = [], []
-        for z, rx, ry, v_gap in b_rows:
-            a_open = math.asin(min(0.85, v_gap / rx))
-            a_start = -math.pi * 0.5 + a_open
-            a_end = 1.5 * math.pi - a_open
-            ro, ri = [], []
-            for i in range(n_arc):
-                a = a_start + (a_end - a_start) * (i / float(n_arc - 1))
-                ca, sa = math.cos(a), math.sin(a)
-                ox, oy = ca * rx, sa * ry
-                ro.append(bm_d.verts.new((ox, oy, z)))
-                ri.append(bm_d.verts.new((ox * 0.91, oy * 0.91, z)))
-            outer_grid.append(ro)
-            inner_grid.append(ri)
-        for r in range(len(b_rows) - 1):
-            for c in range(n_arc - 1):
-                f1 = bm_d.faces.new((outer_grid[r][c], outer_grid[r][c + 1], outer_grid[r + 1][c + 1], outer_grid[r + 1][c]))
-                f2 = bm_d.faces.new((inner_grid[r][c + 1], inner_grid[r][c], inner_grid[r + 1][c], inner_grid[r + 1][c + 1]))
-                f1.material_index = 5
-                f2.material_index = 5
-                f1.smooth = True
-                f2.smooth = True
-        for r in range(len(b_rows) - 1):
-            for ci, flp in ((0, True), (n_arc - 1, False)):
-                a, b, c, d = outer_grid[r][ci], outer_grid[r + 1][ci], inner_grid[r + 1][ci], inner_grid[r][ci]
-                f = bm_d.faces.new((a, b, c, d) if flp else (d, c, b, a))
-                f.material_index = 5
-                f.smooth = True
-        for c in range(n_arc - 1):
-            f_bot = bm_d.faces.new((outer_grid[0][c + 1], outer_grid[0][c], inner_grid[0][c], inner_grid[0][c + 1]))
-            f_bot.material_index = 5
-            f_bot.smooth = True
-        for sx in (-1.0, 1.0):
-            add_bevel_box_bm(bm_d, (0.040, 0.018, 0.168), (sx * 0.068, -0.118, 1.168), 5, rot_deg=(0, 0, sx * -16), bevel=0.006)
-        add_bevel_box_bm(bm_d, (0.038, 0.009, 0.020), (0.112, -0.122, 1.166), 0, rot_deg=(0, 10, 0), bevel=0.003)
-        add_bevel_box_bm(bm_d, (0.038, 0.024, 0.034), (0.0, -0.120, 1.224), 1, bevel=0.006)
-        add_bevel_box_bm(bm_d, (0.036, 0.015, 0.214), (0.0, -0.118, 1.092), 1, bevel=0.004, taper_top_xy=(0.74, 1.0))
-        add_sphere_bm(bm_d, (0.011, 0.007, 0.011), (0.064, -0.124, 0.992), 4, segs=10, rings=6)
-
-    elif style == "chef_apron":
-        add_torus_bm(bm_d, 0.094, 0.016, (0.0, 0.004, 1.266), 0, rot_deg=(10, 0, 0))
-        for sx in (-0.048, 0.048):
-            for bz in (1.05, 1.12, 1.19):
-                add_sphere_bm(bm_d, (0.011, 0.008, 0.011), (sx, -0.124, bz), 3, segs=10, rings=6)
-        add_torus_bm(bm_d, 0.145, 0.020, (0.0, 0.002, 0.875), 1, rot_deg=(0, 0, 0))
-
-    elif style == "hcmue_pe":
-        add_torus_bm(bm_d, 0.094, 0.016, (0.0, 0.004, 1.266), 1, rot_deg=(10, 0, 0))
-        # Crisp white sporty HCMUE chest stripe & sub-stripe wrapping smoothly around chest!
-        rx_c = 0.156 if female else 0.178
-        ry_c = 0.114 if female else 0.120
-        for z_b, h_b in ((1.132, 0.044), (1.092, 0.014)):
-            r0 = [(math.cos(2 * math.pi * i / 24) * rx_c, -0.006 + math.sin(2 * math.pi * i / 24) * ry_c, z_b - h_b * 0.5) for i in range(24)]
-            r1 = [(math.cos(2 * math.pi * i / 24) * rx_c, -0.006 + math.sin(2 * math.pi * i / 24) * ry_c, z_b + h_b * 0.5) for i in range(24)]
-            loft_rings(bm_d, [r0, r1], False, False, 1)
-        add_bevel_box_bm(bm_d, (0.038, 0.010, 0.042), (0.088, -(ry_c + 0.004), 1.192), 4, bevel=0.003)
-
-    elif style == "ao_dai":
-        # Graceful Mandarin collar + pale-sky piping + side pearl clasps
-        r_c0 = [(math.cos(2 * math.pi * i / 22) * 0.072, 0.002 + math.sin(2 * math.pi * i / 22) * 0.068, 1.258) for i in range(22)]
-        r_c1 = [(math.cos(2 * math.pi * i / 22) * 0.068, 0.002 + math.sin(2 * math.pi * i / 22) * 0.064, 1.298) for i in range(22)]
-        loft_rings(bm_d, [r_c0, r_c1], False, False, 0)
-        add_torus_bm(bm_d, 0.069, 0.006, (0.0, 0.002, 1.298), 1)
-        for cx, cz in ((0.032, 1.224), (0.068, 1.196), (0.096, 1.162)):
-            add_sphere_bm(bm_d, (0.008, 0.006, 0.008), (cx, -0.114, cz), 1, segs=8, rings=6)
-
-    elif style == "shirt_backpack":
-        for sx in (-1.0, 1.0):
-            add_bevel_box_bm(bm_d, (0.090, 0.066, 0.018), (sx * 0.052, -0.044, 1.268), 0, rot_deg=(14, sx * -16, sx * 12), bevel=0.006)
-        add_bevel_box_bm(bm_d, (0.030, 0.012, 0.320), (0.0, -0.118, 1.072), 0, bevel=0.004)
-        for bz in (0.97, 1.04, 1.11, 1.18):
-            add_sphere_bm(bm_d, (0.008, 0.006, 0.008), (0.0, -0.125, bz), 1, segs=8, rings=6)
-        add_bevel_box_bm(bm_d, (0.064, 0.010, 0.064), (0.088, -0.118, 1.148), 0, bevel=0.003)
-        add_bevel_box_bm(bm_d, (0.044, 0.016, 0.028), (0.0, -0.114, 0.855), 4, bevel=0.004)
-        # Navy backpack + curved straps
-        add_bevel_box_bm(bm_d, (0.252, 0.114, 0.316), (0.0, 0.184, 1.045), 5, bevel=0.040, segments=3)
-        add_bevel_box_bm(bm_d, (0.188, 0.042, 0.126), (0.0, 0.246, 0.980), 1, bevel=0.015)
-        for sx in (-0.110, 0.110):
-            add_spline_tube(
-                bm_d,
-                [(sx, 0.132, 1.200, 0.013), (sx, 0.058, 1.258, 0.013), (sx, -0.040, 1.262, 0.013), (sx, -0.116, 1.195, 0.013), (sx, -0.118, 1.055, 0.013), (sx, -0.104, 0.945, 0.012)],
-                mat_idx=5,
-                segs_c=8,
-                squash_z=0.55,
-            )
-
-    elif style == "cardigan_skirt_tote":
-        add_bevel_box_bm(bm_d, (0.116, 0.018, 0.290), (0.0, -0.112, 1.088), 1, bevel=0.006)
-        for bz in (0.98, 1.06, 1.14):
-            add_sphere_bm(bm_d, (0.009, 0.007, 0.009), (0.064, -0.122, bz), 1, segs=8, rings=6)
-        # Cream crossbody tote bag + diagonal curved strap
-        add_bevel_box_bm(bm_d, (0.084, 0.206, 0.228), (0.214, 0.025, 0.775), 5, rot_deg=(0, -6, 0), bevel=0.024, segments=3)
-        add_bevel_box_bm(bm_d, (0.088, 0.210, 0.026), (0.214, 0.025, 0.842), 0, rot_deg=(0, -6, 0), bevel=0.006)
-        add_spline_tube(
-            bm_d,
-            [(-0.085, -0.040, 1.262, 0.012), (-0.010, -0.122, 1.120, 0.012), (0.110, -0.105, 0.960, 0.012), (0.195, -0.020, 0.875, 0.012)],
-            mat_idx=5,
-            segs_c=6,
-            squash_z=0.55,
-        )
-
-    elif style == "club_polo":
-        for sx in (-1.0, 1.0):
-            add_bevel_box_bm(bm_d, (0.094, 0.070, 0.018), (sx * 0.054, -0.044, 1.268), 0, rot_deg=(14, sx * -16, sx * 12), bevel=0.006)
-            add_bevel_box_bm(bm_d, (0.096, 0.012, 0.008), (sx * 0.056, -0.076, 1.264), 1, rot_deg=(14, sx * -16, sx * 12), bevel=0.003)
-        add_bevel_box_bm(bm_d, (0.032, 0.014, 0.135), (0.0, -0.118, 1.186), 0, bevel=0.004)
-        for bz in (1.155, 1.205):
-            add_sphere_bm(bm_d, (0.008, 0.006, 0.008), (0.0, -0.126, bz), 1, segs=8, rings=6)
-        add_bevel_box_bm(bm_d, (0.044, 0.010, 0.044), (0.090, -0.119, 1.168), 1, bevel=0.004)
-
-    elif style == "security_guard":
-        for sx in (-1.0, 1.0):
-            add_bevel_box_bm(bm_d, (0.092, 0.068, 0.018), (sx * 0.052, -0.044, 1.268), 0, rot_deg=(14, sx * -16, sx * 12), bevel=0.006)
-            add_bevel_box_bm(bm_d, (0.074, 0.044, 0.014), (sx * 0.122, 0.0, 1.268), 1, rot_deg=(0, sx * 10, 0), bevel=0.004)
-            add_bevel_box_bm(bm_d, (0.072, 0.012, 0.068), (sx * 0.086, -0.118, 1.148), 0, bevel=0.004)
-        add_bevel_box_bm(bm_d, (0.034, 0.012, 0.042), (0.086, -0.126, 1.146), 4, bevel=0.004)
-        add_bevel_box_bm(bm_d, (0.038, 0.024, 0.034), (0.0, -0.122, 1.226), 1, bevel=0.005)
-        add_bevel_box_bm(bm_d, (0.034, 0.016, 0.214), (0.0, -0.120, 1.096), 1, bevel=0.004, taper_top_xy=(0.76, 1.0))
-        add_bevel_box_bm(bm_d, (0.050, 0.018, 0.034), (0.0, -0.116, 0.855), 4, bevel=0.004)
-
-    elif style == "lecturer_jade":
-        r_c0 = [(math.cos(2 * math.pi * i / 22) * 0.072, 0.002 + math.sin(2 * math.pi * i / 22) * 0.068, 1.258) for i in range(22)]
-        r_c1 = [(math.cos(2 * math.pi * i / 22) * 0.068, 0.002 + math.sin(2 * math.pi * i / 22) * 0.064, 1.296) for i in range(22)]
-        loft_rings(bm_d, [r_c0, r_c1], False, False, 0)
-        add_torus_bm(bm_d, 0.069, 0.006, (0.0, 0.002, 1.296), 1)
-        add_sphere_bm(bm_d, (0.018, 0.010, 0.018), (0.084, -0.118, 1.184), 4, segs=12, rings=8)
-
-    elif style == "canteen_apron":
-        add_torus_bm(bm_d, 0.088, 0.014, (0.0, 0.002, 1.266), 0, rot_deg=(10, 0, 0))
-        add_bevel_box_bm(bm_d, (0.194, 0.020, 0.230), (0.0, -0.116, 1.040), 1, bevel=0.009)
-        add_torus_bm(bm_d, 0.092, 0.010, (0.0, -0.012, 1.246), 1, rot_deg=(36, 0, 0))
-
-    elif style == "thth_uniform":
-        for sx in (-1.0, 1.0):
-            add_bevel_box_bm(bm_d, (0.096, 0.072, 0.018), (sx * 0.052, -0.044, 1.266), 1, rot_deg=(12, sx * -16, sx * 12), bevel=0.006)
-            add_bevel_box_bm(bm_d, (0.086, 0.010, 0.007), (sx * 0.054, -0.076, 1.264), 0, rot_deg=(12, sx * -16, sx * 12), bevel=0.003)
-        add_bevel_box_bm(bm_d, (0.028, 0.018, 0.022), (0.0, -0.118, 1.226), 1, bevel=0.005)
-        for sx in (-1.0, 1.0):
-            add_bevel_box_bm(bm_d, (0.040, 0.014, 0.026), (sx * 0.032, -0.116, 1.224), 1, rot_deg=(0, 0, sx * -14), bevel=0.004)
-        # Bright sky-blue THTH backpack + straps
-        add_bevel_box_bm(bm_d, (0.244, 0.110, 0.306), (0.0, 0.180, 1.045), 5, bevel=0.038, segments=3)
-        add_bevel_box_bm(bm_d, (0.182, 0.040, 0.120), (0.0, 0.240, 0.980), 0, bevel=0.014)
-        for sx in (-0.104, 0.104):
-            add_spline_tube(
-                bm_d,
-                [(sx, 0.128, 1.198, 0.012), (sx, 0.054, 1.254, 0.012), (sx, -0.038, 1.258, 0.012), (sx, -0.110, 1.192, 0.012), (sx, -0.112, 1.055, 0.012), (sx, -0.098, 0.945, 0.011)],
-                mat_idx=5,
-                segs_c=6,
-                squash_z=0.55,
-            )
-
-    details_obj = _finalize_bmesh(f"{nm}_Details", bm_d, det_mats, subsurf_levels=0) if len(bm_d.faces) > 0 else None
-    if details_obj is None:
-        bm_d.free()
-    return shoes_obj, details_obj
-
-
-# ---------------------------------------------------------------------------
-# 5. Sculpted Pixar Human Head + C-Shaped Ears + Glasses + BVH FaceCanvas
-# ---------------------------------------------------------------------------
-def _build_human_head_and_face(
-    nm: str,
-    spec: dict[str, Any],
-    m_skin: bpy.types.Material,
-    m_glasses: bpy.types.Material,
-) -> tuple[bpy.types.Object, bpy.types.Object]:
-    female = bool(spec.get("female", False))
-    bm = bmesh.new()
-    bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=22, radius=1.0)
-    rx_base = 0.134 if female else 0.140
-    ry_base = 0.146 if female else 0.150
-    rz_base = 0.154 if female else 0.158
-    cz0 = 1.494
-
-    for v in bm.verts:
-        ux, uy, uz = v.co.x, v.co.y, v.co.z
-        x, y, z = ux * rx_base, uy * ry_base, uz * rz_base
-        if uy > 0.0:
-            y += 0.014 * (uy ** 1.3) * math.exp(-((uz - 0.14) / 0.58) ** 2)
-        if uz < 0.08:
-            t = min(1.0, (0.08 - uz) / 1.08)
-            x *= 1.0 - (0.30 if female else 0.24) * (t ** 1.55)
-            if uy > 0.0:
-                y *= 1.0 - 0.22 * (t ** 1.35)
-            fw = max(0.0, -uy)
-            chin_w = math.exp(-((uz + 0.78) / 0.30) ** 2) * math.exp(-(ux / 0.48) ** 2) * (fw ** 1.4)
-            y -= 0.013 * chin_w
-            z -= 0.008 * chin_w
-        if uy < -0.35:
-            fw = (-uy - 0.35) / 0.65
-            cheek_w = math.exp(-((uz + 0.16) / 0.26) ** 2) * math.exp(-((abs(ux) - 0.48) / 0.30) ** 2) * fw
-            y -= 0.010 * cheek_w
-            x += math.copysign(0.005 * cheek_w, ux)
-            nose_tip = math.exp(-((uz + 0.12) / 0.10) ** 2) * math.exp(-(ux / 0.12) ** 2) * (fw ** 2)
-            nose_bridge = math.exp(-((uz - 0.01) / 0.15) ** 2) * math.exp(-(ux / 0.09) ** 2) * (fw ** 2)
-            y -= 0.018 * nose_tip + 0.007 * nose_bridge
-        v.co = Vector((x, y, cz0 + z))
-
-    # Build temporary pure-head object to BVH-project FaceCanvas cleanly (before adding glasses!)
-    head_for_bvh = _finalize_bmesh(f"{nm}_HeadSurfaceTmp", bm.copy(), [m_skin], subsurf_levels=0)
-
-    # Sculpted human outer ears
-    for sx in (-1.0, 1.0):
-        ear_rings = []
-        for dx, ry_e, rz_e, dy_b in (
-            (0.000, 0.012, 0.022, 0.000),
-            (0.012, 0.018, 0.031, 0.006),
-            (0.021, 0.020, 0.033, 0.012),
-            (0.025, 0.014, 0.025, 0.016),
-            (0.020, 0.008, 0.015, 0.013),
-        ):
-            ring = [
-                (
-                    sx * (rx_base * 0.94 + dx),
-                    0.012 + dy_b + math.cos(2.0 * math.pi * i / 12) * ry_e * (0.82 if math.sin(2.0 * math.pi * i / 12) < 0 else 1.0),
-                    1.490 + math.sin(2.0 * math.pi * i / 12) * rz_e,
-                )
-                for i in range(12)
-            ]
-            if sx < 0:
-                ring.reverse()
-            ear_rings.append(ring)
-        loft_rings(bm, ear_rings, True, True, 0)
-
-    # Sleek 3D Metallic Glasses hugging sculpted human nose & ears
-    gl = spec.get("glasses", "none")
-    if gl == "round_gold":
-        for sx in (-1.0, 1.0):
-            add_torus_bm(bm, 0.043, 0.0052, (sx * 0.052, -0.154, 1.500), 1, rot_deg=(90, 0, 0), maj_s=22, min_s=8)
-            add_spline_tube(
-                bm,
-                [(sx * 0.095, -0.152, 1.504, 0.0040), (sx * 0.130, -0.075, 1.506, 0.0040), (sx * 0.144, 0.015, 1.512, 0.0040), (sx * 0.140, 0.036, 1.494, 0.0038)],
-                mat_idx=1,
-                segs_c=6,
-                flip=(sx < 0),
-            )
-        add_spline_tube(bm, [(-0.010, -0.155, 1.505, 0.0040), (0.010, -0.155, 1.505, 0.0040)], mat_idx=1, segs_c=6)
-    elif gl == "rect_silver":
-        for sx in (-1.0, 1.0):
-            cx = sx * 0.053
-            add_bevel_box_bm(bm, (0.084, 0.009, 0.008), (cx, -0.154, 1.522), 1, bevel=0.002)
-            add_bevel_box_bm(bm, (0.084, 0.009, 0.008), (cx, -0.154, 1.478), 1, bevel=0.002)
-            add_bevel_box_bm(bm, (0.008, 0.009, 0.048), (cx - sx * 0.039, -0.154, 1.500), 1, bevel=0.002)
-            add_bevel_box_bm(bm, (0.008, 0.009, 0.048), (cx + sx * 0.039, -0.154, 1.500), 1, bevel=0.002)
-            add_spline_tube(
-                bm,
-                [(sx * 0.093, -0.152, 1.504, 0.0038), (sx * 0.128, -0.075, 1.506, 0.0038), (sx * 0.142, 0.015, 1.512, 0.0038), (sx * 0.138, 0.036, 1.494, 0.0036)],
-                mat_idx=1,
-                segs_c=6,
-                flip=(sx < 0),
-            )
-        add_spline_tube(bm, [(-0.014, -0.154, 1.506, 0.0038), (0.014, -0.154, 1.506, 0.0038)], mat_idx=1, segs_c=6)
-
-    head_obj = _finalize_bmesh(f"{nm}_Head", bm, [m_skin, m_glasses], subsurf_levels=0)
-
-    # BVH-Project FaceCanvas cleanly onto the sculpted face surface (+0.0020m normal offset!)
-    bpy.context.view_layer.update()
-    deps = bpy.context.evaluated_depsgraph_get()
-    bvh = BVHTree.FromObject(head_for_bvh, deps)
-    center = Vector((0.0, 0.0, 1.498))
-    nx, nz = 22, 18
-    yaw_h = math.radians(86.0) * 0.5
-    pit_h = math.radians(74.0) * 0.5
-    verts, faces, uvs = [], [], []
-    for j in range(nz + 1):
-        v = j / float(nz)
-        pit = -pit_h + v * 2.0 * pit_h
-        for i in range(nx + 1):
-            u = i / float(nx)
-            yaw = -yaw_h + u * 2.0 * yaw_h
-            d_out = Vector((math.sin(yaw) * math.cos(pit), -math.cos(yaw) * math.cos(pit), math.sin(pit))).normalized()
-            loc, norm, _, _ = bvh.ray_cast(center + d_out * 0.40, -d_out, 0.45)
-            p = (loc + norm.normalized() * 0.0020) if loc is not None else (center + d_out * 0.14)
-            verts.append(tuple(p))
-            uvs.append((u, v))
-    for j in range(nz):
-        for i in range(nx):
-            a = j * (nx + 1) + i
-            faces.append((a, a + 1, a + nx + 2, a + nx + 1))
-
-    # Clean up temporary BVH mesh
-    bpy.data.objects.remove(head_for_bvh, do_unlink=True)
-
-    fmesh = bpy.data.meshes.new(f"{nm}_FaceCanvas_Mesh")
-    fmesh.from_pydata(verts, [], faces)
-    fmesh.update()
-    uv_layer = fmesh.uv_layers.new(name="UVMap")
-    for poly in fmesh.polygons:
-        poly.use_smooth = True
-        for li in poly.loop_indices:
-            uv_layer.data[li].uv = uvs[fmesh.loops[li].vertex_index]
-
-    prev_p = FACES_DIR / spec["preview_face"]
-    face_mat = make_face_canvas_mat("FaceCanvasMat", preview_png=prev_p if prev_p.exists() else None)
-    face_obj = bpy.data.objects.new(f"{nm}_FaceCanvas", fmesh)
-    face_obj.data.materials.append(face_mat)
-    bpy.context.scene.collection.objects.link(face_obj)
-    return head_obj, face_obj
-
-
-# ---------------------------------------------------------------------------
-# 6. Multi-Strand Curved Hair (All 12 Styles, Hat-Toggleable HairTop + HairAhoge!)
-# ---------------------------------------------------------------------------
-def _build_strand_hair(
-    nm: str,
-    spec: dict[str, Any],
+    metrics: dict[str, Any],
     m_hair: bpy.types.Material,
     m_acc: bpy.types.Material,
-    m_gold: bpy.types.Material,
+    m_metal: bpy.types.Material,
     m_dark: bpy.types.Material,
-) -> tuple[bpy.types.Object | None, bpy.types.Object | None, bpy.types.Object | None]:
-    """Returns (hair_low_for_body, hair_top_toggleable, hair_ahoge_toggleable)."""
+) -> tuple[bpy.types.Object | None, bpy.types.Object | None, bpy.types.Object]:
+    """Returns (hair_top_toggleable, hair_ahoge_toggleable, head_details_brows_lashes_glasses_lowhair)."""
+    z_top = metrics["z_top"]
+    y_front = metrics["y_front"]
+    hc_y = metrics["hc_y"]
+    hc_z = metrics["hc_z"]
+    ec_l = metrics["ec_l"]
+    hc = (0.0, hc_y, hc_z)
     hs = spec["hair_style"]
-    h_mats = [m_hair, m_acc, m_gold, m_dark]
-    bm_low = bmesh.new()
+    h_mats = [m_hair, m_acc, m_metal, m_dark]
+
     bm_top = bmesh.new()
     bm_aho = bmesh.new()
+    bm_det = bmesh.new()
 
-    def add_scalp_dome(bm: bmesh.types.BMesh, sx: float = 0.149, sy: float = 0.159, sz: float = 0.136, cz: float = 1.532) -> None:
+    def add_crown_dome(bm: bmesh.types.BMesh, rx=0.104, ry=0.114, rz=0.092, dz=-0.070) -> None:
         tmp = bmesh.new()
-        bmesh.ops.create_uvsphere(tmp, u_segments=26, v_segments=14, radius=1.0)
+        bmesh.ops.create_uvsphere(tmp, u_segments=24, v_segments=12, radius=1.0)
         for v in tmp.verts:
             ux, uy, uz = v.co.x, v.co.y, v.co.z
-            if uz < -0.18:
-                uz = -0.18 + (uz + 0.18) * 0.25
-            v.co = Vector((ux * sx, uy * sy + 0.005, cz + uz * sz))
+            if uz < -0.15:
+                uz = -0.15 + (uz + 0.15) * 0.25
+            v.co = Vector((ux * rx, hc_y + 0.014 + uy * ry, z_top + dz + uz * rz))
         vmap = {v: bm.verts.new(v.co) for v in tmp.verts}
         for f in tmp.faces:
             nf = bm.faces.new([vmap[v] for v in f.verts])
@@ -1755,268 +914,751 @@ def _build_strand_hair(
             nf.smooth = True
         tmp.free()
 
-    def add_nape_shell(bm: bmesh.types.BMesh, z_bottom_scale: float = 0.118) -> None:
-        tmp = bmesh.new()
-        bmesh.ops.create_uvsphere(tmp, u_segments=24, v_segments=14, radius=1.0)
-        for v in tmp.verts:
-            ux, uy, uz = v.co.x, v.co.y, v.co.z
-            if uy < 0.0:
-                uy *= 0.24
-            t_low = smoothstep(0.0, -0.9, uz)
-            v.co = Vector((ux * 0.144 * (1.0 - 0.18 * t_low), 0.032 + uy * 0.130 * (1.0 - 0.15 * t_low), 1.498 + uz * z_bottom_scale))
-        vmap = {v: bm.verts.new(v.co) for v in tmp.verts}
-        for f in tmp.faces:
-            nf = bm.faces.new([vmap[v] for v in f.verts])
-            nf.material_index = 0
-            nf.smooth = True
-        tmp.free()
-
-    def add_back_locks(bm: bmesh.types.BMesh, z_end: float = 1.398, y_flare: float = 0.0) -> None:
-        for ang_deg in range(-80, 85, 20):
+    def add_back_hair_locks(bm: bmesh.types.BMesh, z_end_off=-0.188, w0=0.033, flare=0.0) -> None:
+        for ang_deg in range(-78, 82, 20):
             ar = math.radians(ang_deg)
             sa, ca = math.sin(ar), math.cos(ar)
-            pts = [
-                (sa * 0.08, 0.04 + ca * 0.07, 1.620),
-                (sa * 0.140, 0.025 + ca * 0.136, 1.558),
-                (sa * 0.144, 0.020 + ca * 0.140, 1.480),
-                (sa * (0.118 + y_flare), 0.018 + ca * (0.115 + y_flare), z_end),
-            ]
-            add_hair_lock(bm, pts, 0.040, 0.018, segs_u=8, segs_c=6)
+            add_hair_lock(
+                bm,
+                [
+                    (0.0, hc_y + 0.014, z_top + 0.015),
+                    (sa * 0.090, hc_y + ca * 0.096, z_top - 0.038),
+                    (sa * (0.105 + flare * 0.5), hc_y + ca * (0.112 + flare * 0.5), z_top - 0.118),
+                    (sa * (0.082 + flare), hc_y + ca * (0.092 + flare), z_top + z_end_off),
+                ],
+                w0,
+                0.016,
+                hc=hc,
+                mat_idx=0,
+            )
+
+    part_pt = (-0.018, hc_y - 0.004, z_top + 0.018)
 
     if hs == "wavy_tuft":
-        add_scalp_dome(bm_top)
-        add_nape_shell(bm_low)
-        add_back_locks(bm_low, 1.398)
-        # Lifted slightly above glasses rim (Z >= 1.552!)
+        add_crown_dome(bm_top)
+        add_back_hair_locks(bm_det, -0.185)
         for pts, w0, t0 in (
-            ([(0.02, -0.02, 1.655), (-0.01, -0.114, 1.624), (-0.048, -0.152, 1.584), (-0.072, -0.146, 1.552)], 0.036, 0.017),
-            ([(0.02, -0.01, 1.660), (0.015, -0.116, 1.630), (0.018, -0.156, 1.590), (0.008, -0.150, 1.556)], 0.042, 0.019),
-            ([(0.03, -0.01, 1.655), (0.062, -0.104, 1.622), (0.094, -0.138, 1.582), (0.110, -0.120, 1.548)], 0.036, 0.017),
-            ([(-0.02, 0.00, 1.650), (-0.085, -0.080, 1.612), (-0.122, -0.098, 1.568), (-0.132, -0.060, 1.525)], 0.030, 0.015),
-            ([(0.04, 0.00, 1.650), (0.100, -0.070, 1.610), (0.132, -0.078, 1.566), (0.138, -0.046, 1.525)], 0.030, 0.015),
+            ([part_pt, (-0.048, y_front + 0.025, z_top - 0.012), (-0.076, y_front + 0.010, z_top - 0.056), (-0.088, y_front + 0.028, z_top - 0.094)], 0.032, 0.017),
+            ([part_pt, (-0.018, y_front + 0.014, z_top - 0.010), (-0.040, y_front - 0.008, z_top - 0.056), (-0.055, y_front + 0.004, z_top - 0.088)], 0.036, 0.018),
+            ([part_pt, (0.014, y_front + 0.012, z_top - 0.008), (0.012, y_front - 0.014, z_top - 0.054), (0.002, y_front - 0.004, z_top - 0.086)], 0.039, 0.019),
+            ([part_pt, (0.044, y_front + 0.018, z_top - 0.010), (0.060, y_front - 0.002, z_top - 0.056), (0.062, y_front + 0.012, z_top - 0.090)], 0.035, 0.018),
+            ([part_pt, (0.072, y_front + 0.030, z_top - 0.016), (0.094, y_front + 0.024, z_top - 0.062), (0.098, y_front + 0.045, z_top - 0.100)], 0.031, 0.016),
+            ([(-0.024, hc_y + 0.014, z_top + 0.014), (-0.082, hc_y - 0.024, z_top - 0.030), (-0.102, hc_y - 0.030, z_top - 0.084), (-0.096, hc_y - 0.012, z_top - 0.128)], 0.027, 0.014),
+            ([(0.024, hc_y + 0.014, z_top + 0.014), (0.084, hc_y - 0.022, z_top - 0.030), (0.102, hc_y - 0.026, z_top - 0.084), (0.098, hc_y - 0.010, z_top - 0.128)], 0.027, 0.014),
         ):
-            add_hair_lock(bm_top, pts, w0, t0, segs_u=8, segs_c=6)
-        # Playful curved ahoge in HairAhoge!
-        add_hair_lock(bm_aho, [(0.005, -0.005, 1.655), (0.020, -0.018, 1.698), (0.042, -0.032, 1.728)], 0.018, 0.012, w1=0.003, t1=0.003, segs_u=6, segs_c=6)
+            add_hair_lock(bm_top, pts, w0, t0, hc=hc, mat_idx=0)
+        add_hair_lock(bm_aho, [(0.005, hc_y, z_top + 0.012), (0.018, hc_y - 0.014, z_top + 0.048), (0.038, hc_y - 0.026, z_top + 0.072)], 0.015, 0.010, w1=0.003, t1=0.003, segs_u=6, segs_c=6, hc=hc)
 
     elif hs == "swept_pomp":
-        add_scalp_dome(bm_top)
-        add_nape_shell(bm_low)
-        add_back_locks(bm_low, 1.402)
-        for dx, dz, w0 in ((-0.055, 0.00, 0.042), (0.00, 0.014, 0.052), (0.055, 0.005, 0.044)):
-            add_hair_lock(bm_top, [(dx - 0.02, 0.02, 1.650 + dz), (dx, -0.075, 1.668 + dz), (dx + 0.02, -0.145, 1.635 + dz), (dx + 0.035, -0.150, 1.588)], w0, 0.024, segs_u=8, segs_c=6)
-
-    elif hs in ("layered_bob", "short_bob_thth"):
-        add_scalp_dome(bm_top, sx=0.146, sy=0.156)
-        add_nape_shell(bm_low, z_bottom_scale=0.134)
-        add_back_locks(bm_low, 1.355, y_flare=0.016)
-        # Soft curved cheek-framing bob side locks sweeping gracefully around face!
-        for sx in (-1.0, 1.0):
-            for dy_o, w0 in ((-0.020, 0.036), (0.028, 0.040), (0.075, 0.040)):
-                add_hair_lock(
-                    bm_low,
-                    [(sx * 0.070, dy_o * 0.5, 1.635), (sx * 0.142, dy_o, 1.565), (sx * 0.156, dy_o, 1.465), (sx * 0.136, dy_o - 0.012, 1.375)],
-                    w0,
-                    0.020,
-                    segs_u=9,
-                    segs_c=6,
-                )
-        # Soft bangs
-        for bx, w0 in ((-0.055, 0.036), (0.0, 0.040), (0.055, 0.036)):
-            add_hair_lock(bm_top, [(bx * 0.6, -0.02, 1.648), (bx, -0.115, 1.618), (bx * 1.15, -0.148, 1.568), (bx * 1.18, -0.142, 1.542)], w0, 0.016, segs_u=8, segs_c=6)
-        # Cute hair clip
-        clip_m = 2 if hs == "layered_bob" else 1
-        clip_x = 0.118 if hs == "layered_bob" else -0.118
-        add_bevel_box_bm(bm_top, (0.044, 0.014, 0.015), (clip_x, -0.095, 1.588), clip_m, rot_deg=(0, 10, -26 if clip_x > 0 else 26), bevel=0.004)
+        add_crown_dome(bm_top)
+        add_back_hair_locks(bm_det, -0.180)
+        for dx, dz, w0 in ((-0.048, 0.000, 0.034), (0.000, 0.014, 0.044), (0.048, 0.004, 0.036)):
+            add_hair_lock(bm_top, [(dx - 0.018, hc_y + 0.015, z_top + 0.012 + dz), (dx, y_front + 0.035, z_top + 0.032 + dz), (dx + 0.016, y_front - 0.014, z_top - 0.018 + dz), (dx + 0.026, y_front - 0.008, z_top - 0.058)], w0, 0.022, hc=hc)
 
     elif hs in ("neat_part", "clean_swept", "short_neat"):
-        add_scalp_dome(bm_top, sx=0.149, sy=0.159, sz=0.134, cz=1.534)
-        add_nape_shell(bm_low)
-        add_back_locks(bm_low, 1.400)
-        sweep = -1.0 if hs == "neat_part" else 1.0
-        for off, w0 in ((-0.095, 0.036), (-0.048, 0.042), (0.0, 0.046), (0.048, 0.042), (0.095, 0.036)):
+        add_crown_dome(bm_top, rz=0.088)
+        add_back_hair_locks(bm_det, -0.180)
+        sw = -1.0 if hs == "neat_part" else 1.0
+        for off, w0 in ((-0.068, 0.030), (-0.032, 0.034), (0.004, 0.038), (0.040, 0.034), (0.072, 0.030)):
             add_hair_lock(
                 bm_top,
-                [(off * 0.45, -0.02, 1.650), (off + sweep * 0.018, -0.112, 1.622), (off + sweep * 0.032, -0.148, 1.580), (off + sweep * 0.040, -0.142, 1.552)],
+                [(off * 0.4, hc_y, z_top + 0.016), (off + sw * 0.012, y_front + 0.018, z_top - 0.014), (off + sw * 0.022, y_front - 0.006, z_top - 0.056), (off + sw * 0.028, y_front + 0.004, z_top - 0.084)],
                 w0,
-                0.019,
-                segs_u=8,
-                segs_c=6,
+                0.016,
+                hc=hc,
             )
+
+    elif hs in ("layered_bob", "short_bob_thth"):
+        add_crown_dome(bm_top, rx=0.102, ry=0.110)
+        add_back_hair_locks(bm_det, -0.235, w0=0.035, flare=0.018)
+        for sx in (-1.0, 1.0):
+            for dy_o, w0 in ((-0.018, 0.030), (0.022, 0.034), (0.062, 0.034)):
+                add_hair_lock(
+                    bm_det,
+                    [(sx * 0.050, hc_y + dy_o * 0.4, z_top + 0.010), (sx * 0.104, hc_y + dy_o, z_top - 0.055), (sx * 0.118, hc_y + dy_o, z_top - 0.145), (sx * 0.104, hc_y + dy_o - 0.008, z_top - 0.228)],
+                    w0,
+                    0.017,
+                    hc=hc,
+                )
+        for bx, w0 in ((-0.052, 0.030), (-0.016, 0.034), (0.020, 0.034), (0.054, 0.030)):
+            add_hair_lock(bm_top, [(bx * 0.5, hc_y, z_top + 0.014), (bx, y_front + 0.016, z_top - 0.016), (bx * 1.12, y_front - 0.008, z_top - 0.058), (bx * 1.14, y_front + 0.002, z_top - 0.088)], w0, 0.015, hc=hc)
+        clip_m = 2 if hs == "layered_bob" else 1
+        clip_x = 0.086 if hs == "layered_bob" else -0.086
+        add_bevel_box_bm(bm_top, (0.036, 0.010, 0.012), (clip_x, y_front + 0.028, z_top - 0.048), clip_m, rot_deg=(0, 10, -26 if clip_x > 0 else 26), bevel=0.003)
 
     elif hs == "high_ponytail":
-        add_scalp_dome(bm_top, sx=0.146, sy=0.156)
-        add_nape_shell(bm_low)
-        # Swept-back bangs
-        for bx in (-0.052, 0.0, 0.052):
-            add_hair_lock(bm_top, [(bx * 0.6, -0.02, 1.648), (bx, -0.115, 1.618), (bx * 1.1, -0.148, 1.572), (bx * 1.12, -0.142, 1.546)], 0.036, 0.016, segs_u=8, segs_c=6)
-        # Scrunchie + lush curved multi-strand ponytail cascading cleanly behind crown!
-        add_torus_bm(bm_low, 0.038, 0.014, (0.0, 0.148, 1.568), 1, rot_deg=(70, 0, 0), maj_s=18, min_s=8)
-        for dx, dz, w0 in ((-0.022, 0.0, 0.034), (0.0, 0.012, 0.044), (0.022, 0.0, 0.034)):
-            add_hair_lock(
-                bm_low,
-                [(dx * 0.3, 0.150, 1.568), (dx * 0.8, 0.215, 1.555 + dz), (dx * 1.1, 0.242, 1.475), (dx * 0.8, 0.228, 1.372)],
-                w0,
-                0.024,
-                w1=0.010,
-                segs_u=10,
-                segs_c=6,
-            )
+        add_crown_dome(bm_top, rx=0.104, ry=0.112)
+        add_back_hair_locks(bm_det, -0.175, w0=0.032)
+        for bx, w0 in ((-0.068, 0.032), (-0.032, 0.036), (0.004, 0.038), (0.038, 0.036), (0.070, 0.032)):
+            add_hair_lock(bm_top, [(bx * 0.45, hc_y, z_top + 0.015), (bx, y_front + 0.014, z_top - 0.014), (bx * 1.08, y_front - 0.008, z_top - 0.056), (bx * 1.10, y_front + 0.002, z_top - 0.088)], w0, 0.016, hc=hc)
+        add_torus_bm(bm_det, 0.034, 0.013, (0.0, hc_y + 0.118, z_top - 0.042), 1, rot_deg=(70, 0, 0), maj_s=16, min_s=7)
+        for dx, dz, w0 in ((-0.020, 0.0, 0.030), (0.0, 0.010, 0.038), (0.020, 0.0, 0.030)):
+            add_hair_lock(bm_det, [(dx * 0.3, hc_y + 0.120, z_top - 0.042), (dx * 0.8, hc_y + 0.178, z_top - 0.052 + dz), (dx * 1.0, hc_y + 0.198, z_top - 0.135), (dx * 0.7, hc_y + 0.185, z_top - 0.240)], w0, 0.022, w1=0.008, hc=hc)
 
     elif hs == "long_straight":
-        add_scalp_dome(bm_top, sx=0.148, sy=0.158)
-        add_nape_shell(bm_low, z_bottom_scale=0.132)
-        # Long flowing silky straight Vietnamese hair cascading behind shoulders down to mid-back!
+        add_crown_dome(bm_top, rx=0.104, ry=0.112)
         for ang_deg in range(-68, 72, 17):
             ar = math.radians(ang_deg)
             sa, ca = math.sin(ar), math.cos(ar)
-            pts = [
-                (sa * 0.085, 0.04 + ca * 0.075, 1.622),
-                (sa * 0.144, 0.028 + ca * 0.138, 1.545),
-                (sa * 0.152, 0.055 + ca * 0.130, 1.430),
-                (sa * 0.136, 0.085 + ca * 0.115, 1.320),
-            ]
-            add_hair_lock(bm_low, pts, 0.042, 0.018, w1=0.016, segs_u=10, segs_c=6)
+            add_hair_lock(
+                bm_det,
+                [
+                    (0.0, hc_y + 0.014, z_top + 0.014),
+                    (sa * 0.102, hc_y + ca * 0.108, z_top - 0.055),
+                    (sa * 0.118, hc_y + 0.035 + ca * 0.108, z_top - 0.175),
+                    (sa * 0.112, hc_y + 0.068 + ca * 0.098, z_top - 0.305),
+                ],
+                0.036,
+                0.016,
+                w1=0.015,
+                hc=hc,
+            )
         for sx in (-1.0, 1.0):
-            # Soft curtain bangs & framing side locks
-            add_hair_lock(bm_top, [(0.0, -0.03, 1.648), (sx * 0.048, -0.122, 1.615), (sx * 0.095, -0.136, 1.562), (sx * 0.115, -0.115, 1.522)], 0.034, 0.016, segs_u=8, segs_c=6)
-            add_hair_lock(bm_low, [(sx * 0.075, -0.01, 1.630), (sx * 0.146, -0.015, 1.555), (sx * 0.154, -0.005, 1.455), (sx * 0.138, 0.012, 1.375)], 0.034, 0.017, segs_u=9, segs_c=6)
+            add_hair_lock(bm_top, [(0.0, hc_y, z_top + 0.014), (sx * 0.042, y_front + 0.012, z_top - 0.018), (sx * 0.078, y_front - 0.002, z_top - 0.068), (sx * 0.092, y_front + 0.018, z_top - 0.108)], 0.030, 0.015, hc=hc)
+            add_hair_lock(bm_det, [(sx * 0.052, hc_y - 0.005, z_top + 0.008), (sx * 0.106, hc_y - 0.010, z_top - 0.065), (sx * 0.114, hc_y, z_top - 0.165), (sx * 0.104, hc_y + 0.015, z_top - 0.245)], 0.028, 0.015, hc=hc)
 
     elif hs == "refined_bun":
-        add_scalp_dome(bm_top, sx=0.146, sy=0.156)
-        add_nape_shell(bm_low)
-        add_sphere_bm(bm_low, (0.074, 0.066, 0.068), (0.0, 0.174, 1.510), 0, segs=18, rings=12)
-        add_torus_bm(bm_low, 0.056, 0.011, (0.0, 0.144, 1.512), 1, rot_deg=(86, 0, 0), maj_s=18, min_s=8)
+        add_crown_dome(bm_top, rx=0.102, ry=0.110)
+        add_back_hair_locks(bm_det, -0.172, w0=0.028)
+        add_sphere_bm(bm_det, (0.058, 0.052, 0.054), (0.0, hc_y + 0.132, z_top - 0.100), 0, segs=16, rings=10)
+        add_torus_bm(bm_det, 0.046, 0.009, (0.0, hc_y + 0.108, z_top - 0.098), 1, rot_deg=(86, 0, 0), maj_s=16, min_s=7)
         for sx in (-1.0, 1.0):
-            add_hair_lock(bm_top, [(0.0, -0.02, 1.648), (sx * 0.055, -0.118, 1.618), (sx * 0.110, -0.122, 1.572), (sx * 0.135, -0.060, 1.525)], 0.036, 0.016, segs_u=8, segs_c=6)
+            add_hair_lock(bm_top, [(0.0, hc_y, z_top + 0.014), (sx * 0.045, y_front + 0.014, z_top - 0.016), (sx * 0.088, y_front + 0.010, z_top - 0.060), (sx * 0.104, hc_y - 0.010, z_top - 0.106)], 0.032, 0.015, hc=hc)
 
     elif hs == "chef_cap":
-        add_nape_shell(bm_low)
-        # Sculpted crimson chef cap
-        add_sphere_bm(bm_top, (0.154, 0.160, 0.108), (0.0, 0.010, 1.592), 1, segs=22, rings=14)
-        add_bevel_box_bm(bm_top, (0.166, 0.112, 0.018), (0.0, -0.150, 1.584), 1, rot_deg=(8, 0, 0), bevel=0.007)
-        # Friendly sculpted curved mustache
+        add_back_hair_locks(bm_det, -0.175, w0=0.028)
+        add_sphere_bm(bm_top, (0.118, 0.124, 0.082), (0.0, hc_y + 0.006, z_top - 0.016), 1, segs=20, rings=12)
+        add_bevel_box_bm(bm_top, (0.132, 0.090, 0.014), (0.0, y_front - 0.020, z_top - 0.032), 1, rot_deg=(8, 0, 0), bevel=0.005)
         for sx in (-1.0, 1.0):
-            add_spline_tube(bm_low, [(sx * 0.008, -0.152, 1.448, 0.013), (sx * 0.036, -0.148, 1.442, 0.011), (sx * 0.058, -0.135, 1.434, 0.006)], mat_idx=0, segs_c=8, flip=(sx < 0))
+            add_spline_tube(bm_det, [(sx * 0.006, ec_l.y - 0.034, ec_l.z - 0.052, 0.0085), (sx * 0.026, ec_l.y - 0.030, ec_l.z - 0.056, 0.0070), (sx * 0.042, ec_l.y - 0.020, ec_l.z - 0.062, 0.0040)], mat_idx=0, segs_c=7, flip=(sx < 0))
 
     elif hs == "guard_kepi":
-        add_nape_shell(bm_low)
-        # Crisp Gate 280 ADV Security Guard Navy Peaked Kepi Cap!
+        add_back_hair_locks(bm_det, -0.175, w0=0.028)
         kepi_rings = [
-            [(math.cos(2 * math.pi * i / 24) * r, 0.010 + math.sin(2 * math.pi * i / 24) * (r * 1.04), z) for i in range(24)]
-            for z, r in ((1.578, 0.148), (1.622, 0.154), (1.678, 0.172))
+            [(math.cos(2.0 * math.pi * i / 22) * r, hc_y + 0.006 + math.sin(2.0 * math.pi * i / 22) * (r * 1.04), z) for i in range(22)]
+            for z, r in ((z_top - 0.042, 0.110), (z_top - 0.008, 0.116), (z_top + 0.038, 0.130))
         ]
         loft_rings(bm_top, kepi_rings, True, True, 1)
-        add_torus_bm(bm_top, 0.152, 0.008, (0.0, 0.010, 1.584), 2, maj_s=24, min_s=6)
-        add_sphere_bm(bm_top, (0.022, 0.010, 0.024), (0.0, -0.162, 1.622), 2, segs=12, rings=8)
-        add_bevel_box_bm(bm_top, (0.172, 0.114, 0.015), (0.0, -0.152, 1.578), 3, rot_deg=(12, 0, 0), bevel=0.006)
+        add_torus_bm(bm_top, 0.113, 0.006, (0.0, hc_y + 0.006, z_top - 0.036), 2, maj_s=22, min_s=6)
+        add_sphere_bm(bm_top, (0.016, 0.008, 0.018), (0.0, y_front - 0.016, z_top - 0.006), 2, segs=10, rings=7)
+        add_bevel_box_bm(bm_top, (0.134, 0.090, 0.012), (0.0, y_front - 0.024, z_top - 0.040), 3, rot_deg=(12, 0, 0), bevel=0.005)
 
-    o_low = _finalize_bmesh(f"{nm}_HairLow", bm_low, h_mats, subsurf_levels=0) if len(bm_low.faces) > 0 else None
-    o_top = _finalize_bmesh(f"{nm}_HairTop", bm_top, h_mats, subsurf_levels=0) if len(bm_top.faces) > 0 else None
-    o_aho = _finalize_bmesh(f"{nm}_HairAhoge", bm_aho, h_mats, subsurf_levels=0) if len(bm_aho.faces) > 0 else None
-    for bm_tmp, o_tmp in ((bm_low, o_low), (bm_top, o_top), (bm_aho, o_aho)):
-        if o_tmp is None:
-            bm_tmp.free()
-    return o_low, o_top, o_aho
+    # Expressive 3D Sculpted Eyebrows + Clean Upper Eyelash Rim (proud of both male & female brow ridges!)
+    for sx in (-1.0, 1.0):
+        ex = sx * abs(ec_l.x)
+        by = ec_l.y - 0.041
+        bz = ec_l.z + 0.028
+        add_hair_lock(
+            bm_det,
+            [(ex - sx * 0.020, by - 0.004, bz - 0.002), (ex + sx * 0.002, by - 0.005, bz + 0.006), (ex + sx * 0.024, by + 0.006, bz - 0.002)],
+            0.0056,
+            0.0036,
+            w1=0.002,
+            t1=0.002,
+            segs_u=6,
+            segs_c=6,
+            hc=hc,
+            mat_idx=0,
+        )
+        # Upper lash line hugging real upper eyelid rim cleanly above bright iris!
+        ly = ec_l.y - 0.036
+        lz = ec_l.z + 0.015
+        add_hair_lock(
+            bm_det,
+            [(ex - sx * 0.014, ly - 0.002, lz - 0.004), (ex, ly - 0.004, lz + 0.003), (ex + sx * 0.016, ly + 0.003, lz - 0.003)],
+            0.0020,
+            0.0016,
+            w1=0.001,
+            t1=0.001,
+            segs_u=6,
+            segs_c=6,
+            hc=hc,
+            mat_idx=3,
+        )
+
+    # Clear 3D Metallic Glasses (+48mm proud of eyeball center — zero brow clip!)
+    gl = spec.get("glasses", "none")
+    gy = ec_l.y - 0.048
+    if gl == "round_gold":
+        gr, gt = 0.027, 0.0030
+        for sx in (-1.0, 1.0):
+            ex = sx * abs(ec_l.x)
+            add_torus_bm(bm_det, gr, gt, (ex, gy, ec_l.z - 0.002), 2, rot_deg=(90, 0, 0), maj_s=22, min_s=6)
+            add_spline_tube(bm_det, [(ex + sx * gr, gy, ec_l.z + 0.001, 0.0024), (sx * 0.098, hc_y - 0.02, ec_l.z + 0.003, 0.0024), (sx * 0.104, hc_y + 0.026, ec_l.z + 0.007, 0.0024)], mat_idx=2, segs_c=6, flip=(sx < 0))
+        add_spline_tube(bm_det, [(-abs(ec_l.x) + gr, gy, ec_l.z + 0.003, 0.0024), (abs(ec_l.x) - gr, gy, ec_l.z + 0.003, 0.0024)], mat_idx=2, segs_c=6)
+    elif gl == "rect_silver":
+        for sx in (-1.0, 1.0):
+            ex = sx * abs(ec_l.x)
+            add_bevel_box_bm(bm_det, (0.056, 0.006, 0.0055), (ex, gy, ec_l.z + 0.015), 2, bevel=0.0015)
+            add_bevel_box_bm(bm_det, (0.056, 0.006, 0.0055), (ex, gy, ec_l.z - 0.018), 2, bevel=0.0015)
+            add_bevel_box_bm(bm_det, (0.0055, 0.006, 0.036), (ex - sx * 0.026, gy, ec_l.z - 0.0015), 2, bevel=0.0015)
+            add_bevel_box_bm(bm_det, (0.0055, 0.006, 0.036), (ex + sx * 0.026, gy, ec_l.z - 0.0015), 2, bevel=0.0015)
+            add_spline_tube(bm_det, [(ex + sx * 0.027, gy, ec_l.z + 0.001, 0.0022), (sx * 0.098, hc_y - 0.02, ec_l.z + 0.003, 0.0022), (sx * 0.104, hc_y + 0.026, ec_l.z + 0.007, 0.0022)], mat_idx=2, segs_c=6, flip=(sx < 0))
+        add_spline_tube(bm_det, [(-abs(ec_l.x) + 0.026, gy, ec_l.z + 0.003, 0.0022), (abs(ec_l.x) - 0.026, gy, ec_l.z + 0.003, 0.0022)], mat_idx=2, segs_c=6)
+
+    o_top = _finalize_bmesh(f"{nm}_HairTop", bm_top, h_mats) if len(bm_top.faces) > 0 else None
+    o_aho = _finalize_bmesh(f"{nm}_HairAhoge", bm_aho, h_mats) if len(bm_aho.faces) > 0 else None
+    o_det = _finalize_bmesh(f"{nm}_HeadDetails", bm_det, h_mats)
+    for bmt, ot in ((bm_top, o_top), (bm_aho, o_aho)):
+        if ot is None:
+            bmt.free()
+    return o_top, o_aho, o_det
 
 
 # ---------------------------------------------------------------------------
-# Assemble Complete Character Rig & Export `.glb`
+# Sculpted Outfit Accessories (Hood Cowl, Pocket, Ties, Collars, Backpacks, Tote)
 # ---------------------------------------------------------------------------
-def build_r15_character(key: str) -> dict[str, Any]:
+def build_outfit_accessories(
+    nm: str,
+    spec: dict[str, Any],
+    metrics: dict[str, Any],
+    mats: dict[str, bpy.types.Material],
+) -> bpy.types.Object | None:
+    style = spec["style"]
+    sh_z = metrics["sh_z"]
+    hip_z = metrics["hip_z"]
+    bm = bmesh.new()
+    # slots: 0=top, 1=accent, 2=sleeve, 3=dark, 4=metal, 5=extra(pack/blazer/tote)
+    det_mats = [mats["top"], mats["accent"], mats["sleeve"], mats["dark"], mats["metal"], mats["extra"]]
+
+    if style == "hoodie_backpack":
+        # Cozy draped hood cowl resting cleanly behind neck/upper back!
+        hood_rings = [
+            [(math.cos(2.0 * math.pi * i / 18) * rx, cy + math.sin(2.0 * math.pi * i / 18) * ry, cz) for i in range(18)]
+            for cy, cz, rx, ry in (
+                (0.015, sh_z + 0.088, 0.084, 0.074),
+                (0.068, sh_z + 0.066, 0.112, 0.068),
+                (0.125, sh_z + 0.036, 0.118, 0.050),
+                (0.155, sh_z - 0.002, 0.098, 0.030),
+            )
+        ]
+        loft_rings(bm, hood_rings, True, True, 0)
+        # Kangaroo pocket cleanly proud on hoodie belly
+        add_bevel_box_bm(bm, (0.215, 0.034, 0.105), (0.0, -0.118, hip_z + 0.165), 0, bevel=0.016, segments=2)
+        for sx in (-0.036, 0.036):
+            add_spline_tube(bm, [(sx, -0.090, sh_z + 0.065, 0.0055), (sx * 1.06, -0.118, sh_z + 0.015, 0.0055), (sx * 1.08, -0.124, sh_z - 0.052, 0.0055), (sx * 1.04, -0.118, sh_z - 0.105, 0.0055)], mat_idx=1, segs_c=6)
+        # Campus backpack + curved shoulder straps proud of hoodie chest
+        add_bevel_box_bm(bm, (0.245, 0.112, 0.305), (0.0, 0.175, sh_z - 0.145), 5, bevel=0.040, segments=3)
+        add_bevel_box_bm(bm, (0.184, 0.042, 0.122), (0.0, 0.236, sh_z - 0.210), 1, bevel=0.014)
+        for sx in (-0.114, 0.114):
+            add_spline_tube(bm, [(sx, 0.130, sh_z + 0.010, 0.013), (sx, 0.045, sh_z + 0.072, 0.013), (sx, -0.055, sh_z + 0.068, 0.013), (sx, -0.132, sh_z - 0.015, 0.013), (sx, -0.136, sh_z - 0.145, 0.013)], mat_idx=5, segs_c=7, squash_z=0.55)
+
+    elif style == "varsity_jacket":
+        add_torus_bm(bm, 0.088, 0.018, (0.0, 0.004, sh_z + 0.072), 1, rot_deg=(12, 0, 0))
+        add_bevel_box_bm(bm, (0.032, 0.018, 0.340), (0.0, -0.118, sh_z - 0.130), 1, bevel=0.005)
+        for bz in (sh_z - 0.24, sh_z - 0.16, sh_z - 0.08, sh_z):
+            add_sphere_bm(bm, (0.010, 0.007, 0.010), (0.0, -0.128, bz), 4, segs=8, rings=6)
+        add_bevel_box_bm(bm, (0.056, 0.012, 0.056), (0.082, -0.118, sh_z - 0.040), 1, bevel=0.004)
+        add_bevel_box_bm(bm, (0.036, 0.014, 0.036), (0.082, -0.120, sh_z - 0.040), 2, bevel=0.003)
+
+    elif style == "sweater_skirt":
+        for sx in (-1.0, 1.0):
+            add_bevel_box_bm(bm, (0.082, 0.062, 0.016), (sx * 0.046, -0.044, sh_z + 0.075), 1, rot_deg=(14, sx * -16, sx * 12), bevel=0.005)
+        for bz in (sh_z - 0.16, sh_z - 0.09, sh_z - 0.02):
+            add_sphere_bm(bm, (0.009, 0.006, 0.009), (0.0, -0.118, bz), 1, segs=8, rings=6)
+
+    elif style == "principal_blazer":
+        add_bevel_box_bm(bm, (0.036, 0.024, 0.032), (0.0, -0.114, sh_z + 0.035), 1, bevel=0.005)
+        add_bevel_box_bm(bm, (0.034, 0.014, 0.210), (0.0, -0.114, sh_z - 0.095), 1, bevel=0.004, taper_top_xy=(0.74, 1.0))
+        add_bevel_box_bm(bm, (0.036, 0.010, 0.020), (0.105, -0.124, sh_z - 0.030), 0, rot_deg=(0, 10, 0), bevel=0.003)
+
+    elif style == "chef_apron":
+        add_torus_bm(bm, 0.084, 0.015, (0.0, 0.004, sh_z + 0.070), 0, rot_deg=(12, 0, 0))
+        for sx in (-0.045, 0.045):
+            for bz in (sh_z - 0.14, sh_z - 0.07, sh_z):
+                add_sphere_bm(bm, (0.010, 0.007, 0.010), (sx, -0.122, bz), 3, segs=8, rings=6)
+
+    elif style == "hcmue_pe":
+        add_torus_bm(bm, 0.084, 0.015, (0.0, 0.004, sh_z + 0.070), 1, rot_deg=(12, 0, 0))
+        ry_c = 0.122 if spec["female"] else 0.130
+        add_bevel_box_bm(bm, (0.036, 0.010, 0.040), (0.084, -(ry_c + 0.002), sh_z - 0.008), 4, bevel=0.003)
+
+    elif style == "ao_dai":
+        r0 = [(math.cos(2.0 * math.pi * i / 22) * 0.064, 0.002 + math.sin(2.0 * math.pi * i / 22) * 0.062, sh_z + 0.064) for i in range(22)]
+        r1 = [(math.cos(2.0 * math.pi * i / 22) * 0.060, 0.002 + math.sin(2.0 * math.pi * i / 22) * 0.058, sh_z + 0.102) for i in range(22)]
+        loft_rings(bm, [r0, r1], False, False, 0)
+        add_torus_bm(bm, 0.061, 0.0055, (0.0, 0.002, sh_z + 0.102), 1)
+        for cx, cz in ((0.030, sh_z + 0.032), (0.062, sh_z + 0.004), (0.088, sh_z - 0.028)):
+            add_sphere_bm(bm, (0.007, 0.005, 0.007), (cx, -0.114, cz), 1, segs=8, rings=6)
+
+    elif style == "shirt_backpack":
+        for sx in (-1.0, 1.0):
+            add_bevel_box_bm(bm, (0.084, 0.060, 0.016), (sx * 0.048, -0.044, sh_z + 0.072), 0, rot_deg=(14, sx * -16, sx * 12), bevel=0.005)
+        for bz in (sh_z - 0.21, sh_z - 0.14, sh_z - 0.07, sh_z):
+            add_sphere_bm(bm, (0.008, 0.006, 0.008), (0.0, -0.122, bz), 1, segs=8, rings=6)
+        add_bevel_box_bm(bm, (0.242, 0.108, 0.300), (0.0, 0.172, sh_z - 0.145), 5, bevel=0.038, segments=3)
+        add_bevel_box_bm(bm, (0.180, 0.040, 0.120), (0.0, 0.232, sh_z - 0.210), 1, bevel=0.014)
+        for sx in (-0.112, 0.112):
+            add_spline_tube(bm, [(sx, 0.128, sh_z + 0.010, 0.012), (sx, 0.044, sh_z + 0.070, 0.012), (sx, -0.052, sh_z + 0.065, 0.012), (sx, -0.128, sh_z - 0.015, 0.012), (sx, -0.132, sh_z - 0.145, 0.012)], mat_idx=5, segs_c=6, squash_z=0.55)
+
+    elif style == "cardigan_skirt_tote":
+        add_bevel_box_bm(bm, (0.080, 0.195, 0.215), (0.210, 0.020, hip_z + 0.025), 5, rot_deg=(0, -6, 0), bevel=0.022, segments=2)
+        add_bevel_box_bm(bm, (0.084, 0.199, 0.024), (0.210, 0.020, hip_z + 0.088), 0, rot_deg=(0, -6, 0), bevel=0.005)
+        add_spline_tube(bm, [(-0.080, -0.035, sh_z + 0.068, 0.011), (-0.008, -0.120, sh_z - 0.065, 0.011), (0.105, -0.102, sh_z - 0.220, 0.011), (0.190, -0.018, hip_z + 0.120, 0.011)], mat_idx=5, segs_c=6, squash_z=0.55)
+
+    elif style == "club_polo":
+        for sx in (-1.0, 1.0):
+            add_bevel_box_bm(bm, (0.086, 0.064, 0.016), (sx * 0.048, -0.044, sh_z + 0.072), 0, rot_deg=(14, sx * -16, sx * 12), bevel=0.005)
+            add_bevel_box_bm(bm, (0.088, 0.012, 0.007), (sx * 0.050, -0.072, sh_z + 0.068), 1, rot_deg=(14, sx * -16, sx * 12), bevel=0.002)
+        add_bevel_box_bm(bm, (0.042, 0.010, 0.042), (0.084, -0.120, sh_z - 0.028), 1, bevel=0.003)
+
+    elif style == "security_guard":
+        for sx in (-1.0, 1.0):
+            add_bevel_box_bm(bm, (0.084, 0.062, 0.016), (sx * 0.048, -0.044, sh_z + 0.072), 0, rot_deg=(14, sx * -16, sx * 12), bevel=0.005)
+            add_bevel_box_bm(bm, (0.070, 0.042, 0.012), (sx * 0.118, 0.0, sh_z + 0.072), 1, rot_deg=(0, sx * 10, 0), bevel=0.004)
+            add_bevel_box_bm(bm, (0.068, 0.012, 0.064), (sx * 0.082, -0.120, sh_z - 0.045), 0, bevel=0.004)
+        add_bevel_box_bm(bm, (0.032, 0.012, 0.040), (0.082, -0.128, sh_z - 0.046), 4, bevel=0.003)
+        add_bevel_box_bm(bm, (0.036, 0.022, 0.032), (0.0, -0.120, sh_z + 0.032), 1, bevel=0.005)
+        add_bevel_box_bm(bm, (0.032, 0.014, 0.205), (0.0, -0.118, sh_z - 0.092), 1, bevel=0.004, taper_top_xy=(0.76, 1.0))
+        add_bevel_box_bm(bm, (0.048, 0.018, 0.032), (0.0, -0.114, hip_z + 0.135), 4, bevel=0.004)
+
+    elif style == "lecturer_jade":
+        r0 = [(math.cos(2.0 * math.pi * i / 22) * 0.064, 0.002 + math.sin(2.0 * math.pi * i / 22) * 0.062, sh_z + 0.062) for i in range(22)]
+        r1 = [(math.cos(2.0 * math.pi * i / 22) * 0.060, 0.002 + math.sin(2.0 * math.pi * i / 22) * 0.058, sh_z + 0.098) for i in range(22)]
+        loft_rings(bm, [r0, r1], False, False, 0)
+        add_torus_bm(bm, 0.061, 0.0055, (0.0, 0.002, sh_z + 0.098), 1)
+        add_sphere_bm(bm, (0.016, 0.009, 0.016), (0.078, -0.118, sh_z - 0.010), 4, segs=10, rings=7)
+
+    elif style == "canteen_apron":
+        add_bevel_box_bm(bm, (0.175, 0.018, 0.215), (0.0, -0.118, sh_z - 0.135), 1, bevel=0.008)
+        add_torus_bm(bm, 0.084, 0.009, (0.0, -0.010, sh_z + 0.058), 1, rot_deg=(36, 0, 0))
+
+    elif style == "thth_uniform":
+        for sx in (-1.0, 1.0):
+            add_bevel_box_bm(bm, (0.088, 0.066, 0.016), (sx * 0.048, -0.044, sh_z + 0.074), 1, rot_deg=(12, sx * -16, sx * 12), bevel=0.005)
+            add_bevel_box_bm(bm, (0.078, 0.010, 0.006), (sx * 0.050, -0.072, sh_z + 0.072), 0, rot_deg=(12, sx * -16, sx * 12), bevel=0.002)
+        add_bevel_box_bm(bm, (0.026, 0.016, 0.020), (0.0, -0.114, sh_z + 0.036), 1, bevel=0.004)
+        for sx in (-1.0, 1.0):
+            add_bevel_box_bm(bm, (0.036, 0.012, 0.024), (sx * 0.028, -0.112, sh_z + 0.034), 1, rot_deg=(0, 0, sx * -14), bevel=0.003)
+        add_bevel_box_bm(bm, (0.232, 0.104, 0.290), (0.0, 0.168, sh_z - 0.140), 5, bevel=0.036, segments=3)
+        add_bevel_box_bm(bm, (0.172, 0.038, 0.114), (0.0, 0.226, sh_z - 0.200), 0, bevel=0.012)
+        for sx in (-0.104, 0.104):
+            add_spline_tube(bm, [(sx, 0.122, sh_z + 0.010, 0.011), (sx, 0.042, sh_z + 0.068, 0.011), (sx, -0.048, sh_z + 0.062, 0.011), (sx, -0.122, sh_z - 0.015, 0.011), (sx, -0.126, sh_z - 0.140, 0.011)], mat_idx=5, segs_c=6, squash_z=0.55)
+
+    if len(bm.faces) == 0:
+        bm.free()
+        return None
+    return _finalize_bmesh(f"{nm}_Accessories", bm, det_mats)
+
+
+# ---------------------------------------------------------------------------
+# Add Real 3D glTF Morph Targets (`blink` + `mouthOpen`) to Artist-Sculpted Head!
+# ---------------------------------------------------------------------------
+def add_3d_face_morph_targets(body_obj: bpy.types.Object, ec_l: Vector) -> None:
+    fs_a = body_obj.data.attributes.get(".sculpt_face_set")
+    if fs_a is None:
+        return
+    # Gather vertices belonging to eyelid face sets (28, 37) and lip/jaw face sets (48, 49)
+    eyelid_vs: set[int] = set()
+    lip_vs: set[int] = set()
+    jaw_vs: set[int] = set()
+    for p, d in zip(body_obj.data.polygons, fs_a.data):
+        if d.value in (28, 37):
+            eyelid_vs.update(p.vertices)
+        elif d.value == 48:
+            lip_vs.update(p.vertices)
+        elif d.value == 49:
+            jaw_vs.update(p.vertices)
+
+    if not lip_vs or not eyelid_vs:
+        return
+    lip_center_z = sum(body_obj.data.vertices[vi].co.z for vi in lip_vs) / len(lip_vs)
+
+    # Create Basis + `blink` + `mouthOpen` Shape Keys (explicitly zeroed at rest so eyes stay WIDE OPEN!)
+    body_obj.shape_key_add(name="Basis", from_mix=False)
+    body_obj.data.shape_keys.use_relative = True
+    sk_blink = body_obj.shape_key_add(name="blink", from_mix=False)
+    sk_blink.value = 0.0
+    for vi in eyelid_vs:
+        co = body_obj.data.vertices[vi].co
+        # Smoothly close upper eyelids downward toward eye midline ec_l.z!
+        if co.z > ec_l.z + 0.001 and co.y < ec_l.y + 0.010:
+            w = smoothstep(ec_l.z + 0.001, ec_l.z + 0.014, co.z) * (1.0 - smoothstep(ec_l.z + 0.016, ec_l.z + 0.032, co.z))
+            sk_blink.data[vi].co = Vector((co.x, co.y - 0.003 * w, co.z - 0.017 * w))
+
+    sk_mouth = body_obj.shape_key_add(name="mouthOpen", from_mix=False)
+    sk_mouth.value = 0.0
+    for vi in (lip_vs | jaw_vs):
+        co = body_obj.data.vertices[vi].co
+        # Open lower lip & drop chin smoothly for 3D lip-sync!
+        if co.z < lip_center_z + 0.002 and co.y < ec_l.y + 0.020:
+            w_lip = 1.0 if vi in lip_vs else 0.55 * (1.0 - smoothstep(0.0, 0.055, abs(co.x)))
+            sk_mouth.data[vi].co = Vector((co.x, co.y + 0.005 * w_lip, co.z - 0.016 * w_lip))
+    body_obj.active_shape_key_index = 0
+
+
+# ---------------------------------------------------------------------------
+# Weight Transfer & Clean Join Helpers
+# ---------------------------------------------------------------------------
+def transfer_weights_from_body(target_obj: bpy.types.Object, body_obj: bpy.types.Object, arm_obj: bpy.types.Object) -> None:
+    target_obj.parent = arm_obj
+    dt_m = target_obj.modifiers.new("TransferWeights", "DATA_TRANSFER")
+    dt_m.object = body_obj
+    dt_m.use_vert_data = True
+    dt_m.data_types_verts = {"VGROUP_WEIGHTS"}
+    dt_m.vert_mapping = "POLYINTERP_NEAREST"
+    bpy.context.view_layer.objects.active = target_obj
+    target_obj.select_set(True)
+    bpy.ops.object.datalayout_transfer(modifier="TransferWeights")
+    bpy.ops.object.modifier_apply(modifier="TransferWeights")
+    target_obj.select_set(False)
+    target_obj.modifiers.new("Armature", "ARMATURE").object = arm_obj
+
+
+def assign_single_bone(obj: bpy.types.Object, arm_obj: bpy.types.Object, bone_name: str) -> None:
+    vg = obj.vertex_groups.new(name=bone_name)
+    vg.add(list(range(len(obj.data.vertices))), 1.0, "REPLACE")
+    obj.parent = arm_obj
+    obj.modifiers.new("Armature", "ARMATURE").object = arm_obj
+
+
+def assign_skirt_weights(obj: bpy.types.Object, arm_obj: bpy.types.Object, hip_z: float) -> None:
+    for b in arm_obj.data.bones:
+        obj.vertex_groups.new(name=b.name)
+    vgs = {vg.name: vg for vg in obj.vertex_groups}
+    for v in obj.data.vertices:
+        t_low = smoothstep(hip_z + 0.14, hip_z - 0.18, v.co.z)
+        side = "L" if v.co.x >= 0 else "R"
+        lat = smoothstep(0.015, 0.115, abs(v.co.x))
+        wt = 0.42 * t_low * lat
+        vgs["Hips"].add([v.index], 1.0 - wt, "REPLACE")
+        if wt > 1e-4:
+            vgs[f"Thigh.{side}"].add([v.index], wt, "REPLACE")
+    obj.parent = arm_obj
+    obj.modifiers.new("Armature", "ARMATURE").object = arm_obj
+
+
+# ---------------------------------------------------------------------------
+# 15 Authentic Stylized Human Cast Specifications (Original 5 + 10 HCMUE)
+# ---------------------------------------------------------------------------
+CAST_SPECS: dict[str, dict[str, Any]] = {
+    "leo": {
+        "name": "Leo", "female": False,
+        "skin": (0.76, 0.57, 0.46), "hair": (0.11, 0.13, 0.22),
+        "top": (0.14, 0.55, 0.49), "top_accent": (0.80, 0.78, 0.72),
+        "bottom": (0.13, 0.17, 0.26), "shoe": (0.14, 0.50, 0.46),
+        "style": "hoodie_backpack", "glasses": "round_gold",
+        "hair_style": "wavy_tuft", "eye_palette": "teal",
+    },
+    "marcus": {
+        "name": "Marcus", "female": False,
+        "skin": (0.73, 0.55, 0.43), "hair": (0.09, 0.09, 0.12),
+        "top": (0.11, 0.12, 0.16), "top_accent": (0.68, 0.14, 0.18),
+        "sleeve": (0.74, 0.73, 0.70), "bottom": (0.12, 0.13, 0.16),
+        "shoe": (0.68, 0.14, 0.18), "style": "varsity_jacket",
+        "glasses": "none", "hair_style": "swept_pomp", "eye_palette": "amber",
+    },
+    "maya": {
+        "name": "Maya", "female": True,
+        "skin": (0.77, 0.60, 0.50), "hair": (0.42, 0.23, 0.13),
+        "top": (0.76, 0.56, 0.15), "top_accent": (0.78, 0.77, 0.75),
+        "bottom": (0.15, 0.20, 0.34), "shoe": (0.28, 0.16, 0.11),
+        "style": "sweater_skirt", "glasses": "none",
+        "hair_style": "layered_bob", "eye_palette": "warm_brown",
+    },
+    "mr_cole": {
+        "name": "MrCole", "female": False,
+        "skin": (0.74, 0.57, 0.47), "hair": (0.58, 0.60, 0.65),
+        "top": (0.76, 0.77, 0.78), "top_accent": (0.68, 0.12, 0.14),
+        "jacket": (0.20, 0.22, 0.28), "sleeve": (0.20, 0.22, 0.28),
+        "bottom": (0.18, 0.20, 0.25), "shoe": (0.12, 0.10, 0.09),
+        "style": "principal_blazer", "glasses": "rect_silver",
+        "hair_style": "neat_part", "eye_palette": "steel",
+    },
+    "chef_sam": {
+        "name": "ChefSam", "female": False,
+        "skin": (0.72, 0.53, 0.41), "hair": (0.22, 0.16, 0.13),
+        "top": (0.76, 0.76, 0.74), "top_accent": (0.70, 0.16, 0.16),
+        "bottom": (0.16, 0.18, 0.22), "shoe": (0.14, 0.12, 0.12),
+        "style": "chef_apron", "glasses": "none",
+        "hair_style": "chef_cap", "eye_palette": "gold",
+    },
+    "sv_pe_male": {
+        "name": "SvPeMale", "female": False,
+        "skin": (0.75, 0.57, 0.46), "hair": (0.09, 0.10, 0.13),
+        "top": (0.14, 0.34, 0.72), "top_accent": (0.77, 0.78, 0.79),
+        "sleeve": (0.16, 0.36, 0.74), "bottom": (0.11, 0.15, 0.26),
+        "shoe": (0.74, 0.75, 0.76), "style": "hcmue_pe", "short_sleeves": True,
+        "glasses": "none", "hair_style": "short_neat", "eye_palette": "warm_brown",
+    },
+    "sv_pe_female": {
+        "name": "SvPeFemale", "female": True,
+        "skin": (0.77, 0.60, 0.50), "hair": (0.12, 0.10, 0.12),
+        "top": (0.15, 0.36, 0.74), "top_accent": (0.77, 0.78, 0.79),
+        "sleeve": (0.17, 0.38, 0.76), "bottom": (0.11, 0.15, 0.26),
+        "shoe": (0.75, 0.76, 0.77), "style": "hcmue_pe", "short_sleeves": True,
+        "glasses": "none", "hair_style": "high_ponytail", "eye_palette": "warm_brown",
+    },
+    "sv_aodai": {
+        "name": "SvAoDai", "female": True,
+        "skin": (0.78, 0.62, 0.52), "hair": (0.08, 0.08, 0.10),
+        "top": (0.77, 0.77, 0.76), "top_accent": (0.58, 0.70, 0.80),
+        "sleeve": (0.77, 0.77, 0.76), "bottom": (0.13, 0.17, 0.30),
+        "shoe": (0.16, 0.14, 0.16), "style": "ao_dai",
+        "glasses": "none", "hair_style": "long_straight", "eye_palette": "warm_brown",
+    },
+    "sv_shirt_male": {
+        "name": "SvShirtMale", "female": False,
+        "skin": (0.75, 0.58, 0.47), "hair": (0.11, 0.10, 0.12),
+        "top": (0.76, 0.77, 0.78), "top_accent": (0.52, 0.60, 0.70),
+        "sleeve": (0.76, 0.77, 0.78), "bottom": (0.14, 0.15, 0.19),
+        "shoe": (0.16, 0.22, 0.34), "style": "shirt_backpack",
+        "glasses": "rect_silver", "hair_style": "clean_swept", "eye_palette": "steel",
+    },
+    "sv_pastel_female": {
+        "name": "SvPastelFemale", "female": True,
+        "skin": (0.77, 0.61, 0.51), "hair": (0.24, 0.15, 0.11),
+        "top": (0.76, 0.56, 0.66), "top_accent": (0.77, 0.76, 0.74),
+        "sleeve": (0.76, 0.56, 0.66), "bottom": (0.14, 0.18, 0.32),
+        "shoe": (0.70, 0.50, 0.56), "style": "cardigan_skirt_tote",
+        "glasses": "none", "hair_style": "layered_bob", "eye_palette": "warm_brown",
+    },
+    "sv_club_polo": {
+        "name": "SvClubPolo", "female": False,
+        "skin": (0.74, 0.57, 0.45), "hair": (0.14, 0.11, 0.10),
+        "top": (0.12, 0.20, 0.44), "top_accent": (0.78, 0.62, 0.18),
+        "sleeve": (0.12, 0.20, 0.44), "bottom": (0.62, 0.52, 0.36),
+        "shoe": (0.20, 0.26, 0.38), "style": "club_polo", "short_sleeves": True,
+        "glasses": "round_gold", "hair_style": "wavy_tuft", "eye_palette": "amber",
+    },
+    "guard_bac": {
+        "name": "GuardBac", "female": False,
+        "skin": (0.69, 0.52, 0.41), "hair": (0.36, 0.37, 0.40),
+        "top": (0.48, 0.66, 0.78), "top_accent": (0.10, 0.14, 0.26),
+        "sleeve": (0.48, 0.66, 0.78), "bottom": (0.10, 0.14, 0.26),
+        "shoe": (0.09, 0.09, 0.10), "style": "security_guard", "short_sleeves": True,
+        "glasses": "none", "hair_style": "guard_kepi", "eye_palette": "steel",
+    },
+    "lecturer_ms_lan": {
+        "name": "LecturerMsLan", "female": True,
+        "skin": (0.76, 0.59, 0.49), "hair": (0.15, 0.10, 0.09),
+        "top": (0.12, 0.48, 0.46), "top_accent": (0.76, 0.66, 0.38),
+        "sleeve": (0.12, 0.48, 0.46), "bottom": (0.13, 0.15, 0.22),
+        "shoe": (0.12, 0.14, 0.16), "style": "lecturer_jade",
+        "glasses": "rect_silver", "hair_style": "refined_bun", "eye_palette": "warm_brown",
+    },
+    "canteen_co": {
+        "name": "CanteenCo", "female": True,
+        "skin": (0.73, 0.55, 0.44), "hair": (0.16, 0.12, 0.10),
+        "top": (0.77, 0.71, 0.60), "top_accent": (0.62, 0.14, 0.18),
+        "sleeve": (0.77, 0.71, 0.60), "bottom": (0.16, 0.16, 0.20),
+        "shoe": (0.15, 0.13, 0.12), "style": "canteen_apron", "short_sleeves": True,
+        "glasses": "none", "hair_style": "refined_bun", "eye_palette": "gold",
+    },
+    "thth_student": {
+        "name": "ThthStudent", "female": True,
+        "skin": (0.77, 0.60, 0.50), "hair": (0.09, 0.09, 0.12),
+        "top": (0.77, 0.77, 0.78), "top_accent": (0.12, 0.20, 0.44),
+        "sleeve": (0.77, 0.77, 0.78), "bottom": (0.12, 0.16, 0.30),
+        "shoe": (0.74, 0.75, 0.77), "style": "thth_uniform", "short_sleeves": True,
+        "glasses": "none", "hair_style": "short_bob_thth", "eye_palette": "teal",
+    },
+}
+
+
+# ---------------------------------------------------------------------------
+# Build Complete Pixar Stylized Human Character Rig (V5.0)
+# ---------------------------------------------------------------------------
+def build_r15_character(key: str, eye_textures: dict[str, Path]) -> dict[str, Any]:
     spec = CAST_SPECS[key]
     nm = spec["name"]
-    female = bool(spec.get("female", False))
+    female = bool(spec["female"])
     style = spec["style"]
     short_sleeves = bool(spec.get("short_sleeves", False))
+    is_skirted = style in ("sweater_skirt", "cardigan_skirt_tote", "thth_uniform")
+    is_dress_shoe = style in ("principal_blazer", "security_guard", "lecturer_jade", "ao_dai", "canteen_apron", "sweater_skirt", "cardigan_skirt_tote")
 
-    arm = build_tpose_armature(f"{nm}_Rig")
+    # 1. Load & convert official Blender Studio CC0 stylized base mesh to exact T-Pose!
+    body, eye_l, eye_r, metrics = load_tpose_blender_studio_base(female=female)
+    body.name = f"{nm}_HeadAndSkin"
 
     m_skin = make_pbr_mat(f"{nm}_Skin", spec["skin"], rough=0.44, subsurface=0.22)
-    m_hair = make_pbr_mat(f"{nm}_Hair", spec["hair"], rough=0.40)
-    m_top = make_pbr_mat(f"{nm}_Top", spec["top"], rough=0.58)
-    m_rib = make_pbr_mat(f"{nm}_TopRib", spec.get("top_rib", spec["top"]), rough=0.64)
-    m_acc = make_pbr_mat(f"{nm}_Accent", spec["top_accent"], rough=0.46)
-    m_slv = make_pbr_mat(f"{nm}_Sleeve", spec.get("sleeve", spec["top"]), rough=0.54)
-    m_bot = make_pbr_mat(f"{nm}_Bottom", spec["bottom"], rough=0.60)
-    m_sock = make_pbr_mat(f"{nm}_Sock", (0.77, 0.75, 0.72), rough=0.56)
-    m_shoe = make_pbr_mat(f"{nm}_Shoe", spec["shoe"], rough=0.40)
-    m_sole = make_pbr_mat(f"{nm}_Sole", (0.78, 0.78, 0.77), rough=0.44)
-    m_dark = make_pbr_mat(f"{nm}_Dark", (0.08, 0.09, 0.12), rough=0.40)
+    m_lip = make_pbr_mat(f"{nm}_Lips", (spec["skin"][0] * 0.90, spec["skin"][1] * 0.62, spec["skin"][2] * 0.68), rough=0.38)
+    m_hair = make_pbr_mat(f"{nm}_Hair", spec["hair"], rough=0.44)
+    m_top = make_pbr_mat(f"{nm}_Top", spec["top"], rough=0.66)
+    m_acc = make_pbr_mat(f"{nm}_Accent", spec["top_accent"], rough=0.48)
+    m_slv = make_pbr_mat(f"{nm}_Sleeve", spec.get("sleeve", spec["top"]), rough=0.62)
+    m_bot = make_pbr_mat(f"{nm}_Bottom", spec["bottom"], rough=0.68)
+    m_sock = make_pbr_mat(f"{nm}_Sock", (0.78, 0.76, 0.73), rough=0.58)
+    m_shoe = make_pbr_mat(f"{nm}_Shoe", spec["shoe"], rough=0.42)
+    m_sole = make_pbr_mat(f"{nm}_Sole", (0.80, 0.80, 0.79), rough=0.45)
+    m_dark = make_pbr_mat(f"{nm}_Dark", (0.07, 0.08, 0.11), rough=0.42)
 
-    # Metallic & outfit extra material
     if spec.get("glasses") == "round_gold" or style in ("hcmue_pe", "security_guard", "principal_blazer", "lecturer_jade"):
         m_metal = make_pbr_mat(f"{nm}_GoldMetal", (0.86, 0.68, 0.22), rough=0.20, metal=0.88)
     else:
         m_metal = make_pbr_mat(f"{nm}_SilverMetal", (0.74, 0.78, 0.82), rough=0.20, metal=0.88)
 
     if style == "hoodie_backpack":
-        m_extra = make_pbr_mat(f"{nm}_Backpack", (0.18, 0.22, 0.34), rough=0.52)
+        m_extra = make_pbr_mat(f"{nm}_Backpack", (0.18, 0.22, 0.34), rough=0.55)
     elif style == "shirt_backpack":
-        m_extra = make_pbr_mat(f"{nm}_Backpack", (0.12, 0.18, 0.34), rough=0.52)
+        m_extra = make_pbr_mat(f"{nm}_Backpack", (0.12, 0.18, 0.34), rough=0.55)
     elif style == "thth_uniform":
-        m_extra = make_pbr_mat(f"{nm}_Backpack", (0.16, 0.48, 0.80), rough=0.48)
+        m_extra = make_pbr_mat(f"{nm}_Backpack", (0.16, 0.48, 0.80), rough=0.50)
     elif style == "cardigan_skirt_tote":
-        m_extra = make_pbr_mat(f"{nm}_ToteCanvas", (0.77, 0.73, 0.64), rough=0.56)
+        m_extra = make_pbr_mat(f"{nm}_ToteCanvas", (0.77, 0.73, 0.64), rough=0.58)
     elif style == "principal_blazer":
-        m_extra = make_pbr_mat(f"{nm}_Blazer", spec["jacket"], rough=0.50)
+        m_extra = make_pbr_mat(f"{nm}_Blazer", spec["jacket"], rough=0.52)
     else:
         m_extra = m_acc
 
-    # 1. Unified Manifold Upper + Lower
-    upper_obj = _build_unified_upper(f"{nm}_Upper", [m_skin, m_top, m_rib, m_slv, m_acc], female=female, short_sleeves=short_sleeves, style=style)
-    lower_obj = _build_unified_lower(f"{nm}_Lower", [m_skin, m_bot, m_sock, m_acc], female=female, style=style)
-    assign_smooth_humanoid_weights(upper_obj, arm, mode="body")
-    assign_smooth_humanoid_weights(lower_obj, arm, mode="body")
+    # Assign skin + warm sculpted lips directly on base mesh (clamp chin stray faces out!)
+    ec_l = metrics["ec_l"]
+    body.data.materials.clear()
+    body.data.materials.append(m_skin)
+    body.data.materials.append(m_lip)
+    for p, d in zip(body.data.polygons, body.data.attributes.get(".sculpt_face_set").data):
+        p.use_smooth = True
+        is_lip = (d.value == 48 and abs(p.center.x) < 0.036 and (ec_l.z - 0.095) <= p.center.z <= (ec_l.z - 0.050))
+        p.material_index = 1 if is_lip else 0
 
-    # 2. Shoes + Outfit Details + Optional Pleated Skirt / Áo Dài Panels
-    shoes_obj, details_obj = _build_shoes_and_outfit_details(
-        nm,
-        spec,
-        {"top": m_top, "accent": m_acc, "sleeve": m_slv, "dark": m_dark, "metal": m_metal, "extra": m_extra, "bottom": m_bot, "shoe": m_shoe, "sole": m_sole},
-    )
-    assign_smooth_humanoid_weights(shoes_obj, arm, mode="body")
-    if details_obj is not None:
-        assign_smooth_humanoid_weights(details_obj, arm, mode="upper_detail")
+    # Apply packed 256x256 Pixar eyes
+    eye_png = eye_textures[spec["eye_palette"]]
+    apply_pixar_eye_uv_mat(eye_l, f"{nm}_PixarEye", eye_png)
+    apply_pixar_eye_uv_mat(eye_r, f"{nm}_PixarEye", eye_png)
 
+    # 2. Extract Tailored Draped 3D Clothing Directly from Real Sculpted Anatomy!
+    cloth_objs: list[bpy.types.Object] = []
+    hip_z = metrics["hip_z"]
+
+    if style == "varsity_jacket":
+        # Separate torso (charcoal) & sleeves (off-white!)
+        cloth_objs.append(extract_draped_garment(body, f"{nm}_JacketBody", {259, 258}, inflate=0.015, smooth_iters=8, solidify=0.007, mat=m_top, z_min=hip_z + 0.04, relax_waist=True))
+        cloth_objs.append(extract_draped_garment(body, f"{nm}_JacketSleeves", {260, 263, 262}, inflate=0.014, smooth_iters=6, solidify=0.006, mat=m_slv))
+    elif style == "principal_blazer":
+        # Crisp white inner dress shirt + open V-front charcoal blazer draped over it!
+        cloth_objs.append(extract_draped_garment(body, f"{nm}_DressShirt", {259, 258}, inflate=0.009, smooth_iters=6, solidify=0.004, mat=m_top, z_min=hip_z + 0.06))
+        cloth_objs.append(extract_draped_garment(body, f"{nm}_Blazer", {259, 260, 263, 262, 258}, inflate=0.018, smooth_iters=8, solidify=0.007, mat=m_extra, z_min=hip_z + 0.01, relax_waist=True, open_v_front=True))
+    elif style == "cardigan_skirt_tote":
+        # Ivory inner tee + open V-front pastel cardigan!
+        cloth_objs.append(extract_draped_garment(body, f"{nm}_InnerTee", {259, 258}, inflate=0.008, smooth_iters=6, solidify=0.004, mat=m_acc, z_min=hip_z + 0.06))
+        cloth_objs.append(extract_draped_garment(body, f"{nm}_Cardigan", {259, 260, 263, 262, 258}, inflate=0.015, smooth_iters=8, solidify=0.006, mat=m_top, z_min=hip_z + 0.04, relax_waist=True, open_v_front=True))
+    elif short_sleeves:
+        # Short-sleeve top: cuts cleanly at mid-upper-arm (abs_x_max=0.355), exposing real bare sculpted arms!
+        short_top = extract_draped_garment(body, f"{nm}_ShortTop", {259, 260, 263, 258}, inflate=0.013, smooth_iters=8, solidify=0.006, mat=m_top, z_min=hip_z + 0.05, abs_x_max=0.360, relax_waist=True)
+        if style == "hcmue_pe":
+            # Assign crisp native white HCMUE PE chest band & sleeve cuff directly on mesh polygons (zero Z-fighting!)
+            short_top.data.materials.append(m_acc)
+            sh_z = metrics["sh_z"]
+            for p in short_top.data.polygons:
+                cz, ax = p.center.z, abs(p.center.x)
+                if (sh_z - 0.105 <= cz <= sh_z - 0.058 and ax < 0.21) or (ax > 0.335):
+                    p.material_index = 1
+        cloth_objs.append(short_top)
+    else:
+        # Full long-sleeve tailored top (hoodie / sweater / shirt / Áo Dài / chef / lecturer)
+        cloth_objs.append(extract_draped_garment(body, f"{nm}_TopGarment", {259, 260, 263, 262, 258}, inflate=0.014, smooth_iters=9, solidify=0.007, mat=m_top, z_min=hip_z + 0.03, relax_waist=(style in ("hoodie_backpack", "chef_apron"))))
+
+    # Lower garments: relaxed trousers OR knee-high socks (for skirted female rigs)
+    if is_skirted:
+        # Mid-calf cream socks extracted cleanly from lower shin!
+        cloth_objs.append(extract_draped_garment(body, f"{nm}_Socks", {257, 288}, inflate=0.004, smooth_iters=3, solidify=0.003, mat=m_sock, z_min=0.09, z_max=0.29, decimate_ratio=0.65))
+    else:
+        cloth_objs.append(extract_draped_garment(body, f"{nm}_Trousers", {258, 256, 257}, inflate=0.011, smooth_iters=8, solidify=0.006, mat=m_bot, z_min=0.10, z_max=hip_z + 0.14, relax_legs=(style != "ao_dai"), wide_trousers=(style == "ao_dai")))
+
+    # Sculpted curved footwear
+    shoes_obj = build_sculpted_shoes(f"{nm}_Shoes", m_shoe, m_sole, m_acc, lx_val=metrics["an_x"], female=female, is_dress=is_dress_shoe)
+    cloth_objs.append(shoes_obj)
+
+    # Tailored outfit accessories (hood cowl, pocket, drawstrings, ties, backpacks, tote, collars)
+    acc_obj = build_outfit_accessories(nm, spec, metrics, {"top": m_top, "accent": m_acc, "sleeve": m_slv, "dark": m_dark, "metal": m_metal, "extra": m_extra})
+    if acc_obj is not None:
+        cloth_objs.append(acc_obj)
+
+    # Optional pleated skirt / Áo Dài panels / peplum / apron
     skirt_mats = [m_top, m_acc] if style in ("ao_dai", "lecturer_jade", "chef_apron", "canteen_apron") else [m_bot, m_acc]
-    skirt_obj = _build_skirt_or_aodai_panels(f"{nm}_SkirtPanel", skirt_mats, style)
+    skirt_obj = build_pleated_skirt_or_aodai(f"{nm}_SkirtOrFlap", style, skirt_mats, hip_z)
+
+    # Sculpted Pixar Hair + 3D Eyebrows + Lash Rim + Glasses
+    hair_top, hair_ahoge, head_det = build_hair_brows_glasses(nm, spec, metrics, m_hair, m_acc, m_metal, m_dark)
+
+    # 3. RIG TO EXACT `R15_TPose_21Bones` (WITH TRUE ANATOMICAL JOINT POSITIONS) + DATA TRANSFER TO ALL CLOTHES!
+    arm = build_tpose_armature(f"{nm}_Rig", metrics=metrics)
+    bpy.ops.object.select_all(action="DESELECT")
+    body.select_set(True)
+    arm.select_set(True)
+    bpy.context.view_layer.objects.active = arm
+    bpy.ops.object.parent_set(type="ARMATURE_AUTO")
+
+    for co in cloth_objs:
+        transfer_weights_from_body(co, body, arm)
     if skirt_obj is not None:
-        assign_smooth_humanoid_weights(skirt_obj, arm, mode="skirt")
+        assign_skirt_weights(skirt_obj, arm, hip_z)
 
-    # 3. Sculpted Human Head + BVH FaceCanvas + Layered Multi-Strand Hair
-    head_obj, face_obj = _build_human_head_and_face(nm, spec, m_skin, m_metal)
-    assign_smooth_humanoid_weights(head_obj, arm, mode="head")
-    assign_smooth_humanoid_weights(face_obj, arm, mode="head")
-
-    hair_low, hair_top, hair_ahoge = _build_strand_hair(nm, spec, m_hair, m_acc, m_metal, m_dark)
-    if hair_low is not None:
-        assign_smooth_humanoid_weights(hair_low, arm, mode="head")
-
-    # Join all main body parts into ONE single clean `{nm}_Body` SkinnedMesh (ultra-low draw calls!)
-    body_pieces = [o for o in (upper_obj, lower_obj, shoes_obj, details_obj, skirt_obj, head_obj, hair_low) if o is not None]
-    body_mesh = _join_skinned_meshes(arm, body_pieces, f"{nm}_Body")
-
-    # Keep FaceCanvas, HairTop, HairAhoge as separate SkinnedMeshes for ThreeCampusScene live animation & hat toggling!
-    face_obj.parent = arm
-    face_obj.modifiers.new(name="Armature", type="ARMATURE").object = arm
-
+    for ho in (eye_l, eye_r, head_det):
+        assign_single_bone(ho, arm, "Head")
     if hair_top is not None:
-        assign_smooth_humanoid_weights(hair_top, arm, mode="head")
-        hair_top.parent = arm
-        hair_top.modifiers.new(name="Armature", type="ARMATURE").object = arm
-
+        assign_single_bone(hair_top, arm, "Head")
     if hair_ahoge is not None:
-        assign_smooth_humanoid_weights(hair_ahoge, arm, mode="head")
-        hair_ahoge.parent = arm
-        hair_ahoge.modifiers.new(name="Armature", type="ARMATURE").object = arm
+        assign_single_bone(hair_ahoge, arm, "Head")
 
-    return {"rig": arm, "body": body_mesh, "face": face_obj, "spec": spec}
+    # 4. Delete hidden interior skin faces underneath opaque clothing (ZERO skin poke-through + huge poly savings!)
+    bm_c = bmesh.new()
+    bm_c.from_mesh(body.data)
+    bm_c.faces.ensure_lookup_table()
+    fs_a = body.data.attributes.get(".sculpt_face_set")
+    hide_fs = {259, 260, 258, 288, 316, 317, 318, 319, 320, 321, 322}
+    if not short_sleeves:
+        hide_fs |= {263, 262}
+    if not is_skirted:
+        hide_fs |= {256, 257}
+    to_rm = []
+    for f, d in zip(bm_c.faces, fs_a.data):
+        if d.value in hide_fs:
+            to_rm.append(f)
+        elif short_sleeves and d.value == 263 and abs(f.calc_center_median().x) < 0.335:
+            to_rm.append(f)
+    bmesh.ops.delete(bm_c, geom=to_rm, context="FACES")
+    bm_c.to_mesh(body.data)
+    bm_c.free()
+    apply_box_uvs(body.data)
+
+    # 5. Add real 3D glTF Morph Targets (`blink`, `mouthOpen`) directly on the sculpted face mesh!
+    add_3d_face_morph_targets(body, metrics["ec_l"])
+
+    # Merge all non-morph body/cloth/eye/head-detail pieces cleanly into `{nm}_Outfit` (single unified UVMap!)
+    body.name = f"{nm}_Body"
+    outfit_parts = [o for o in (*cloth_objs, skirt_obj, eye_l, eye_r, head_det) if o is not None]
+    for o in outfit_parts:
+        while len(o.data.uv_layers) > 1:
+            o.data.uv_layers.remove(o.data.uv_layers[-1])
+        if o.data.uv_layers:
+            o.data.uv_layers[0].name = "UVMap"
+    bpy.ops.object.select_all(action="DESELECT")
+    bpy.context.view_layer.objects.active = outfit_parts[0]
+    for o in outfit_parts:
+        o.select_set(True)
+    if len(outfit_parts) > 1:
+        bpy.ops.object.join()
+    outfit_merged = bpy.context.active_object
+    outfit_merged.name = f"{nm}_Outfit"
+
+    return {"rig": arm, "body": body, "outfit": outfit_merged, "spec": spec}
 
 
 # ---------------------------------------------------------------------------
-# Milo the Campus Cat (Preserved 11-Bone SkinnedMesh `.glb`!)
+# Milo the Campus Cat (Preserved 11-Bone SkinnedMesh `.glb` with 2D FaceCanvas!)
 # ---------------------------------------------------------------------------
+def make_face_canvas_mat(name: str = "FaceCanvasMat", preview_png: Path | None = None) -> bpy.types.Material:
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.inputs["Roughness"].default_value = 0.42
+    if preview_png and preview_png.exists():
+        tex = nt.nodes.new("ShaderNodeTexImage")
+        img = bpy.data.images.load(str(preview_png), check_existing=True)
+        img.pack()
+        tex.image = img
+        tex.extension = "CLIP"
+        nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+        nt.links.new(tex.outputs["Alpha"], bsdf.inputs["Alpha"])
+    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    return m
+
+
 def build_r15_milo() -> dict[str, Any]:
     nm = "Milo"
     arm_data = bpy.data.armatures.new(f"{nm}_CatArmData")
@@ -2060,55 +1702,31 @@ def build_r15_milo() -> dict[str, Any]:
 
     pieces: list[bpy.types.Object] = []
 
-    def _add_cat_part(pname: str, bn: str, build_fn) -> None:
+    def _add_cat(pname: str, bn: str, fn) -> None:
         bm = bmesh.new()
-        build_fn(bm)
-        obj = _finalize_bmesh(pname, bm, c_mats, subsurf_levels=0)
-        vg = obj.vertex_groups.new(name=bn)
-        vg.add(list(range(len(obj.data.vertices))), 1.0, "REPLACE")
+        fn(bm)
+        obj = _finalize_bmesh(pname, bm, c_mats)
+        assign_single_bone(obj, arm, bn)
         pieces.append(obj)
 
-    _add_cat_part("Milo_PelvisM", "Pelvis", lambda bm: (
-        add_sphere_bm(bm, (0.135, 0.185, 0.128), (0, 0.10, 0.22), 0, segs=22, rings=14),
-        add_sphere_bm(bm, (0.098, 0.022, 0.028), (0, 0.10, 0.332), 1),
-    ))
-    _add_cat_part("Milo_ChestM", "Chest", lambda bm: (
-        add_sphere_bm(bm, (0.135, 0.168, 0.130), (0, -0.07, 0.23), 0, segs=22, rings=14),
-        add_sphere_bm(bm, (0.098, 0.022, 0.028), (0, -0.04, 0.332), 1),
-        add_sphere_bm(bm, (0.098, 0.022, 0.028), (0, 0.03, 0.332), 1),
-        add_sphere_bm(bm, (0.102, 0.145, 0.078), (0, -0.04, 0.165), 2),
-        add_torus_bm(bm, 0.104, 0.018, (0, -0.162, 0.272), 3, rot_deg=(54, 0, 0)),
-        add_sphere_bm(bm, (0.026, 0.026, 0.026), (0, -0.240, 0.222), 4),
-    ))
-
+    _add_cat("Milo_PelvisM", "Pelvis", lambda bm: (add_sphere_bm(bm, (0.135, 0.185, 0.128), (0, 0.10, 0.22), 0, segs=20, rings=12), add_sphere_bm(bm, (0.098, 0.022, 0.028), (0, 0.10, 0.332), 1)))
+    _add_cat("Milo_ChestM", "Chest", lambda bm: (add_sphere_bm(bm, (0.135, 0.168, 0.130), (0, -0.07, 0.23), 0, segs=20, rings=12), add_sphere_bm(bm, (0.098, 0.022, 0.028), (0, -0.04, 0.332), 1), add_sphere_bm(bm, (0.098, 0.022, 0.028), (0, 0.03, 0.332), 1), add_sphere_bm(bm, (0.102, 0.145, 0.078), (0, -0.04, 0.165), 2), add_torus_bm(bm, 0.104, 0.018, (0, -0.162, 0.272), 3, rot_deg=(54, 0, 0)), add_sphere_bm(bm, (0.026, 0.026, 0.026), (0, -0.240, 0.222), 4)))
     hx, hy, hz = 0.158, 0.148, 0.140
-
-    def _build_milo_head(bm: bmesh.types.BMesh):
-        add_sphere_bm(bm, (hx, hy, hz), (0, -0.22, 0.35), 0, segs=26, rings=16)
-        add_sphere_bm(bm, (0.128, 0.090, 0.068), (0, -0.272, 0.302), 2)
-        for fx in (-0.034, 0.0, 0.034):
-            add_bevel_box_bm(bm, (0.015, 0.036, 0.010), (fx, -0.270, 0.464), 1, rot_deg=(26, 0, 0), bevel=0.004)
-        for sx in (-1.0, 1.0):
-            add_spline_tube(bm, [(sx * 0.096, -0.210, 0.435, 0.048), (sx * 0.114, -0.210, 0.535, 0.007)], mat_idx=0, segs_c=10)
-            add_spline_tube(bm, [(sx * 0.094, -0.224, 0.445, 0.026), (sx * 0.108, -0.222, 0.506, 0.004)], mat_idx=2, segs_c=8)
-
-    _add_cat_part("Milo_HeadM", "Head", _build_milo_head)
-    _add_cat_part("Milo_T1", "Tail1", lambda bm: add_spline_tube(bm, [(0.0, 0.22, 0.23, 0.036), (0.04, 0.35, 0.28, 0.032)], mat_idx=0, segs_c=10))
-    _add_cat_part("Milo_T2", "Tail2", lambda bm: add_spline_tube(bm, [(0.04, 0.35, 0.28, 0.032), (0.10, 0.45, 0.34, 0.028)], mat_idx=1, segs_c=10))
-    _add_cat_part("Milo_T3", "Tail3", lambda bm: add_spline_tube(bm, [(0.10, 0.45, 0.34, 0.028), (0.14, 0.52, 0.41, 0.020)], mat_idx=2, segs_c=10))
+    _add_cat("Milo_HeadM", "Head", lambda bm: (add_sphere_bm(bm, (hx, hy, hz), (0, -0.22, 0.35), 0, segs=24, rings=14), add_sphere_bm(bm, (0.128, 0.090, 0.068), (0, -0.272, 0.302), 2), *[add_bevel_box_bm(bm, (0.015, 0.036, 0.010), (fx, -0.270, 0.464), 1, rot_deg=(26, 0, 0), bevel=0.004) for fx in (-0.034, 0.0, 0.034)], *[add_spline_tube(bm, [(sx * 0.096, -0.210, 0.435, 0.048), (sx * 0.114, -0.210, 0.535, 0.007)], mat_idx=0, segs_c=10) for sx in (-1.0, 1.0)], *[add_spline_tube(bm, [(sx * 0.094, -0.224, 0.445, 0.026), (sx * 0.108, -0.222, 0.506, 0.004)], mat_idx=2, segs_c=8) for sx in (-1.0, 1.0)]))
+    _add_cat("Milo_T1", "Tail1", lambda bm: add_spline_tube(bm, [(0.0, 0.22, 0.23, 0.036), (0.04, 0.35, 0.28, 0.032)], mat_idx=0, segs_c=10))
+    _add_cat("Milo_T2", "Tail2", lambda bm: add_spline_tube(bm, [(0.04, 0.35, 0.28, 0.032), (0.10, 0.45, 0.34, 0.028)], mat_idx=1, segs_c=10))
+    _add_cat("Milo_T3", "Tail3", lambda bm: add_spline_tube(bm, [(0.10, 0.45, 0.34, 0.028), (0.14, 0.52, 0.41, 0.020)], mat_idx=2, segs_c=10))
     for bn, lx, ly in (("LegFL", 0.08, -0.12), ("LegFR", -0.08, -0.12), ("LegBL", 0.08, 0.14), ("LegBR", -0.08, 0.14)):
-        _add_cat_part(
-            f"Milo_{bn}",
-            bn,
-            lambda bm, x=lx, y=ly: (
-                add_spline_tube(bm, [(x, y, 0.18, 0.040), (x, y, 0.03, 0.034)], mat_idx=0, segs_c=10),
-                add_sphere_bm(bm, (0.042, 0.052, 0.030), (x, y - 0.015, 0.032), 2),
-            ),
-        )
+        _add_cat(f"Milo_{bn}", bn, lambda bm, x=lx, y=ly: (add_spline_tube(bm, [(x, y, 0.18, 0.040), (x, y, 0.03, 0.034)], mat_idx=0, segs_c=10), add_sphere_bm(bm, (0.042, 0.052, 0.030), (x, y - 0.015, 0.032), 2)))
 
-    body_mesh = _join_skinned_meshes(arm, pieces, "Milo_Body")
+    bpy.ops.object.select_all(action="DESELECT")
+    bpy.context.view_layer.objects.active = pieces[0]
+    for o in pieces:
+        o.select_set(True)
+    bpy.ops.object.join()
+    body_mesh = bpy.context.active_object
+    body_mesh.name = "Milo_Body"
 
-    # Curved cat FaceCanvas
     nx, nz = 20, 16
     verts, faces, uvs = [], [], []
     yaw_h, pit_h = math.radians(102.0) * 0.5, math.radians(86.0) * 0.5
@@ -2135,10 +1753,7 @@ def build_r15_milo() -> dict[str, Any]:
     face_obj = bpy.data.objects.new("Milo_FaceCanvas", fmesh)
     face_obj.data.materials.append(make_face_canvas_mat("FaceCanvasMat", preview_png=FACES_DIR / "cat_smug.png"))
     bpy.context.scene.collection.objects.link(face_obj)
-    vg = face_obj.vertex_groups.new(name="Head")
-    vg.add(list(range(len(face_obj.data.vertices))), 1.0, "REPLACE")
-    face_obj.parent = arm
-    face_obj.modifiers.new(name="Armature", type="ARMATURE").object = arm
+    assign_single_bone(face_obj, arm, "Head")
     return {"rig": arm, "body": body_mesh, "face": face_obj}
 
 
@@ -2154,6 +1769,7 @@ def _export_glb(out_path: Path) -> float:
         export_yup=True,
         export_apply=False,
         export_skins=True,
+        export_morph=True,
         export_all_influences=False,
         export_texcoords=True,
         export_normals=True,
@@ -2167,14 +1783,15 @@ def _export_glb(out_path: Path) -> float:
 
 def export_all_cast_and_lineup() -> dict[str, Any]:
     CAST_OUT.mkdir(parents=True, exist_ok=True)
-    manifest: dict[str, Any] = {"skeleton": "R15_TPose_21Bones", "characters": {}}
+    eye_textures = ensure_pixar_eye_textures()
+    manifest: dict[str, Any] = {"skeleton": "R15_TPose_21Bones", "engine": "blender_studio_cc0_v5", "characters": {}}
     humanoid_keys = list(CAST_SPECS.keys())
 
     for key in humanoid_keys:
         bpy.ops.wm.read_factory_settings(use_empty=True)
-        res = build_r15_character(key)
+        res = build_r15_character(key, eye_textures)
         kb = _export_glb(CAST_OUT / f"{key}.glb")
-        polys = len(res["body"].data.polygons)
+        polys = len(res["body"].data.polygons) + len(res["outfit"].data.polygons)
         manifest["characters"][key] = {
             "file": f"{key}.glb",
             "size_kb": kb,
@@ -2182,8 +1799,9 @@ def export_all_cast_and_lineup() -> dict[str, Any]:
             "style": res["spec"]["style"],
             "bones": len(res["rig"].data.bones),
             "polys": polys,
+            "morphs": ["blink", "mouthOpen"],
         }
-        print(f"  [ORGANIC CAST GLB] {key}.glb -> {kb:.1f} KB ({polys} polys, {len(res['rig'].data.bones)} bones)", flush=True)
+        print(f"  [PIXAR V5 CAST GLB] {key}.glb -> {kb:.1f} KB ({polys} polys, {len(res['rig'].data.bones)} bones, 3D morphs)", flush=True)
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     milo = build_r15_milo()
@@ -2193,7 +1811,7 @@ def export_all_cast_and_lineup() -> dict[str, Any]:
 
     (CAST_OUT / "cast_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 
-    # Render crisp VF Studio V4.2 16-Character Organic Lineup QA Sheet (arms posed relaxed using real bone axes!)
+    # Render crisp VF Studio V5.0 16-Character Pixar Lineup QA Sheet
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     apply_filmic_eevee_settings(scene, width=1920, height=1080, fps=24, samples=24, bloom=True)
@@ -2212,27 +1830,23 @@ def export_all_cast_and_lineup() -> dict[str, Any]:
     def _pose_relaxed(c_dict: dict[str, Any], loc: tuple[float, float, float]) -> None:
         rig = c_dict["rig"]
         rig.location = Vector(loc)
-        # Natural relaxed standing pose (matching real actions_humanoid_v3.glb bone axes!)
-        rig.pose.bones["UpperArm.L"].rotation_mode = "QUATERNION"
-        rig.pose.bones["UpperArm.R"].rotation_mode = "QUATERNION"
-        rig.pose.bones["Forearm.L"].rotation_mode = "QUATERNION"
-        rig.pose.bones["Forearm.R"].rotation_mode = "QUATERNION"
-        # Lower arms smoothly down by sides (~68 deg) with slight friendly elbow bend
+        for bn in ("UpperArm.L", "UpperArm.R", "Forearm.L", "Forearm.R"):
+            rig.pose.bones[bn].rotation_mode = "QUATERNION"
         rig.pose.bones["UpperArm.L"].rotation_quaternion = (0.835, -0.545, 0.045, -0.065)
         rig.pose.bones["UpperArm.R"].rotation_quaternion = (0.835, -0.545, -0.045, 0.065)
         rig.pose.bones["Forearm.L"].rotation_quaternion = (0.988, 0.0, 0.0, -0.15)
         rig.pose.bones["Forearm.R"].rotation_quaternion = (0.988, 0.0, 0.0, 0.15)
 
     for idx, k in enumerate(front_keys):
-        x = (idx - (len(front_keys) - 1) * 0.5) * 0.92
-        _pose_relaxed(build_r15_character(k), (x, 0.0, 0.0))
+        x = (idx - (len(front_keys) - 1) * 0.5) * 0.88
+        _pose_relaxed(build_r15_character(k, eye_textures), (x, 0.0, 0.0))
 
     for idx, k in enumerate(back_keys):
-        x = (idx - (len(back_keys) - 1) * 0.5) * 0.90
-        _pose_relaxed(build_r15_character(k), (x, 1.65, 0.42))
+        x = (idx - (len(back_keys) - 1) * 0.5) * 0.86
+        _pose_relaxed(build_r15_character(k, eye_textures), (x, 1.65, 0.42))
 
     milo_l = build_r15_milo()
-    milo_l["rig"].location = Vector((-2.30, -0.35, 0.0))
+    milo_l["rig"].location = Vector((-2.25, -0.35, 0.0))
 
     cam_d = bpy.data.cameras.new("LineupCam")
     cam_d.lens = 38.0

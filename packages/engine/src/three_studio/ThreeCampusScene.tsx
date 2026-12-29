@@ -1300,17 +1300,17 @@ const R15Actor: React.FC<R15ActorProps> = ({
         hatClone.position.set(0, 0.16, 0.04);
         hatClone.rotation.set(0.65, 0, 0);
       } else if (spec.party_hat === "knit_beanie") {
-        // Hug sleek V4.2 human head crown cleanly above round gold glasses & tucked bangs (HairTop auto-hidden!)
-        hatClone.scale.setScalar(0.81);
-        hatClone.position.set(0, 0.246, 0.010);
+        // Hug V5.0 Blender Studio human cranium snugly right above round gold glasses & ears (HairTop auto-hidden!)
+        hatClone.scale.set(0.75, 0.72, 0.77);
+        hatClone.position.set(0, 0.214, 0.008);
         hatClone.rotation.set(-0.14, 0, 0);
       } else if (spec.party_hat === "gold_crown") {
-        hatClone.scale.setScalar(0.84);
-        hatClone.position.set(0, 0.292, 0.0);
+        hatClone.scale.setScalar(0.66);
+        hatClone.position.set(0, 0.285, 0.0);
         hatClone.rotation.set(-0.08, 0, 0);
       } else {
-        hatClone.scale.setScalar(0.88);
-        hatClone.position.set(0, 0.338, 0);
+        hatClone.scale.setScalar(0.70);
+        hatClone.position.set(0, 0.312, 0);
         hatClone.rotation.set(0, 0, 0);
       }
       hatClone.visible = true;
@@ -1483,14 +1483,14 @@ const R15Actor: React.FC<R15ActorProps> = ({
     }
   }
 
-  // 3. Update 4-Layer CanvasTexture Face Rig (30fps WAV Lip-Sync Visemes + Automatic Blink + Pupils!)
+  // 3. Update 4-Layer CanvasTexture Face Rig (Milo/2D) + V5.0 3D Morph Targets (`blink`, `mouthOpen`)!
+  const baseLid = fs.lid || "open";
+  const lid = naturalBlinkLid(frame, SEED_OFFSETS[spec.preset] || 11, baseLid);
+  let mouth = fs.mouth || "closed";
+  if (activeViseme && activeViseme !== "closed") {
+    mouth = activeViseme as typeof mouth;
+  }
   if (faceRig) {
-    const baseLid = fs.lid || "open";
-    const lid = naturalBlinkLid(frame, SEED_OFFSETS[spec.preset] || 11, baseLid);
-    let mouth = fs.mouth || "closed";
-    if (activeViseme && activeViseme !== "closed") {
-      mouth = activeViseme as typeof mouth;
-    }
     drawFaceCanvas(faceRig.ctx, 512, {
       eyePalette: EYE_PALETTES[spec.preset] || "teal",
       pupilVariant: fs.pupil || "normal",
@@ -1504,6 +1504,24 @@ const R15Actor: React.FC<R15ActorProps> = ({
     });
     faceRig.texture.needsUpdate = true;
   }
+  const blinkVal = lid === "closed" ? 1.0 : lid === "half" ? 0.45 : 0.0;
+  const mouthVal =
+    mouth === "A" || mouth === "O" || mouth === "shock_O"
+      ? 0.95
+      : mouth === "E" || mouth === "U"
+        ? 0.62
+        : mouth === "I" || mouth === "F"
+          ? 0.34
+          : 0.0;
+  cloned.traverse((o) => {
+    const m = o as THREE.Mesh;
+    if (m.isMesh && m.morphTargetDictionary && m.morphTargetInfluences) {
+      const bi = m.morphTargetDictionary["blink"];
+      if (bi !== undefined) m.morphTargetInfluences[bi] = blinkVal;
+      const mi = m.morphTargetDictionary["mouthOpen"];
+      if (mi !== undefined) m.morphTargetInfluences[mi] = mouthVal;
+    }
+  });
 
   // V4.0 Tactile Fabric / Knit / Denim / Fur PBR auto-mapping on actor & headgear!
   applyV4PbrToActorOrProp(cloned, enablePBRTextures, pbrNormalStrength);
