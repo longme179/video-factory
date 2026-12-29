@@ -1300,17 +1300,17 @@ const R15Actor: React.FC<R15ActorProps> = ({
         hatClone.position.set(0, 0.16, 0.04);
         hatClone.rotation.set(0.65, 0, 0);
       } else if (spec.party_hat === "knit_beanie") {
-        // Hug V6.0 VRoid anime cranium snugly right above Leo's bangs & round gold glasses!
-        hatClone.scale.set(0.64, 0.62, 0.66);
-        hatClone.position.set(0, 0.148, 0.008);
-        hatClone.rotation.set(-0.12, 0, 0);
-      } else if (spec.party_hat === "gold_crown") {
-        hatClone.scale.setScalar(0.62);
-        hatClone.position.set(0, 0.235, 0.0);
+        // Fit cleanly onto 1:1 Roblox R15_Block Head_Geo crown (z=1.27..1.62)
+        hatClone.scale.set(0.96, 0.90, 0.96);
+        hatClone.position.set(0, 0.345, 0.008);
         hatClone.rotation.set(-0.08, 0, 0);
+      } else if (spec.party_hat === "gold_crown") {
+        hatClone.scale.setScalar(0.88);
+        hatClone.position.set(0, 0.385, 0.0);
+        hatClone.rotation.set(-0.06, 0, 0);
       } else {
-        hatClone.scale.setScalar(0.65);
-        hatClone.position.set(0, 0.255, 0);
+        hatClone.scale.setScalar(0.90);
+        hatClone.position.set(0, 0.405, 0);
         hatClone.rotation.set(0, 0, 0);
       }
       hatClone.visible = true;

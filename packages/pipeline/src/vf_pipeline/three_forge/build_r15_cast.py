@@ -1,33 +1,31 @@
 """
-VF Studio V6.0 Asset Forge — Youthful Anime/VRoid CC0 HCMUE Cast
-(Built on Official Pixiv CC0 VRoid Models + Custom Blender-MCP Outfit/Hair/Eye
-Recoloring + 3D Campus Accessories + Exact R15_TPose_21Bones Remap + 12 Named
-Anime BlendShapes for 5-Vowel 3D Lip-Sync & Expressions!)
+VF Studio V7.0 Asset Forge — Authentic 1:1 Official Roblox `R15_Block.fbx` HCMUE Cast
+(Built directly on Roblox Corporation's official `R15_Block.fbx` 15-part blocky rig +
+Classic Roblox Shirt/Pants UV Textures + Layered Artist CC0 UGC Hair + Live 4-Layer
+Animated `FaceCanvasMat` + Sleek Roblox UGC Accessories!)
 
-Key V6.0 Architecture:
-  - Uses 100% CC0 Public Domain official Pixiv VRoid base models:
-      HairSample_Male.vrm, Sendagaya_Shibu.vrm, Sendagaya_Shino.vrm,
-      Sakurada_Fumiriya.vrm, HairSample_Female.vrm
-    (stored on shared drive -> symlinked at assets/three_studio/base_meshes/vroid_cc0/).
-  - Preserves 100% of VRoid's artist-authored skinning weights while cleanly remapping
-    all bones onto the exact 20-bone `R15_TPose_21Bones` skeleton (exact local axes &
-    rolls of `actions_humanoid_v3.glb` -> 100% compatible with all 42 IK animations!).
-  - Extracts & renames 12 canonical glTF 2.0 3D Morph Targets from each VRM's
-    `blendShapeMaster`: `viseme_A`, `viseme_I`, `viseme_U`, `viseme_E`, `viseme_O`,
-    `mouthOpen`, `blink`, `joy`, `angry`, `sorrow`, `fun`, `surprised` (all zeroed at rest).
-  - Luminance-preserving PIL texture recoloring keeps all sculpted hoodie folds, pleats,
-    anime hair highlights & glossy eyes intact while customizing all 15 HCMUE characters,
-    resized cleanly (512px/256px) + Draco compressed for fast WebGL2 loading.
-  - Millimeter-accurate 3D campus accessories (round gold & rect silver glasses auto-snapped
-    to EyeIris polygons, campus backpacks, canvas tote, Áo Dài flowing panels, chef &
-    canteen aprons, chef cap, security kepi cap) + split crown `HairTop` for beanie wear!
+Key V7.0 Architecture:
+  - 1:1 official `R15_Block.fbx` geometry (`Head_Geo`, `UpperTorso_Geo`, `LowerTorso_Geo`,
+    `Left/Right UpperArm/LowerArm/Hand/UpperLeg/LowerLeg/Foot_Geo`) with Roblox's native
+    elbow/knee overlap -> ZERO joint gaps, ZERO uncanny anatomy, 100% viral TikTok Roblox look!
+  - Crisp 512x512 Classic Roblox Shirt & Classic Pants textures painted directly onto
+    `R15_Block.fbx`'s native `map1` UVs (hoodies, drawstrings, kangaroo pockets, varsity
+    sleeves & patches, knit sweaters, pleated skirts, HCMUE PE uniform blue-white stripes,
+    professor blazer + red tie, security uniform, THTH uniform, sneakers & laces).
+  - Exact 20-bone `R15_TPose_21Bones` rig (`-70 deg` arm lift so `act_idle_breathe` lands
+    100% flush against the Roblox torso while full 42 IK animations in `actions_humanoid_v3.glb`
+    work cleanly with `hipsRestY` auto-grounding in Three.js!).
+  - Artist-sculpted CC0 layered UGC Hair cleanly fitted over `Head_Geo` + thin Roblox UGC
+    accessories (round gold / rect silver glasses, campus backpacks, canvas tote, chef cap,
+    guard kepi, chef/canteen aprons; no Áo Dài flaps and no knit beanie).
+  - Curved 4-Layer Animated `FaceCanvasMat` flush on front cylinder wall of `Head_Geo`
+    (live blinking, look-at pupils, eyebrows, 30fps WAV lip-sync visemes, sweat/blush FX!).
 """
 
 from __future__ import annotations
 
 import json
 import math
-import struct
 import sys
 import tempfile
 from pathlib import Path
@@ -37,9 +35,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 import bmesh
 import bpy
-import numpy as np
 from mathutils import Matrix, Vector
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from vf_pipeline.campus_studio.color_grading import (
     apply_filmic_eevee_settings,
@@ -50,123 +47,326 @@ from vf_pipeline.campus_studio.color_grading import (
 REPO_ROOT = Path(__file__).resolve().parents[5]
 CAST_OUT = REPO_ROOT / "assets" / "three_studio" / "cast"
 FACES_DIR = REPO_ROOT / "assets" / "campus_studio" / "faces"
+ROBLOX_FBX = REPO_ROOT / "assets" / "three_studio" / "base_meshes" / "roblox_official" / "R15_Block.fbx"
 VROID_DIR = REPO_ROOT / "assets" / "three_studio" / "base_meshes" / "vroid_cc0"
-TMP_LINK_DIR = Path(tempfile.gettempdir()) / "vf_vroid_v6_links"
-TMP_TEX_DIR = Path(tempfile.gettempdir()) / "vf_vroid_v6_tex"
+TMP_DIR = Path(tempfile.gettempdir()) / "vf_roblox_v7_build"
 
 
 # ---------------------------------------------------------------------------
-# Helpers: VRM JSON Parsing, Luminance-Preserving Texture Recolor & Clean PBR
+# Color & Texture Helpers (512x512 Authentic Roblox Classic Shirt / Pants / Face)
 # ---------------------------------------------------------------------------
-def smoothstep(e0: float, e1: float, x: float) -> float:
-    t = max(0.0, min(1.0, (x - e0) / (e1 - e0 + 1e-9)))
-    return t * t * (3.0 - 2.0 * t)
+def rgb255(c: tuple[float, float, float]) -> tuple[int, int, int]:
+    return (
+        max(0, min(255, int(round(c[0] * 255)))),
+        max(0, min(255, int(round(c[1] * 255)))),
+        max(0, min(255, int(round(c[2] * 255)))),
+    )
 
 
-def read_vrm_json(path: Path) -> dict[str, Any]:
-    data = path.read_bytes()
-    chunk_len = struct.unpack("<I", data[12:16])[0]
-    return json.loads(data[20 : 20 + chunk_len].decode("utf-8"))
+def shade255(c: tuple[float, float, float], k: float) -> tuple[int, int, int]:
+    return (
+        max(0, min(255, int(round(c[0] * k * 255)))),
+        max(0, min(255, int(round(c[1] * k * 255)))),
+        max(0, min(255, int(round(c[2] * k * 255)))),
+    )
 
 
 def make_pbr_mat(
     name: str,
     rgb: tuple[float, float, float],
-    rough: float = 0.52,
+    rough: float = 0.48,
     metal: float = 0.0,
-    coat: float = 0.0,
 ) -> bpy.types.Material:
     m = bpy.data.materials.get(name)
     if m is not None:
         return m
-    c = clamp_character_albedo(rgb, max_linear=0.78)
+    c = clamp_character_albedo(rgb, max_linear=0.80)
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     bsdf = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
     bsdf.inputs["Base Color"].default_value = (*c, 1.0)
     bsdf.inputs["Roughness"].default_value = rough
     bsdf.inputs["Metallic"].default_value = metal
-    if "Coat Weight" in bsdf.inputs:
-        bsdf.inputs["Coat Weight"].default_value = coat
     return m
 
 
-def _pack_pil_image(pil: Image.Image, tag: str, has_alpha: bool) -> bpy.types.Image:
-    TMP_TEX_DIR.mkdir(parents=True, exist_ok=True)
-    safe = "".join(ch if ch.isalnum() or ch in ("_", "-") else "_" for ch in tag)
-    if has_alpha:
-        out_p = TMP_TEX_DIR / f"{safe}.png"
-        pil.save(out_p, format="PNG", optimize=True)
-    else:
-        out_p = TMP_TEX_DIR / f"{safe}.jpg"
-        pil.convert("RGB").save(out_p, format="JPEG", quality=90, optimize=True)
-    img = bpy.data.images.load(str(out_p), check_existing=False)
+def make_tex_mat(name: str, png_path: Path, rough: float = 0.58) -> bpy.types.Material:
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.inputs["Roughness"].default_value = rough
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    img = bpy.data.images.load(str(png_path), check_existing=False)
     img.pack()
-    return img
+    tex.image = img
+    nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+    nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
+    return m
 
 
-def resize_or_recolor_image(
-    img: bpy.types.Image,
+EYE_PALETTE_255: dict[str, tuple[int, int, int]] = {
+    "teal": (30, 166, 156),
+    "amber": (204, 126, 30),
+    "warm_brown": (128, 72, 36),
+    "steel": (76, 114, 156),
+    "gold": (188, 134, 34),
+}
+
+
+def paint_roblox_face_preview(
     tag: str,
-    target_rgb: tuple[float, float, float] | None = None,
-    bright_scale: float = 1.0,
-    max_dim: int = 512,
-    preserve_white_thresh: float | None = None,
-    keep_alpha: bool = True,
-    two_tone_dark_only: bool = False,
-    is_hair: bool = False,
-) -> bpy.types.Image:
-    """Resize and optionally recolor a VRoid texture preserving ALL folds, shadows & highlights!"""
-    w, h = img.size[0], img.size[1]
-    if w <= 0 or h <= 0:
-        return img
-    px = np.array(img.pixels[:], dtype=np.float32).reshape((h, w, 4))
-    rgb = px[:, :, :3]
-    alpha = px[:, :, 3:4]
-    has_real_alpha = bool(keep_alpha and (alpha.min() < 0.985))
-
-    if target_rgb is not None:
-        lum = np.clip(0.299 * rgb[:, :, 0] + 0.587 * rgb[:, :, 1] + 0.114 * rgb[:, :, 2], 0.0, 1.0)
-        tr, tg, tb = target_rgb
-        if two_tone_dark_only:
-            # Recolor ONLY the darker vest/cardigan regions (lum < 0.62) while keeping crisp white shirt/collar untouched!
-            dark_mask = np.clip((0.62 - lum) / 0.24, 0.0, 1.0)
-            norm_vest = np.clip((lum / 0.36) * bright_scale, 0.28, 1.18)
-            nr = rgb[:, :, 0] * (1.0 - dark_mask) + np.clip(tr * norm_vest, 0.0, 1.0) * dark_mask
-            ng = rgb[:, :, 1] * (1.0 - dark_mask) + np.clip(tg * norm_vest, 0.0, 1.0) * dark_mask
-            nb = rgb[:, :, 2] * (1.0 - dark_mask) + np.clip(tb * norm_vest, 0.0, 1.0) * dark_mask
-        elif is_hair:
-            # Lift dark anime hair cleanly so silver-grey, chestnut, and caramel hues read vividly with glossy highlights!
-            valid_lum = lum[alpha[:, :, 0] > 0.2] if has_real_alpha else lum
-            hi_ref = max(0.10, float(np.percentile(valid_lum, 92))) if valid_lum.size > 0 else 0.20
-            shade = np.clip((0.36 + 0.68 * np.clip(lum / hi_ref, 0.0, 1.25)) * bright_scale, 0.0, 1.22)
-            nr = np.clip(tr * shade, 0.0, 1.0)
-            ng = np.clip(tg * shade, 0.0, 1.0)
-            nb = np.clip(tb * shade, 0.0, 1.0)
+    expr: str = "happy",
+    eye_palette: str = "teal",
+    lashes: bool = False,
+) -> Path:
+    """Crisp 512x512 Roblox 2D Face Decal preview (auto-overridden live in Three.js by FaceCanvasMat!)."""
+    TMP_DIR.mkdir(parents=True, exist_ok=True)
+    W, H = 512, 512
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    ir = EYE_PALETTE_255.get(eye_palette, (128, 72, 36))
+    for sx in (-1, 1):
+        cx, cy = 256 + sx * 86, 232
+        d.ellipse([cx - 32, cy - 42, cx + 32, cy + 42], fill=(22, 24, 32, 255))
+        d.ellipse([cx - 22, cy - 22, cx + 22, cy + 32], fill=(*ir, 255))
+        d.ellipse([cx - 12, cy - 14, cx + 12, cy + 16], fill=(16, 18, 24, 255))
+        d.ellipse([cx - 18, cy - 30, cx - 2, cy - 12], fill=(255, 255, 255, 255))
+        d.ellipse([cx + 8, cy + 12, cx + 18, cy + 22], fill=(245, 250, 255, 230))
+        if lashes:
+            d.line([(cx + sx * 24, cy - 28), (cx + sx * 42, cy - 38)], fill=(20, 20, 26, 255), width=7)
+            d.line([(cx + sx * 28, cy - 16), (cx + sx * 44, cy - 22)], fill=(20, 20, 26, 255), width=5)
+        if expr == "stern":
+            d.line([(cx - sx * 34, cy - 52), (cx + sx * 36, cy - 68)], fill=(35, 35, 42, 255), width=11)
+        elif expr == "smug":
+            y0, y1 = (cy - 68, cy - 56) if sx < 0 else (cy - 62, cy - 72)
+            d.line([(cx - 30, y0), (cx + 30, y1)], fill=(28, 30, 38, 255), width=9)
         else:
-            hi_ref = max(0.22, float(np.percentile(lum[alpha[:, :, 0] > 0.2] if has_real_alpha else lum, 92)))
-            shade = np.clip((lum / hi_ref) * bright_scale, 0.0, 1.16)
-            nr = np.clip(tr * shade, 0.0, 1.0)
-            ng = np.clip(tg * shade, 0.0, 1.0)
-            nb = np.clip(tb * shade, 0.0, 1.0)
-            if preserve_white_thresh is not None:
-                hi = np.clip((lum - preserve_white_thresh) / max(0.04, 1.0 - preserve_white_thresh), 0.0, 1.0)
-                nr = nr * (1.0 - hi) + rgb[:, :, 0] * hi
-                ng = ng * (1.0 - hi) + rgb[:, :, 1] * hi
-                nb = nb * (1.0 - hi) + rgb[:, :, 2] * hi
-        out = np.concatenate([nr[:, :, None], ng[:, :, None], nb[:, :, None], alpha], axis=2)
+            d.arc([cx - 32, cy - 78, cx + 32, cy - 44], 200, 340, fill=(45, 32, 26, 255), width=8)
+    if expr == "smug":
+        d.arc([196, 290, 324, 360], 15, 155, fill=(28, 28, 34, 255), width=9)
+    elif expr == "stern":
+        d.line([(212, 345), (300, 342)], fill=(28, 28, 34, 255), width=9)
     else:
-        out = px
+        d.chord([206, 306, 306, 372], 0, 180, fill=(220, 96, 108, 255), outline=(28, 28, 34, 255), width=7)
+    out = TMP_DIR / f"{tag}_face.png"
+    img.save(out, format="PNG", optimize=True)
+    return out
 
-    pil = Image.fromarray((np.clip(out[::-1], 0.0, 1.0) * 255.0).astype(np.uint8), mode="RGBA")
-    if max(w, h) > max_dim:
-        sc = max_dim / float(max(w, h))
-        pil = pil.resize((max(16, int(w * sc)), max(16, int(h * sc))), Image.Resampling.LANCZOS)
-    return _pack_pil_image(pil, tag, has_alpha=has_real_alpha)
+
+def paint_roblox_torso_tex(tag: str, spec: dict[str, Any]) -> Path:
+    """Paint crisp 512x512 1:1 Classic Roblox Shirt texture directly onto R15_Block.fbx map1 UVs!"""
+    TMP_DIR.mkdir(parents=True, exist_ok=True)
+    W, H = 512, 512
+    top_rgb = spec["top"]
+    skin_rgb = spec["skin"]
+    acc_rgb = spec["accent"]
+    bot_rgb = spec["bottom"]
+    style = spec["style"]
+
+    img = Image.new("RGB", (W, H), rgb255(top_rgb))
+    d = ImageDraw.Draw(img)
+    py = lambda v: int(round((1.0 - v) * H))
+    px = lambda u: int(round(u * W))
+
+    # Front [0.006..0.342] & Back [0.494..0.838] soft side shadows & hem ribbing
+    for u0, u1 in ((0.006, 0.342), (0.494, 0.838)):
+        d.rectangle([px(u0), py(0.73), px(u1), py(0.365)], fill=rgb255(top_rgb))
+        d.rectangle([px(u0), py(0.408), px(u1), py(0.368)], fill=shade255(top_rgb, 0.86))
+        d.rectangle([px(u0), py(0.73), px(u0 + 0.020), py(0.368)], fill=shade255(top_rgb, 0.88))
+        d.rectangle([px(u1 - 0.020), py(0.73), px(u1), py(0.368)], fill=shade255(top_rgb, 0.88))
+
+    # LowerTorso waistband (v = [0.02..0.365])
+    d.rectangle([0, py(0.365), W, H], fill=rgb255(bot_rgb))
+    d.rectangle([0, py(0.368), W, py(0.344)], fill=shade255(bot_rgb, 0.78))
+
+    fc, bc = 0.174, 0.666
+    # Clean skin neck scoop
+    d.pieslice([px(fc - 0.066), py(0.785), px(fc + 0.066), py(0.668)], 0, 180, fill=rgb255(skin_rgb))
+    d.arc([px(fc - 0.070), py(0.785), px(fc + 0.070), py(0.665)], 0, 180, fill=shade255(top_rgb, 0.72), width=4)
+
+    if style == "hoodie":
+        for sx in (-0.036, 0.036):
+            x0 = px(fc + sx)
+            d.line([(x0, py(0.675)), (x0, py(0.555))], fill=rgb255(acc_rgb), width=5)
+            d.ellipse([x0 - 3, py(0.562), x0 + 3, py(0.548)], fill=(215, 218, 224))
+        d.polygon(
+            [(px(fc - 0.104), py(0.412)), (px(fc + 0.104), py(0.412)), (px(fc + 0.082), py(0.505)), (px(fc - 0.082), py(0.505))],
+            fill=shade255(top_rgb, 0.90), outline=shade255(top_rgb, 0.66),
+        )
+        d.line([(px(fc - 0.082), py(0.505)), (px(fc + 0.082), py(0.505))], fill=shade255(top_rgb, 0.66), width=3)
+        d.rounded_rectangle([px(bc - 0.112), py(0.725), px(bc + 0.112), py(0.605)], radius=16, fill=shade255(top_rgb, 0.92), outline=shade255(top_rgb, 0.68), width=3)
+
+    elif style == "varsity":
+        # Center placket + crimson hem & collar trim + varsity chest letter patch!
+        d.rectangle([px(fc - 0.015), py(0.668), px(fc + 0.015), py(0.372)], fill=rgb255(acc_rgb))
+        for bv in (0.62, 0.55, 0.48, 0.41):
+            d.ellipse([px(fc) - 4, py(bv) - 4, px(fc) + 4, py(bv) + 4], fill=(235, 236, 240))
+        d.rectangle([px(0.006), py(0.402), px(0.342), py(0.386)], fill=rgb255(acc_rgb))
+        d.rectangle([px(0.494), py(0.402), px(0.838), py(0.386)], fill=rgb255(acc_rgb))
+        d.rounded_rectangle([px(fc + 0.052), py(0.642), px(fc + 0.116), py(0.576)], radius=6, fill=rgb255(acc_rgb), outline=(240, 240, 236), width=3)
+
+    elif style == "sweater":
+        d.polygon([(px(fc), py(0.668)), (px(fc - 0.084), py(0.726)), (px(fc - 0.034), py(0.642))], fill=(244, 242, 238), outline=(196, 192, 186))
+        d.polygon([(px(fc), py(0.668)), (px(fc + 0.084), py(0.726)), (px(fc + 0.034), py(0.642))], fill=(244, 242, 238), outline=(196, 192, 186))
+        for bv in (0.61, 0.54, 0.47):
+            d.ellipse([px(fc) - 4, py(bv) - 4, px(fc) + 4, py(bv) + 4], fill=(244, 242, 238), outline=shade255(top_rgb, 0.65))
+
+    elif style == "blazer":
+        d.polygon([(px(fc - 0.075), py(0.727)), (px(fc + 0.075), py(0.727)), (px(fc), py(0.492))], fill=(244, 245, 248))
+        d.polygon([(px(fc - 0.018), py(0.695)), (px(fc + 0.018), py(0.695)), (px(fc + 0.012), py(0.655)), (px(fc - 0.012), py(0.655))], fill=rgb255(acc_rgb))
+        d.polygon([(px(fc - 0.012), py(0.655)), (px(fc + 0.012), py(0.655)), (px(fc + 0.022), py(0.515)), (px(fc), py(0.490)), (px(fc - 0.022), py(0.515))], fill=rgb255(acc_rgb))
+        d.line([(px(fc - 0.075), py(0.727)), (px(fc), py(0.492)), (px(fc + 0.075), py(0.727))], fill=shade255(top_rgb, 0.62), width=4)
+        d.rectangle([px(fc + 0.064), py(0.616), px(fc + 0.114), py(0.600)], fill=(244, 245, 248))
+
+    elif style == "chef":
+        # Double-breasted chef tunic buttons + red neckerchief trim
+        d.arc([px(fc - 0.072), py(0.785), px(fc + 0.072), py(0.662)], 0, 180, fill=rgb255(acc_rgb), width=6)
+        for sx in (-0.042, 0.042):
+            for bv in (0.61, 0.54, 0.47):
+                d.ellipse([px(fc + sx) - 4, py(bv) - 4, px(fc + sx) + 4, py(bv) + 4], fill=(34, 36, 42))
+
+    elif style == "hcmue_pe":
+        # Authentic HCMUE Royal Blue PE Jersey with crisp white chest band + gold HCMUE crest!
+        d.rectangle([px(0.006), py(0.562), px(0.342), py(0.512)], fill=(244, 246, 250))
+        d.rectangle([px(0.494), py(0.562), px(0.838), py(0.512)], fill=(244, 246, 250))
+        d.arc([px(fc - 0.070), py(0.785), px(fc + 0.070), py(0.662)], 0, 180, fill=(244, 246, 250), width=6)
+        d.rounded_rectangle([px(fc + 0.062), py(0.642), px(fc + 0.110), py(0.588)], radius=5, fill=(232, 186, 48), outline=(244, 246, 250), width=2)
+
+    elif style == "shirt_ribbon":
+        # Clean white university blouse with crisp collar + pastel sky ribbon bow!
+        d.polygon([(px(fc), py(0.666)), (px(fc - 0.082), py(0.726)), (px(fc - 0.032), py(0.642))], fill=(236, 238, 244), outline=(190, 196, 208))
+        d.polygon([(px(fc), py(0.666)), (px(fc + 0.082), py(0.726)), (px(fc + 0.032), py(0.642))], fill=(236, 238, 244), outline=(190, 196, 208))
+        d.polygon([(px(fc), py(0.648)), (px(fc - 0.044), py(0.666)), (px(fc - 0.040), py(0.620))], fill=rgb255(acc_rgb))
+        d.polygon([(px(fc), py(0.648)), (px(fc + 0.044), py(0.666)), (px(fc + 0.040), py(0.620))], fill=rgb255(acc_rgb))
+        d.ellipse([px(fc) - 6, py(0.648) - 6, px(fc) + 6, py(0.648) + 6], fill=shade255(acc_rgb, 0.85))
+        for bv in (0.58, 0.51, 0.44):
+            d.ellipse([px(fc) - 3, py(bv) - 3, px(fc) + 3, py(bv) + 3], fill=(200, 205, 215))
+
+    elif style == "shirt_male":
+        d.polygon([(px(fc), py(0.666)), (px(fc - 0.084), py(0.726)), (px(fc - 0.034), py(0.640))], fill=(235, 238, 245), outline=(185, 192, 204))
+        d.polygon([(px(fc), py(0.666)), (px(fc + 0.084), py(0.726)), (px(fc + 0.034), py(0.640))], fill=(235, 238, 245), outline=(185, 192, 204))
+        d.line([(px(fc), py(0.666)), (px(fc), py(0.372))], fill=(208, 212, 222), width=3)
+        for bv in (0.61, 0.54, 0.47, 0.40):
+            d.ellipse([px(fc) - 3, py(bv) - 3, px(fc) + 3, py(bv) + 3], fill=rgb255(acc_rgb))
+        d.rectangle([px(fc + 0.056), py(0.628), px(fc + 0.114), py(0.562)], fill=shade255(top_rgb, 0.94), outline=(190, 196, 208), width=2)
+
+    elif style == "cardigan":
+        # Open pastel pink cardigan revealing crisp ivory inner tee!
+        d.rectangle([px(fc - 0.068), py(0.726), px(fc + 0.068), py(0.370)], fill=(246, 244, 240))
+        d.pieslice([px(fc - 0.064), py(0.785), px(fc + 0.064), py(0.668)], 0, 180, fill=rgb255(skin_rgb))
+        d.line([(px(fc - 0.068), py(0.726)), (px(fc - 0.068), py(0.370))], fill=shade255(top_rgb, 0.72), width=4)
+        d.line([(px(fc + 0.068), py(0.726)), (px(fc + 0.068), py(0.370))], fill=shade255(top_rgb, 0.72), width=4)
+
+    elif style == "club_polo":
+        # Deep navy HCMUE club polo with gold collar + placket + gold crest!
+        d.polygon([(px(fc), py(0.668)), (px(fc - 0.082), py(0.726)), (px(fc - 0.032), py(0.642))], fill=shade255(top_rgb, 1.15), outline=rgb255(acc_rgb), width=3)
+        d.polygon([(px(fc), py(0.668)), (px(fc + 0.082), py(0.726)), (px(fc + 0.032), py(0.642))], fill=shade255(top_rgb, 1.15), outline=rgb255(acc_rgb), width=3)
+        d.rectangle([px(fc - 0.014), py(0.668), px(fc + 0.014), py(0.565)], fill=shade255(top_rgb, 0.82))
+        d.rounded_rectangle([px(fc + 0.060), py(0.635), px(fc + 0.112), py(0.580)], radius=5, fill=rgb255(acc_rgb))
+
+    elif style == "guard":
+        # Sky-blue HCMUE security uniform: navy tie, twin pockets, gold badge, black belt & gold buckle!
+        d.polygon([(px(fc - 0.016), py(0.692)), (px(fc + 0.016), py(0.692)), (px(fc + 0.018), py(0.505)), (px(fc), py(0.478)), (px(fc - 0.018), py(0.505))], fill=rgb255(acc_rgb))
+        for sx in (-0.082, 0.082):
+            d.rectangle([px(fc + sx - 0.032), py(0.625), px(fc + sx + 0.032), py(0.558)], fill=shade255(top_rgb, 0.90), outline=shade255(top_rgb, 0.65), width=2)
+        d.rounded_rectangle([px(fc + 0.062), py(0.618), px(fc + 0.100), py(0.576)], radius=4, fill=(236, 188, 46))
+        d.rectangle([0, py(0.368), W, py(0.338)], fill=(24, 26, 30))
+        d.rectangle([px(fc - 0.026), py(0.368), px(fc + 0.026), py(0.338)], fill=(236, 188, 46))
+
+    elif style == "lecturer_jade":
+        d.polygon([(px(fc), py(0.666)), (px(fc - 0.080), py(0.726)), (px(fc - 0.030), py(0.642))], fill=shade255(top_rgb, 1.15), outline=rgb255(acc_rgb), width=2)
+        d.polygon([(px(fc), py(0.666)), (px(fc + 0.080), py(0.726)), (px(fc + 0.030), py(0.642))], fill=shade255(top_rgb, 1.15), outline=rgb255(acc_rgb), width=2)
+        d.ellipse([px(fc + 0.072) - 8, py(0.610) - 8, px(fc + 0.072) + 8, py(0.610) + 8], fill=(236, 192, 58), outline=(170, 130, 32), width=2)
+
+    elif style == "canteen":
+        d.arc([px(fc - 0.072), py(0.785), px(fc + 0.072), py(0.662)], 0, 180, fill=rgb255(acc_rgb), width=5)
+        for bv in (0.61, 0.54, 0.47):
+            d.ellipse([px(fc) - 4, py(bv) - 4, px(fc) + 4, py(bv) + 4], fill=rgb255(acc_rgb))
+
+    elif style == "thth":
+        # Authentic THPT Thực Hành ĐHSP sailor collar + navy bow!
+        d.polygon([(px(fc), py(0.635)), (px(fc - 0.110), py(0.726)), (px(fc - 0.055), py(0.612))], fill=rgb255(acc_rgb), outline=(244, 246, 250), width=2)
+        d.polygon([(px(fc), py(0.635)), (px(fc + 0.110), py(0.726)), (px(fc + 0.055), py(0.612))], fill=rgb255(acc_rgb), outline=(244, 246, 250), width=2)
+        d.polygon([(px(fc), py(0.635)), (px(fc - 0.044), py(0.652)), (px(fc - 0.038), py(0.602))], fill=rgb255(acc_rgb))
+        d.polygon([(px(fc), py(0.635)), (px(fc + 0.044), py(0.652)), (px(fc + 0.038), py(0.602))], fill=rgb255(acc_rgb))
+        d.rectangle([px(bc - 0.120), py(0.726), px(bc + 0.120), py(0.620)], fill=rgb255(acc_rgb))
+        d.rectangle([px(bc - 0.112), py(0.634), px(bc + 0.112), py(0.625)], fill=(244, 246, 250))
+
+    out = TMP_DIR / f"{tag}_torso.png"
+    img.save(out, format="PNG", optimize=True)
+    return out
+
+
+def paint_roblox_arm_tex(tag: str, spec: dict[str, Any]) -> Path:
+    TMP_DIR.mkdir(parents=True, exist_ok=True)
+    W, H = 512, 512
+    sleeve_rgb = spec.get("sleeve", spec["top"])
+    skin_rgb = spec["skin"]
+    acc_rgb = spec["accent"]
+    short_sleeve = bool(spec.get("short_sleeves", False))
+
+    img = Image.new("RGB", (W, H), rgb255(skin_rgb))
+    d = ImageDraw.Draw(img)
+    py = lambda v: int(round((1.0 - v) * H))
+
+    if short_sleeve:
+        d.rectangle([0, 0, W, py(0.585)], fill=rgb255(sleeve_rgb))
+        cuff_col = (244, 246, 250) if spec["style"] == "hcmue_pe" else shade255(sleeve_rgb, 0.80)
+        d.rectangle([0, py(0.612), W, py(0.585)], fill=cuff_col)
+    else:
+        d.rectangle([0, 0, W, py(0.265)], fill=rgb255(sleeve_rgb))
+        cuff_col = rgb255(acc_rgb) if spec["style"] == "varsity" else shade255(sleeve_rgb, 0.84)
+        d.rectangle([0, py(0.305), W, py(0.265)], fill=cuff_col)
+
+    out = TMP_DIR / f"{tag}_arm.png"
+    img.save(out, format="PNG", optimize=True)
+    return out
+
+
+def paint_roblox_leg_tex(tag: str, spec: dict[str, Any]) -> Path:
+    TMP_DIR.mkdir(parents=True, exist_ok=True)
+    W, H = 512, 512
+    bot_rgb = spec["bottom"]
+    shoe_rgb = spec["shoe"]
+    skin_rgb = spec["skin"]
+    skirted = bool(spec.get("skirted", False))
+    is_dress = bool(spec.get("dress_shoe", False))
+
+    img = Image.new("RGB", (W, H), rgb255(bot_rgb))
+    d = ImageDraw.Draw(img)
+    py = lambda v: int(round((1.0 - v) * H))
+    px = lambda u: int(round(u * W))
+
+    if skirted:
+        d.rectangle([0, py(0.585), W, py(0.235)], fill=rgb255(skin_rgb))
+        d.rectangle([0, py(0.425), W, py(0.235)], fill=(242, 240, 236))
+        d.rectangle([0, py(0.425), W, py(0.408)], fill=shade255(bot_rgb, 0.90))
+        for i in range(0, W, 32):
+            d.rectangle([i, 0, i + 6, py(0.585)], fill=shade255(bot_rgb, 0.78))
+    else:
+        d.rectangle([0, py(0.278), W, py(0.242)], fill=shade255(bot_rgb, 0.82))
+        if spec["style"] == "hcmue_pe":
+            # Crisp white athletic track stripe down outer leg (u = 0.58..0.64)!
+            d.rectangle([px(0.59), 0, px(0.64), py(0.245)], fill=(244, 246, 250))
+
+    # Crisp Roblox Sneakers / Loafers on Foot [v = 0.00..0.242]
+    d.rectangle([0, py(0.242), W, H], fill=rgb255(shoe_rgb))
+    sole_col = (240, 240, 238) if not is_dress else (38, 36, 38)
+    d.rectangle([0, py(0.192), W, py(0.165)], fill=sole_col)
+    if not is_dress:
+        for lv in (0.226, 0.213, 0.200):
+            d.rectangle([px(0.31), py(lv + 0.005), px(0.43), py(lv - 0.003)], fill=(244, 244, 242))
+
+    out = TMP_DIR / f"{tag}_leg.png"
+    img.save(out, format="PNG", optimize=True)
+    return out
 
 
 # ---------------------------------------------------------------------------
-# 3D Accessory Primitives (Glasses, Backpacks, Tote, Áo Dài Panels, Hats, Aprons)
+# 3D Roblox UGC Accessories (Glasses, Backpacks, Tote, Chef Cap, Guard Kepi, Aprons)
 # ---------------------------------------------------------------------------
 def apply_box_uvs(mesh: bpy.types.Mesh) -> None:
     bm = bmesh.new()
@@ -238,7 +438,6 @@ def add_spline_tube(
     mat_idx: int = 0,
     segs_c: int = 7,
     squash_z: float = 1.0,
-    flip: bool = False,
 ) -> None:
     rings = []
     n = len(pts_r)
@@ -248,10 +447,7 @@ def add_spline_tube(
         up_ref = Vector((0, 0, 1)) if abs(tang.z) < 0.92 else Vector((0, 1, 0))
         sv = tang.cross(up_ref).normalized()
         uv = sv.cross(tang).normalized()
-        ring = [tuple(p_c + sv * (math.cos(2.0 * math.pi * j / segs_c) * r) + uv * (math.sin(2.0 * math.pi * j / segs_c) * r * squash_z)) for j in range(segs_c)]
-        if flip:
-            ring.reverse()
-        rings.append(ring)
+        rings.append([tuple(p_c + sv * (math.cos(2.0 * math.pi * j / segs_c) * r) + uv * (math.sin(2.0 * math.pi * j / segs_c) * r * squash_z)) for j in range(segs_c)])
     loft_rings(bm, rings, True, True, mat_idx)
 
 
@@ -303,8 +499,8 @@ def add_sphere_bm(
     radius_xyz: tuple[float, float, float],
     loc: tuple[float, float, float],
     mat_idx: int,
-    segs: int = 16,
-    rings: int = 10,
+    segs: int = 18,
+    rings: int = 12,
 ) -> None:
     tmp = bmesh.new()
     bmesh.ops.create_uvsphere(tmp, u_segments=segs, v_segments=rings, radius=1.0)
@@ -350,63 +546,313 @@ def add_torus_bm(
 
 
 def assign_single_bone(obj: bpy.types.Object, arm_obj: bpy.types.Object, bone_name: str) -> None:
+    obj.vertex_groups.clear()
     vg = obj.vertex_groups.new(name=bone_name)
     vg.add(list(range(len(obj.data.vertices))), 1.0, "REPLACE")
     obj.parent = arm_obj
     obj.modifiers.new("Armature", "ARMATURE").object = arm_obj
 
 
-def assign_skirt_weights(obj: bpy.types.Object, arm_obj: bpy.types.Object, hip_z: float) -> None:
-    for b in arm_obj.data.bones:
-        obj.vertex_groups.new(name=b.name)
-    vgs = {vg.name: vg for vg in obj.vertex_groups}
-    for v in obj.data.vertices:
-        t_low = smoothstep(hip_z + 0.05, hip_z - 0.35, v.co.z)
-        side = "L" if v.co.x >= 0 else "R"
-        lat = smoothstep(0.015, 0.105, abs(v.co.x))
-        wt = 0.42 * t_low * lat
-        vgs["Hips"].add([v.index], 1.0 - wt, "REPLACE")
-        if wt > 1e-4:
-            vgs[f"Thigh.{side}"].add([v.index], wt, "REPLACE")
-    obj.parent = arm_obj
-    obj.modifiers.new("Armature", "ARMATURE").object = arm_obj
+def build_roblox_ugc_accessories(nm: str, spec: dict[str, Any], arm: bpy.types.Object) -> list[bpy.types.Object]:
+    created: list[bpy.types.Object] = []
+
+    # 1. Sleek Roblox UGC Glasses (Head)
+    gl = spec.get("glasses")
+    if gl in ("round_gold", "rect_silver"):
+        bm = bmesh.new()
+        gy, gz, ex_abs = -0.208, 1.448, 0.068
+        m_gl = make_pbr_mat(
+            f"{nm}_GlassesMetal",
+            (0.86, 0.68, 0.22) if gl == "round_gold" else (0.76, 0.80, 0.86),
+            rough=0.20,
+            metal=0.88,
+        )
+        if gl == "round_gold":
+            for sx in (-1.0, 1.0):
+                add_torus_bm(bm, 0.044, 0.0045, (sx * ex_abs, gy, gz), 0, rot_deg=(90, 0, 0), maj_s=22, min_s=6)
+                add_bevel_box_bm(bm, (0.006, 0.210, 0.006), (sx * 0.198, -0.098, gz + 0.006), 0, bevel=0.001)
+                add_bevel_box_bm(bm, (0.088, 0.006, 0.006), (sx * 0.155, gy, gz + 0.004), 0, bevel=0.001)
+            add_bevel_box_bm(bm, (0.052, 0.006, 0.006), (0.0, gy, gz + 0.006), 0, bevel=0.001)
+        else:
+            for sx in (-1.0, 1.0):
+                ex = sx * ex_abs
+                add_bevel_box_bm(bm, (0.092, 0.008, 0.008), (ex, gy, gz + 0.026), 0, bevel=0.0015)
+                add_bevel_box_bm(bm, (0.092, 0.008, 0.008), (ex, gy, gz - 0.026), 0, bevel=0.0015)
+                add_bevel_box_bm(bm, (0.008, 0.008, 0.058), (ex - sx * 0.042, gy, gz), 0, bevel=0.0015)
+                add_bevel_box_bm(bm, (0.008, 0.008, 0.058), (ex + sx * 0.042, gy, gz), 0, bevel=0.0015)
+                add_bevel_box_bm(bm, (0.006, 0.210, 0.006), (sx * 0.198, -0.098, gz + 0.006), 0, bevel=0.001)
+                add_bevel_box_bm(bm, (0.086, 0.006, 0.006), (sx * 0.155, gy, gz + 0.004), 0, bevel=0.001)
+            add_bevel_box_bm(bm, (0.054, 0.006, 0.006), (0.0, gy, gz + 0.006), 0, bevel=0.001)
+        o_gl = _finalize_bmesh(f"{nm}_Glasses", bm, [m_gl])
+        assign_single_bone(o_gl, arm, "Head")
+        created.append(o_gl)
+
+    # 2. Roblox UGC Hats (Chef Cap / Guard Kepi — NO beanie!)
+    hat = spec.get("hat")
+    if hat == "chef_cap":
+        bm = bmesh.new()
+        m_hat = make_pbr_mat(f"{nm}_ChefCap", (0.76, 0.16, 0.16), rough=0.48)
+        add_sphere_bm(bm, (0.215, 0.220, 0.115), (0.0, 0.005, 1.655), 0)
+        add_bevel_box_bm(bm, (0.230, 0.150, 0.018), (0.0, -0.175, 1.615), 0, rot_deg=(10, 0, 0), bevel=0.006)
+        o_h = _finalize_bmesh(f"{nm}_ChefCapObj", bm, [m_hat])
+        assign_single_bone(o_h, arm, "Head")
+        created.append(o_h)
+    elif hat == "guard_kepi":
+        bm = bmesh.new()
+        m_kepi = make_pbr_mat(f"{nm}_KepiNavy", (0.12, 0.17, 0.32), rough=0.46)
+        m_gold = make_pbr_mat(f"{nm}_KepiGold", (0.88, 0.70, 0.20), rough=0.22, metal=0.88)
+        m_vis = make_pbr_mat(f"{nm}_KepiVisor", (0.07, 0.08, 0.10), rough=0.28)
+        kepi_rings = [
+            [(math.cos(2.0 * math.pi * i / 24) * r, math.sin(2.0 * math.pi * i / 24) * r, z) for i in range(24)]
+            for z, r in ((1.595, 0.208), (1.645, 0.218), (1.715, 0.238))
+        ]
+        loft_rings(bm, kepi_rings, True, True, 0)
+        add_torus_bm(bm, 0.212, 0.009, (0.0, 0.0, 1.605), 1, maj_s=24, min_s=6)
+        add_sphere_bm(bm, (0.026, 0.014, 0.030), (0.0, -0.215, 1.655), 1, segs=12, rings=8)
+        add_bevel_box_bm(bm, (0.250, 0.155, 0.018), (0.0, -0.215, 1.595), 2, rot_deg=(12, 0, 0), bevel=0.005)
+        o_h = _finalize_bmesh(f"{nm}_GuardKepiObj", bm, [m_kepi, m_gold, m_vis])
+        assign_single_bone(o_h, arm, "Head")
+        created.append(o_h)
+
+    # 3. Clean Roblox Back Accessory: Campus Backpack (flush on UpperTorso back y=+0.159!)
+    bp = spec.get("backpack")
+    if bp is not None:
+        bm = bmesh.new()
+        m_bp = make_pbr_mat(f"{nm}_Backpack", bp, rough=0.55)
+        m_acc = make_pbr_mat(f"{nm}_BackpackAcc", spec.get("backpack_acc", (0.82, 0.80, 0.76)), rough=0.48)
+        add_bevel_box_bm(bm, (0.420, 0.170, 0.430), (0.0, 0.240, 1.015), 0, bevel=0.048, segments=3)
+        add_bevel_box_bm(bm, (0.310, 0.060, 0.165), (0.0, 0.330, 0.915), 1, bevel=0.018)
+        # Clean top carry loop
+        add_torus_bm(bm, 0.045, 0.012, (0.0, 0.220, 1.240), 0, rot_deg=(90, 0, 0), maj_s=14, min_s=6)
+        o_bp = _finalize_bmesh(f"{nm}_BackpackObj", bm, [m_bp, m_acc])
+        assign_single_bone(o_bp, arm, "Chest")
+        created.append(o_bp)
+
+    # 4. Clean Roblox Side Accessory: Canvas Tote Bag
+    tote = spec.get("tote_bag")
+    if tote is not None:
+        bm = bmesh.new()
+        m_t = make_pbr_mat(f"{nm}_ToteCanvas", tote, rough=0.58)
+        m_tr = make_pbr_mat(f"{nm}_ToteTrim", (0.84, 0.56, 0.66), rough=0.52)
+        add_bevel_box_bm(bm, (0.110, 0.240, 0.255), (0.365, 0.030, 0.720), 0, bevel=0.024)
+        add_bevel_box_bm(bm, (0.116, 0.246, 0.026), (0.365, 0.030, 0.805), 1, bevel=0.005)
+        o_t = _finalize_bmesh(f"{nm}_ToteObj", bm, [m_t, m_tr])
+        assign_single_bone(o_t, arm, "Hips")
+        created.append(o_t)
+
+    # 5. Clean Roblox Waist Apron (Chef / Canteen)
+    apron = spec.get("apron")
+    if apron is not None:
+        bm = bmesh.new()
+        m_ap = make_pbr_mat(f"{nm}_Apron", apron, rough=0.56)
+        m_tr = make_pbr_mat(f"{nm}_ApronTrim", (0.90, 0.88, 0.86), rough=0.52)
+        add_bevel_box_bm(bm, (0.655, 0.340, 0.055), (0.0, 0.0, 0.745), 0, bevel=0.012)
+        add_bevel_box_bm(bm, (0.560, 0.030, 0.340), (0.0, -0.172, 0.595), 0, bevel=0.010)
+        add_bevel_box_bm(bm, (0.280, 0.024, 0.120), (0.0, -0.188, 0.590), 0, bevel=0.008)
+        add_bevel_box_bm(bm, (0.270, 0.016, 0.016), (0.0, -0.196, 0.642), 1, bevel=0.004)
+        o_ap = _finalize_bmesh(f"{nm}_ApronObj", bm, [m_ap, m_tr])
+        assign_single_bone(o_ap, arm, "Hips")
+        created.append(o_ap)
+
+    return created
 
 
 # ---------------------------------------------------------------------------
-# VRoid Bone -> Exact R15_TPose_21Bones Remapping
+# 15 Customized 1:1 Roblox HCMUE Cast Specifications (NO Áo Dài, NO Beanie!)
 # ---------------------------------------------------------------------------
-def map_vroid_bone_name(bn: str) -> str:
-    if "Hips" in bn or "Skirt" in bn or "Coat" in bn:
-        return "Hips"
-    if "Spine" in bn:
-        return "Spine"
-    if "Chest" in bn or "Bust" in bn or "Hood" in bn or "Tie" in bn or "Ribbon" in bn:
-        return "Chest"
-    if "Neck" in bn:
-        return "Neck"
-    if "Head" in bn or "Hair" in bn or "Eye" in bn or "Ear" in bn or "Cat" in bn:
-        return "Head"
-    for side in ("L", "R"):
-        if f"_{side}_" in bn:
-            if "Shoulder" in bn:
-                return f"Shoulder.{side}"
-            if "UpperArm" in bn:
-                return f"UpperArm.{side}"
-            if "LowerArm" in bn:
-                return f"Forearm.{side}"
-            if any(k in bn for k in ("Hand", "Thumb", "Index", "Middle", "Ring", "Little")):
-                return f"Hand.{side}"
-            if "UpperLeg" in bn:
-                return f"Thigh.{side}"
-            if "LowerLeg" in bn:
-                return f"Shin.{side}"
-            if "Foot" in bn or "Toe" in bn:
-                return f"Foot.{side}"
-    return "Chest"
+CAST_SPECS: dict[str, dict[str, Any]] = {
+    "leo": {
+        "name": "Leo", "skin": (0.94, 0.78, 0.65),
+        "top": (0.14, 0.58, 0.52), "accent": (0.92, 0.90, 0.85),
+        "bottom": (0.14, 0.19, 0.30), "shoe": (0.16, 0.56, 0.50),
+        "hair_vrm": "HairSample_Male.vrm", "hair_rgb": (0.09, 0.11, 0.18),
+        "style": "hoodie", "glasses": "round_gold",
+        "backpack": (0.18, 0.22, 0.34), "backpack_acc": (0.82, 0.80, 0.74),
+        "eye_palette": "teal", "face_expr": "smug",
+    },
+    "marcus": {
+        "name": "Marcus", "skin": (0.91, 0.74, 0.60),
+        "top": (0.14, 0.15, 0.20), "sleeve": (0.90, 0.89, 0.86), "accent": (0.76, 0.16, 0.20),
+        "bottom": (0.13, 0.14, 0.18), "shoe": (0.76, 0.16, 0.20),
+        "hair_vrm": "Sakurada_Fumiriya.vrm", "hair_rgb": (0.08, 0.09, 0.12),
+        "style": "varsity", "eye_palette": "amber", "face_expr": "happy",
+    },
+    "maya": {
+        "name": "Maya", "skin": (0.95, 0.80, 0.68),
+        "top": (0.86, 0.64, 0.18), "accent": (0.95, 0.94, 0.90),
+        "bottom": (0.16, 0.22, 0.40), "shoe": (0.34, 0.20, 0.13),
+        "hair_vrm": "Sendagaya_Shibu.vrm", "hair_rgb": (0.48, 0.27, 0.15),
+        "style": "sweater", "skirted": True, "dress_shoe": True,
+        "eye_palette": "warm_brown", "face_expr": "happy", "lashes": True,
+    },
+    "mr_cole": {
+        "name": "MrCole", "skin": (0.92, 0.77, 0.65),
+        "top": (0.22, 0.24, 0.30), "accent": (0.78, 0.14, 0.16),
+        "bottom": (0.18, 0.20, 0.26), "shoe": (0.12, 0.11, 0.11),
+        "hair_vrm": "Sakurada_Fumiriya.vrm", "hair_rgb": (0.68, 0.70, 0.76),
+        "style": "blazer", "dress_shoe": True, "glasses": "rect_silver",
+        "eye_palette": "steel", "face_expr": "stern",
+    },
+    "chef_sam": {
+        "name": "ChefSam", "skin": (0.89, 0.72, 0.58),
+        "top": (0.94, 0.94, 0.92), "accent": (0.76, 0.16, 0.16),
+        "bottom": (0.17, 0.19, 0.24), "shoe": (0.14, 0.13, 0.13),
+        "hair_vrm": "HairSample_Male.vrm", "hair_rgb": (0.22, 0.16, 0.12),
+        "style": "chef", "dress_shoe": True, "hat": "chef_cap", "apron": (0.76, 0.16, 0.16),
+        "eye_palette": "gold", "face_expr": "happy",
+    },
+    "sv_pe_male": {
+        "name": "SvPeMale", "skin": (0.93, 0.76, 0.63),
+        "top": (0.15, 0.40, 0.84), "accent": (0.94, 0.95, 0.97),
+        "bottom": (0.12, 0.17, 0.32), "shoe": (0.90, 0.91, 0.93),
+        "hair_vrm": "Sakurada_Fumiriya.vrm", "hair_rgb": (0.09, 0.10, 0.14),
+        "style": "hcmue_pe", "short_sleeves": True,
+        "eye_palette": "warm_brown", "face_expr": "happy",
+    },
+    "sv_pe_female": {
+        "name": "SvPeFemale", "skin": (0.95, 0.80, 0.68),
+        "top": (0.16, 0.42, 0.86), "accent": (0.94, 0.95, 0.97),
+        "bottom": (0.12, 0.17, 0.32), "shoe": (0.90, 0.91, 0.93),
+        "hair_vrm": "Sendagaya_Shibu.vrm", "hair_rgb": (0.11, 0.10, 0.15),
+        "style": "hcmue_pe", "short_sleeves": True,
+        "eye_palette": "warm_brown", "face_expr": "happy", "lashes": True,
+    },
+    "sv_aodai": {
+        # Kept preset key `sv_aodai` for timeline compatibility, styled as clean modern white blouse + navy trousers (NO Áo Dài!)
+        "name": "SvAoDai", "skin": (0.96, 0.81, 0.69),
+        "top": (0.95, 0.95, 0.94), "accent": (0.48, 0.68, 0.88),
+        "bottom": (0.14, 0.20, 0.36), "shoe": (0.18, 0.16, 0.20),
+        "hair_vrm": "Sendagaya_Shino.vrm", "hair_rgb": (0.08, 0.08, 0.12),
+        "style": "shirt_ribbon", "dress_shoe": True,
+        "eye_palette": "warm_brown", "face_expr": "happy", "lashes": True,
+    },
+    "sv_shirt_male": {
+        "name": "SvShirtMale", "skin": (0.93, 0.77, 0.64),
+        "top": (0.93, 0.94, 0.96), "accent": (0.32, 0.40, 0.54),
+        "bottom": (0.16, 0.18, 0.23), "shoe": (0.20, 0.26, 0.40),
+        "hair_vrm": "HairSample_Male.vrm", "hair_rgb": (0.12, 0.11, 0.14),
+        "style": "shirt_male", "glasses": "rect_silver",
+        "backpack": (0.14, 0.20, 0.36), "backpack_acc": (0.64, 0.72, 0.82),
+        "eye_palette": "steel", "face_expr": "smug",
+    },
+    "sv_pastel_female": {
+        "name": "SvPastelFemale", "skin": (0.95, 0.80, 0.68),
+        "top": (0.86, 0.58, 0.68), "accent": (0.95, 0.94, 0.91),
+        "bottom": (0.16, 0.20, 0.36), "shoe": (0.78, 0.56, 0.62),
+        "hair_vrm": "Sendagaya_Shino.vrm", "hair_rgb": (0.36, 0.22, 0.15),
+        "style": "cardigan", "skirted": True, "tote_bag": (0.84, 0.80, 0.72),
+        "eye_palette": "warm_brown", "face_expr": "happy", "lashes": True,
+    },
+    "sv_club_polo": {
+        "name": "SvClubPolo", "skin": (0.92, 0.75, 0.62),
+        "top": (0.14, 0.24, 0.52), "accent": (0.86, 0.68, 0.20),
+        "bottom": (0.68, 0.58, 0.42), "shoe": (0.22, 0.28, 0.42),
+        "hair_vrm": "HairSample_Male.vrm", "hair_rgb": (0.22, 0.16, 0.12),
+        "style": "club_polo", "short_sleeves": True, "glasses": "round_gold",
+        "eye_palette": "amber", "face_expr": "smug",
+    },
+    "guard_bac": {
+        "name": "GuardBac", "skin": (0.86, 0.69, 0.56),
+        "top": (0.50, 0.70, 0.86), "accent": (0.12, 0.16, 0.30),
+        "bottom": (0.12, 0.16, 0.30), "shoe": (0.10, 0.10, 0.12),
+        "hair_vrm": "Sakurada_Fumiriya.vrm", "hair_rgb": (0.46, 0.48, 0.52),
+        "style": "guard", "short_sleeves": True, "dress_shoe": True, "hat": "guard_kepi",
+        "eye_palette": "steel", "face_expr": "stern",
+    },
+    "lecturer_ms_lan": {
+        "name": "LecturerMsLan", "skin": (0.94, 0.78, 0.66),
+        "top": (0.14, 0.56, 0.52), "accent": (0.86, 0.74, 0.42),
+        "bottom": (0.15, 0.18, 0.28), "shoe": (0.14, 0.16, 0.19),
+        "hair_vrm": "Sendagaya_Shino.vrm", "hair_rgb": (0.18, 0.12, 0.10),
+        "style": "lecturer_jade", "dress_shoe": True, "glasses": "rect_silver",
+        "eye_palette": "warm_brown", "face_expr": "happy", "lashes": True,
+    },
+    "canteen_co": {
+        "name": "CanteenCo", "skin": (0.91, 0.74, 0.61),
+        "top": (0.88, 0.80, 0.68), "accent": (0.68, 0.16, 0.20),
+        "bottom": (0.18, 0.18, 0.24), "shoe": (0.20, 0.17, 0.16),
+        "hair_vrm": "Sendagaya_Shibu.vrm", "hair_rgb": (0.26, 0.18, 0.13),
+        "style": "canteen", "short_sleeves": True, "dress_shoe": True, "apron": (0.68, 0.16, 0.20),
+        "eye_palette": "gold", "face_expr": "happy", "lashes": True,
+    },
+    "thth_student": {
+        "name": "ThthStudent", "skin": (0.95, 0.80, 0.68),
+        "top": (0.94, 0.95, 0.97), "accent": (0.14, 0.22, 0.46),
+        "bottom": (0.14, 0.20, 0.38), "shoe": (0.88, 0.89, 0.91),
+        "hair_vrm": "Sendagaya_Shibu.vrm", "hair_rgb": (0.09, 0.10, 0.14),
+        "style": "thth", "short_sleeves": True, "skirted": True,
+        "backpack": (0.18, 0.52, 0.84), "backpack_acc": (0.90, 0.90, 0.92),
+        "eye_palette": "teal", "face_expr": "happy", "lashes": True,
+    },
+}
 
 
-def build_r15_armature_from_vroid(nm: str, joints: dict[str, Vector], target_h: float) -> bpy.types.Object:
-    ad = bpy.data.armatures.new(f"{nm}_Rig_Data")
+# ---------------------------------------------------------------------------
+# Build Complete 1:1 Official Roblox `R15_Block.fbx` Character Rig
+# ---------------------------------------------------------------------------
+def build_r15_character(key: str) -> dict[str, Any]:
+    spec = CAST_SPECS[key]
+    nm = spec["name"]
+    TMP_DIR.mkdir(parents=True, exist_ok=True)
+
+    # 1. Import Roblox Corporation's official 15-part `R15_Block.fbx`
+    bpy.ops.import_scene.fbx(filepath=str(ROBLOX_FBX))
+    bpy.context.view_layer.update()
+
+    geos = {o.name.split(".")[0]: o for o in bpy.data.objects if o.type == "MESH" and o.name.endswith("_Geo")}
+    mw_map = {gnm: o.matrix_world.copy() for gnm, o in geos.items()}
+    all_pts = [mw_map[gnm] @ v.co for gnm, o in geos.items() for v in o.data.vertices]
+    zmin, zmax = min(p.z for p in all_pts), max(p.z for p in all_pts)
+    sf = 1.62 / max(1e-5, zmax - zmin)
+
+    for o in list(bpy.data.objects):
+        if o not in geos.values():
+            bpy.data.objects.remove(o, do_unlink=True)
+
+    for gnm, o in geos.items():
+        for md in list(o.modifiers):
+            o.modifiers.remove(md)
+        mw = mw_map[gnm]
+        o.parent = None
+        o.matrix_world = Matrix.Identity(4)
+        for v in o.data.vertices:
+            p = mw @ v.co
+            v.co = Vector((p.x * sf, p.y * sf, (p.z - zmin) * sf))
+        o.data.update()
+
+    # Rotate Left & Right arms up by -70 deg (lands 100% FLUSH against torso on act_idle_breathe!)
+    piv_l = Vector((0.318, 0.0, 1.155))
+    piv_r = Vector((-0.318, 0.0, 1.155))
+    rot_l = Matrix.Translation(piv_l) @ Matrix.Rotation(math.radians(-70.0), 4, "Y") @ Matrix.Translation(-piv_l)
+    rot_r = Matrix.Translation(piv_r) @ Matrix.Rotation(math.radians(+70.0), 4, "Y") @ Matrix.Translation(-piv_r)
+    for gnm in ("LeftUpperArm_Geo", "LeftLowerArm_Geo", "LeftHand_Geo"):
+        for v in geos[gnm].data.vertices:
+            v.co = rot_l @ v.co
+        geos[gnm].data.update()
+    for gnm in ("RightUpperArm_Geo", "RightLowerArm_Geo", "RightHand_Geo"):
+        for v in geos[gnm].data.vertices:
+            v.co = rot_r @ v.co
+        geos[gnm].data.update()
+
+    # 2. Paint & assign crisp 512x512 Classic Roblox Shirt & Pants UV Textures!
+    m_skin = make_pbr_mat(f"{nm}_Skin", spec["skin"], rough=0.44)
+    m_torso = make_tex_mat(f"{nm}_RobloxShirt", paint_roblox_torso_tex(key, spec), rough=0.58)
+    m_arm = make_tex_mat(f"{nm}_RobloxSleeve", paint_roblox_arm_tex(key, spec), rough=0.58)
+    m_leg = make_tex_mat(f"{nm}_RobloxPants", paint_roblox_leg_tex(key, spec), rough=0.60)
+
+    for gnm, o in geos.items():
+        o.data.materials.clear()
+        if "Head" in gnm:
+            o.data.materials.append(m_skin)
+        elif "Torso" in gnm:
+            o.data.materials.append(m_torso)
+        elif "Arm" in gnm or "Hand" in gnm:
+            o.data.materials.append(m_arm)
+        else:
+            o.data.materials.append(m_leg)
+
+    # 3. Build exact 20-bone `R15_TPose_21Bones` Armature snapped to `R15_Block.fbx` joints!
+    ad = bpy.data.armatures.new(f"{nm}_RigData")
     arm = bpy.data.objects.new(f"{nm}_Rig", ad)
     bpy.context.scene.collection.objects.link(arm)
     bpy.context.view_layer.objects.active = arm
@@ -423,751 +869,149 @@ def build_r15_armature_from_vroid(nm: str, joints: dict[str, Vector], target_h: 
         b.roll = roll
         return b
 
-    p_hips = joints["hips"]
-    p_spine = joints["spine"]
-    p_chest = joints["chest"]
-    p_neck = joints["neck"]
-    p_head = joints["head"]
-    p_sh_l, p_ua_l, p_fa_l, p_ha_l = joints["sh_l"], joints["ua_l"], joints["fa_l"], joints["ha_l"]
-    p_sh_r, p_ua_r, p_fa_r, p_ha_r = joints["sh_r"], joints["ua_r"], joints["fa_r"], joints["ha_r"]
-    p_th_l, p_sn_l, p_ft_l = joints["th_l"], joints["sn_l"], joints["ft_l"]
-    p_th_r, p_sn_r, p_ft_r = joints["th_r"], joints["sn_r"], joints["ft_r"]
+    _b("Root", (0, 0, 0.0), (0, 0, 0.14), None)
+    _b("Hips", (0, 0, 0.635), (0, 0, 0.762), "Root")
+    _b("Spine", (0, 0, 0.762), (0, 0, 0.960), "Hips")
+    _b("Chest", (0, 0, 0.960), (0, 0, 1.220), "Spine")
+    _b("Neck", (0, 0, 1.220), (0, 0, 1.270), "Chest")
+    _b("Head", (0, 0, 1.270), (0, 0, 1.620), "Neck")
 
-    _b("Root", (0.0, 0.0, 0.0), (0.0, 0.0, 0.14), None)
-    _b("Hips", (0.0, 0.0, p_hips.z), (0.0, 0.0, p_spine.z), "Root")
-    _b("Spine", (0.0, 0.0, p_spine.z), (0.0, 0.0, p_chest.z), "Hips")
-    _b("Chest", (0.0, 0.0, p_chest.z), (0.0, 0.0, p_neck.z), "Spine")
-    _b("Neck", (0.0, 0.0, p_neck.z), (0.0, 0.0, p_head.z), "Chest")
-    _b("Head", (0.0, 0.0, p_head.z), (0.0, 0.0, target_h), "Neck")
+    _b("Shoulder.L", (0.14, 0, 1.155), (0.318, 0, 1.155), "Chest")
+    _b("UpperArm.L", (0.318, 0, 1.155), (0.550, 0, 1.155), "Shoulder.L")
+    _b("Forearm.L", (0.550, 0, 1.155), (0.760, 0, 1.155), "UpperArm.L")
+    _b("Hand.L", (0.760, 0, 1.155), (0.880, 0, 1.155), "Forearm.L")
 
-    az, ay = p_ua_l.z, p_ua_l.y
-    _b("Shoulder.L", (p_sh_l.x, ay, az), (p_ua_l.x, ay, az), "Chest")
-    _b("UpperArm.L", (p_ua_l.x, ay, az), (p_fa_l.x, ay, az), "Shoulder.L")
-    _b("Forearm.L", (p_fa_l.x, ay, az), (p_ha_l.x, ay, az), "UpperArm.L")
-    _b("Hand.L", (p_ha_l.x, ay, az), (p_ha_l.x + 0.12, ay, az), "Forearm.L")
+    _b("Shoulder.R", (-0.14, 0, 1.155), (-0.318, 0, 1.155), "Chest")
+    _b("UpperArm.R", (-0.318, 0, 1.155), (-0.550, 0, 1.155), "Shoulder.R")
+    _b("Forearm.R", (-0.550, 0, 1.155), (-0.760, 0, 1.155), "UpperArm.R")
+    _b("Hand.R", (-0.760, 0, 1.155), (-0.880, 0, 1.155), "Forearm.R")
 
-    _b("Shoulder.R", (p_sh_r.x, ay, az), (p_ua_r.x, ay, az), "Chest")
-    _b("UpperArm.R", (p_ua_r.x, ay, az), (p_fa_r.x, ay, az), "Shoulder.R")
-    _b("Forearm.R", (p_fa_r.x, ay, az), (p_ha_r.x, ay, az), "UpperArm.R")
-    _b("Hand.R", (p_ha_r.x, ay, az), (p_ha_r.x - 0.12, ay, az), "Forearm.R")
+    _b("Thigh.L", (0.159, 0, 0.635), (0.159, -0.01, 0.374), "Hips", roll=0.0)
+    _b("Shin.L", (0.159, -0.01, 0.374), (0.159, 0, 0.080), "Thigh.L", roll=0.0)
+    _b("Foot.L", (0.159, 0, 0.080), (0.159, -0.15, 0.02), "Shin.L", roll=0.0)
 
-    _b("Thigh.L", (p_th_l.x, p_th_l.y, p_th_l.z), (p_sn_l.x, p_sn_l.y - 0.01, p_sn_l.z), "Hips", roll=0.0)
-    _b("Shin.L", (p_sn_l.x, p_sn_l.y - 0.01, p_sn_l.z), (p_ft_l.x, p_ft_l.y, p_ft_l.z), "Thigh.L", roll=0.0)
-    _b("Foot.L", (p_ft_l.x, p_ft_l.y, p_ft_l.z), (p_ft_l.x, p_ft_l.y - 0.14, 0.02), "Shin.L", roll=0.0)
-
-    _b("Thigh.R", (p_th_r.x, p_th_r.y, p_th_r.z), (p_sn_r.x, p_sn_r.y - 0.01, p_sn_r.z), "Hips", roll=0.0)
-    _b("Shin.R", (p_sn_r.x, p_sn_r.y - 0.01, p_sn_r.z), (p_ft_r.x, p_ft_r.y, p_ft_r.z), "Thigh.R", roll=0.0)
-    _b("Foot.R", (p_ft_r.x, p_ft_r.y, p_ft_r.z), (p_ft_r.x, p_ft_r.y - 0.14, 0.02), "Shin.R", roll=0.0)
+    _b("Thigh.R", (-0.159, 0, 0.635), (-0.159, -0.01, 0.374), "Hips", roll=0.0)
+    _b("Shin.R", (-0.159, -0.01, 0.374), (-0.159, 0, 0.080), "Thigh.R", roll=0.0)
+    _b("Foot.R", (-0.159, 0, 0.080), (-0.159, -0.15, 0.02), "Shin.R", roll=0.0)
 
     bpy.ops.object.mode_set(mode="OBJECT")
     for pb in arm.pose.bones:
         pb.rotation_mode = "QUATERNION"
-    return arm
 
-
-def prune_and_rename_vroid_morphs(face_obj: bpy.types.Object, vrm_json: dict[str, Any]) -> list[str]:
-    """Keep ONLY the 12 canonical anime lip-sync & expression blendshapes, zeroed cleanly at rest!"""
-    if not face_obj.data.shape_keys:
-        return []
-    preset_to_canonical = {
-        "a": "viseme_A",
-        "i": "viseme_I",
-        "u": "viseme_U",
-        "e": "viseme_E",
-        "o": "viseme_O",
-        "blink": "blink",
-        "joy": "joy",
-        "angry": "angry",
-        "sorrow": "sorrow",
-        "fun": "fun",
+    part_to_bone = {
+        "Head_Geo": "Head", "UpperTorso_Geo": "Chest", "LowerTorso_Geo": "Hips",
+        "LeftUpperArm_Geo": "UpperArm.L", "LeftLowerArm_Geo": "Forearm.L", "LeftHand_Geo": "Hand.L",
+        "RightUpperArm_Geo": "UpperArm.R", "RightLowerArm_Geo": "Forearm.R", "RightHand_Geo": "Hand.R",
+        "LeftUpperLeg_Geo": "Thigh.L", "LeftLowerLeg_Geo": "Shin.L", "LeftFoot_Geo": "Foot.L",
+        "RightUpperLeg_Geo": "Thigh.R", "RightLowerLeg_Geo": "Shin.R", "RightFoot_Geo": "Foot.R",
     }
-    name_to_canonical = {
-        "surprised": "surprised",
-        "surprise": "surprised",
-    }
-    bs_groups = vrm_json.get("extensions", {}).get("VRM", {}).get("blendShapeMaster", {}).get("blendShapeGroups", [])
-    idx_to_canon: dict[int, str] = {}
-    for g in bs_groups:
-        pnm = (g.get("presetName") or "").lower()
-        gnm = (g.get("name") or "").lower()
-        canon = preset_to_canonical.get(pnm) or name_to_canonical.get(gnm)
-        if not canon:
-            continue
-        binds = g.get("binds") or []
-        if binds:
-            t_idx = int(binds[0].get("index", -1))
-            if t_idx >= 0 and t_idx not in idx_to_canon:
-                idx_to_canon[t_idx] = canon
+    for gnm, o in geos.items():
+        assign_single_bone(o, arm, part_to_bone[gnm])
 
-    kbs = face_obj.data.shape_keys.key_blocks
-    # Rename matching target_{i} shape keys, remove unused ones
-    keep_names = {"Basis"}
-    for t_idx, canon in idx_to_canon.items():
-        # Blender glTF importer names morphs `target_0`, `target_1`, ... (1-indexed offset after Basis)
-        kb = kbs.get(f"target_{t_idx}")
-        if kb is None and (t_idx + 1) < len(kbs):
-            kb = kbs[t_idx + 1]
-        if kb is not None:
-            kb.name = canon
-            kb.value = 0.0
-            keep_names.add(canon)
+    # Merge all 15 Roblox body parts cleanly into ONE sleek SkinnedMesh `{nm}_Body` (single draw-call efficiency!)
+    geo_list = list(geos.values())
+    for o in geo_list:
+        if o.data.uv_layers:
+            o.data.uv_layers[0].name = "UVMap"
+    bpy.ops.object.select_all(action="DESELECT")
+    bpy.context.view_layer.objects.active = geo_list[0]
+    for o in geo_list:
+        o.select_set(True)
+    bpy.ops.object.join()
+    body_obj = bpy.context.active_object
+    body_obj.name = f"{nm}_Body"
 
-    # Remove all unused bloat shape keys (cuts GLB size by ~50%!)
-    for kb in list(kbs):
-        if kb.name not in keep_names:
-            face_obj.shape_key_remove(kb)
+    # 4. Curved 4-Layer Animated `FaceCanvasMat` flush on front cylinder wall of Head_Geo!
+    nx, nz = 20, 14
+    verts, faces, uvs = [], [], []
+    yaw_h = math.radians(52.0)
+    for j in range(nz + 1):
+        v = j / float(nz)
+        z = 1.295 + v * 0.265
+        for i in range(nx + 1):
+            u = i / float(nx)
+            yaw = -yaw_h + u * 2.0 * yaw_h
+            verts.append((0.1935 * math.sin(yaw), -0.1935 * math.cos(yaw), z))
+            uvs.append((u, v))
+    for j in range(nz):
+        for i in range(nx):
+            a = j * (nx + 1) + i
+            faces.append((a, a + 1, a + nx + 2, a + nx + 1))
+    fm = bpy.data.meshes.new(f"{nm}_FaceCanvas_Mesh")
+    fm.from_pydata(verts, [], faces)
+    fm.update()
+    uvl = fm.uv_layers.new(name="UVMap")
+    for p in fm.polygons:
+        p.use_smooth = True
+        for li in p.loop_indices:
+            uvl.data[li].uv = uvs[fm.loops[li].vertex_index]
+    face_obj = bpy.data.objects.new(f"{nm}_FaceCanvas", fm)
+    face_png = paint_roblox_face_preview(key, spec.get("face_expr", "happy"), spec["eye_palette"], bool(spec.get("lashes", False)))
+    face_obj.data.materials.append(make_face_canvas_mat("FaceCanvasMat", preview_png=face_png))
+    bpy.context.scene.collection.objects.link(face_obj)
+    assign_single_bone(face_obj, arm, "Head")
 
-    # Add `mouthOpen` alias copying `viseme_A` for full backwards compatibility!
-    if "viseme_A" in kbs and "mouthOpen" not in kbs:
-        va = kbs["viseme_A"]
-        sk_mo = face_obj.shape_key_add(name="mouthOpen", from_mix=False)
-        for i, d in enumerate(va.data):
-            sk_mo.data[i].co = d.co.copy()
-        sk_mo.value = 0.0
-
-    face_obj.data.shape_keys.use_relative = True
-    for kb in face_obj.data.shape_keys.key_blocks:
-        kb.value = 0.0
-    face_obj.active_shape_key_index = 0
-    return [kb.name for kb in face_obj.data.shape_keys.key_blocks if kb.name != "Basis"]
-
-
-# ---------------------------------------------------------------------------
-# 15 Customized Youthful HCMUE Character Specifications (100% CC0 VRoid Bases)
-# ---------------------------------------------------------------------------
-CAST_SPECS: dict[str, dict[str, Any]] = {
-    "leo": {
-        "name": "Leo", "vrm": "HairSample_Male.vrm", "height": 1.67,
-        "top_rgb": (0.15, 0.60, 0.54), "top_bright": 1.16,
-        "bot_rgb": (0.15, 0.21, 0.34), "bot_bright": 1.50,
-        "shoe_rgb": (0.16, 0.58, 0.52), "shoe_bright": 1.55,
-        "hair_rgb": (0.14, 0.18, 0.30), "hair_bright": 1.15,
-        "eye_rgb": (0.16, 0.78, 0.72),
-        "glasses": "round_gold", "backpack": (0.18, 0.22, 0.34), "backpack_acc": (0.78, 0.76, 0.70),
-        "split_hair_top": True, "strip_torso_skin": True,
-        "style": "hoodie_backpack", "eye_palette": "teal",
-    },
-    "marcus": {
-        "name": "Marcus", "vrm": "HairSample_Male.vrm", "height": 1.70,
-        "top_rgb": (0.17, 0.18, 0.23), "top_bright": 1.05,
-        "bot_rgb": (0.14, 0.15, 0.19), "bot_bright": 1.25,
-        "shoe_rgb": (0.76, 0.16, 0.20), "shoe_bright": 1.65,
-        "hair_rgb": (0.10, 0.11, 0.15), "hair_bright": 1.05,
-        "eye_rgb": (0.85, 0.52, 0.16),
-        "chest_patch": (0.74, 0.16, 0.18), "strip_torso_skin": True,
-        "style": "varsity_hoodie", "eye_palette": "amber",
-    },
-    "maya": {
-        "name": "Maya", "vrm": "Sendagaya_Shibu.vrm", "height": 1.59,
-        "top_rgb": (0.86, 0.64, 0.18), "top_bright": 1.14, "top_two_tone": True,
-        "neck_rgb": (0.88, 0.86, 0.80),
-        "bot_rgb": (0.16, 0.22, 0.40), "bot_bright": 1.35,
-        "shoe_rgb": (0.36, 0.22, 0.14), "shoe_bright": 1.35,
-        "hair_rgb": (0.56, 0.32, 0.17), "hair_bright": 1.10,
-        "eye_rgb": (0.64, 0.36, 0.18),
-        "style": "sweater_skirt", "eye_palette": "warm_brown",
-    },
-    "mr_cole": {
-        "name": "MrCole", "vrm": "Sakurada_Fumiriya.vrm", "height": 1.72,
-        "top_rgb": (0.24, 0.26, 0.33), "top_bright": 1.10, "top_two_tone": True,
-        "neck_rgb": (0.78, 0.14, 0.16),
-        "bot_rgb": (0.20, 0.22, 0.28), "bot_bright": 1.25,
-        "shoe_rgb": (0.14, 0.12, 0.11), "shoe_bright": 1.15,
-        "hair_rgb": (0.74, 0.76, 0.82), "hair_bright": 1.08,
-        "eye_rgb": (0.38, 0.54, 0.72),
-        "glasses": "rect_silver",
-        "style": "principal_vest", "eye_palette": "steel",
-    },
-    "chef_sam": {
-        "name": "ChefSam", "vrm": "HairSample_Male.vrm", "height": 1.69,
-        "top_rgb": (0.93, 0.93, 0.91), "top_bright": 1.05,
-        "bot_rgb": (0.18, 0.20, 0.25), "bot_bright": 1.30,
-        "shoe_rgb": (0.16, 0.14, 0.14), "shoe_bright": 1.20,
-        "hair_rgb": (0.30, 0.22, 0.16), "hair_bright": 1.05,
-        "eye_rgb": (0.80, 0.58, 0.18),
-        "apron": (0.74, 0.16, 0.16), "hat": "chef_cap", "strip_torso_skin": True,
-        "style": "chef_apron", "eye_palette": "gold",
-    },
-    "sv_pe_male": {
-        "name": "SvPeMale", "vrm": "Sakurada_Fumiriya.vrm", "height": 1.68,
-        "top_rgb": (0.16, 0.42, 0.86), "top_bright": 1.18, "top_two_tone": True,
-        "hide_neck_acc": True,
-        "bot_rgb": (0.13, 0.18, 0.34), "bot_bright": 1.40,
-        "shoe_rgb": (0.88, 0.89, 0.90), "shoe_bright": 1.50,
-        "hair_rgb": (0.12, 0.13, 0.18), "hair_bright": 1.00,
-        "eye_rgb": (0.45, 0.30, 0.18),
-        "chest_badge": (0.86, 0.70, 0.22),
-        "style": "hcmue_pe", "eye_palette": "warm_brown",
-    },
-    "sv_pe_female": {
-        "name": "SvPeFemale", "vrm": "Sendagaya_Shibu.vrm", "height": 1.59,
-        "top_rgb": (0.17, 0.44, 0.88), "top_bright": 1.18, "top_two_tone": True,
-        "hide_neck_acc": True,
-        "bot_rgb": (0.13, 0.18, 0.34), "bot_bright": 1.40,
-        "shoe_rgb": (0.88, 0.89, 0.90), "shoe_bright": 1.50,
-        "hair_rgb": (0.14, 0.13, 0.18), "hair_bright": 1.00,
-        "eye_rgb": (0.48, 0.32, 0.20),
-        "chest_badge": (0.86, 0.70, 0.22),
-        "style": "hcmue_pe", "eye_palette": "warm_brown",
-    },
-    "sv_aodai": {
-        "name": "SvAoDai", "vrm": "Sendagaya_Shino.vrm", "height": 1.61,
-        "top_rgb": (0.94, 0.94, 0.92), "top_bright": 1.08,
-        "hide_neck_acc": True,
-        "bot_rgb": (0.14, 0.20, 0.38), "bot_bright": 1.40,
-        "shoe_rgb": (0.18, 0.16, 0.20), "shoe_bright": 1.20,
-        "hair_rgb": (0.10, 0.10, 0.14), "hair_bright": 0.98,
-        "eye_rgb": (0.42, 0.28, 0.20),
-        "aodai_panels": True,
-        "style": "ao_dai", "eye_palette": "warm_brown",
-    },
-    "sv_shirt_male": {
-        "name": "SvShirtMale", "vrm": "Sakurada_Fumiriya.vrm", "height": 1.68,
-        "top_rgb": (0.86, 0.88, 0.92), "top_bright": 1.08, "top_two_tone": True,
-        "neck_rgb": (0.28, 0.36, 0.50),
-        "bot_rgb": (0.16, 0.18, 0.23), "bot_bright": 1.30,
-        "shoe_rgb": (0.20, 0.26, 0.40), "shoe_bright": 1.40,
-        "hair_rgb": (0.15, 0.14, 0.18), "hair_bright": 1.00,
-        "eye_rgb": (0.36, 0.50, 0.68),
-        "glasses": "rect_silver", "backpack": (0.14, 0.20, 0.36), "backpack_acc": (0.64, 0.72, 0.82),
-        "style": "shirt_backpack", "eye_palette": "steel",
-    },
-    "sv_pastel_female": {
-        "name": "SvPastelFemale", "vrm": "Sendagaya_Shino.vrm", "height": 1.60,
-        "top_rgb": (0.88, 0.58, 0.68), "top_bright": 1.14, "top_two_tone": True,
-        "neck_rgb": (0.90, 0.88, 0.85),
-        "bot_rgb": (0.16, 0.20, 0.36), "bot_bright": 1.35,
-        "shoe_rgb": (0.78, 0.56, 0.62), "shoe_bright": 1.45,
-        "hair_rgb": (0.48, 0.30, 0.19), "hair_bright": 1.08,
-        "eye_rgb": (0.58, 0.34, 0.22),
-        "tote_bag": (0.82, 0.78, 0.70),
-        "style": "cardigan_skirt_tote", "eye_palette": "warm_brown",
-    },
-    "sv_club_polo": {
-        "name": "SvClubPolo", "vrm": "Sakurada_Fumiriya.vrm", "height": 1.67,
-        "top_rgb": (0.14, 0.24, 0.52), "top_bright": 1.15, "top_two_tone": True,
-        "neck_rgb": (0.84, 0.66, 0.20),
-        "bot_rgb": (0.68, 0.58, 0.42), "bot_bright": 1.45,
-        "shoe_rgb": (0.22, 0.28, 0.42), "shoe_bright": 1.40,
-        "hair_rgb": (0.28, 0.20, 0.15), "hair_bright": 1.05,
-        "eye_rgb": (0.78, 0.50, 0.18),
-        "glasses": "round_gold", "chest_badge": (0.86, 0.68, 0.20),
-        "style": "club_polo", "eye_palette": "amber",
-    },
-    "guard_bac": {
-        "name": "GuardBac", "vrm": "Sakurada_Fumiriya.vrm", "height": 1.69,
-        "top_rgb": (0.50, 0.70, 0.86), "top_bright": 1.12, "top_two_tone": True,
-        "neck_rgb": (0.12, 0.16, 0.30),
-        "bot_rgb": (0.12, 0.16, 0.30), "bot_bright": 1.35,
-        "shoe_rgb": (0.11, 0.11, 0.13), "shoe_bright": 1.15,
-        "hair_rgb": (0.54, 0.56, 0.60), "hair_bright": 1.05,
-        "eye_rgb": (0.34, 0.46, 0.62),
-        "hat": "guard_kepi", "chest_badge": (0.88, 0.70, 0.20),
-        "style": "security_guard", "eye_palette": "steel",
-    },
-    "lecturer_ms_lan": {
-        "name": "LecturerMsLan", "vrm": "Sendagaya_Shino.vrm", "height": 1.62,
-        "top_rgb": (0.14, 0.56, 0.52), "top_bright": 1.15, "top_two_tone": True,
-        "neck_rgb": (0.84, 0.72, 0.40),
-        "bot_rgb": (0.15, 0.18, 0.28), "bot_bright": 1.35,
-        "shoe_rgb": (0.15, 0.17, 0.20), "shoe_bright": 1.20,
-        "hair_rgb": (0.26, 0.17, 0.13), "hair_bright": 1.05,
-        "eye_rgb": (0.50, 0.32, 0.20),
-        "glasses": "rect_silver", "chest_badge": (0.88, 0.72, 0.24),
-        "style": "lecturer_jade", "eye_palette": "warm_brown",
-    },
-    "canteen_co": {
-        "name": "CanteenCo", "vrm": "Sendagaya_Shibu.vrm", "height": 1.58,
-        "top_rgb": (0.88, 0.80, 0.68), "top_bright": 1.08, "top_two_tone": True,
-        "hide_neck_acc": True,
-        "bot_rgb": (0.18, 0.18, 0.24), "bot_bright": 1.30,
-        "shoe_rgb": (0.24, 0.20, 0.18), "shoe_bright": 1.30,
-        "hair_rgb": (0.34, 0.23, 0.16), "hair_bright": 1.06,
-        "eye_rgb": (0.76, 0.54, 0.20),
-        "apron": (0.66, 0.16, 0.20),
-        "style": "canteen_apron", "eye_palette": "gold",
-    },
-    "thth_student": {
-        "name": "ThthStudent", "vrm": "Sendagaya_Shibu.vrm", "height": 1.58,
-        "top_rgb": (0.15, 0.24, 0.48), "top_bright": 1.14, "top_two_tone": True,
-        "neck_rgb": (0.14, 0.22, 0.46),
-        "bot_rgb": (0.14, 0.20, 0.38), "bot_bright": 1.35,
-        "shoe_rgb": (0.86, 0.87, 0.89), "shoe_bright": 1.50,
-        "hair_rgb": (0.10, 0.11, 0.16), "hair_bright": 0.98,
-        "eye_rgb": (0.18, 0.66, 0.64),
-        "backpack": (0.18, 0.52, 0.84), "backpack_acc": (0.88, 0.88, 0.90),
-        "style": "thth_uniform", "eye_palette": "teal",
-    },
-}
-
-
-# ---------------------------------------------------------------------------
-# Build Custom 3D Campus Accessories Snapped to Exact VRoid Landmarks
-# ---------------------------------------------------------------------------
-def build_vroid_accessories(
-    nm: str,
-    spec: dict[str, Any],
-    arm: bpy.types.Object,
-    ec_l: Vector,
-    joints: dict[str, Vector],
-    z_top: float,
-) -> list[bpy.types.Object]:
-    created: list[bpy.types.Object] = []
-    head_z = joints["head"].z
-    sh_z = joints["ua_l"].z
-    hips_z = joints["hips"].z
-
-    # 1. Millimeter-Snapped 3D Glasses (attached to Head)
-    gl = spec.get("glasses")
-    if gl in ("round_gold", "rect_silver"):
-        bm = bmesh.new()
-        m_gl = make_pbr_mat(
-            f"{nm}_GlassesMetal",
-            (0.86, 0.68, 0.22) if gl == "round_gold" else (0.76, 0.80, 0.85),
-            rough=0.20,
-            metal=0.88,
-        )
-        ex_abs = max(0.030, abs(ec_l.x))
-        gy = ec_l.y - 0.024
-        gz = ec_l.z
-        if gl == "round_gold":
-            gr, gt = 0.024, 0.0024
-            for sx in (-1.0, 1.0):
-                ex = sx * ex_abs
-                add_torus_bm(bm, gr, gt, (ex, gy, gz), 0, rot_deg=(90, 0, 0), maj_s=22, min_s=6)
-                add_spline_tube(
-                    bm,
-                    [(ex + sx * gr, gy, gz + 0.002, 0.0020), (sx * 0.078, gy + 0.042, gz + 0.005, 0.0020), (sx * 0.080, gy + 0.095, gz + 0.004, 0.0020)],
-                    mat_idx=0,
-                    segs_c=6,
-                    flip=(sx < 0),
-                )
-            add_spline_tube(bm, [(-ex_abs + gr, gy, gz + 0.004, 0.0020), (ex_abs - gr, gy, gz + 0.004, 0.0020)], mat_idx=0, segs_c=6)
-        else:
-            for sx in (-1.0, 1.0):
-                ex = sx * ex_abs
-                add_bevel_box_bm(bm, (0.048, 0.005, 0.0045), (ex, gy, gz + 0.013), 0, bevel=0.0012)
-                add_bevel_box_bm(bm, (0.048, 0.005, 0.0045), (ex, gy, gz - 0.015), 0, bevel=0.0012)
-                add_bevel_box_bm(bm, (0.0045, 0.005, 0.030), (ex - sx * 0.022, gy, gz - 0.001), 0, bevel=0.0012)
-                add_bevel_box_bm(bm, (0.0045, 0.005, 0.030), (ex + sx * 0.022, gy, gz - 0.001), 0, bevel=0.0012)
-                add_spline_tube(
-                    bm,
-                    [(ex + sx * 0.023, gy, gz + 0.002, 0.0018), (sx * 0.078, gy + 0.042, gz + 0.005, 0.0018), (sx * 0.080, gy + 0.095, gz + 0.004, 0.0018)],
-                    mat_idx=0,
-                    segs_c=6,
-                    flip=(sx < 0),
-                )
-            add_spline_tube(bm, [(-ex_abs + 0.022, gy, gz + 0.004, 0.0018), (ex_abs - 0.022, gy, gz + 0.004, 0.0018)], mat_idx=0, segs_c=6)
-        o_gl = _finalize_bmesh(f"{nm}_Glasses", bm, [m_gl])
-        assign_single_bone(o_gl, arm, "Head")
-        created.append(o_gl)
-
-    # 2. Custom Hats (Chef Cap / Guard Kepi — attached to Head!)
-    hat = spec.get("hat")
-    if hat == "chef_cap":
-        bm = bmesh.new()
-        m_hat = make_pbr_mat(f"{nm}_ChefCap", (0.74, 0.16, 0.16), rough=0.52)
-        add_sphere_bm(bm, (0.112, 0.118, 0.072), (0.0, 0.010, z_top - 0.022), 0, segs=20, rings=12)
-        add_bevel_box_bm(bm, (0.126, 0.082, 0.012), (0.0, -0.098, z_top - 0.036), 0, rot_deg=(10, 0, 0), bevel=0.005)
-        o_hat = _finalize_bmesh(f"{nm}_ChefCapObj", bm, [m_hat])
-        assign_single_bone(o_hat, arm, "Head")
-        created.append(o_hat)
-    elif hat == "guard_kepi":
-        bm = bmesh.new()
-        m_kepi = make_pbr_mat(f"{nm}_KepiNavy", (0.12, 0.16, 0.30), rough=0.48)
-        m_gold = make_pbr_mat(f"{nm}_KepiGold", (0.88, 0.70, 0.20), rough=0.22, metal=0.88)
-        m_visor = make_pbr_mat(f"{nm}_KepiVisor", (0.07, 0.08, 0.10), rough=0.30)
-        kepi_rings = [
-            [(math.cos(2.0 * math.pi * i / 22) * r, 0.008 + math.sin(2.0 * math.pi * i / 22) * (r * 1.05), z) for i in range(22)]
-            for z, r in ((z_top - 0.048, 0.106), (z_top - 0.014, 0.112), (z_top + 0.030, 0.124))
-        ]
-        loft_rings(bm, kepi_rings, True, True, 0)
-        add_torus_bm(bm, 0.109, 0.0055, (0.0, 0.008, z_top - 0.042), 1, maj_s=22, min_s=6)
-        add_sphere_bm(bm, (0.015, 0.008, 0.017), (0.0, -0.104, z_top - 0.012), 1, segs=10, rings=7)
-        add_bevel_box_bm(bm, (0.126, 0.084, 0.011), (0.0, -0.114, z_top - 0.046), 2, rot_deg=(12, 0, 0), bevel=0.004)
-        o_hat = _finalize_bmesh(f"{nm}_GuardKepiObj", bm, [m_kepi, m_gold, m_visor])
-        assign_single_bone(o_hat, arm, "Head")
-        created.append(o_hat)
-
-    # 3. Campus Backpack (attached to Chest!)
-    bp_rgb = spec.get("backpack")
-    if bp_rgb is not None:
-        bm = bmesh.new()
-        m_bp = make_pbr_mat(f"{nm}_Backpack", bp_rgb, rough=0.55)
-        m_acc = make_pbr_mat(f"{nm}_BackpackAcc", spec.get("backpack_acc", (0.80, 0.78, 0.74)), rough=0.48)
-        add_bevel_box_bm(bm, (0.245, 0.110, 0.305), (0.0, 0.158, sh_z - 0.160), 0, bevel=0.036, segments=3)
-        add_bevel_box_bm(bm, (0.180, 0.040, 0.118), (0.0, 0.218, sh_z - 0.220), 1, bevel=0.014)
-        for sx in (-0.098, 0.098):
-            add_spline_tube(
-                bm,
-                [
-                    (sx, 0.118, sh_z - 0.012, 0.010),
-                    (sx, 0.048, sh_z + 0.058, 0.010),
-                    (sx, -0.052, sh_z + 0.048, 0.010),
-                    (sx * 1.05, -0.108, sh_z - 0.055, 0.010),
-                    (sx * 1.18, -0.035, sh_z - 0.175, 0.010),
-                    (sx * 1.05, 0.115, sh_z - 0.235, 0.010),
-                ],
-                mat_idx=0,
-                segs_c=6,
-                squash_z=0.55,
-            )
-        o_bp = _finalize_bmesh(f"{nm}_BackpackObj", bm, [m_bp, m_acc])
-        assign_single_bone(o_bp, arm, "Chest")
-        created.append(o_bp)
-
-    # 4. Canvas Tote Bag (attached to Chest/Hips!)
-    tote_rgb = spec.get("tote_bag")
-    if tote_rgb is not None:
-        bm = bmesh.new()
-        m_tote = make_pbr_mat(f"{nm}_ToteCanvas", tote_rgb, rough=0.60)
-        m_trim = make_pbr_mat(f"{nm}_ToteTrim", (0.84, 0.56, 0.66), rough=0.55)
-        add_bevel_box_bm(bm, (0.075, 0.190, 0.210), (0.185, 0.015, hips_z - 0.030), 0, rot_deg=(0, -6, 0), bevel=0.020)
-        add_bevel_box_bm(bm, (0.079, 0.194, 0.022), (0.185, 0.015, hips_z + 0.035), 1, rot_deg=(0, -6, 0), bevel=0.005)
-        add_spline_tube(
-            bm,
-            [(-0.078, -0.028, sh_z + 0.055, 0.010), (-0.005, -0.108, sh_z - 0.080, 0.010), (0.098, -0.094, sh_z - 0.230, 0.010), (0.168, -0.012, hips_z + 0.060, 0.010)],
-            mat_idx=0,
-            segs_c=6,
-            squash_z=0.55,
-        )
-        o_tote = _finalize_bmesh(f"{nm}_ToteObj", bm, [m_tote, m_trim])
-        assign_single_bone(o_tote, arm, "Chest")
-        created.append(o_tote)
-
-    # 5. Chest Badge / Varsity Patch (attached to Chest!)
-    badge_rgb = spec.get("chest_badge") or spec.get("chest_patch")
-    if badge_rgb is not None:
-        bm = bmesh.new()
-        is_patch = "chest_patch" in spec
-        m_b = make_pbr_mat(f"{nm}_Badge", badge_rgb, rough=0.25 if not is_patch else 0.52, metal=0.82 if not is_patch else 0.0)
-        add_bevel_box_bm(bm, (0.034, 0.008, 0.036) if not is_patch else (0.048, 0.010, 0.048), (0.074, -0.118, sh_z - 0.082), 0, bevel=0.003)
-        o_b = _finalize_bmesh(f"{nm}_ChestBadgeObj", bm, [m_b])
-        assign_single_bone(o_b, arm, "Chest")
-        created.append(o_b)
-
-    # 6. Flowing White Silk Áo Dài Front & Back Tà Áo Panels (weighted to Hips + Thigh!)
-    if spec.get("aodai_panels"):
-        bm = bmesh.new()
-        m_silk = make_pbr_mat(f"{nm}_AoDaiSilk", (0.88, 0.88, 0.86), rough=0.45)
-        z_w = hips_z + 0.04
-        for side_y in (-1.0, 1.0):
-            nx, nz = 10, 8
-            gf, gb = [], []
-            for j in range(nz):
-                t = j / float(nz - 1)
-                z = z_w - t * 0.54
-                hw = 0.118 + t * 0.056
-                y_b = side_y * (0.115 + t * 0.072 + 0.012 * math.sin(t * math.pi))
-                rf, rb = [], []
-                for i in range(nx):
-                    u = (i / float(nx - 1)) * 2.0 - 1.0
-                    yc = y_b - side_y * (0.028 * (1.0 - 0.40 * t) * (u * u))
-                    rf.append(bm.verts.new((u * hw, yc, z)))
-                    rb.append(bm.verts.new((u * hw, yc - side_y * 0.007, z)))
-                gf.append(rf)
-                gb.append(rb)
-            for j in range(nz - 1):
-                for i in range(nx - 1):
-                    if side_y < 0:
-                        f1 = bm.faces.new((gf[j][i], gf[j][i + 1], gf[j + 1][i + 1], gf[j + 1][i]))
-                        f2 = bm.faces.new((gb[j][i + 1], gb[j][i], gb[j + 1][i], gb[j + 1][i + 1]))
-                    else:
-                        f1 = bm.faces.new((gf[j][i + 1], gf[j][i], gf[j + 1][i], gf[j + 1][i + 1]))
-                        f2 = bm.faces.new((gb[j][i], gb[j][i + 1], gb[j + 1][i + 1], gb[j + 1][i]))
-                    f1.material_index = 0
-                    f2.material_index = 0
-                    f1.smooth = True
-                    f2.smooth = True
-        o_ad = _finalize_bmesh(f"{nm}_AoDaiPanels", bm, [m_silk])
-        assign_skirt_weights(o_ad, arm, hips_z)
-        created.append(o_ad)
-
-    # 7. Chef / Canteen Waist Apron (weighted to Hips + Thigh!)
-    apron_rgb = spec.get("apron")
-    if apron_rgb is not None:
-        bm = bmesh.new()
-        m_ap = make_pbr_mat(f"{nm}_Apron", apron_rgb, rough=0.58)
-        m_tr = make_pbr_mat(f"{nm}_ApronTrim", (0.86, 0.85, 0.83), rough=0.55)
-        nx, nz = 12, 6
-        z_w = hips_z + 0.08
-        gf, gb = [], []
-        for j in range(nz):
-            t = j / float(nz - 1)
-            z = z_w - t * 0.34
-            span = math.radians(146.0 - t * 12.0)
-            rx = 0.160 + t * 0.020
-            ry = 0.130 + t * 0.022
-            rf, rb = [], []
-            for i in range(nx):
-                u = (i / float(nx - 1)) - 0.5
-                ang = -math.pi * 0.5 + u * span
-                px, py = math.cos(ang) * rx, math.sin(ang) * ry
-                rf.append(bm.verts.new((px, py, z)))
-                rb.append(bm.verts.new((px * 0.94, py * 0.94, z)))
-            gf.append(rf)
-            gb.append(rb)
-        for j in range(nz - 1):
-            for i in range(nx - 1):
-                f1 = bm.faces.new((gf[j][i], gf[j][i + 1], gf[j + 1][i + 1], gf[j + 1][i]))
-                f2 = bm.faces.new((gb[j][i + 1], gb[j][i], gb[j + 1][i], gb[j + 1][i + 1]))
-                f1.material_index = 0
-                f2.material_index = 0
-                f1.smooth = True
-                f2.smooth = True
-        add_bevel_box_bm(bm, (0.135, 0.014, 0.072), (0.0, -0.145, z_w - 0.155), 0, rot_deg=(-8, 0, 0), bevel=0.005)
-        add_bevel_box_bm(bm, (0.128, 0.009, 0.009), (0.0, -0.153, z_w - 0.122), 1, rot_deg=(-8, 0, 0), bevel=0.003)
-        o_ap = _finalize_bmesh(f"{nm}_ApronObj", bm, [m_ap, m_tr])
-        assign_skirt_weights(o_ap, arm, hips_z)
-        created.append(o_ap)
-
-    return created
-
-
-# ---------------------------------------------------------------------------
-# Build Complete V6.0 Youthful VRoid Character Rig
-# ---------------------------------------------------------------------------
-def build_r15_character(key: str) -> dict[str, Any]:
-    spec = CAST_SPECS[key]
-    nm = spec["name"]
-    target_h = float(spec["height"])
-    vrm_path = VROID_DIR / spec["vrm"]
-    vrm_json = read_vrm_json(vrm_path)
-
-    TMP_LINK_DIR.mkdir(parents=True, exist_ok=True)
-    lnk = TMP_LINK_DIR / f"{vrm_path.stem}.glb"
-    if not lnk.exists():
-        lnk.symlink_to(vrm_path)
-
-    bpy.ops.import_scene.gltf(filepath=str(lnk))
-    vrm_arm = next(o for o in bpy.data.objects if o.type == "ARMATURE")
-    vrm_meshes = [o for o in bpy.data.objects if o.type == "MESH" and any(md.type == "ARMATURE" for md in o.modifiers)]
-
-    bpy.context.view_layer.update()
-    all_zs = [(mo.matrix_world @ v.co).z for mo in vrm_meshes for v in mo.data.vertices]
-    z_min, z_max = min(all_zs), max(all_zs)
-    sf = target_h / max(1e-4, z_max - z_min)
-
-    def xform_pt(p: Vector) -> Vector:
-        return Vector((-p.x * sf, -p.y * sf, (p.z - z_min) * sf))
-
-    def bpos(bname: str) -> Vector:
-        b = vrm_arm.data.bones.get(bname)
-        return xform_pt(vrm_arm.matrix_world @ b.head_local)
-
-    joints = {
-        "hips": bpos("J_Bip_C_Hips"),
-        "spine": bpos("J_Bip_C_Spine"),
-        "chest": bpos("J_Bip_C_Chest"),
-        "neck": bpos("J_Bip_C_Neck"),
-        "head": bpos("J_Bip_C_Head"),
-        "sh_l": bpos("J_Bip_L_Shoulder"),
-        "ua_l": bpos("J_Bip_L_UpperArm"),
-        "fa_l": bpos("J_Bip_L_LowerArm"),
-        "ha_l": bpos("J_Bip_L_Hand"),
-        "sh_r": bpos("J_Bip_R_Shoulder"),
-        "ua_r": bpos("J_Bip_R_UpperArm"),
-        "fa_r": bpos("J_Bip_R_LowerArm"),
-        "ha_r": bpos("J_Bip_R_Hand"),
-        "th_l": bpos("J_Bip_L_UpperLeg"),
-        "sn_l": bpos("J_Bip_L_LowerLeg"),
-        "ft_l": bpos("J_Bip_L_Foot"),
-        "th_r": bpos("J_Bip_R_UpperLeg"),
-        "sn_r": bpos("J_Bip_R_LowerLeg"),
-        "ft_r": bpos("J_Bip_R_Foot"),
-    }
-
-    r15_arm = build_r15_armature_from_vroid(nm, joints, target_h)
-
-    # Transform all VRoid skinned meshes + shape keys to R15 (-Y facing, grounded at Z=0) & remap 100% artist weights!
-    face_obj: bpy.types.Object | None = None
-    body_obj: bpy.types.Object | None = None
-    hair_obj: bpy.types.Object | None = None
-
-    for mo in vrm_meshes:
-        for md in list(mo.modifiers):
-            mo.modifiers.remove(md)
-        mw = mo.matrix_world.copy()
-        mo.parent = None
-        mo.matrix_world = Matrix.Identity(4)
-
-        if mo.data.shape_keys:
-            for kb in mo.data.shape_keys.key_blocks:
-                for d in kb.data:
-                    p = mw @ d.co
-                    d.co = Vector((-p.x * sf, -p.y * sf, (p.z - z_min) * sf))
-                kb.value = 0.0
-            mo.data.shape_keys.use_relative = True
-            mo.active_shape_key_index = 0
-        for v in mo.data.vertices:
-            p = mw @ v.co
-            v.co = Vector((-p.x * sf, -p.y * sf, (p.z - z_min) * sf))
-        mo.data.update()
-
-        acc: dict[str, dict[int, float]] = {}
-        old_names = {vg.index: vg.name for vg in mo.vertex_groups}
-        for v in mo.data.vertices:
-            for g in v.groups:
-                if g.weight <= 1e-5:
-                    continue
-                tgt = map_vroid_bone_name(old_names[g.group])
-                d = acc.setdefault(tgt, {})
-                d[v.index] = d.get(v.index, 0.0) + g.weight
-        mo.vertex_groups.clear()
-        v_sums: dict[int, float] = {}
-        for vd in acc.values():
-            for vi, w in vd.items():
-                v_sums[vi] = v_sums.get(vi, 0.0) + w
-        for tgt, vd in acc.items():
-            vg = mo.vertex_groups.new(name=tgt)
-            for vi, w in vd.items():
-                vg.add([vi], w / max(1e-6, v_sums[vi]), "REPLACE")
-
-        mo.parent = r15_arm
-        mo.modifiers.new("Armature", "ARMATURE").object = r15_arm
-
-        low = mo.name.lower()
-        if "face" in low:
-            mo.name = f"{nm}_Face"
-            face_obj = mo
-        elif "hair" in low:
-            mo.name = f"{nm}_Hair"
-            hair_obj = mo
-        else:
-            mo.name = f"{nm}_Body"
-            body_obj = mo
-
-    # Clean up old VRM armature, empties & unused bone-shape Icospheres
-    keep_objs = {r15_arm, *vrm_meshes}
-    for o in list(bpy.data.objects):
-        if o not in keep_objs:
+    # 5. Artist-Sculpted Layered CC0 Roblox UGC Hair fitted cleanly OVER Head_Geo (zero bald spots, eyes 100% clear!)
+    vrm_hair = spec["hair_vrm"]
+    h_lnk = TMP_DIR / (Path(vrm_hair).stem + ".glb")
+    if not h_lnk.exists():
+        h_lnk.symlink_to(VROID_DIR / vrm_hair)
+    b_h = set(bpy.data.objects)
+    bpy.ops.import_scene.gltf(filepath=str(h_lnk))
+    h_added = list(set(bpy.data.objects) - b_h)
+    hair_o = next(o for o in h_added if o.type == "MESH" and "Hair" in o.name)
+    mw = hair_o.matrix_world.copy()
+    for o in h_added:
+        if o != hair_o:
             bpy.data.objects.remove(o, do_unlink=True)
+    for md in list(hair_o.modifiers):
+        hair_o.modifiers.remove(md)
+    hair_o.parent = None
+    hair_o.matrix_world = Matrix.Identity(4)
 
-    # Prune & rename canonical anime Shape Keys on Face!
-    morphs = prune_and_rename_vroid_morphs(face_obj, vrm_json) if face_obj else []
+    pts = [Vector((-(mw @ v.co).x, -(mw @ v.co).y, (mw @ v.co).z)) for v in hair_o.data.vertices]
+    hz1 = max(p.z for p in pts)
+    top_pts = [p for p in pts if p.z > hz1 - 0.16]
+    tw = max(p.x for p in top_pts) - min(p.x for p in top_pts)
+    td = max(p.y for p in top_pts) - min(p.y for p in top_pts)
+    sx = 0.518 / max(0.10, tw)
+    sy = 0.518 / max(0.10, td)
+    sz = 0.5 * (sx + sy) * 0.90
+    tc_x = 0.5 * (min(p.x for p in top_pts) + max(p.x for p in top_pts))
+    tc_y = 0.5 * (min(p.y for p in top_pts) + max(p.y for p in top_pts))
 
-    # Measure exact left eye center from EyeIris polygons (for millimeter-accurate glasses!)
-    eye_pts: list[Vector] = []
-    if face_obj:
-        iris_idxs = [i for i, m in enumerate(face_obj.data.materials) if m and "EyeIris" in m.name]
-        if iris_idxs:
-            for p in face_obj.data.polygons:
-                if p.material_index == iris_idxs[0] and p.center.x > 0.0:
-                    eye_pts.append(p.center.copy())
-    ec_l = sum(eye_pts, Vector()) / len(eye_pts) if eye_pts else Vector((0.038, -0.080, joints["head"].z + 0.060))
+    hair_top_z = 1.665 if spec.get("hat") else 1.748
+    for v, p in zip(hair_o.data.vertices, pts):
+        nx_p = (p.x - tc_x) * sx
+        ny_p = (p.y - tc_y) * sy + 0.014
+        nz_p = hair_top_z + (p.z - hz1) * sz
+        # Lift front bangs slightly above eyes so the animated Roblox FaceCanvas stays 100% readable!
+        if ny_p < -0.10 and abs(nx_p) < 0.155 and nz_p < 1.545:
+            nz_p = 1.545 + (nz_p - 1.545) * 0.32
+            ny_p -= 0.016
+        # Keep hair dome cleanly proud of Head_Geo's rounded top bevel!
+        if not spec.get("hat") and nz_p > 1.54 and ny_p < -0.05:
+            ny_p -= 0.012
+        v.co = Vector((nx_p, ny_p, nz_p))
+    hair_o.data.update()
+    hair_o.name = f"{nm}_Hair"
+    m_hair = make_pbr_mat(f"{nm}_UGCHair", spec["hair_rgb"], rough=0.46)
+    m_hair.use_backface_culling = False
+    hair_o.data.materials.clear()
+    hair_o.data.materials.append(m_hair)
+    assign_single_bone(hair_o, arm, "Head")
 
-    # Optional mesh hygiene on Body: remove hidden interior torso skin under hoodies OR neck tie/bow when hidden!
-    if body_obj is not None:
-        strip_skin = bool(spec.get("strip_torso_skin", False))
-        hide_neck = bool(spec.get("hide_neck_acc", False))
-        if strip_skin or hide_neck:
-            skin_idxs = {i for i, m in enumerate(body_obj.data.materials) if m and "Body" in m.name and "SKIN" in m.name}
-            neck_idxs = {i for i, m in enumerate(body_obj.data.materials) if m and "AccessoryNeck" in m.name}
-            bm_b = bmesh.new()
-            bm_b.from_mesh(body_obj.data)
-            to_del = []
-            sh_z = joints["ua_l"].z
-            for f in bm_b.faces:
-                if hide_neck and f.material_index in neck_idxs:
-                    to_del.append(f)
-                elif strip_skin and f.material_index in skin_idxs:
-                    c = f.calc_center_median()
-                    if (joints["hips"].z - 0.05) <= c.z <= (sh_z + 0.04) and abs(c.x) < 0.22:
-                        to_del.append(f)
-            if to_del:
-                bmesh.ops.delete(bm_b, geom=to_del, context="FACES")
-                bm_b.to_mesh(body_obj.data)
-            bm_b.free()
-
-    # For Leo (beanie wearer!), split upper crown of Hair into `{nm}_HairTop` so bangs stay visible under knit_beanie!
-    extra_objs: list[bpy.types.Object] = []
-    if hair_obj is not None and spec.get("split_hair_top", False):
-        crown_z = joints["head"].z + 0.145
-        hair_top = hair_obj.copy()
-        hair_top.data = hair_obj.data.copy()
-        hair_top.name = f"{nm}_HairTop"
-        bpy.context.scene.collection.objects.link(hair_top)
-        hair_obj.name = f"{nm}_HairBase"
-
-        bm_base = bmesh.new()
-        bm_base.from_mesh(hair_obj.data)
-        bmesh.ops.delete(bm_base, geom=[f for f in bm_base.faces if f.calc_center_median().z > crown_z], context="FACES")
-        bm_base.to_mesh(hair_obj.data)
-        bm_base.free()
-
-        bm_top = bmesh.new()
-        bm_top.from_mesh(hair_top.data)
-        bmesh.ops.delete(bm_top, geom=[f for f in bm_top.faces if f.calc_center_median().z <= crown_z], context="FACES")
-        bm_top.to_mesh(hair_top.data)
-        bm_top.free()
-        extra_objs.append(hair_top)
-
-    # Recolor & compact all VRoid textures cleanly (512px max clothes/hair/body/face, 256px max eyes/brows!)
-    processed_imgs: dict[str, bpy.types.Image] = {}
-    for mat in bpy.data.materials:
-        if not mat.use_nodes:
-            continue
-        mn = mat.name
-        if "HAIR" in mn or "CLOTH" in mn or "Accessory" in mn:
-            mat.use_backface_culling = False
-        bsdf = next((n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
-        if bsdf:
-            if "CLOTH" in mn:
-                bsdf.inputs["Roughness"].default_value = 0.72
-            elif "SKIN" in mn:
-                bsdf.inputs["Roughness"].default_value = 0.54
-            elif "HAIR" in mn:
-                bsdf.inputs["Roughness"].default_value = 0.44
-            elif "EYE" in mn:
-                bsdf.inputs["Roughness"].default_value = 0.18
-
-        tex_node = next((n for n in mat.node_tree.nodes if n.type == "TEX_IMAGE" and n.image), None)
-        if not tex_node:
-            continue
-
-        cache_key = f"{nm}_{mn}"
-        if cache_key in processed_imgs:
-            tex_node.image = processed_imgs[cache_key]
-            continue
-
-        orig_img = tex_node.image
-        if "Tops" in mn and "top_rgb" in spec:
-            new_im = resize_or_recolor_image(
-                orig_img, cache_key, target_rgb=spec["top_rgb"], bright_scale=spec.get("top_bright", 1.12),
-                max_dim=512, two_tone_dark_only=bool(spec.get("top_two_tone", False)),
-            )
-        elif "AccessoryNeck" in mn and "neck_rgb" in spec:
-            new_im = resize_or_recolor_image(orig_img, cache_key, target_rgb=spec["neck_rgb"], bright_scale=1.22, max_dim=256)
-        elif "Bottoms" in mn and "bot_rgb" in spec:
-            new_im = resize_or_recolor_image(orig_img, cache_key, target_rgb=spec["bot_rgb"], bright_scale=spec.get("bot_bright", 1.35), max_dim=512)
-        elif "Shoes" in mn and "shoe_rgb" in spec:
-            new_im = resize_or_recolor_image(orig_img, cache_key, target_rgb=spec["shoe_rgb"], bright_scale=spec.get("shoe_bright", 1.40), max_dim=256)
-        elif "HAIR" in mn and "hair_rgb" in spec:
-            new_im = resize_or_recolor_image(orig_img, cache_key, target_rgb=spec["hair_rgb"], bright_scale=spec.get("hair_bright", 1.05), max_dim=512, is_hair=True)
-        elif "EyeIris" in mn and "eye_rgb" in spec:
-            new_im = resize_or_recolor_image(orig_img, cache_key, target_rgb=spec["eye_rgb"], bright_scale=1.30, max_dim=256, preserve_white_thresh=0.84)
-        elif "FaceBrow" in mn and "hair_rgb" in spec:
-            new_im = resize_or_recolor_image(orig_img, cache_key, target_rgb=spec["hair_rgb"], bright_scale=1.05, max_dim=256, is_hair=True)
-        else:
-            # Compact untouched Face/Skin/Lash/Highlight/Mouth/White textures cleanly to 512/256px!
-            mdim = 256 if any(k in mn for k in ("Eye", "Brow", "Lash", "Line", "Mouth")) else 512
-            new_im = resize_or_recolor_image(orig_img, cache_key, target_rgb=None, max_dim=mdim)
-
-        tex_node.image = new_im
-        processed_imgs[cache_key] = new_im
-
-    # Attach millimeter-snapped custom 3D HCMUE campus accessories!
-    acc_objs = build_vroid_accessories(nm, spec, r15_arm, ec_l, joints, target_h)
-    all_meshes = [o for o in (*vrm_meshes, *extra_objs, *acc_objs) if o is not None]
+    # 6. Sleek Roblox UGC Accessories (glasses, backpacks, tote, chef cap, guard kepi, aprons — NO Áo Dài, NO beanie!)
+    acc_objs = build_roblox_ugc_accessories(nm, spec, arm)
+    all_meshes = [body_obj, face_obj, hair_o, *acc_objs]
     total_polys = sum(len(o.data.polygons) for o in all_meshes)
 
     return {
-        "rig": r15_arm,
+        "rig": arm,
         "meshes": all_meshes,
         "spec": spec,
         "polys": total_polys,
-        "morphs": morphs,
-        "hips_z": round(joints["hips"].z, 4),
+        "hips_z": 0.635,
     }
 
 
@@ -1184,7 +1028,7 @@ def make_face_canvas_mat(name: str = "FaceCanvasMat", preview_png: Path | None =
     bsdf.inputs["Roughness"].default_value = 0.42
     if preview_png and preview_png.exists():
         tex = nt.nodes.new("ShaderNodeTexImage")
-        img = bpy.data.images.load(str(preview_png), check_existing=True)
+        img = bpy.data.images.load(str(preview_png), check_existing=False)
         img.pack()
         tex.image = img
         tex.extension = "CLIP"
@@ -1304,7 +1148,7 @@ def _export_glb(out_path: Path) -> float:
         export_yup=True,
         export_apply=False,
         export_skins=True,
-        export_morph=True,
+        export_morph=False,
         export_all_influences=False,
         export_texcoords=True,
         export_normals=True,
@@ -1321,7 +1165,7 @@ def export_all_cast_and_lineup() -> dict[str, Any]:
     CAST_OUT.mkdir(parents=True, exist_ok=True)
     manifest: dict[str, Any] = {
         "skeleton": "R15_TPose_21Bones",
-        "engine": "vroid_cc0_anime_v6",
+        "engine": "roblox_official_r15_block_v7",
         "characters": {},
     }
     humanoid_keys = list(CAST_SPECS.keys())
@@ -1332,16 +1176,14 @@ def export_all_cast_and_lineup() -> dict[str, Any]:
         kb = _export_glb(CAST_OUT / f"{key}.glb")
         manifest["characters"][key] = {
             "file": f"{key}.glb",
-            "base_vrm": res["spec"]["vrm"],
             "size_kb": kb,
             "eye_palette": res["spec"]["eye_palette"],
             "style": res["spec"]["style"],
             "bones": len(res["rig"].data.bones),
             "polys": res["polys"],
             "hips_z": res["hips_z"],
-            "morphs": res["morphs"],
         }
-        print(f"  [VROID V6 CAST GLB] {key:16s} -> {kb:6.1f} KB ({res['polys']} polys, {len(res['morphs'])} morphs, hips_z={res['hips_z']})", flush=True)
+        print(f"  [ROBLOX 1:1 V7 GLB] {key:16s} -> {kb:6.1f} KB ({res['polys']} polys, hips_z={res['hips_z']})", flush=True)
 
     bpy.ops.wm.read_factory_settings(use_empty=True)
     milo = build_r15_milo()
@@ -1351,7 +1193,7 @@ def export_all_cast_and_lineup() -> dict[str, Any]:
 
     (CAST_OUT / "cast_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 
-    # Render crisp VF Studio V6.0 16-Character Youthful Anime Lineup QA Sheet (importing our exported GLBs!)
+    # Render crisp VF Studio V7.0 16-Character 1:1 Roblox Lineup QA Sheet!
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
     apply_filmic_eevee_settings(scene, width=1920, height=1080, fps=24, samples=24, bloom=True)
@@ -1361,7 +1203,7 @@ def export_all_cast_and_lineup() -> dict[str, Any]:
     add_bevel_box_bm(floor_bm, (18.0, 12.0, 0.1), (0.0, 1.0, -0.05), 0, bevel=0.0)
     _finalize_bmesh("Floor", floor_bm, [make_pbr_mat("StudioFloor", (0.24, 0.26, 0.32), rough=0.45)])
     riser_bm = bmesh.new()
-    add_bevel_box_bm(riser_bm, (12.0, 2.2, 0.42), (0.0, 1.9, 0.21), 0, bevel=0.02)
+    add_bevel_box_bm(riser_bm, (14.0, 2.2, 0.42), (0.0, 1.9, 0.21), 0, bevel=0.02)
     _finalize_bmesh("BackRiser", riser_bm, [make_pbr_mat("StudioRiser", (0.20, 0.22, 0.28), rough=0.48)])
 
     front_keys = humanoid_keys[:7]
@@ -1385,20 +1227,20 @@ def export_all_cast_and_lineup() -> dict[str, Any]:
                     o.pose.bones["Forearm.R"].rotation_quaternion = (0.988, 0.0, 0.0, 0.15)
 
     for idx, k in enumerate(front_keys):
-        x = (idx - (len(front_keys) - 1) * 0.5) * 0.88
+        x = (idx - (len(front_keys) - 1) * 0.5) * 1.32
         _import_posed(k, (x, 0.0, 0.0))
 
     for idx, k in enumerate(back_keys):
-        x = (idx - (len(back_keys) - 1) * 0.5) * 0.86
-        _import_posed(k, (x, 1.65, 0.42))
+        x = (idx - (len(back_keys) - 1) * 0.5) * 1.28
+        _import_posed(k, (x, 1.85, 0.42))
 
-    _import_posed("milo", (-2.25, -0.35, 0.0))
+    _import_posed("milo", (-3.25, -0.42, 0.0))
 
     cam_d = bpy.data.cameras.new("LineupCam")
-    cam_d.lens = 38.0
+    cam_d.lens = 35.0
     cam_o = bpy.data.objects.new("LineupCam", cam_d)
     bpy.context.scene.collection.objects.link(cam_o)
-    cam_o.location = Vector((0.0, -7.8, 1.48))
+    cam_o.location = Vector((0.0, -9.8, 1.58))
     cam_o.rotation_euler = (Vector((0.0, 0.55, 1.02)) - cam_o.location).to_track_quat("-Z", "Y").to_euler()
     scene.camera = cam_o
 
@@ -1407,7 +1249,7 @@ def export_all_cast_and_lineup() -> dict[str, Any]:
     scene.render.image_settings.quality = 94
     scene.render.filepath = str(lineup_out)
     bpy.ops.render.render(write_still=True)
-    print(f"  [QA LINEUP V6] Saved -> {lineup_out}", flush=True)
+    print(f"  [QA LINEUP V7] Saved -> {lineup_out}", flush=True)
     return manifest
 
 
