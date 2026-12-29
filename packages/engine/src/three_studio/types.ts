@@ -213,6 +213,14 @@ export interface ShotEntry {
   bottom_tag?: string;
   /** Explosive decaying zoom-punch + whip-blur burst on the first ~0.20s of a beat-cut shot */
   whip_zoom_punch?: number;
+  /** Enable TikTok velocity-edit beat-hit keyframe chops + camera bounce on every beat inside this shot */
+  beat_chop?: boolean;
+  /** Normalized phase jump [0..1] per beat hit when beat_chop is true (default 0.37) */
+  beat_chop_step_u?: number;
+  /** Decaying lens punch multiplier on every beat hit inside this shot (default 0.14) */
+  beat_cam_punch?: number;
+  /** Alternating micro Dutch-tilt snap in degrees on every beat hit (default 2.4) */
+  beat_cam_tilt_deg?: number;
   /** Hard cut to solid black frame (e.g. final outro cut) */
   blackout?: boolean;
   film_grain?: number;
@@ -274,6 +282,8 @@ export interface ThreeStudioTimeline {
   enableN8AO?: boolean;
   enableDOF?: boolean;
   silent_caption_windows?: [number, number][];
+  /** Exact audio-detected beat-hit timestamps (seconds) driving Beat-Chop keyframe jumps & camera bounce */
+  beat_times_s?: number[];
   cues: ThreeCue[];
   visemes?: Record<string, Record<string, string>>;
   shots: ShotEntry[];

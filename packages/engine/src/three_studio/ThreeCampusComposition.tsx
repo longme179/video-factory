@@ -331,12 +331,25 @@ export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }>
   }, [visibleTokens, isNoirBW]);
 
   const shotElapsedS = activeShot ? Math.max(0, nowSec - activeShot.start_s) : 99;
-  const whipBurst =
+  const beatHitBurst = useMemo(() => {
+    if (!activeShot?.beat_chop || !timeline.beat_times_s?.length) return 0;
+    let dt = 99;
+    for (const b of timeline.beat_times_s) {
+      if (b >= activeShot.start_s - 0.03 && nowSec >= b - 0.008) {
+        dt = Math.min(dt, Math.max(0, nowSec - b));
+      }
+    }
+    return dt < 0.14 ? Math.exp(-dt * 22.0) * 0.24 : 0;
+  }, [activeShot?.beat_chop, activeShot?.start_s, timeline.beat_times_s, nowSec]);
+
+  const whipBurst = Math.max(
     activeShot?.whip_zoom_punch && shotElapsedS < 0.18
       ? Math.exp(-shotElapsedS * 18.0) * activeShot.whip_zoom_punch
-      : 0;
-  const whipBlurPx = whipBurst > 0.025 ? Math.min(4.2, whipBurst * 16.0) : 0;
-  const whipScale = 1.0 + Math.min(0.085, whipBurst * 0.34);
+      : 0,
+    beatHitBurst
+  );
+  const whipBlurPx = whipBurst > 0.025 ? Math.min(3.8, whipBurst * 13.5) : 0;
+  const whipScale = 1.0 + Math.min(0.085, whipBurst * 0.30);
 
   const moodGradeFilter = isNoirBW
     ? `grayscale(100%) contrast(${noirContrast.toFixed(2)}) brightness(1.06)${whipBlurPx > 0.15 ? ` blur(${whipBlurPx.toFixed(1)}px)` : ""}`
@@ -390,6 +403,7 @@ export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }>
                 frame={frame}
                 t={nowSec}
                 visemes={timeline.visemes}
+                beatTimesS={timeline.beat_times_s}
                 renderProfile={timeline.renderProfile}
                 enableN8AO={timeline.renderProfile?.enableN8AO ?? timeline.enableN8AO ?? true}
                 enableDOF={timeline.renderProfile?.enableDOF ?? timeline.enableDOF ?? true}

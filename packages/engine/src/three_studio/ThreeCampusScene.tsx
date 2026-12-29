@@ -1169,6 +1169,14 @@ function getBoneWorldPosThree(
   ).applyMatrix4(m);
 }
 
+interface BeatChopState {
+  enabled: boolean;
+  beatIdx: number;
+  dtSinceBeat: number;
+  beatDur: number;
+  stepU: number;
+}
+
 interface R15ActorProps {
   spec: ActorSpec;
   shotTimeS: number;
@@ -1180,6 +1188,7 @@ interface R15ActorProps {
   enablePBRTextures?: boolean;
   pbrNormalStrength?: number;
   actorLiveMap?: Map<string, ActorLiveSnapshot>;
+  beatChop?: BeatChopState;
 }
 
 const R15Actor: React.FC<R15ActorProps> = ({
@@ -1193,6 +1202,7 @@ const R15Actor: React.FC<R15ActorProps> = ({
   enablePBRTextures = false,
   pbrNormalStrength = 1.0,
   actorLiveMap,
+  beatChop,
 }) => {
   const isCat = spec.preset === "milo";
   const castGltf = useGLTF(staticFile(`three_studio/cast/${spec.preset}.glb`), DRACO_PATH);
@@ -1421,11 +1431,26 @@ const R15Actor: React.FC<R15ActorProps> = ({
       }
     }
     const phaseOff = spec.phase_offset_s ?? 0.0;
-    const rawT = Math.max(0, (shotTimeS + phaseOff) * speed);
     const shouldLoop = spec.action_loop ?? !ONE_SHOT_CLIPS.has(spec.action);
-    const evalT = !shouldLoop
-      ? Math.min(clip.duration - 0.001, rawT)
-      : rawT % Math.max(0.01, clip.duration);
+    const dur = Math.max(0.01, clip.duration);
+    let evalT: number;
+    if (beatChop?.enabled && shouldLoop && !isCat) {
+      // VIRAL BEAT-CHOP VELOCITY-EDIT TIME REMAPPING:
+      // Every beat hit hard-chops to a fresh peak keyframe of the same dance,
+      // then whips fast with an ease-out velocity curve for bouncy rhythmic snap!
+      const w = clamp01(beatChop.dtSinceBeat / Math.max(0.18, beatChop.beatDur));
+      const velEase = 1.0 - Math.pow(1.0 - w, 2.35);
+      const baseU = (phaseOff / dur) % 1.0;
+      const jumpU = beatChop.beatIdx * beatChop.stepU;
+      const sliceAdvance = velEase * 0.28 * Math.max(0.75, Math.min(1.6, speed * 0.72));
+      const uTotal = (((baseU + jumpU + sliceAdvance) % 1.0) + 1.0) % 1.0;
+      evalT = uTotal * dur;
+    } else {
+      const rawT = Math.max(0, (shotTimeS + phaseOff) * speed);
+      evalT = !shouldLoop
+        ? Math.min(dur - 0.001, rawT)
+        : rawT % dur;
+    }
     mixer.setTime(evalT);
     // Keep any humanoid rig's soles planted cleanly at Y=0 even when its rest Hips height differs from 0.78m (e.g. V6.0 VRoid ~0.90-0.96m)!
     if (!isCat && Math.abs(hipsRestY - 0.78) > 0.005) {
@@ -2743,6 +2768,7 @@ interface ThreeCampusSceneProps {
   frame: number;
   t: number;
   visemes?: Record<string, Record<string, string>>;
+  beatTimesS?: number[];
   renderProfile?: RenderProfileSpec;
   enableN8AO?: boolean;
   enableDOF?: boolean;
@@ -2753,6 +2779,7 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
   frame,
   t,
   visemes,
+  beatTimesS,
   renderProfile,
   enableN8AO = true,
   enableDOF = true,
@@ -2761,6 +2788,44 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
   const shotTimeS = Math.max(0, t - shot.start_s);
   const shotDur = Math.max(0.1, shot.end_s - shot.start_s);
   const u = clamp01(shotTimeS / shotDur);
+
+  // Resolve exact sub-cut beat-chop state from audio-detected beat timestamps!
+  const beatChop = useMemo<BeatChopState>(() => {
+    if (!shot.beat_chop) {
+      return { enabled: false, beatIdx: 0, dtSinceBeat: shotTimeS, beatDur: 0.39, stepU: 0.37 };
+    }
+    const beats = (beatTimesS || []).filter((b) => b >= shot.start_s - 0.03 && b <= shot.end_s + 0.05);
+    let beatIdx = 0;
+    let lastB = shot.start_s;
+    let nextB = shot.start_s + 0.3888;
+    if (beats.length > 0) {
+      for (let i = 0; i < beats.length; i++) {
+        if (t >= beats[i] - 0.008) {
+          beatIdx = i;
+          lastB = beats[i];
+          nextB = i + 1 < beats.length ? beats[i + 1] : lastB + 0.3888;
+        }
+      }
+      if (t < beats[0] - 0.008) {
+        beatIdx = 0;
+        lastB = shot.start_s;
+        nextB = beats[0];
+      }
+    } else {
+      // Fallback exact 154.3 BPM grid anchored to shot start
+      const period = 0.3888;
+      beatIdx = Math.floor(shotTimeS / period);
+      lastB = shot.start_s + beatIdx * period;
+      nextB = lastB + period;
+    }
+    return {
+      enabled: true,
+      beatIdx,
+      dtSinceBeat: Math.max(0, t - lastB),
+      beatDur: Math.max(0.20, nextB - lastB),
+      stepU: shot.beat_chop_step_u ?? 0.37,
+    };
+  }, [shot.beat_chop, shot.start_s, shot.end_s, shot.beat_chop_step_u, beatTimesS, t, shotTimeS]);
 
   // Resolve actor positions first for 180-deg directing presets!
   const actorPosMap = useMemo(() => {
@@ -2840,6 +2905,20 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
   if (shot.whip_zoom_punch && shot.whip_zoom_punch > 0) {
     lensMm = lensMm * (1.0 + shot.whip_zoom_punch * Math.exp(-shotTimeS * 14.5));
   }
+  // Rhythmic sub-cut beat-bounce camera punch & micro vertical hop on every beat hit!
+  let beatTiltRad = 0;
+  if (beatChop.enabled) {
+    const camPunch = shot.beat_cam_punch ?? 0.14;
+    const decayB = Math.exp(-beatChop.dtSinceBeat * 17.5);
+    lensMm = lensMm * (1.0 + camPunch * decayB);
+    const tiltDeg = shot.beat_cam_tilt_deg ?? 2.4;
+    const sign = beatChop.beatIdx % 2 === 0 ? 1 : -1;
+    beatTiltRad = ((sign * tiltDeg * decayB) * Math.PI) / 180;
+    // Crisp subtle camera dip on beat impact
+    const dipZ = -0.055 * decayB;
+    locBL = [locBL[0], locBL[1], locBL[2] + dipZ];
+    targetBL = [targetBL[0], targetBL[1], targetBL[2] + dipZ * 0.45];
+  }
   if (camSpec.shake_amp && camSpec.shake_amp > 0) {
     const decay = Math.exp(-shotTimeS * 8.5);
     const amp = Math.min(camSpec.shake_amp, 0.012) * 0.48 * decay;
@@ -2880,6 +2959,9 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
   const camFar = effectiveShowCityContext ? 650 : 220;
   camera.position.copy(camPos3);
   camera.lookAt(camTgt3);
+  if (Math.abs(beatTiltRad) > 0.0001) {
+    camera.rotateZ(beatTiltRad);
+  }
   if ((camera as THREE.PerspectiveCamera).isPerspectiveCamera) {
     const pcam = camera as THREE.PerspectiveCamera;
     pcam.fov = verticalFovFromLensMm(lensMm);
@@ -3010,6 +3092,7 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
                 enablePBRTextures={renderProfile?.enablePBRTextures ?? false}
                 pbrNormalStrength={renderProfile?.pbrNormalStrength ?? 1.0}
                 actorLiveMap={actorLiveMap}
+                beatChop={beatChop}
               />
             ))}
 
