@@ -53,6 +53,8 @@ def extract_segment_mocap(
     end_s: float,
     landmarker: mp_vision.PoseLandmarker,
     target_fps: float = 30.0,
+    video_mode: bool = False,
+    ts_offset_ms: int = 0,
 ) -> dict[str, Any]:
     """Extract 3D world landmarks + normalized 2D hips bounce for a time range [start_s, end_s]."""
     step = max(1, int(round(fps_src / target_fps)))
@@ -71,10 +73,13 @@ def extract_segment_mocap(
         if not ok:
             break
         if (idx - f0) % step == 0:
-            # Upscale/contrast-boost slightly for crisp silhouette tracking on high-contrast noir footage
             rgb = cv2.cvtColor(frame_bgr, cv2.COLOR_BGR2RGB)
             mp_img = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
-            res = landmarker.detect(mp_img)
+            if video_mode:
+                ts_ms = ts_offset_ms + int(round((idx - f0) * 1000.0 / max(1.0, fps_src)))
+                res = landmarker.detect_for_video(mp_img, ts_ms)
+            else:
+                res = landmarker.detect(mp_img)
             if res.pose_world_landmarks and len(res.pose_world_landmarks) > 0:
                 wlm = res.pose_world_landmarks[0]
                 nlm = res.pose_landmarks[0]
@@ -159,31 +164,34 @@ def main() -> None:
     ap.add_argument("-o", "--out", type=Path, required=True)
     ap.add_argument("--segments", type=str, required=True, help="JSON list of {name, start_s, end_s}")
     ap.add_argument("--fps", type=float, default=30.0)
+    ap.add_argument("--video-mode", action="store_true", help="Use MediaPipe temporal VIDEO tracking for smooth continuous dance clips")
     args = ap.parse_args()
 
     segs = json.loads(args.segments)
     cap = cv2.VideoCapture(str(args.video))
     fps_src = cap.get(cv2.CAP_PROP_FPS) or 60.0
 
-    opts = mp_vision.PoseLandmarkerOptions(
-        base_options=mp_python.BaseOptions(model_asset_path=str(MODEL_PATH)),
-        running_mode=mp_vision.RunningMode.IMAGE,
-        num_poses=1,
-        min_pose_detection_confidence=0.25,
-        min_pose_presence_confidence=0.25,
-        min_tracking_confidence=0.25,
-    )
-    landmarker = mp_vision.PoseLandmarker.create_from_options(opts)
-
     results: dict[str, Any] = {"source": str(args.video), "fps": args.fps, "clips": {}}
-    for seg in segs:
+    for si, seg in enumerate(segs):
         nm = seg["name"]
-        res = extract_segment_mocap(cap, fps_src, float(seg["start_s"]), float(seg["end_s"]), landmarker, target_fps=args.fps)
+        opts = mp_vision.PoseLandmarkerOptions(
+            base_options=mp_python.BaseOptions(model_asset_path=str(MODEL_PATH)),
+            running_mode=mp_vision.RunningMode.VIDEO if args.video_mode else mp_vision.RunningMode.IMAGE,
+            num_poses=1,
+            min_pose_detection_confidence=0.14 if args.video_mode else 0.25,
+            min_pose_presence_confidence=0.14 if args.video_mode else 0.25,
+            min_tracking_confidence=0.12 if args.video_mode else 0.25,
+        )
+        landmarker = mp_vision.PoseLandmarker.create_from_options(opts)
+        res = extract_segment_mocap(
+            cap, fps_src, float(seg["start_s"]), float(seg["end_s"]),
+            landmarker, target_fps=args.fps, video_mode=args.video_mode, ts_offset_ms=si * 100000,
+        )
+        landmarker.close()
         results["clips"][nm] = res
-        print(f"  [MOCAP 3D] {nm:26s} {seg['start_s']:5.2f}-{seg['end_s']:5.2f}s | {res['detected']:2d}/{res['n_frames']:2d} frames ({res['det_ratio']*100:5.1f}%, vis={res['avg_vis']:.2f})")
+        print(f"  [MOCAP 3D] {nm:26s} {seg['start_s']:5.2f}-{seg['end_s']:5.2f}s | {res['detected']:3d}/{res['n_frames']:3d} frames ({res['det_ratio']*100:5.1f}%, vis={res['avg_vis']:.2f})")
 
     cap.release()
-    landmarker.close()
     args.out.parent.mkdir(parents=True, exist_ok=True)
     args.out.write_text(json.dumps(results, indent=2), encoding="utf-8")
     print(f"Saved 3D mocap -> {args.out}")
