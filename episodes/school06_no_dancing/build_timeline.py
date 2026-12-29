@@ -1,17 +1,18 @@
 """
-VF Studio V8.0 — Episode 06: "IN THIS SCHOOL, DANCING IS ILLEGAL" (HCMUE Noir Remake v4)
+VF Studio V8.1 — Episode 06: "IN THIS SCHOOL, DANCING IS ILLEGAL" (HCMUE Noir Remake v5)
 Exact 22-shot beat-locked 9:16 (1080x1920 @ 30fps) remake of @dudeplayaofficial (17.133s, 154.3 BPM):
   - 100% UNTOUCHED bit-exact original soundtrack (`-c:a copy`)
-  - 12 TRUE 1:1 DIRECT 3D MOCAP DANCES (ZERO procedural sine waves!):
-      * All 6 original clean 5.5-6.0s fluid dances directly mocapped from `https://vt.tiktok.com/ZStM2uxg7/`:
-        `act_real_01_giant_robot`, `act_real_02_mailman`, `act_real_03_doctor`,
-        `act_real_04_cop_elevator`, `act_real_05_grandma`, `act_real_06_purple_kid`
-      * User's exact TikTok Drill (`https://vt.tiktok.com/ZStMRcmoB/`, 100% tracked) -> `act_real_07_drill_tiktok`
-      * 5 real-human 85-100%-tracked viral/Drill mocaps -> `act_real_08_uk_drill_body`,
-        `act_real_09_griddy`, `act_real_10_jubi_slide`, `act_real_11_jabbawockeez`, `act_real_12_kazotsky_kick`
-  - Natural 1.10-1.25x fluid dance speed + PURE SMALL BEAT TIME-JUMP (`beat_chop_jump_s: 0.14..0.18s`):
-    When each kick/snare hits, smoothly skips +0.15s forward in the 4-6s dance loop (ZERO camera shake,
-    ZERO beat zoom-punch, ZERO stiffness — pure organic bouncy rhythm!)
+  - 10 HANDCRAFTED ROBLOX R15_BLOCK NATIVE DANCES (`act_r15_01..10`, 4.00s / 120f each):
+      * Authored specifically for our 1:1 Roblox `R15_Block.fbx` proportions with verified local Euler
+        axes (ZERO twisted sleeves/arms, ZERO waist cracks, ZERO clipping, millimeter floor-locked IK!)
+      * True 8-beat pose-to-pose choreography with Anticipation, Overshoot, Settle & Overlapping Action:
+        `act_r15_01_boss_stomp`, `act_r15_02_drill_zdrop`, `act_r15_03_smooth_shuffle`,
+        `act_r15_04_clinic_groove`, `act_r15_05_elevator_swagger`, `act_r15_06_rooftop_bounce`,
+        `act_r15_07_hoodie_drop`, `act_r15_08_griddy_glide`, `act_r15_09_robot_pop`,
+        `act_r15_10_celebration_hop`
+  - Natural 1.25-1.38x fluid dance speed + PURE BEAT TIME-JUMP (`beat_chop_jump_s: 0.16..0.20s`):
+    When each kick/snare hits, smoothly skips +0.16..0.20s forward in the 4.0s loop (ZERO camera shake,
+    ZERO beat zoom-punch, ZERO tilt — pure organic bouncy rhythm!)
   - Shot #09 (0:07) in HCMUE Main Courtyard with 10-story Curved Glass Tower Block C behind!
   - Only 2 caption changes: TOWN -> SCHOOL, PRISON -> THE PRINCIPAL.
 """
@@ -212,12 +213,12 @@ def build_timeline() -> dict[str, Any]:
         },
 
         # =====================================================================
-        # BEAT DROP CYCLE 1 (4.417 - 10.633s) — 100% TRUE DIRECT 3D MOCAP!
-        # Natural 1.15-1.25x speed + gentle +0.15s beat time-jump (zero snap/shake!)
+        # BEAT DROP CYCLE 1 (4.417 - 10.633s) — 100% HANDCRAFTED ROBLOX R15 DANCES!
+        # Natural 1.25-1.38x speed + pure gentle beat time-jump (ZERO camera shake/zoom!)
         # =====================================================================
-        # #05 (4.417 - 5.000s): Giant Mr. Cole — Original ZStM2uxg7 Giant Robot Dance (`act_real_01_giant_robot`) + YES!
+        # #05 (4.417 - 5.000s): Giant Mr. Cole — Rooftop Boss Stomp (`act_r15_01_boss_stomp`) + YES!
         {
-            "id": "s05_drop_yes_real_giant_robot",
+            "id": "s05_drop_yes_r15_boss_stomp",
             "start_s": 4.417,
             "end_s": 5.000,
             "zone_glb": "campus_full",
@@ -225,7 +226,7 @@ def build_timeline() -> dict[str, Any]:
             "focus_bl": [76.5, 21.8, 36.5],
             "crowdPreset": "off",
             "beat_chop": True,
-            "beat_chop_jump_s": 0.16,
+            "beat_chop_jump_s": 0.18,
             "bottom_tag": "DANCING IS ILLEGAL",
             "camera": {
                 "mode": "custom",
@@ -237,16 +238,16 @@ def build_timeline() -> dict[str, Any]:
                 "fstop": 4.0,
             },
             "actors": [
-                giant_cole("act_real_01_giant_robot", speed=1.20, phase=0.8, brow="smug", mouth="smile"),
+                giant_cole("act_r15_01_boss_stomp", speed=1.32, phase=0.1, brow="smug", mouth="smile"),
             ],
             "vfx": [
                 {"id": "drop_flash_05", "kind": "impact_flash", "start_s": 4.417, "duration_s": 0.20, "color": "#FFFFFF"},
                 {"id": "drop_speed_05", "kind": "speedlines", "start_s": 4.417, "duration_s": 0.36},
             ],
         },
-        # #06 (5.000 - 5.483s): Giant Mr. Cole — Jabbawockeez Direct Mocap (`act_real_11_jabbawockeez`) over Block A!
+        # #06 (5.000 - 5.483s): Giant Mr. Cole — 90-deg Robot Pop (`act_r15_09_robot_pop`) over Block A!
         {
-            "id": "s06_giant_real_jabbawockeez",
+            "id": "s06_giant_r15_robot_pop",
             "start_s": 5.000,
             "end_s": 5.483,
             "zone_glb": "campus_full",
@@ -254,7 +255,7 @@ def build_timeline() -> dict[str, Any]:
             "focus_bl": [76.5, 21.8, 35.5],
             "crowdPreset": "off",
             "beat_chop": True,
-            "beat_chop_jump_s": 0.15,
+            "beat_chop_jump_s": 0.18,
             "bottom_tag": "DANCING IS ILLEGAL",
             "camera": {
                 "mode": "custom",
@@ -266,15 +267,15 @@ def build_timeline() -> dict[str, Any]:
                 "fstop": 4.0,
             },
             "actors": [
-                giant_cole("act_real_11_jabbawockeez", speed=1.20, phase=0.3, brow="smug", mouth="smile"),
+                giant_cole("act_r15_09_robot_pop", speed=1.30, phase=0.0, brow="smug", mouth="smile"),
             ],
             "props": [
                 {"id": "sign_curb_06", "glb": "dancing_illegal_curb_sign", "pos_bl": [87.0, 7.6, 0.03], "rot_deg": [0, 0, 22], "scale": 1.1},
             ],
         },
-        # #07 (5.483 - 6.183s): LEO — Original ZStM2uxg7 Doctor Fluid Groove (`act_real_03_doctor`) in Sảnh B!
+        # #07 (5.483 - 6.183s): LEO — Clinic Hip-Hop Groove (`act_r15_04_clinic_groove`) in Sảnh B!
         {
-            "id": "s07_sanhb_leo_real_doctor",
+            "id": "s07_sanhb_leo_r15_clinic",
             "start_s": 5.483,
             "end_s": 6.183,
             "zone_glb": "campus_full",
@@ -282,7 +283,7 @@ def build_timeline() -> dict[str, Any]:
             "focus_bl": [77.2, 78.2, 1.15],
             "crowdPreset": "off",
             "beat_chop": True,
-            "beat_chop_jump_s": 0.16,
+            "beat_chop_jump_s": 0.18,
             "camera": {
                 "mode": "custom",
                 "loc_bl": [79.5, 73.6, 1.48],
@@ -293,13 +294,13 @@ def build_timeline() -> dict[str, Any]:
                 "fstop": 3.2,
             },
             "actors": [
-                _actor("leo_sb1", "leo", [77.2, 78.2, 0.45], 18.0, "act_real_03_doctor", speed=1.22, phase=0.9, brow="happy", mouth="smile"),
-                _actor("bg_sb1", "sv_club_polo", [73.4, 79.4, 0.45], -18.0, "act_real_03_doctor", speed=1.22, phase=2.1, brow="happy", mouth="smile"),
+                _actor("leo_sb1", "leo", [77.2, 78.2, 0.45], 18.0, "act_r15_04_clinic_groove", speed=1.32, phase=0.1, brow="happy", mouth="smile"),
+                _actor("bg_sb1", "sv_club_polo", [73.4, 79.4, 0.45], -18.0, "act_r15_04_clinic_groove", speed=1.32, phase=1.1, brow="happy", mouth="smile"),
             ],
         },
-        # #08 (6.183 - 6.733s): LEO — Real Human Griddy Direct Mocap (`act_real_09_griddy`, 100%) in Sảnh B!
+        # #08 (6.183 - 6.733s): LEO — Clean Roblox Griddy (`act_r15_08_griddy_glide`) in Sảnh B!
         {
-            "id": "s08_sanhb_leo_real_griddy",
+            "id": "s08_sanhb_leo_r15_griddy",
             "start_s": 6.183,
             "end_s": 6.733,
             "zone_glb": "campus_full",
@@ -307,7 +308,7 @@ def build_timeline() -> dict[str, Any]:
             "focus_bl": [77.2, 78.2, 1.18],
             "crowdPreset": "off",
             "beat_chop": True,
-            "beat_chop_jump_s": 0.15,
+            "beat_chop_jump_s": 0.16,
             "camera": {
                 "mode": "custom",
                 "loc_bl": [78.5, 74.8, 1.25],
@@ -318,14 +319,14 @@ def build_timeline() -> dict[str, Any]:
                 "fstop": 2.8,
             },
             "actors": [
-                _actor("leo_sb2", "leo", [77.2, 78.2, 0.45], 22.0, "act_real_09_griddy", speed=1.20, phase=0.5, brow="smug", mouth="smile"),
-                _actor("bg_sb2", "sv_club_polo", [73.4, 79.4, 0.45], -18.0, "act_real_09_griddy", speed=1.20, phase=1.4, brow="happy", mouth="smile"),
+                _actor("leo_sb2", "leo", [77.2, 78.2, 0.45], 22.0, "act_r15_08_griddy_glide", speed=1.32, phase=0.0, brow="smug", mouth="smile"),
+                _actor("bg_sb2", "sv_club_polo", [73.4, 79.4, 0.45], -18.0, "act_r15_08_griddy_glide", speed=1.32, phase=0.5, brow="happy", mouth="smile"),
             ],
         },
         # #09 (6.733 - 7.500s — 0:07!!): HCMUE MAIN COURTYARD + 10-STORY TOWER BLOCK C BACKGROUND!
-        #     USER'S EXACT 100%-TRACKED DIRECT MOCAP DRILL (`act_real_07_drill_tiktok`, https://vt.tiktok.com/ZStMRcmoB/)!
+        #     Clean Untwisted Roblox Drill (`act_r15_02_drill_zdrop`) inspired by ZStMRcmoB!
         {
-            "id": "s09_courtyard_block_c_real_drill",
+            "id": "s09_courtyard_block_c_r15_drill",
             "start_s": 6.733,
             "end_s": 7.500,
             "zone_glb": "campus_full",
@@ -333,7 +334,7 @@ def build_timeline() -> dict[str, Any]:
             "focus_bl": [86.2, 55.0, 1.4],
             "crowdPreset": "off",
             "beat_chop": True,
-            "beat_chop_jump_s": 0.16,
+            "beat_chop_jump_s": 0.18,
             "camera": {
                 "mode": "custom",
                 "loc_bl": [81.6, 55.2, 1.05],
@@ -344,13 +345,13 @@ def build_timeline() -> dict[str, Any]:
                 "fstop": 4.0,
             },
             "actors": [
-                _actor("leo_07_drill", "leo", [85.8, 55.7, 0.02], -52.0, "act_real_07_drill_tiktok", speed=1.25, phase=0.2, brow="smug", mouth="smirk"),
-                _actor("guard_07_drill", "guard_bac", [87.2, 54.0, 0.02], -56.0, "act_real_07_drill_tiktok", speed=1.25, phase=1.0, brow="smug", mouth="smile"),
+                _actor("leo_07_drill", "leo", [85.8, 55.7, 0.02], -62.0, "act_r15_02_drill_zdrop", speed=1.35, phase=0.0, brow="smug", mouth="smirk"),
+                _actor("guard_07_drill", "guard_bac", [87.2, 54.0, 0.02], -68.0, "act_r15_02_drill_zdrop", speed=1.35, phase=0.5, brow="smug", mouth="smile"),
             ],
         },
-        # #10 (7.500 - 8.167s): MAYA & CHEF SAM — Original ZStM2uxg7 Grandma Groove (`act_real_05_grandma`) on Đỉnh Nóc Tòa A!
+        # #10 (7.500 - 8.167s): MAYA & CHEF SAM — Rooftop Side-Kick & Clap (`act_r15_06_rooftop_bounce`) on Đỉnh Nóc Tòa A!
         {
-            "id": "s10_rooftop_a_real_grandma",
+            "id": "s10_rooftop_a_r15_bounce",
             "start_s": 7.500,
             "end_s": 8.167,
             "zone_glb": "campus_full",
@@ -358,7 +359,7 @@ def build_timeline() -> dict[str, Any]:
             "focus_bl": [76.2, 24.8, 28.4],
             "crowdPreset": "off",
             "beat_chop": True,
-            "beat_chop_jump_s": 0.16,
+            "beat_chop_jump_s": 0.18,
             "camera": {
                 "mode": "custom",
                 "loc_bl": [74.0, 20.6, 28.25],
@@ -369,13 +370,13 @@ def build_timeline() -> dict[str, Any]:
                 "fstop": 4.0,
             },
             "actors": [
-                _actor("maya_r1", "maya", [75.0, 24.8, 27.33], -18.0, "act_real_05_grandma", speed=1.22, phase=0.8, brow="happy", mouth="smile"),
-                _actor("chef_r1", "chef_sam", [77.2, 24.4, 27.33], -26.0, "act_real_05_grandma", speed=1.22, phase=2.2, brow="happy", mouth="smile"),
+                _actor("maya_r1", "maya", [75.0, 24.8, 27.33], -18.0, "act_r15_06_rooftop_bounce", speed=1.32, phase=0.0, brow="happy", mouth="smile"),
+                _actor("chef_r1", "chef_sam", [77.2, 24.4, 27.33], -26.0, "act_r15_06_rooftop_bounce", speed=1.32, phase=1.0, brow="happy", mouth="smile"),
             ],
         },
-        # #11 (8.167 - 8.617s): MAYA & CHEF SAM — Real Human UK Drill Body (`act_real_08_uk_drill_body`, 100% vis=0.95) Reverse Rooftop A!
+        # #11 (8.167 - 8.617s): MAYA & CHEF SAM — Airborne Star-Jump (`act_r15_10_celebration_hop`) Reverse Rooftop A!
         {
-            "id": "s11_rooftop_a_real_uk_drill",
+            "id": "s11_rooftop_a_r15_hop",
             "start_s": 8.167,
             "end_s": 8.617,
             "zone_glb": "campus_full",
@@ -383,7 +384,7 @@ def build_timeline() -> dict[str, Any]:
             "focus_bl": [76.2, 24.8, 28.4],
             "crowdPreset": "off",
             "beat_chop": True,
-            "beat_chop_jump_s": 0.15,
+            "beat_chop_jump_s": 0.18,
             "camera": {
                 "mode": "custom",
                 "loc_bl": [78.6, 20.8, 28.75],
@@ -394,13 +395,13 @@ def build_timeline() -> dict[str, Any]:
                 "fstop": 4.0,
             },
             "actors": [
-                _actor("maya_r2", "maya", [75.0, 24.8, 27.33], 22.0, "act_real_08_uk_drill_body", speed=1.22, phase=0.4, brow="happy", mouth="smile"),
-                _actor("chef_r2", "chef_sam", [77.2, 24.4, 27.33], 14.0, "act_real_08_uk_drill_body", speed=1.22, phase=1.3, brow="happy", mouth="smile"),
+                _actor("maya_r2", "maya", [75.0, 24.8, 27.33], 22.0, "act_r15_10_celebration_hop", speed=1.32, phase=0.25, brow="happy", mouth="smile"),
+                _actor("chef_r2", "chef_sam", [77.2, 24.4, 27.33], 14.0, "act_r15_10_celebration_hop", speed=1.32, phase=2.25, brow="happy", mouth="smile"),
             ],
         },
-        # #12 (8.617 - 9.867s): MARCUS & LEO — Original ZStM2uxg7 Purple Kid Hip-Hop (`act_real_06_purple_kid`, 86.3% tracked!) on Đỉnh Tháp Kính Tòa C!
+        # #12 (8.617 - 9.867s): MARCUS & LEO — Hoodie Hip-Hop Drop (`act_r15_07_hoodie_drop`) on Đỉnh Tháp Kính Tòa C!
         {
-            "id": "s12_rooftop_c_real_purple_kid",
+            "id": "s12_rooftop_c_r15_hoodie",
             "start_s": 8.617,
             "end_s": 9.867,
             "zone_glb": "campus_full",
@@ -408,7 +409,7 @@ def build_timeline() -> dict[str, Any]:
             "focus_bl": [130.2, 54.0, 40.5],
             "crowdPreset": "off",
             "beat_chop": True,
-            "beat_chop_jump_s": 0.18,
+            "beat_chop_jump_s": 0.20,
             "camera": {
                 "mode": "custom",
                 "loc_bl": [130.2, 49.0, 40.25],
@@ -419,13 +420,13 @@ def build_timeline() -> dict[str, Any]:
                 "fstop": 4.0,
             },
             "actors": [
-                _actor("marcus_rc", "marcus", [129.0, 54.0, 39.5], -10.0, "act_real_06_purple_kid", speed=1.20, phase=0.6, brow="smug", mouth="smile"),
-                _actor("leo_rc", "leo", [131.4, 54.0, 39.5], 10.0, "act_real_06_purple_kid", speed=1.20, phase=1.9, brow="happy", mouth="smile"),
+                _actor("marcus_rc", "marcus", [129.0, 54.0, 39.5], -10.0, "act_r15_07_hoodie_drop", speed=1.32, phase=0.0, brow="smug", mouth="smile"),
+                _actor("leo_rc", "leo", [131.4, 54.0, 39.5], 10.0, "act_r15_07_hoodie_drop", speed=1.32, phase=1.0, brow="happy", mouth="smile"),
             ],
         },
-        # #13 (9.867 - 10.633s): PE SQUAD — Original ZStM2uxg7 Mailman Glide (`act_real_02_mailman`) at "I ❤️ HCMUE"!
+        # #13 (9.867 - 10.633s): PE SQUAD — Smooth Cross-Step Shuffle (`act_r15_03_smooth_shuffle`) at "I ❤️ HCMUE"!
         {
-            "id": "s13_ilovehcmue_real_mailman",
+            "id": "s13_ilovehcmue_r15_shuffle",
             "start_s": 9.867,
             "end_s": 10.633,
             "zone_glb": "campus_full",
@@ -433,7 +434,7 @@ def build_timeline() -> dict[str, Any]:
             "focus_bl": [100.0, 5.4, 1.4],
             "crowdPreset": "off",
             "beat_chop": True,
-            "beat_chop_jump_s": 0.16,
+            "beat_chop_jump_s": 0.18,
             "camera": {
                 "mode": "custom",
                 "loc_bl": [100.0, 2.25, 1.05],
@@ -444,18 +445,18 @@ def build_timeline() -> dict[str, Any]:
                 "fstop": 4.0,
             },
             "actors": [
-                _actor("pe_m_13", "sv_pe_male", [98.7, 5.4, 0.02], -8.0, "act_real_02_mailman", speed=1.20, phase=0.5, brow="happy", mouth="smile"),
-                _actor("pe_f_13", "sv_pe_female", [100.0, 5.5, 0.02], 0.0, "act_real_02_mailman", speed=1.20, phase=1.6, brow="happy", mouth="smile"),
-                _actor("thth_13", "thth_student", [101.3, 5.4, 0.02], 8.0, "act_real_02_mailman", speed=1.20, phase=2.7, brow="happy", mouth="smile"),
+                _actor("pe_m_13", "sv_pe_male", [98.35, 5.4, 0.02], -8.0, "act_r15_03_smooth_shuffle", speed=1.30, phase=0.0, brow="happy", mouth="smile"),
+                _actor("pe_f_13", "sv_pe_female", [100.0, 5.5, 0.02], 0.0, "act_r15_03_smooth_shuffle", speed=1.30, phase=1.0, brow="happy", mouth="smile"),
+                _actor("thth_13", "thth_student", [101.65, 5.4, 0.02], 8.0, "act_r15_03_smooth_shuffle", speed=1.30, phase=2.0, brow="happy", mouth="smile"),
             ],
         },
 
         # =====================================================================
-        # BEAT DROP CYCLE 2 (10.633 - 16.917s) — DIFFERENT PHRASES & FLUID MOCAPS!
+        # BEAT DROP CYCLE 2 (10.633 - 16.917s) — PHRASE 2 VARIATIONS & ALL 10 STYLES!
         # =====================================================================
-        # #14 (10.633 - 11.283s): Giant Mr. Cole — Original ZStM2uxg7 Giant Robot Phrase 2 (`act_real_01_giant_robot`)!
+        # #14 (10.633 - 11.283s): Giant Mr. Cole — Boss Stomp Phrase 2 Sky-Pump (`act_r15_01_boss_stomp`)!
         {
-            "id": "s14_c2_giant_robot_p2",
+            "id": "s14_c2_giant_r15_boss_p2",
             "start_s": 10.633,
             "end_s": 11.283,
             "zone_glb": "campus_full",
@@ -463,7 +464,7 @@ def build_timeline() -> dict[str, Any]:
             "focus_bl": [76.5, 21.8, 36.0],
             "crowdPreset": "off",
             "beat_chop": True,
-            "beat_chop_jump_s": 0.16,
+            "beat_chop_jump_s": 0.18,
             "camera": {
                 "mode": "custom",
                 "loc_bl": [95.0, 5.2, 6.2],
@@ -474,15 +475,15 @@ def build_timeline() -> dict[str, Any]:
                 "fstop": 4.0,
             },
             "actors": [
-                giant_cole("act_real_01_giant_robot", speed=1.20, phase=2.8, brow="smug", mouth="smile"),
+                giant_cole("act_r15_01_boss_stomp", speed=1.32, phase=2.0, brow="smug", mouth="smile"),
             ],
             "vfx": [
                 {"id": "c2_flash_14", "kind": "impact_flash", "start_s": 10.633, "duration_s": 0.16, "color": "#FFFFFF"},
             ],
         },
-        # #15 (11.283 - 11.750s): Giant Mr. Cole — Real Human Jubi Slide (`act_real_10_jubi_slide`, 100%) Close-Up!
+        # #15 (11.283 - 11.750s): Giant Mr. Cole — Cool Open-Arms Swagger (`act_r15_05_elevator_swagger`) Close-Up!
         {
-            "id": "s15_c2_giant_real_jubi",
+            "id": "s15_c2_giant_r15_swagger",
             "start_s": 11.283,
             "end_s": 11.750,
             "zone_glb": "campus_full",
@@ -490,7 +491,7 @@ def build_timeline() -> dict[str, Any]:
             "focus_bl": [76.5, 21.8, 38.0],
             "crowdPreset": "off",
             "beat_chop": True,
-            "beat_chop_jump_s": 0.15,
+            "beat_chop_jump_s": 0.16,
             "camera": {
                 "mode": "custom",
                 "loc_bl": [76.5, 6.2, 33.0],
@@ -501,12 +502,12 @@ def build_timeline() -> dict[str, Any]:
                 "fstop": 4.0,
             },
             "actors": [
-                giant_cole("act_real_10_jubi_slide", speed=1.20, phase=0.7, brow="smug", mouth="smile"),
+                giant_cole("act_r15_05_elevator_swagger", speed=1.30, phase=1.0, brow="smug", mouth="smile"),
             ],
         },
-        # #16 (11.750 - 12.233s): TRIO — User's Direct TikTok Drill (`act_real_07_drill_tiktok`) in Sảnh B!
+        # #16 (11.750 - 12.233s): TRIO — Roblox Drill Phrase 2 NY Sturdy (`act_r15_02_drill_zdrop`) in Sảnh B!
         {
-            "id": "s16_c2_sanhb_real_drill",
+            "id": "s16_c2_sanhb_r15_drill_p2",
             "start_s": 11.750,
             "end_s": 12.233,
             "zone_glb": "campus_full",
@@ -514,7 +515,7 @@ def build_timeline() -> dict[str, Any]:
             "focus_bl": [76.2, 78.4, 1.15],
             "crowdPreset": "off",
             "beat_chop": True,
-            "beat_chop_jump_s": 0.15,
+            "beat_chop_jump_s": 0.16,
             "camera": {
                 "mode": "custom",
                 "loc_bl": [79.8, 72.8, 1.45],
@@ -525,14 +526,14 @@ def build_timeline() -> dict[str, Any]:
                 "fstop": 3.5,
             },
             "actors": [
-                _actor("leo_16", "leo", [76.6, 78.2, 0.45], 38.0, "act_real_07_drill_tiktok", speed=1.22, phase=0.6, brow="smug", mouth="smile"),
-                _actor("maya_16", "maya", [74.6, 78.8, 0.45], 24.0, "act_real_07_drill_tiktok", speed=1.22, phase=1.4, brow="happy", mouth="smile"),
-                _actor("marcus_16", "marcus", [78.4, 79.0, 0.45], 45.0, "act_real_07_drill_tiktok", speed=1.22, phase=2.2, brow="smug", mouth="smile"),
+                _actor("leo_16", "leo", [76.6, 78.2, 0.45], 28.0, "act_r15_02_drill_zdrop", speed=1.35, phase=2.0, brow="smug", mouth="smile"),
+                _actor("maya_16", "maya", [74.6, 78.8, 0.45], 16.0, "act_r15_02_drill_zdrop", speed=1.35, phase=0.0, brow="happy", mouth="smile"),
+                _actor("marcus_16", "marcus", [78.4, 79.0, 0.45], 34.0, "act_r15_02_drill_zdrop", speed=1.35, phase=1.0, brow="smug", mouth="smile"),
             ],
         },
-        # #17 (12.233 - 13.000s): TRIO — Original ZStM2uxg7 Doctor Phrase 2 (`act_real_03_doctor`) Tight Sảnh B!
+        # #17 (12.233 - 13.000s): TRIO — Clinic Groove Phrase 2 3/4 Pivot (`act_r15_04_clinic_groove`) Tight Sảnh B!
         {
-            "id": "s17_c2_sanhb_real_doctor_p2",
+            "id": "s17_c2_sanhb_r15_clinic_p2",
             "start_s": 12.233,
             "end_s": 13.000,
             "zone_glb": "campus_full",
@@ -540,7 +541,7 @@ def build_timeline() -> dict[str, Any]:
             "focus_bl": [76.6, 78.2, 1.20],
             "crowdPreset": "off",
             "beat_chop": True,
-            "beat_chop_jump_s": 0.16,
+            "beat_chop_jump_s": 0.18,
             "camera": {
                 "mode": "custom",
                 "loc_bl": [77.8, 74.8, 1.25],
@@ -551,14 +552,14 @@ def build_timeline() -> dict[str, Any]:
                 "fstop": 3.2,
             },
             "actors": [
-                _actor("leo_17", "leo", [76.6, 78.2, 0.45], 18.0, "act_real_03_doctor", speed=1.22, phase=3.1, brow="happy", mouth="smile"),
-                _actor("maya_17", "maya", [74.6, 78.8, 0.45], 8.0, "act_real_03_doctor", speed=1.22, phase=4.0, brow="happy", mouth="smile"),
-                _actor("marcus_17", "marcus", [78.4, 79.0, 0.45], 26.0, "act_real_03_doctor", speed=1.22, phase=4.9, brow="smug", mouth="smile"),
+                _actor("leo_17", "leo", [76.6, 78.2, 0.45], 18.0, "act_r15_04_clinic_groove", speed=1.32, phase=2.0, brow="happy", mouth="smile"),
+                _actor("maya_17", "maya", [74.6, 78.8, 0.45], 8.0, "act_r15_04_clinic_groove", speed=1.32, phase=2.5, brow="happy", mouth="smile"),
+                _actor("marcus_17", "marcus", [78.4, 79.0, 0.45], 26.0, "act_r15_04_clinic_groove", speed=1.32, phase=3.0, brow="smug", mouth="smile"),
             ],
         },
-        # #18 (13.000 - 13.767s): STAFF SQUAD — Original ZStM2uxg7 Cop Elevator Groove (`act_real_04_cop_elevator`) on Block A Red Stairs!
+        # #18 (13.000 - 13.767s): STAFF SQUAD — Cool Elevator Swagger (`act_r15_05_elevator_swagger`) on Block A Red Stairs!
         {
-            "id": "s18_c2_stairs_real_cop",
+            "id": "s18_c2_stairs_r15_swagger",
             "start_s": 13.000,
             "end_s": 13.767,
             "zone_glb": "campus_full",
@@ -566,7 +567,7 @@ def build_timeline() -> dict[str, Any]:
             "focus_bl": [76.5, 16.0, 4.0],
             "crowdPreset": "off",
             "beat_chop": True,
-            "beat_chop_jump_s": 0.16,
+            "beat_chop_jump_s": 0.18,
             "camera": {
                 "mode": "custom",
                 "loc_bl": [76.5, 10.6, 2.30],
@@ -577,17 +578,17 @@ def build_timeline() -> dict[str, Any]:
                 "fstop": 3.5,
             },
             "actors": [
-                _actor("guard_18", "guard_bac", [76.5, 16.0, 3.06], 0.0, "act_real_04_cop_elevator", speed=1.22, phase=1.0, brow="smug", mouth="smirk"),
-                _actor("lan_18", "lecturer_ms_lan", [74.4, 16.0, 3.06], -10.0, "act_real_04_cop_elevator", speed=1.22, phase=2.2, brow="happy", mouth="smile"),
-                _actor("co_18", "canteen_co", [78.6, 16.0, 3.06], 10.0, "act_real_04_cop_elevator", speed=1.22, phase=3.4, brow="happy", mouth="smile"),
+                _actor("guard_18", "guard_bac", [76.5, 16.0, 3.06], 0.0, "act_r15_05_elevator_swagger", speed=1.32, phase=0.0, brow="smug", mouth="smirk"),
+                _actor("lan_18", "lecturer_ms_lan", [74.4, 16.0, 3.06], -10.0, "act_r15_05_elevator_swagger", speed=1.32, phase=1.0, brow="happy", mouth="smile"),
+                _actor("co_18", "canteen_co", [78.6, 16.0, 3.06], 10.0, "act_r15_05_elevator_swagger", speed=1.32, phase=2.0, brow="happy", mouth="smile"),
             ],
             "props": [
                 {"id": "sign_principal_18", "glb": "principal_sign", "pos_bl": [76.5, 17.6, 10.6], "rot_deg": [0, 0, 0], "scale": 1.35},
             ],
         },
-        # #19 (13.767 - 14.883s): MAYA + STUDENTS — Real Human Kazotsky Kick (`act_real_12_kazotsky_kick`, 84.7%) under Hero Baobab 1993!
+        # #19 (13.767 - 14.883s): MAYA + STUDENTS — Joyous Overhead Sway (`act_r15_06_rooftop_bounce`) under Hero Baobab 1993!
         {
-            "id": "s19_c2_baobab_real_kazotsky",
+            "id": "s19_c2_baobab_r15_sway",
             "start_s": 13.767,
             "end_s": 14.883,
             "zone_glb": "campus_full",
@@ -595,7 +596,7 @@ def build_timeline() -> dict[str, Any]:
             "focus_bl": [50.0, 114.2, 1.35],
             "crowdPreset": "off",
             "beat_chop": True,
-            "beat_chop_jump_s": 0.16,
+            "beat_chop_jump_s": 0.18,
             "camera": {
                 "mode": "custom",
                 "loc_bl": [50.0, 108.8, 1.30],
@@ -606,14 +607,14 @@ def build_timeline() -> dict[str, Any]:
                 "fstop": 4.0,
             },
             "actors": [
-                _actor("maya_19", "maya", [50.0, 114.2, 0.02], 0.0, "act_real_12_kazotsky_kick", speed=1.20, phase=0.4, brow="happy", mouth="smile"),
-                _actor("sv1_19", "sv_pastel_female", [48.1, 114.8, 0.02], -12.0, "act_real_12_kazotsky_kick", speed=1.20, phase=1.2, brow="happy", mouth="smile"),
-                _actor("sv2_19", "sv_shirt_male", [51.9, 114.8, 0.02], 12.0, "act_real_12_kazotsky_kick", speed=1.20, phase=2.0, brow="happy", mouth="smile"),
+                _actor("maya_19", "maya", [50.0, 114.2, 0.02], 0.0, "act_r15_06_rooftop_bounce", speed=1.32, phase=2.0, brow="happy", mouth="smile"),
+                _actor("sv1_19", "sv_pastel_female", [48.1, 114.8, 0.02], -12.0, "act_r15_06_rooftop_bounce", speed=1.32, phase=2.5, brow="happy", mouth="smile"),
+                _actor("sv2_19", "sv_shirt_male", [51.9, 114.8, 0.02], 12.0, "act_r15_06_rooftop_bounce", speed=1.32, phase=3.0, brow="happy", mouth="smile"),
             ],
         },
-        # #20 (14.883 - 16.133s): FULL SQUAD — Original ZStM2uxg7 Purple Kid Phrase 2 (`act_real_06_purple_kid`) on Sân M Blue Court!
+        # #20 (14.883 - 16.133s): FULL SQUAD — Griddy + Robot + Celebration Hop on Sân M Blue Court!
         {
-            "id": "s20_c2_sanm_real_purple_kid_p2",
+            "id": "s20_c2_sanm_r15_squad",
             "start_s": 14.883,
             "end_s": 16.133,
             "zone_glb": "campus_full",
@@ -621,7 +622,7 @@ def build_timeline() -> dict[str, Any]:
             "focus_bl": [25.5, 206.0, 1.15],
             "crowdPreset": "off",
             "beat_chop": True,
-            "beat_chop_jump_s": 0.18,
+            "beat_chop_jump_s": 0.20,
             "camera": {
                 "mode": "custom",
                 "loc_bl": [24.2, 200.4, 1.35],
@@ -632,13 +633,13 @@ def build_timeline() -> dict[str, Any]:
                 "fstop": 4.0,
             },
             "actors": [
-                _actor("marcus_20", "marcus", [25.5, 205.6, 0.025], 0.0, "act_real_06_purple_kid", speed=1.22, phase=2.5, brow="smug", mouth="smile"),
-                _actor("leo_20", "leo", [23.6, 206.2, 0.025], -10.0, "act_real_06_purple_kid", speed=1.22, phase=3.4, brow="happy", mouth="smile"),
-                _actor("chef_20", "chef_sam", [27.4, 206.2, 0.025], 10.0, "act_real_06_purple_kid", speed=1.22, phase=4.3, brow="happy", mouth="smile"),
-                _actor("maya_20", "maya", [25.5, 207.8, 0.025], 0.0, "act_real_06_purple_kid", speed=1.22, phase=5.2, brow="happy", mouth="smile"),
+                _actor("marcus_20", "marcus", [25.5, 205.6, 0.025], 0.0, "act_r15_08_griddy_glide", speed=1.35, phase=0.0, brow="smug", mouth="smile"),
+                _actor("leo_20", "leo", [23.6, 206.2, 0.025], -10.0, "act_r15_07_hoodie_drop", speed=1.35, phase=1.0, brow="happy", mouth="smile"),
+                _actor("chef_20", "chef_sam", [27.4, 206.2, 0.025], 10.0, "act_r15_09_robot_pop", speed=1.35, phase=2.0, brow="happy", mouth="smile"),
+                _actor("maya_20", "maya", [25.5, 207.8, 0.025], 0.0, "act_r15_10_celebration_hop", speed=1.35, phase=0.25, brow="happy", mouth="smile"),
             ],
         },
-        # #21 (16.133 - 16.917s): GRAND FINALE — GIANT PRINCIPAL + 5 DIFFERENT TRUE MOCAP DANCES ON BLOCK A STAIRS!
+        # #21 (16.133 - 16.917s): GRAND FINALE — GIANT PRINCIPAL + 5 SIGNATURE ROBLOX-NATIVE DANCES ON BLOCK A STAIRS!
         {
             "id": "s21_c2_grand_finale",
             "start_s": 16.133,
@@ -648,7 +649,7 @@ def build_timeline() -> dict[str, Any]:
             "focus_bl": [76.5, 14.0, 10.5],
             "crowdPreset": "off",
             "beat_chop": True,
-            "beat_chop_jump_s": 0.16,
+            "beat_chop_jump_s": 0.18,
             "camera": {
                 "mode": "custom",
                 "loc_bl": [76.5, 2.0, 2.4],
@@ -659,12 +660,12 @@ def build_timeline() -> dict[str, Any]:
                 "fstop": 4.0,
             },
             "actors": [
-                giant_cole("act_real_01_giant_robot", speed=1.25, phase=1.4, brow="happy", mouth="smile"),
-                _actor("leo_21", "leo", [76.5, 12.2, 1.58], -38.0, "act_real_07_drill_tiktok", speed=1.25, phase=0.2, brow="happy", mouth="smile"),
-                _actor("maya_21", "maya", [74.6, 12.2, 1.58], -8.0, "act_real_05_grandma", speed=1.25, phase=1.2, brow="happy", mouth="smile"),
-                _actor("marcus_21", "marcus", [78.4, 12.2, 1.58], 8.0, "act_real_08_uk_drill_body", speed=1.25, phase=0.5, brow="smug", mouth="smile"),
-                _actor("guard_21", "guard_bac", [72.8, 12.2, 1.58], -14.0, "act_real_02_mailman", speed=1.25, phase=1.8, brow="happy", mouth="smile"),
-                _actor("pe_21", "sv_pe_male", [80.2, 12.2, 1.58], 14.0, "act_real_10_jubi_slide", speed=1.25, phase=0.9, brow="happy", mouth="smile"),
+                giant_cole("act_r15_01_boss_stomp", speed=1.35, phase=2.2, brow="happy", mouth="smile"),
+                _actor("leo_21", "leo", [76.5, 12.2, 1.58], -32.0, "act_r15_02_drill_zdrop", speed=1.35, phase=0.0, brow="happy", mouth="smile"),
+                _actor("maya_21", "maya", [74.6, 12.2, 1.58], -8.0, "act_r15_10_celebration_hop", speed=1.35, phase=0.25, brow="happy", mouth="smile"),
+                _actor("marcus_21", "marcus", [78.4, 12.2, 1.58], 8.0, "act_r15_09_robot_pop", speed=1.35, phase=0.0, brow="smug", mouth="smile"),
+                _actor("guard_21", "guard_bac", [72.8, 12.2, 1.58], -14.0, "act_r15_03_smooth_shuffle", speed=1.35, phase=0.5, brow="happy", mouth="smile"),
+                _actor("pe_21", "sv_pe_male", [80.2, 12.2, 1.58], 14.0, "act_r15_08_griddy_glide", speed=1.35, phase=0.5, brow="happy", mouth="smile"),
             ],
             "props": [
                 {"id": "sign_nodance_21", "glb": "no_dancing_sign", "pos_bl": [71.4, 7.2, 0.03], "rot_deg": [0, 0, 14], "scale": 1.05},
@@ -688,7 +689,7 @@ def build_timeline() -> dict[str, Any]:
 
     return {
         "episode_id": "school06_no_dancing",
-        "title": "IN THIS SCHOOL, DANCING IS ILLEGAL (HCMUE Noir v4 — 12 True 1:1 Direct Mocap Dances + Smooth Beat Time-Jump)",
+        "title": "IN THIS SCHOOL, DANCING IS ILLEGAL (HCMUE Noir v5 — 10 Handcrafted Roblox R15 Native Dances + Pure Beat Time-Jump)",
         "preset": "cinema_v4_tactile",
         "renderProfile": {
             "enableN8AO": True,
@@ -739,7 +740,7 @@ def main() -> None:
     out_p.write_text(json.dumps(tl, indent=2, ensure_ascii=False), encoding="utf-8")
     active_p = REPO_ROOT / "packages" / "engine" / "src" / "active-three-timeline.json"
     active_p.write_text(json.dumps(tl, indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"[TIMELINE V4 READY] {out_p} ({len(tl['shots'])} shots, 12 TRUE direct-mocap clips, {tl['total_frames']}f @ {FPS}fps)")
+    print(f"[TIMELINE V5 READY] {out_p} ({len(tl['shots'])} shots, 10 handcrafted Roblox-native dances, {tl['total_frames']}f @ {FPS}fps)")
 
 
 if __name__ == "__main__":
