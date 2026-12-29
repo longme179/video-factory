@@ -213,14 +213,10 @@ export interface ShotEntry {
   bottom_tag?: string;
   /** Explosive decaying zoom-punch + whip-blur burst on the first ~0.20s of a beat-cut shot */
   whip_zoom_punch?: number;
-  /** Enable TikTok velocity-edit beat-hit keyframe chops + camera bounce on every beat inside this shot */
+  /** Enable pure Beat Time-Jump inside this shot: on each beat hit, skip forward by `beat_chop_jump_s` and keep looping (ZERO camera shake/zoom!) */
   beat_chop?: boolean;
-  /** Normalized phase jump [0..1] per beat hit when beat_chop is true (default 0.37) */
-  beat_chop_step_u?: number;
-  /** Decaying lens punch multiplier on every beat hit inside this shot (default 0.14) */
-  beat_cam_punch?: number;
-  /** Alternating micro Dutch-tilt snap in degrees on every beat hit (default 2.4) */
-  beat_cam_tilt_deg?: number;
+  /** Seconds to jump forward in the dance clip on every beat hit (default 0.24s) */
+  beat_chop_jump_s?: number;
   /** Hard cut to solid black frame (e.g. final outro cut) */
   blackout?: boolean;
   film_grain?: number;

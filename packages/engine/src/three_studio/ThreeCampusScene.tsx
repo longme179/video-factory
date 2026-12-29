@@ -1172,9 +1172,7 @@ function getBoneWorldPosThree(
 interface BeatChopState {
   enabled: boolean;
   beatIdx: number;
-  dtSinceBeat: number;
-  beatDur: number;
-  stepU: number;
+  jumpS: number;
 }
 
 interface R15ActorProps {
@@ -1435,16 +1433,10 @@ const R15Actor: React.FC<R15ActorProps> = ({
     const dur = Math.max(0.01, clip.duration);
     let evalT: number;
     if (beatChop?.enabled && shouldLoop && !isCat) {
-      // VIRAL BEAT-CHOP VELOCITY-EDIT TIME REMAPPING:
-      // Every beat hit hard-chops to a fresh peak keyframe of the same dance,
-      // then whips fast with an ease-out velocity curve for bouncy rhythmic snap!
-      const w = clamp01(beatChop.dtSinceBeat / Math.max(0.18, beatChop.beatDur));
-      const velEase = 1.0 - Math.pow(1.0 - w, 2.35);
-      const baseU = (phaseOff / dur) % 1.0;
-      const jumpU = beatChop.beatIdx * beatChop.stepU;
-      const sliceAdvance = velEase * 0.28 * Math.max(0.75, Math.min(1.6, speed * 0.72));
-      const uTotal = (((baseU + jumpU + sliceAdvance) % 1.0) + 1.0) % 1.0;
-      evalT = uTotal * dur;
+      // PURE BEAT TIME-JUMP (zero camera shake/zoom):
+      // Plays continuously & loops smoothly; each beat hit cuts/jumps forward by +jumpS seconds!
+      const rawT = Math.max(0, phaseOff + shotTimeS * speed + beatChop.beatIdx * beatChop.jumpS);
+      evalT = ((rawT % dur) + dur) % dur;
     } else {
       const rawT = Math.max(0, (shotTimeS + phaseOff) * speed);
       evalT = !shouldLoop
@@ -2789,43 +2781,27 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
   const shotDur = Math.max(0.1, shot.end_s - shot.start_s);
   const u = clamp01(shotTimeS / shotDur);
 
-  // Resolve exact sub-cut beat-chop state from audio-detected beat timestamps!
+  // Resolve exact sub-cut beat-hit count for pure animation time-jump (zero camera shake/zoom!)
   const beatChop = useMemo<BeatChopState>(() => {
     if (!shot.beat_chop) {
-      return { enabled: false, beatIdx: 0, dtSinceBeat: shotTimeS, beatDur: 0.39, stepU: 0.37 };
+      return { enabled: false, beatIdx: 0, jumpS: 0.24 };
     }
-    const beats = (beatTimesS || []).filter((b) => b >= shot.start_s - 0.03 && b <= shot.end_s + 0.05);
+    // Count how many beat hits strictly AFTER shot start have elapsed up to time `t`
+    const beats = (beatTimesS || []).filter((b) => b > shot.start_s + 0.08 && b <= shot.end_s + 0.01);
     let beatIdx = 0;
-    let lastB = shot.start_s;
-    let nextB = shot.start_s + 0.3888;
     if (beats.length > 0) {
-      for (let i = 0; i < beats.length; i++) {
-        if (t >= beats[i] - 0.008) {
-          beatIdx = i;
-          lastB = beats[i];
-          nextB = i + 1 < beats.length ? beats[i + 1] : lastB + 0.3888;
-        }
-      }
-      if (t < beats[0] - 0.008) {
-        beatIdx = 0;
-        lastB = shot.start_s;
-        nextB = beats[0];
+      for (const b of beats) {
+        if (t >= b - 0.008) beatIdx += 1;
       }
     } else {
-      // Fallback exact 154.3 BPM grid anchored to shot start
-      const period = 0.3888;
-      beatIdx = Math.floor(shotTimeS / period);
-      lastB = shot.start_s + beatIdx * period;
-      nextB = lastB + period;
+      beatIdx = Math.floor(shotTimeS / 0.3888);
     }
     return {
       enabled: true,
       beatIdx,
-      dtSinceBeat: Math.max(0, t - lastB),
-      beatDur: Math.max(0.20, nextB - lastB),
-      stepU: shot.beat_chop_step_u ?? 0.37,
+      jumpS: shot.beat_chop_jump_s ?? 0.24,
     };
-  }, [shot.beat_chop, shot.start_s, shot.end_s, shot.beat_chop_step_u, beatTimesS, t, shotTimeS]);
+  }, [shot.beat_chop, shot.start_s, shot.end_s, shot.beat_chop_jump_s, beatTimesS, t, shotTimeS]);
 
   // Resolve actor positions first for 180-deg directing presets!
   const actorPosMap = useMemo(() => {
@@ -2905,20 +2881,6 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
   if (shot.whip_zoom_punch && shot.whip_zoom_punch > 0) {
     lensMm = lensMm * (1.0 + shot.whip_zoom_punch * Math.exp(-shotTimeS * 14.5));
   }
-  // Rhythmic sub-cut beat-bounce camera punch & micro vertical hop on every beat hit!
-  let beatTiltRad = 0;
-  if (beatChop.enabled) {
-    const camPunch = shot.beat_cam_punch ?? 0.14;
-    const decayB = Math.exp(-beatChop.dtSinceBeat * 17.5);
-    lensMm = lensMm * (1.0 + camPunch * decayB);
-    const tiltDeg = shot.beat_cam_tilt_deg ?? 2.4;
-    const sign = beatChop.beatIdx % 2 === 0 ? 1 : -1;
-    beatTiltRad = ((sign * tiltDeg * decayB) * Math.PI) / 180;
-    // Crisp subtle camera dip on beat impact
-    const dipZ = -0.055 * decayB;
-    locBL = [locBL[0], locBL[1], locBL[2] + dipZ];
-    targetBL = [targetBL[0], targetBL[1], targetBL[2] + dipZ * 0.45];
-  }
   if (camSpec.shake_amp && camSpec.shake_amp > 0) {
     const decay = Math.exp(-shotTimeS * 8.5);
     const amp = Math.min(camSpec.shake_amp, 0.012) * 0.48 * decay;
@@ -2959,9 +2921,6 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
   const camFar = effectiveShowCityContext ? 650 : 220;
   camera.position.copy(camPos3);
   camera.lookAt(camTgt3);
-  if (Math.abs(beatTiltRad) > 0.0001) {
-    camera.rotateZ(beatTiltRad);
-  }
   if ((camera as THREE.PerspectiveCamera).isPerspectiveCamera) {
     const pcam = camera as THREE.PerspectiveCamera;
     pcam.fov = verticalFovFromLensMm(lensMm);

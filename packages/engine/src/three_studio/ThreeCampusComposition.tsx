@@ -331,23 +331,10 @@ export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }>
   }, [visibleTokens, isNoirBW]);
 
   const shotElapsedS = activeShot ? Math.max(0, nowSec - activeShot.start_s) : 99;
-  const beatHitBurst = useMemo(() => {
-    if (!activeShot?.beat_chop || !timeline.beat_times_s?.length) return 0;
-    let dt = 99;
-    for (const b of timeline.beat_times_s) {
-      if (b >= activeShot.start_s - 0.03 && nowSec >= b - 0.008) {
-        dt = Math.min(dt, Math.max(0, nowSec - b));
-      }
-    }
-    return dt < 0.14 ? Math.exp(-dt * 22.0) * 0.24 : 0;
-  }, [activeShot?.beat_chop, activeShot?.start_s, timeline.beat_times_s, nowSec]);
-
-  const whipBurst = Math.max(
+  const whipBurst =
     activeShot?.whip_zoom_punch && shotElapsedS < 0.18
       ? Math.exp(-shotElapsedS * 18.0) * activeShot.whip_zoom_punch
-      : 0,
-    beatHitBurst
-  );
+      : 0;
   const whipBlurPx = whipBurst > 0.025 ? Math.min(3.8, whipBurst * 13.5) : 0;
   const whipScale = 1.0 + Math.min(0.085, whipBurst * 0.30);
 
