@@ -1300,17 +1300,17 @@ const R15Actor: React.FC<R15ActorProps> = ({
         hatClone.position.set(0, 0.16, 0.04);
         hatClone.rotation.set(0.65, 0, 0);
       } else if (spec.party_hat === "knit_beanie") {
-        // Hug V5.0 Blender Studio human cranium snugly right above round gold glasses & ears (HairTop auto-hidden!)
-        hatClone.scale.set(0.75, 0.72, 0.77);
-        hatClone.position.set(0, 0.214, 0.008);
-        hatClone.rotation.set(-0.14, 0, 0);
+        // Hug V6.0 VRoid anime cranium snugly right above Leo's bangs & round gold glasses!
+        hatClone.scale.set(0.64, 0.62, 0.66);
+        hatClone.position.set(0, 0.148, 0.008);
+        hatClone.rotation.set(-0.12, 0, 0);
       } else if (spec.party_hat === "gold_crown") {
-        hatClone.scale.setScalar(0.66);
-        hatClone.position.set(0, 0.285, 0.0);
+        hatClone.scale.setScalar(0.62);
+        hatClone.position.set(0, 0.235, 0.0);
         hatClone.rotation.set(-0.08, 0, 0);
       } else {
-        hatClone.scale.setScalar(0.70);
-        hatClone.position.set(0, 0.312, 0);
+        hatClone.scale.setScalar(0.65);
+        hatClone.position.set(0, 0.255, 0);
         hatClone.rotation.set(0, 0, 0);
       }
       hatClone.visible = true;
@@ -1352,6 +1352,10 @@ const R15Actor: React.FC<R15ActorProps> = ({
   }, [cloned, heldClone, spec.held_prop, isCat]);
 
   const mixer = useMemo(() => new THREE.AnimationMixer(cloned), [cloned]);
+  const hipsRestY = useMemo(() => {
+    const hb = cloned.getObjectByName("Hips");
+    return hb ? hb.position.y : 0.78;
+  }, [cloned]);
 
   // Compute actor world position & deterministic animation + Look-At Gaze + 4-Layer Face on EVERY frame!
   const curPosBL = spec.end_pos_bl ? lerp3(spec.pos_bl, spec.end_pos_bl, shotProgressU) : spec.pos_bl;
@@ -1415,6 +1419,11 @@ const R15Actor: React.FC<R15ActorProps> = ({
       ? Math.min(clip.duration - 0.001, rawT)
       : rawT % Math.max(0.01, clip.duration);
     mixer.setTime(evalT);
+    // Keep any humanoid rig's soles planted cleanly at Y=0 even when its rest Hips height differs from 0.78m (e.g. V6.0 VRoid ~0.90-0.96m)!
+    if (!isCat && Math.abs(hipsRestY - 0.78) > 0.005) {
+      const hb = cloned.getObjectByName("Hips");
+      if (hb) hb.position.y += hipsRestY - 0.78;
+    }
     evaluatedSpeed = speed;
     evaluatedPhaseOff = phaseOff;
     evaluatedLoop = shouldLoop;
@@ -1507,19 +1516,47 @@ const R15Actor: React.FC<R15ActorProps> = ({
   const blinkVal = lid === "closed" ? 1.0 : lid === "half" ? 0.45 : 0.0;
   const mouthVal =
     mouth === "A" || mouth === "O" || mouth === "shock_O"
-      ? 0.95
+      ? 0.92
       : mouth === "E" || mouth === "U"
         ? 0.62
         : mouth === "I" || mouth === "F"
-          ? 0.34
+          ? 0.36
           : 0.0;
+  const vA = mouth === "A" ? 0.92 : 0.0;
+  const vI = mouth === "I" || mouth === "F" ? 0.75 : 0.0;
+  const vU = mouth === "U" ? 0.85 : 0.0;
+  const vE = mouth === "E" ? 0.80 : 0.0;
+  const vO = mouth === "O" || mouth === "shock_O" ? 0.92 : 0.0;
+  const browStr = String(fs.brow || "neutral");
+  const eJoy = mouth === "smile" || mouth === "smirk" ? 0.65 : 0.0;
+  const eAngry = browStr === "angry" || browStr === "furrowed" ? 0.85 : 0.0;
+  const eSorrow = browStr === "worried" || browStr === "sad" || mouth === "frown" ? 0.72 : 0.0;
+  const eSurp = mouth === "shock_O" || browStr === "surprised" || browStr === "raised" ? 0.80 : 0.0;
+
   cloned.traverse((o) => {
     const m = o as THREE.Mesh;
     if (m.isMesh && m.morphTargetDictionary && m.morphTargetInfluences) {
-      const bi = m.morphTargetDictionary["blink"];
-      if (bi !== undefined) m.morphTargetInfluences[bi] = blinkVal;
-      const mi = m.morphTargetDictionary["mouthOpen"];
-      if (mi !== undefined) m.morphTargetInfluences[mi] = mouthVal;
+      const dict = m.morphTargetDictionary;
+      const inf = m.morphTargetInfluences;
+      const setM = (k: string, val: number) => {
+        const idx = dict[k];
+        if (idx !== undefined) inf[idx] = val;
+      };
+      setM("blink", blinkVal);
+      if (dict["viseme_A"] !== undefined) {
+        setM("viseme_A", vA);
+        setM("viseme_I", vI);
+        setM("viseme_U", vU);
+        setM("viseme_E", vE);
+        setM("viseme_O", vO);
+        setM("mouthOpen", 0.0);
+        setM("joy", eJoy);
+        setM("angry", eAngry);
+        setM("sorrow", eSorrow);
+        setM("surprised", eSurp);
+      } else {
+        setM("mouthOpen", mouthVal);
+      }
     }
   });
 

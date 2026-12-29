@@ -1087,6 +1087,10 @@ const CrowdActorInstance: React.FC<CrowdActorProps> = ({
   }, [cloned, faceRig]);
 
   const mixer = useMemo(() => new THREE.AnimationMixer(cloned), [cloned]);
+  const hipsRestY = useMemo(() => {
+    const hb = cloned.getObjectByName("Hips");
+    return hb ? hb.position.y : 0.78;
+  }, [cloned]);
   const clip = useMemo(
     () => resolveCrowdClip(animGltf.animations || [], def.action),
     [animGltf.animations, def.action]
@@ -1106,6 +1110,10 @@ const CrowdActorInstance: React.FC<CrowdActorProps> = ({
     const rawT = timeS * speed + def.phaseOffset;
     const evalT = ((rawT % clipDur) + clipDur) % clipDur;
     mixer.setTime(evalT);
+    if (Math.abs(hipsRestY - 0.78) > 0.005) {
+      const hb = cloned.getObjectByName("Hips");
+      if (hb) hb.position.y += hipsRestY - 0.78;
+    }
   }
 
   // Redraw 4-Layer CanvasTexture ONLY when blink state changes (super fast for 30+ crowd NPCs!)
@@ -1129,13 +1137,16 @@ const CrowdActorInstance: React.FC<CrowdActorProps> = ({
     faceRig.texture.needsUpdate = true;
     const blinkVal = lid === "closed" ? 1.0 : lid === "half" ? 0.45 : 0.0;
     const mouthVal = mouth === "closed" || mouth === "smile" || mouth === "smirk" ? 0.0 : 0.42;
+    const joyVal = mouth === "smile" || mouth === "smirk" ? 0.55 : 0.0;
     cloned.traverse((o) => {
       const m = o as THREE.Mesh;
       if (m.isMesh && m.morphTargetDictionary && m.morphTargetInfluences) {
         const bi = m.morphTargetDictionary["blink"];
         if (bi !== undefined) m.morphTargetInfluences[bi] = blinkVal;
-        const mi = m.morphTargetDictionary["mouthOpen"];
+        const mi = m.morphTargetDictionary["viseme_A"] ?? m.morphTargetDictionary["mouthOpen"];
         if (mi !== undefined) m.morphTargetInfluences[mi] = mouthVal;
+        const ji = m.morphTargetDictionary["joy"];
+        if (ji !== undefined) m.morphTargetInfluences[ji] = joyVal;
       }
     });
   }
