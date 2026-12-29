@@ -1,6 +1,6 @@
 {
   "episode_id": "school06_no_dancing",
-  "title": "IN THIS SCHOOL, DANCING IS ILLEGAL (HCMUE Noir v7 — V1 Hype Whip-Cuts & Camera Energy + 10 Fast Roblox R15 Dances)",
+  "title": "IN THIS SCHOOL, DANCING IS ILLEGAL (HCMUE Noir-Plus v8 — Solo Dancers, Realistic Trees, Spotlight & 60fps)",
   "preset": "cinema_v4_tactile",
   "renderProfile": {
     "enableN8AO": true,
@@ -18,14 +18,15 @@
     "aoIntensity": 2.75,
     "filmGrain": 0.08,
     "noir_bw": true,
-    "noir_contrast": 1.44,
+    "noir_plus": true,
+    "noir_contrast": 1.48,
     "caption_mode": "noir_center_pop",
     "crowdPreset": "off",
     "showCityContext": true
   },
-  "fps": 30,
+  "fps": 60,
   "duration_s": 17.133,
-  "total_frames": 514,
+  "total_frames": 1028,
   "width": 1080,
   "height": 1920,
   "audioSrc": "three_studio/ep06_original_soundtrack.wav",
@@ -123,37 +124,38 @@
       "mood": "filmic_daylight",
       "focus_bl": [
         76.5,
-        16.0,
-        7.5
+        20.5,
+        18.0
       ],
       "crowdPreset": "busy_morning",
-      "whip_zoom_punch": 0.28,
+      "whip_zoom_punch": 0.32,
       "camera": {
         "mode": "custom",
         "loc_bl": [
           76.5,
-          2.2,
-          6.8
+          2.0,
+          4.2
         ],
         "end_loc_bl": [
           76.5,
-          9.8,
-          5.2
+          8.8,
+          6.4
         ],
         "target_bl": [
           76.5,
-          20.5,
-          9.5
+          21.8,
+          17.5
         ],
         "end_target_bl": [
           76.5,
-          20.5,
-          10.2
+          21.8,
+          24.5
         ],
-        "lens_mm": 24,
-        "punch_lens_mm": 38,
+        "lens_mm": 19,
+        "punch_lens_mm": 32,
         "fstop": 4.0,
-        "shake_amp": 0.005
+        "shake_amp": 0.006,
+        "handheld_energy": 0.012
       },
       "actors": [
         {
@@ -180,44 +182,6 @@
             4.0,
             2.0
           ]
-        },
-        {
-          "id": "leo_intro",
-          "preset": "leo",
-          "pos_bl": [
-            74.2,
-            7.6,
-            0.03
-          ],
-          "rot_z_deg": 12.0,
-          "action": "act_idle_breathe",
-          "action_speed": 1.0,
-          "action_loop": true,
-          "phase_offset_s": 0.0,
-          "face": {
-            "brow": "worried",
-            "lid": "open",
-            "mouth": "closed"
-          }
-        },
-        {
-          "id": "maya_intro",
-          "preset": "maya",
-          "pos_bl": [
-            79.0,
-            7.8,
-            0.03
-          ],
-          "rot_z_deg": -15.0,
-          "action": "act_idle_breathe",
-          "action_speed": 1.0,
-          "action_loop": true,
-          "phase_offset_s": 0.0,
-          "face": {
-            "brow": "worried",
-            "lid": "open",
-            "mouth": "closed"
-          }
         }
       ],
       "props": [
@@ -290,7 +254,8 @@
         ],
         "lens_mm": 44,
         "punch_lens_mm": 52,
-        "fstop": 2.0
+        "fstop": 2.0,
+        "handheld_energy": 0.006
       },
       "actors": [
         {
@@ -385,7 +350,8 @@
         "lens_mm": 22,
         "punch_lens_mm": 36,
         "fstop": 4.0,
-        "shake_amp": 0.006
+        "shake_amp": 0.006,
+        "handheld_energy": 0.01
       },
       "actors": [
         {
@@ -470,44 +436,21 @@
         "lens_mm": 24,
         "punch_lens_mm": 36,
         "fstop": 3.5,
-        "shake_amp": 0.006
+        "shake_amp": 0.006,
+        "handheld_energy": 0.008
       },
       "actors": [
         {
           "id": "guard_warn",
           "preset": "guard_bac",
           "pos_bl": [
-            73.4,
+            76.5,
             12.2,
             1.58
           ],
-          "rot_z_deg": -12.0,
+          "rot_z_deg": 0.0,
           "action": "act_point_accuse",
           "action_speed": 1.0,
-          "action_loop": true,
-          "phase_offset_s": 0.0,
-          "face": {
-            "brow": "angry",
-            "lid": "open",
-            "mouth": "frown"
-          },
-          "look_at_bl": [
-            76.5,
-            6.0,
-            3.5
-          ]
-        },
-        {
-          "id": "guard_warn2",
-          "preset": "mr_cole",
-          "pos_bl": [
-            79.6,
-            12.2,
-            1.58
-          ],
-          "rot_z_deg": 12.0,
-          "action": "act_smug_lean",
-          "action_speed": 0.9,
           "action_loop": true,
           "phase_offset_s": 0.0,
           "face": {
@@ -541,7 +484,7 @@
       ]
     },
     {
-      "id": "s05_drop_yes_r15_boss_stomp",
+      "id": "s05_drop_yes_solo_giant_boss",
       "start_s": 4.417,
       "end_s": 5.0,
       "zone_glb": "campus_full",
@@ -579,7 +522,8 @@
         "lens_mm": 24,
         "punch_lens_mm": 30,
         "fstop": 4.0,
-        "shake_amp": 0.012
+        "shake_amp": 0.012,
+        "handheld_energy": 0.022
       },
       "actors": [
         {
@@ -620,7 +564,7 @@
       ]
     },
     {
-      "id": "s06_giant_r15_robot_pop",
+      "id": "s06_solo_giant_robot_pop",
       "start_s": 5.0,
       "end_s": 5.483,
       "zone_glb": "campus_full",
@@ -658,7 +602,8 @@
         "lens_mm": 22,
         "punch_lens_mm": 27,
         "fstop": 4.0,
-        "shake_amp": 0.01
+        "shake_amp": 0.01,
+        "handheld_energy": 0.018
       },
       "actors": [
         {
@@ -701,7 +646,7 @@
       ]
     },
     {
-      "id": "s07_sanhb_leo_r15_clinic",
+      "id": "s07_sanhb_solo_leo_spotlight",
       "start_s": 5.483,
       "end_s": 6.183,
       "zone_glb": "campus_full",
@@ -712,33 +657,35 @@
         1.15
       ],
       "crowdPreset": "off",
+      "noir_spotlight": true,
       "whip_zoom_punch": 0.28,
       "camera": {
         "mode": "custom",
         "loc_bl": [
-          79.6,
-          73.4,
-          1.48
+          79.0,
+          73.6,
+          1.44
         ],
         "end_loc_bl": [
-          78.6,
+          78.3,
           74.8,
-          1.4
+          1.38
         ],
         "target_bl": [
-          76.8,
-          78.8,
-          1.2
+          77.2,
+          78.2,
+          1.18
         ],
         "end_target_bl": [
-          77.1,
-          78.3,
-          1.18
+          77.2,
+          78.2,
+          1.16
         ],
         "lens_mm": 28,
         "punch_lens_mm": 34,
         "fstop": 3.2,
-        "shake_amp": 0.009
+        "shake_amp": 0.009,
+        "handheld_energy": 0.015
       },
       "actors": [
         {
@@ -749,7 +696,7 @@
             78.2,
             0.45
           ],
-          "rot_z_deg": 18.0,
+          "rot_z_deg": 16.0,
           "action": "act_r15_04_clinic_groove",
           "action_speed": 2.25,
           "action_loop": true,
@@ -759,30 +706,11 @@
             "lid": "open",
             "mouth": "smile"
           }
-        },
-        {
-          "id": "bg_sb1",
-          "preset": "sv_club_polo",
-          "pos_bl": [
-            73.4,
-            79.4,
-            0.45
-          ],
-          "rot_z_deg": -18.0,
-          "action": "act_r15_04_clinic_groove",
-          "action_speed": 2.25,
-          "action_loop": true,
-          "phase_offset_s": 1.1,
-          "face": {
-            "brow": "happy",
-            "lid": "open",
-            "mouth": "smile"
-          }
         }
       ]
     },
     {
-      "id": "s08_sanhb_leo_r15_griddy",
+      "id": "s08_sanhb_solo_leo_griddy",
       "start_s": 6.183,
       "end_s": 6.733,
       "zone_glb": "campus_full",
@@ -793,17 +721,18 @@
         1.18
       ],
       "crowdPreset": "off",
+      "noir_spotlight": true,
       "whip_zoom_punch": 0.28,
       "camera": {
         "mode": "custom",
         "loc_bl": [
-          78.4,
-          75.2,
+          78.3,
+          75.1,
           1.28
         ],
         "end_loc_bl": [
-          77.9,
-          76.0,
+          77.8,
+          75.9,
           1.32
         ],
         "target_bl": [
@@ -819,7 +748,8 @@
         "lens_mm": 36,
         "punch_lens_mm": 48,
         "fstop": 2.8,
-        "shake_amp": 0.011
+        "shake_amp": 0.011,
+        "handheld_energy": 0.016
       },
       "actors": [
         {
@@ -830,7 +760,7 @@
             78.2,
             0.45
           ],
-          "rot_z_deg": 22.0,
+          "rot_z_deg": 20.0,
           "action": "act_r15_08_griddy_glide",
           "action_speed": 2.35,
           "action_loop": true,
@@ -840,38 +770,19 @@
             "lid": "open",
             "mouth": "smile"
           }
-        },
-        {
-          "id": "bg_sb2",
-          "preset": "sv_club_polo",
-          "pos_bl": [
-            73.4,
-            79.4,
-            0.45
-          ],
-          "rot_z_deg": -18.0,
-          "action": "act_r15_08_griddy_glide",
-          "action_speed": 2.35,
-          "action_loop": true,
-          "phase_offset_s": 0.5,
-          "face": {
-            "brow": "happy",
-            "lid": "open",
-            "mouth": "smile"
-          }
         }
       ]
     },
     {
-      "id": "s09_courtyard_block_c_r15_drill",
+      "id": "s09_courtyard_block_c_solo_drill",
       "start_s": 6.733,
       "end_s": 7.5,
       "zone_glb": "campus_full",
       "mood": "filmic_daylight",
       "focus_bl": [
-        86.2,
+        86.4,
         55.0,
-        1.4
+        1.35
       ],
       "crowdPreset": "off",
       "whip_zoom_punch": 0.32,
@@ -879,39 +790,40 @@
         "mode": "custom",
         "loc_bl": [
           82.6,
-          55.2,
-          1.0
+          55.1,
+          0.98
         ],
         "end_loc_bl": [
           80.8,
-          55.2,
-          1.25
+          55.1,
+          1.22
         ],
         "target_bl": [
-          87.5,
+          86.8,
           55.0,
-          2.05
+          1.95
         ],
         "end_target_bl": [
-          87.5,
+          87.2,
           55.0,
-          2.45
+          2.4
         ],
         "lens_mm": 23,
         "punch_lens_mm": 18,
         "fstop": 4.0,
-        "shake_amp": 0.011
+        "shake_amp": 0.011,
+        "handheld_energy": 0.018
       },
       "actors": [
         {
-          "id": "leo_07_drill",
-          "preset": "leo",
+          "id": "guard_07_drill",
+          "preset": "guard_bac",
           "pos_bl": [
-            85.8,
-            55.7,
+            86.4,
+            55.0,
             0.02
           ],
-          "rot_z_deg": -62.0,
+          "rot_z_deg": -65.0,
           "action": "act_r15_02_drill_zdrop",
           "action_speed": 2.4,
           "action_loop": true,
@@ -921,30 +833,11 @@
             "lid": "open",
             "mouth": "smirk"
           }
-        },
-        {
-          "id": "guard_07_drill",
-          "preset": "guard_bac",
-          "pos_bl": [
-            87.2,
-            54.0,
-            0.02
-          ],
-          "rot_z_deg": -68.0,
-          "action": "act_r15_02_drill_zdrop",
-          "action_speed": 2.4,
-          "action_loop": true,
-          "phase_offset_s": 0.5,
-          "face": {
-            "brow": "smug",
-            "lid": "open",
-            "mouth": "smile"
-          }
         }
       ]
     },
     {
-      "id": "s10_rooftop_a_r15_bounce",
+      "id": "s10_rooftop_a_solo_maya",
       "start_s": 7.5,
       "end_s": 8.167,
       "zone_glb": "campus_full",
@@ -959,36 +852,37 @@
       "camera": {
         "mode": "custom",
         "loc_bl": [
-          73.8,
-          20.4,
-          28.2
+          74.4,
+          20.8,
+          28.18
         ],
         "end_loc_bl": [
-          74.9,
-          21.5,
-          28.42
+          75.3,
+          21.8,
+          28.4
         ],
         "target_bl": [
           76.2,
           24.8,
-          28.45
+          28.42
         ],
         "end_target_bl": [
           76.2,
           24.8,
-          28.48
+          28.46
         ],
-        "lens_mm": 22,
-        "punch_lens_mm": 28,
+        "lens_mm": 24,
+        "punch_lens_mm": 30,
         "fstop": 4.0,
-        "shake_amp": 0.01
+        "shake_amp": 0.01,
+        "handheld_energy": 0.016
       },
       "actors": [
         {
           "id": "maya_r1",
           "preset": "maya",
           "pos_bl": [
-            75.0,
+            76.2,
             24.8,
             27.33
           ],
@@ -1002,30 +896,11 @@
             "lid": "open",
             "mouth": "smile"
           }
-        },
-        {
-          "id": "chef_r1",
-          "preset": "chef_sam",
-          "pos_bl": [
-            77.2,
-            24.4,
-            27.33
-          ],
-          "rot_z_deg": -26.0,
-          "action": "act_r15_06_rooftop_bounce",
-          "action_speed": 2.25,
-          "action_loop": true,
-          "phase_offset_s": 1.0,
-          "face": {
-            "brow": "happy",
-            "lid": "open",
-            "mouth": "smile"
-          }
         }
       ]
     },
     {
-      "id": "s11_rooftop_a_r15_hop",
+      "id": "s11_rooftop_a_solo_chef",
       "start_s": 8.167,
       "end_s": 8.617,
       "zone_glb": "campus_full",
@@ -1033,43 +908,44 @@
       "focus_bl": [
         76.2,
         24.8,
-        28.4
+        28.45
       ],
       "crowdPreset": "off",
       "whip_zoom_punch": 0.28,
       "camera": {
         "mode": "custom",
         "loc_bl": [
-          79.4,
-          21.8,
-          28.95
+          78.8,
+          21.4,
+          28.88
         ],
         "end_loc_bl": [
-          78.3,
-          22.8,
-          28.65
+          77.8,
+          22.3,
+          28.6
         ],
         "target_bl": [
-          76.0,
+          76.2,
           24.8,
-          28.4
+          28.42
         ],
         "end_target_bl": [
-          76.0,
+          76.2,
           24.8,
-          28.45
+          28.5
         ],
         "lens_mm": 24,
-        "punch_lens_mm": 30,
+        "punch_lens_mm": 31,
         "fstop": 4.0,
-        "shake_amp": 0.01
+        "shake_amp": 0.01,
+        "handheld_energy": 0.018
       },
       "actors": [
         {
-          "id": "maya_r2",
-          "preset": "maya",
+          "id": "chef_r2",
+          "preset": "chef_sam",
           "pos_bl": [
-            75.0,
+            76.2,
             24.8,
             27.33
           ],
@@ -1083,30 +959,11 @@
             "lid": "open",
             "mouth": "smile"
           }
-        },
-        {
-          "id": "chef_r2",
-          "preset": "chef_sam",
-          "pos_bl": [
-            77.2,
-            24.4,
-            27.33
-          ],
-          "rot_z_deg": 14.0,
-          "action": "act_r15_10_celebration_hop",
-          "action_speed": 2.2,
-          "action_loop": true,
-          "phase_offset_s": 2.25,
-          "face": {
-            "brow": "happy",
-            "lid": "open",
-            "mouth": "smile"
-          }
         }
       ]
     },
     {
-      "id": "s12_rooftop_c_r15_hoodie",
+      "id": "s12_rooftop_c_solo_marcus",
       "start_s": 8.617,
       "end_s": 9.867,
       "zone_glb": "campus_full",
@@ -1121,40 +978,41 @@
       "camera": {
         "mode": "custom",
         "loc_bl": [
-          129.6,
-          48.6,
+          128.8,
+          49.4,
           40.15
         ],
         "end_loc_bl": [
-          130.8,
-          50.6,
-          40.75
+          131.6,
+          50.8,
+          40.72
         ],
         "target_bl": [
           130.2,
           54.0,
-          40.55
+          40.52
         ],
         "end_target_bl": [
           130.2,
           54.0,
           40.58
         ],
-        "lens_mm": 24,
-        "punch_lens_mm": 32,
+        "lens_mm": 26,
+        "punch_lens_mm": 34,
         "fstop": 4.0,
-        "shake_amp": 0.011
+        "shake_amp": 0.011,
+        "handheld_energy": 0.018
       },
       "actors": [
         {
           "id": "marcus_rc",
           "preset": "marcus",
           "pos_bl": [
-            129.0,
+            130.2,
             54.0,
             39.5
           ],
-          "rot_z_deg": -10.0,
+          "rot_z_deg": 0.0,
           "action": "act_r15_07_hoodie_drop",
           "action_speed": 2.3,
           "action_loop": true,
@@ -1164,30 +1022,11 @@
             "lid": "open",
             "mouth": "smile"
           }
-        },
-        {
-          "id": "leo_rc",
-          "preset": "leo",
-          "pos_bl": [
-            131.4,
-            54.0,
-            39.5
-          ],
-          "rot_z_deg": 10.0,
-          "action": "act_r15_07_hoodie_drop",
-          "action_speed": 2.3,
-          "action_loop": true,
-          "phase_offset_s": 1.0,
-          "face": {
-            "brow": "happy",
-            "lid": "open",
-            "mouth": "smile"
-          }
         }
       ]
     },
     {
-      "id": "s13_ilovehcmue_r15_shuffle",
+      "id": "s13_ilovehcmue_solo_pe",
       "start_s": 9.867,
       "end_s": 10.633,
       "zone_glb": "campus_full",
@@ -1195,7 +1034,7 @@
       "focus_bl": [
         100.0,
         5.4,
-        1.4
+        1.35
       ],
       "crowdPreset": "off",
       "whip_zoom_punch": 0.32,
@@ -1208,34 +1047,35 @@
         ],
         "end_loc_bl": [
           100.0,
-          2.75,
-          1.28
+          2.8,
+          1.25
         ],
         "target_bl": [
           100.0,
-          6.2,
-          1.65
+          5.8,
+          1.48
         ],
         "end_target_bl": [
           100.0,
-          6.2,
-          1.8
+          5.8,
+          1.62
         ],
-        "lens_mm": 18,
-        "punch_lens_mm": 23,
+        "lens_mm": 20,
+        "punch_lens_mm": 26,
         "fstop": 4.0,
-        "shake_amp": 0.012
+        "shake_amp": 0.012,
+        "handheld_energy": 0.018
       },
       "actors": [
         {
           "id": "pe_m_13",
           "preset": "sv_pe_male",
           "pos_bl": [
-            98.35,
+            100.0,
             5.4,
             0.02
           ],
-          "rot_z_deg": -8.0,
+          "rot_z_deg": 0.0,
           "action": "act_r15_03_smooth_shuffle",
           "action_speed": 2.25,
           "action_loop": true,
@@ -1245,49 +1085,11 @@
             "lid": "open",
             "mouth": "smile"
           }
-        },
-        {
-          "id": "pe_f_13",
-          "preset": "sv_pe_female",
-          "pos_bl": [
-            100.0,
-            5.5,
-            0.02
-          ],
-          "rot_z_deg": 0.0,
-          "action": "act_r15_03_smooth_shuffle",
-          "action_speed": 2.25,
-          "action_loop": true,
-          "phase_offset_s": 1.0,
-          "face": {
-            "brow": "happy",
-            "lid": "open",
-            "mouth": "smile"
-          }
-        },
-        {
-          "id": "thth_13",
-          "preset": "thth_student",
-          "pos_bl": [
-            101.65,
-            5.4,
-            0.02
-          ],
-          "rot_z_deg": 8.0,
-          "action": "act_r15_03_smooth_shuffle",
-          "action_speed": 2.25,
-          "action_loop": true,
-          "phase_offset_s": 2.0,
-          "face": {
-            "brow": "happy",
-            "lid": "open",
-            "mouth": "smile"
-          }
         }
       ]
     },
     {
-      "id": "s14_c2_giant_r15_boss_p2",
+      "id": "s14_c2_solo_giant_boss_p2",
       "start_s": 10.633,
       "end_s": 11.283,
       "zone_glb": "campus_full",
@@ -1324,7 +1126,8 @@
         "lens_mm": 24,
         "punch_lens_mm": 30,
         "fstop": 4.0,
-        "shake_amp": 0.012
+        "shake_amp": 0.012,
+        "handheld_energy": 0.022
       },
       "actors": [
         {
@@ -1359,7 +1162,7 @@
       ]
     },
     {
-      "id": "s15_c2_giant_r15_swagger",
+      "id": "s15_c2_solo_giant_swagger",
       "start_s": 11.283,
       "end_s": 11.75,
       "zone_glb": "campus_full",
@@ -1396,7 +1199,8 @@
         "lens_mm": 28,
         "punch_lens_mm": 38,
         "fstop": 4.0,
-        "shake_amp": 0.012
+        "shake_amp": 0.012,
+        "handheld_energy": 0.02
       },
       "actors": [
         {
@@ -1430,99 +1234,63 @@
       ]
     },
     {
-      "id": "s16_c2_sanhb_r15_drill_p2",
+      "id": "s16_c2_sanhb_solo_maya_spotlight",
       "start_s": 11.75,
       "end_s": 12.233,
       "zone_glb": "campus_full",
       "mood": "filmic_daylight",
       "focus_bl": [
-        76.2,
-        78.4,
+        76.6,
+        78.2,
         1.15
       ],
       "crowdPreset": "off",
+      "noir_spotlight": true,
       "whip_zoom_punch": 0.3,
       "camera": {
         "mode": "custom",
         "loc_bl": [
-          79.8,
-          72.6,
-          1.45
+          78.8,
+          73.4,
+          1.42
         ],
         "end_loc_bl": [
-          78.8,
-          74.0,
-          1.38
+          78.0,
+          74.6,
+          1.36
         ],
         "target_bl": [
-          76.0,
-          78.8,
-          1.2
+          76.6,
+          78.2,
+          1.18
         ],
         "end_target_bl": [
-          76.2,
-          78.6,
-          1.2
+          76.6,
+          78.2,
+          1.18
         ],
-        "lens_mm": 24,
-        "punch_lens_mm": 30,
+        "lens_mm": 28,
+        "punch_lens_mm": 34,
         "fstop": 3.5,
-        "shake_amp": 0.011
+        "shake_amp": 0.011,
+        "handheld_energy": 0.016
       },
       "actors": [
         {
-          "id": "leo_16",
-          "preset": "leo",
+          "id": "maya_16",
+          "preset": "maya",
           "pos_bl": [
             76.6,
             78.2,
             0.45
           ],
-          "rot_z_deg": 28.0,
+          "rot_z_deg": 24.0,
           "action": "act_r15_02_drill_zdrop",
           "action_speed": 2.4,
           "action_loop": true,
           "phase_offset_s": 2.0,
           "face": {
-            "brow": "smug",
-            "lid": "open",
-            "mouth": "smile"
-          }
-        },
-        {
-          "id": "maya_16",
-          "preset": "maya",
-          "pos_bl": [
-            74.6,
-            78.8,
-            0.45
-          ],
-          "rot_z_deg": 16.0,
-          "action": "act_r15_02_drill_zdrop",
-          "action_speed": 2.4,
-          "action_loop": true,
-          "phase_offset_s": 0.0,
-          "face": {
             "brow": "happy",
-            "lid": "open",
-            "mouth": "smile"
-          }
-        },
-        {
-          "id": "marcus_16",
-          "preset": "marcus",
-          "pos_bl": [
-            78.4,
-            79.0,
-            0.45
-          ],
-          "rot_z_deg": 34.0,
-          "action": "act_r15_02_drill_zdrop",
-          "action_speed": 2.4,
-          "action_loop": true,
-          "phase_offset_s": 1.0,
-          "face": {
-            "brow": "smug",
             "lid": "open",
             "mouth": "smile"
           }
@@ -1530,7 +1298,7 @@
       ]
     },
     {
-      "id": "s17_c2_sanhb_r15_clinic_p2",
+      "id": "s17_c2_sanhb_solo_leo_spotlight_p2",
       "start_s": 12.233,
       "end_s": 13.0,
       "zone_glb": "campus_full",
@@ -1541,12 +1309,13 @@
         1.2
       ],
       "crowdPreset": "off",
+      "noir_spotlight": true,
       "whip_zoom_punch": 0.28,
       "camera": {
         "mode": "custom",
         "loc_bl": [
-          77.8,
-          74.8,
+          77.7,
+          74.9,
           1.25
         ],
         "end_loc_bl": [
@@ -1555,19 +1324,20 @@
           1.3
         ],
         "target_bl": [
-          76.5,
-          78.4,
+          76.6,
+          78.2,
           1.18
         ],
         "end_target_bl": [
-          76.5,
-          78.4,
+          76.6,
+          78.2,
           1.22
         ],
-        "lens_mm": 32,
-        "punch_lens_mm": 46,
+        "lens_mm": 34,
+        "punch_lens_mm": 48,
         "fstop": 3.2,
-        "shake_amp": 0.011
+        "shake_amp": 0.011,
+        "handheld_energy": 0.016
       },
       "actors": [
         {
@@ -1578,7 +1348,7 @@
             78.2,
             0.45
           ],
-          "rot_z_deg": 18.0,
+          "rot_z_deg": 16.0,
           "action": "act_r15_04_clinic_groove",
           "action_speed": 2.25,
           "action_loop": true,
@@ -1588,49 +1358,11 @@
             "lid": "open",
             "mouth": "smile"
           }
-        },
-        {
-          "id": "maya_17",
-          "preset": "maya",
-          "pos_bl": [
-            74.6,
-            78.8,
-            0.45
-          ],
-          "rot_z_deg": 8.0,
-          "action": "act_r15_04_clinic_groove",
-          "action_speed": 2.25,
-          "action_loop": true,
-          "phase_offset_s": 2.5,
-          "face": {
-            "brow": "happy",
-            "lid": "open",
-            "mouth": "smile"
-          }
-        },
-        {
-          "id": "marcus_17",
-          "preset": "marcus",
-          "pos_bl": [
-            78.4,
-            79.0,
-            0.45
-          ],
-          "rot_z_deg": 26.0,
-          "action": "act_r15_04_clinic_groove",
-          "action_speed": 2.25,
-          "action_loop": true,
-          "phase_offset_s": 3.0,
-          "face": {
-            "brow": "smug",
-            "lid": "open",
-            "mouth": "smile"
-          }
         }
       ]
     },
     {
-      "id": "s18_c2_stairs_r15_swagger",
+      "id": "s18_c2_stairs_solo_lan",
       "start_s": 13.0,
       "end_s": 13.767,
       "zone_glb": "campus_full",
@@ -1646,13 +1378,13 @@
         "mode": "custom",
         "loc_bl": [
           76.5,
-          11.2,
-          2.35
+          11.4,
+          2.38
         ],
         "end_loc_bl": [
           76.5,
-          9.2,
-          2.1
+          9.4,
+          2.12
         ],
         "target_bl": [
           76.5,
@@ -1664,15 +1396,16 @@
           16.0,
           4.25
         ],
-        "lens_mm": 26,
-        "punch_lens_mm": 21,
+        "lens_mm": 28,
+        "punch_lens_mm": 22,
         "fstop": 3.5,
-        "shake_amp": 0.011
+        "shake_amp": 0.011,
+        "handheld_energy": 0.016
       },
       "actors": [
         {
-          "id": "guard_18",
-          "preset": "guard_bac",
+          "id": "lan_18",
+          "preset": "lecturer_ms_lan",
           "pos_bl": [
             76.5,
             16.0,
@@ -1685,44 +1418,6 @@
           "phase_offset_s": 0.0,
           "face": {
             "brow": "smug",
-            "lid": "open",
-            "mouth": "smirk"
-          }
-        },
-        {
-          "id": "lan_18",
-          "preset": "lecturer_ms_lan",
-          "pos_bl": [
-            74.4,
-            16.0,
-            3.06
-          ],
-          "rot_z_deg": -10.0,
-          "action": "act_r15_05_elevator_swagger",
-          "action_speed": 2.25,
-          "action_loop": true,
-          "phase_offset_s": 1.0,
-          "face": {
-            "brow": "happy",
-            "lid": "open",
-            "mouth": "smile"
-          }
-        },
-        {
-          "id": "co_18",
-          "preset": "canteen_co",
-          "pos_bl": [
-            78.6,
-            16.0,
-            3.06
-          ],
-          "rot_z_deg": 10.0,
-          "action": "act_r15_05_elevator_swagger",
-          "action_speed": 2.25,
-          "action_loop": true,
-          "phase_offset_s": 2.0,
-          "face": {
-            "brow": "happy",
             "lid": "open",
             "mouth": "smile"
           }
@@ -1747,7 +1442,7 @@
       ]
     },
     {
-      "id": "s19_c2_baobab_r15_sway",
+      "id": "s19_c2_baobab_solo_maya",
       "start_s": 13.767,
       "end_s": 14.883,
       "zone_glb": "campus_full",
@@ -1762,29 +1457,30 @@
       "camera": {
         "mode": "custom",
         "loc_bl": [
-          49.4,
-          108.4,
-          1.25
+          49.2,
+          108.6,
+          1.2
         ],
         "end_loc_bl": [
-          50.6,
+          50.8,
           110.6,
           1.52
         ],
         "target_bl": [
           50.0,
-          115.0,
-          1.75
+          114.8,
+          1.85
         ],
         "end_target_bl": [
           50.0,
-          115.0,
-          1.98
+          115.2,
+          2.15
         ],
         "lens_mm": 22,
         "punch_lens_mm": 30,
         "fstop": 4.0,
-        "shake_amp": 0.011
+        "shake_amp": 0.011,
+        "handheld_energy": 0.016
       },
       "actors": [
         {
@@ -1805,56 +1501,18 @@
             "lid": "open",
             "mouth": "smile"
           }
-        },
-        {
-          "id": "sv1_19",
-          "preset": "sv_pastel_female",
-          "pos_bl": [
-            48.1,
-            114.8,
-            0.02
-          ],
-          "rot_z_deg": -12.0,
-          "action": "act_r15_06_rooftop_bounce",
-          "action_speed": 2.25,
-          "action_loop": true,
-          "phase_offset_s": 2.5,
-          "face": {
-            "brow": "happy",
-            "lid": "open",
-            "mouth": "smile"
-          }
-        },
-        {
-          "id": "sv2_19",
-          "preset": "sv_shirt_male",
-          "pos_bl": [
-            51.9,
-            114.8,
-            0.02
-          ],
-          "rot_z_deg": 12.0,
-          "action": "act_r15_06_rooftop_bounce",
-          "action_speed": 2.25,
-          "action_loop": true,
-          "phase_offset_s": 3.0,
-          "face": {
-            "brow": "happy",
-            "lid": "open",
-            "mouth": "smile"
-          }
         }
       ]
     },
     {
-      "id": "s20_c2_sanm_r15_squad",
+      "id": "s20_c2_sanm_solo_marcus",
       "start_s": 14.883,
       "end_s": 16.133,
       "zone_glb": "campus_full",
       "mood": "filmic_daylight",
       "focus_bl": [
         25.5,
-        206.0,
+        205.6,
         1.15
       ],
       "crowdPreset": "off",
@@ -1862,29 +1520,30 @@
       "camera": {
         "mode": "custom",
         "loc_bl": [
-          23.2,
-          200.0,
-          1.25
+          23.0,
+          200.6,
+          1.22
         ],
         "end_loc_bl": [
-          27.6,
-          202.0,
-          1.55
+          28.0,
+          202.2,
+          1.52
         ],
         "target_bl": [
           25.5,
-          206.0,
+          205.6,
           1.15
         ],
         "end_target_bl": [
           25.5,
-          206.0,
+          205.6,
           1.22
         ],
-        "lens_mm": 24,
-        "punch_lens_mm": 32,
+        "lens_mm": 26,
+        "punch_lens_mm": 35,
         "fstop": 4.0,
-        "shake_amp": 0.011
+        "shake_amp": 0.011,
+        "handheld_energy": 0.018
       },
       "actors": [
         {
@@ -1905,68 +1564,11 @@
             "lid": "open",
             "mouth": "smile"
           }
-        },
-        {
-          "id": "leo_20",
-          "preset": "leo",
-          "pos_bl": [
-            23.6,
-            206.2,
-            0.025
-          ],
-          "rot_z_deg": -10.0,
-          "action": "act_r15_07_hoodie_drop",
-          "action_speed": 2.3,
-          "action_loop": true,
-          "phase_offset_s": 1.0,
-          "face": {
-            "brow": "happy",
-            "lid": "open",
-            "mouth": "smile"
-          }
-        },
-        {
-          "id": "chef_20",
-          "preset": "chef_sam",
-          "pos_bl": [
-            27.4,
-            206.2,
-            0.025
-          ],
-          "rot_z_deg": 10.0,
-          "action": "act_r15_09_robot_pop",
-          "action_speed": 2.25,
-          "action_loop": true,
-          "phase_offset_s": 2.0,
-          "face": {
-            "brow": "happy",
-            "lid": "open",
-            "mouth": "smile"
-          }
-        },
-        {
-          "id": "maya_20",
-          "preset": "maya",
-          "pos_bl": [
-            25.5,
-            207.8,
-            0.025
-          ],
-          "rot_z_deg": 0.0,
-          "action": "act_r15_10_celebration_hop",
-          "action_speed": 2.2,
-          "action_loop": true,
-          "phase_offset_s": 0.25,
-          "face": {
-            "brow": "happy",
-            "lid": "open",
-            "mouth": "smile"
-          }
         }
       ]
     },
     {
-      "id": "s21_c2_grand_finale",
+      "id": "s21_c2_grand_finale_squad",
       "start_s": 16.133,
       "end_s": 16.917,
       "zone_glb": "campus_full",
@@ -2003,7 +1605,8 @@
         "lens_mm": 17,
         "punch_lens_mm": 23,
         "fstop": 4.0,
-        "shake_amp": 0.012
+        "shake_amp": 0.012,
+        "handheld_energy": 0.022
       },
       "actors": [
         {

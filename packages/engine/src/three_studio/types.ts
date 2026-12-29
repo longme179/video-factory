@@ -173,6 +173,8 @@ export interface CameraShotSpec {
   punch_lens_mm?: number;
   fstop?: number;
   shake_amp?: number;
+  /** Subtle continuous low-freq handheld camera drift (non-strobing, keeps frame alive during hype cuts) */
+  handheld_energy?: number;
 }
 
 export interface ShotEntry {
@@ -219,6 +221,8 @@ export interface ShotEntry {
   beat_chop_jump_s?: number;
   /** Hard cut to solid black frame (e.g. final outro cut) */
   blackout?: boolean;
+  /** Dramatic overhead theatrical Noir-Plus spotlight pool (dims ambient room to deep shadows & blasts crisp circle pool onto solo hero!) */
+  noir_spotlight?: boolean;
   film_grain?: number;
   /** Ambient campus crowd density preset (defaults to "busy_morning" on outdoor campus_full, "off" on lecture hall) */
   crowdPreset?: CrowdPreset;
@@ -253,6 +257,8 @@ export interface RenderProfileSpec {
   filmGrain?: number;
   /** High-contrast Noir Black & White cinema grade (e.g. viral Roblox Noir edit style) */
   noir_bw?: boolean;
+  /** Noir-Plus silver-halide film grade (keeps ~18% moody tonal tint instead of dead flat B&W!) */
+  noir_plus?: boolean;
   noir_contrast?: number;
   caption_mode?: "default" | "noir_center_pop";
   crowdPreset?: CrowdPreset;

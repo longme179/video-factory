@@ -281,6 +281,7 @@ export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }>
   );
 
   const isNoirBW = Boolean(timeline.renderProfile?.noir_bw);
+  const isNoirPlus = Boolean(timeline.renderProfile?.noir_plus);
   const noirContrast = timeline.renderProfile?.noir_contrast ?? 1.44;
   const isNoirCenter =
     activeCue?.style === "noir_center" || timeline.renderProfile?.caption_mode === "noir_center_pop";
@@ -339,7 +340,7 @@ export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }>
   const whipScale = 1.0 + Math.min(0.105, whipBurst * 0.36);
 
   const moodGradeFilter = isNoirBW
-    ? `grayscale(100%) contrast(${noirContrast.toFixed(2)}) brightness(1.06)${whipBlurPx > 0.15 ? ` blur(${whipBlurPx.toFixed(1)}px)` : ""}`
+    ? `${isNoirPlus ? "grayscale(82%) sepia(6%)" : "grayscale(100%)"} contrast(${noirContrast.toFixed(2)}) brightness(${isNoirPlus ? "1.03" : "1.06"})${whipBlurPx > 0.15 ? ` blur(${whipBlurPx.toFixed(1)}px)` : ""}`
     : activeShot?.mood === "filmic_eclipse"
       ? "contrast(1.20) saturate(1.24) brightness(0.98)"
       : activeShot?.mood === "filmic_dusk" || activeShot?.mood === "filmic_dark_academia"
