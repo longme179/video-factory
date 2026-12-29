@@ -4,7 +4,7 @@
   "humanoid": {
     "file": "actions_humanoid_v3.glb",
     "fps": 30,
-    "size_kb": 498.4,
+    "size_kb": 746.4,
     "clips": [
       {
         "name": "act_idle_breathe",
@@ -243,7 +243,7 @@
           "swing_fwd_m": 0.0,
           "stance_back_m": 0.0,
           "max_step_deg": 0.4,
-          "seam_deg": 0.04
+          "seam_deg": 0.0
         }
       },
       {
@@ -404,6 +404,198 @@
           "stance_back_m": 0.0,
           "max_step_deg": 30.0,
           "seam_deg": 105.72
+        }
+      },
+      {
+        "name": "act_phone_scroll",
+        "frames": 60,
+        "duration_s": 2.0,
+        "is_oneshot": false,
+        "biomech": {
+          "min_knee_fwd_m": 0.0714,
+          "min_hinge_dot": 1.0,
+          "min_ankle_z": 0.09,
+          "max_support_z": 0.09,
+          "swing_fwd_m": 0.0,
+          "stance_back_m": 0.0,
+          "max_step_deg": 1.6,
+          "seam_deg": 0.0
+        }
+      },
+      {
+        "name": "act_phone_film",
+        "frames": 60,
+        "duration_s": 2.0,
+        "is_oneshot": false,
+        "biomech": {
+          "min_knee_fwd_m": 0.0699,
+          "min_hinge_dot": 1.0,
+          "min_ankle_z": 0.09,
+          "max_support_z": 0.09,
+          "swing_fwd_m": 0.0,
+          "stance_back_m": 0.0,
+          "max_step_deg": 1.7,
+          "seam_deg": 0.0
+        }
+      },
+      {
+        "name": "act_sit_study_write",
+        "frames": 48,
+        "duration_s": 1.6,
+        "is_oneshot": false,
+        "biomech": {
+          "min_knee_fwd_m": 0.16,
+          "min_hinge_dot": 1.0,
+          "min_ankle_z": 0.09,
+          "max_support_z": 0.09,
+          "swing_fwd_m": 0.0,
+          "stance_back_m": 0.0,
+          "max_step_deg": 4.2,
+          "seam_deg": 0.0
+        }
+      },
+      {
+        "name": "act_sit_chat",
+        "frames": 48,
+        "duration_s": 1.6,
+        "is_oneshot": false,
+        "biomech": {
+          "min_knee_fwd_m": 0.1642,
+          "min_hinge_dot": 1.0,
+          "min_ankle_z": 0.09,
+          "max_support_z": 0.09,
+          "swing_fwd_m": 0.0,
+          "stance_back_m": 0.0,
+          "max_step_deg": 4.9,
+          "seam_deg": 0.0
+        }
+      },
+      {
+        "name": "act_sip_drink",
+        "frames": 60,
+        "duration_s": 2.0,
+        "is_oneshot": false,
+        "biomech": {
+          "min_knee_fwd_m": 0.0661,
+          "min_hinge_dot": 1.0,
+          "min_ankle_z": 0.09,
+          "max_support_z": 0.09,
+          "swing_fwd_m": 0.0,
+          "stance_back_m": 0.0,
+          "max_step_deg": 7.6,
+          "seam_deg": 0.0
+        }
+      },
+      {
+        "name": "act_wave_hello",
+        "frames": 48,
+        "duration_s": 1.6,
+        "is_oneshot": false,
+        "biomech": {
+          "min_knee_fwd_m": 0.0577,
+          "min_hinge_dot": 1.0,
+          "min_ankle_z": 0.09,
+          "max_support_z": 0.09,
+          "swing_fwd_m": 0.0,
+          "stance_back_m": 0.0,
+          "max_step_deg": 6.9,
+          "seam_deg": 0.0
+        }
+      },
+      {
+        "name": "act_clap_cheer",
+        "frames": 36,
+        "duration_s": 1.2,
+        "is_oneshot": false,
+        "biomech": {
+          "min_knee_fwd_m": 0.0969,
+          "min_hinge_dot": 1.0,
+          "min_ankle_z": 0.09,
+          "max_support_z": 0.09,
+          "swing_fwd_m": 0.0,
+          "stance_back_m": 0.0,
+          "max_step_deg": 6.8,
+          "seam_deg": 0.0
+        }
+      },
+      {
+        "name": "act_gossip_whisper",
+        "frames": 60,
+        "duration_s": 2.0,
+        "is_oneshot": false,
+        "biomech": {
+          "min_knee_fwd_m": 0.1034,
+          "min_hinge_dot": 1.0,
+          "min_ankle_z": 0.09,
+          "max_support_z": 0.09,
+          "swing_fwd_m": 0.0,
+          "stance_back_m": 0.0,
+          "max_step_deg": 2.7,
+          "seam_deg": 0.0
+        }
+      },
+      {
+        "name": "act_desk_nap",
+        "frames": 60,
+        "duration_s": 2.0,
+        "is_oneshot": false,
+        "biomech": {
+          "min_knee_fwd_m": 0.1473,
+          "min_hinge_dot": 1.0,
+          "min_ankle_z": 0.09,
+          "max_support_z": 0.09,
+          "swing_fwd_m": 0.0,
+          "stance_back_m": 0.0,
+          "max_step_deg": 0.3,
+          "seam_deg": 0.0
+        }
+      },
+      {
+        "name": "act_look_back_gasp",
+        "frames": 36,
+        "duration_s": 1.2,
+        "is_oneshot": true,
+        "biomech": {
+          "min_knee_fwd_m": 0.0949,
+          "min_hinge_dot": 1.0,
+          "min_ankle_z": 0.09,
+          "max_support_z": 0.09,
+          "swing_fwd_m": 0.0,
+          "stance_back_m": 0.0,
+          "max_step_deg": 19.4,
+          "seam_deg": 105.95
+        }
+      },
+      {
+        "name": "act_carry_books_walk",
+        "frames": 30,
+        "duration_s": 1.0,
+        "is_oneshot": false,
+        "biomech": {
+          "min_knee_fwd_m": 0.0883,
+          "min_hinge_dot": 1.0,
+          "min_ankle_z": 0.09,
+          "max_support_z": 0.09,
+          "swing_fwd_m": 0.901,
+          "stance_back_m": 0.948,
+          "max_step_deg": 9.2,
+          "seam_deg": 0.0
+        }
+      },
+      {
+        "name": "act_lean_rail_chill",
+        "frames": 60,
+        "duration_s": 2.0,
+        "is_oneshot": false,
+        "biomech": {
+          "min_knee_fwd_m": 0.1104,
+          "min_hinge_dot": 1.0,
+          "min_ankle_z": 0.09,
+          "max_support_z": 0.09,
+          "swing_fwd_m": 0.0,
+          "stance_back_m": 0.0,
+          "max_step_deg": 0.9,
+          "seam_deg": 0.0
         }
       }
     ]

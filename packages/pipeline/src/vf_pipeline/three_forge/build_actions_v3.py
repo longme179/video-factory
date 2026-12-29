@@ -376,8 +376,10 @@ def _validate_clip_biomechanics(
     seam_rot_deg = 0.0
     seam_rot_bone = ""
     for bname, q_end in prev_quats.items():
-        dot = max(0.0, min(1.0, abs(q_end.dot(first_quats[bname]))))
-        deg = math.degrees(2.0 * math.acos(dot))
+        q_first = first_quats[bname]
+        # Half-chord formula avoids float32 acos(1 - 1 ULP) -> 0.04 deg phantom seam error
+        chord = min((q_end - q_first).magnitude, (q_end + q_first).magnitude)
+        deg = math.degrees(4.0 * math.asin(min(1.0, 0.5 * chord)))
         if deg > seam_rot_deg:
             seam_rot_deg = deg
             seam_rot_bone = bname
@@ -1171,7 +1173,337 @@ def build_humanoid_actions_glb() -> dict[str, Any]:
         ik.solve_arm("R", r_wrist, pole_dir_world=(-0.85, 0.50, 0.15))
         ik.solve_arm("L", l_wrist, pole_dir_world=(0.25, 0.15, -0.95))
 
-    print("  [IK VALIDATION] Verifying all 25 full-body R15 animations (6-point biomech + anti-moonwalk + anti-glitch):")
+    # 25. Smartphone Scrolling Idle (60f = 2.0s, SEAMLESS LOOP) — relaxed standing, both hands at chest height!
+    def p_phone_scroll(pb, u):
+        ph = 2.0 * math.pi * u
+        s = math.sin(ph)
+        c = math.cos(ph)
+        sc = math.sin(2.0 * ph)
+        fl = (0.15, -0.03, ANKLE_GROUND_Z)
+        fr = (-0.15, 0.03, ANKLE_GROUND_Z)
+        ik.set_hips_world(
+            (0.022 * s, 0.0, -0.026 + 0.008 * c),
+            pitch_fwd_deg=2.5,
+            roll_left_deg=1.6 * s,
+            yaw_ccw_deg=2.5 * s,
+            grounded_feet=[fl, fr],
+        )
+        ik.solve_leg("L", fl, pole_dir_world=(0.16, -1.0, 0.0), foot_yaw_deg=7.0)
+        ik.solve_leg("R", fr, pole_dir_world=(-0.16, -1.0, 0.0), foot_yaw_deg=-7.0)
+        _torso(pb, sp_x=2.5, ch_x=4.0 + 1.5 * s, ch_y=-2.0 * s, hd_x=15.0 + 2.0 * c, hd_y=2.0 * s)
+        # Left hand cradles invisible phone steadily; right hand/thumb scrolls gently at 2x rhythm!
+        ik.solve_arm("L", (0.08 + 0.012 * s, -0.32, 1.07 + 0.010 * c), pole_dir_world=(0.55, 0.55, -0.60))
+        ik.solve_arm("R", (-0.07 + 0.014 * s, -0.31 + 0.012 * sc, 1.08 + 0.018 * sc), pole_dir_world=(-0.55, 0.55, -0.60))
+
+    # 26. Smartphone Filming Drama (60f = 2.0s, SEAMLESS LOOP) — raised phone + smooth horizontal pan!
+    def p_phone_film(pb, u):
+        ph = 2.0 * math.pi * u
+        pan = math.sin(ph)
+        c = math.cos(ph)
+        b = math.sin(2.0 * ph)
+        fl = (0.165, -0.04, ANKLE_GROUND_Z)
+        fr = (-0.165, 0.04, ANKLE_GROUND_Z)
+        ik.set_hips_world(
+            (0.032 * pan, -0.012, -0.038 + 0.008 * abs(pan)),
+            pitch_fwd_deg=2.0,
+            roll_left_deg=2.2 * pan,
+            yaw_ccw_deg=9.0 * pan,
+            grounded_feet=[fl, fr],
+        )
+        ik.solve_leg("L", fl, pole_dir_world=(0.20, -1.0, 0.0), foot_yaw_deg=8.0)
+        ik.solve_leg("R", fr, pole_dir_world=(-0.20, -1.0, 0.0), foot_yaw_deg=-8.0)
+        _torso(pb, sp_x=-1.5, ch_x=-2.5, ch_y=12.0 * pan, hd_x=-5.0 + 1.5 * b, hd_y=5.0 * pan)
+        a = math.radians(18.0 * pan)
+        ca, sa = math.cos(a), math.sin(a)
+        cx, cy, cz = 0.32 * sa, -0.32 * ca, 1.38 + 0.014 * c
+        l_wrist = (cx + 0.095 * ca, cy + 0.095 * sa, cz)
+        r_wrist = (cx - 0.095 * ca, cy - 0.095 * sa, cz)
+        ik.solve_arm("L", l_wrist, pole_dir_world=(0.65 * ca - 0.45 * sa, 0.65 * sa + 0.45 * ca, -0.60))
+        ik.solve_arm("R", r_wrist, pole_dir_world=(-0.65 * ca - 0.45 * sa, -0.65 * sa + 0.45 * ca, -0.60))
+
+    # 27. Seated Study & Writing (48f = 1.6s, SEAMLESS LOOP) — matches act_sit_bench Sảnh B stool height!
+    def p_sit_study_write(pb, u):
+        u_loop = 0.0 if u >= 1.0 - 1e-9 else u
+        ph = 2.0 * math.pi * u_loop
+        s = math.sin(ph)
+        w1 = math.sin(2.0 * ph)
+        w2 = math.cos(3.0 * ph)
+        fl = (0.145, -0.34, ANKLE_GROUND_Z)
+        fr = (-0.145, -0.34, ANKLE_GROUND_Z)
+        ik.set_hips_world((0.0, 0.02, -0.345), pitch_fwd_deg=6.0, grounded_feet=[fl, fr])
+        ik.solve_leg("L", fl, pole_dir_world=(0.12, -1.0, 0.0), foot_yaw_deg=6.0)
+        ik.solve_leg("R", fr, pole_dir_world=(-0.12, -1.0, 0.0), foot_yaw_deg=-6.0)
+        _torso(pb, sp_x=12.0 + 1.5 * s, ch_x=12.0 + 1.5 * s, hd_x=14.0 + 3.5 * w1, hd_y=-4.0 + 3.0 * s)
+        # Left forearm steadies notebook on desk; right hand writes/types rhythmically!
+        ik.solve_arm("L", (0.14, -0.44, 0.68), pole_dir_world=(0.65, 0.45, -0.55))
+        ik.solve_arm(
+            "R",
+            (-0.08 + 0.045 * s + 0.015 * w1, -0.42 + 0.022 * w2, 0.68 + 0.012 * abs(w1)),
+            pole_dir_world=(-0.65, 0.45, -0.55),
+        )
+
+    # 28. Seated Lively Chat (48f = 1.6s, SEAMLESS LOOP) — matches act_sit_bench Sảnh B stool height!
+    def p_sit_chat(pb, u):
+        ph = 2.0 * math.pi * u
+        s = math.sin(ph)
+        c = math.cos(ph)
+        g = math.sin(2.0 * ph)
+        fl = (0.145, -0.34, ANKLE_GROUND_Z)
+        fr = (-0.145, -0.34, ANKLE_GROUND_Z)
+        ik.set_hips_world((0.0, 0.02, -0.345), pitch_fwd_deg=4.0, yaw_ccw_deg=3.0 * s, grounded_feet=[fl, fr])
+        ik.solve_leg("L", fl, pole_dir_world=(0.12, -1.0, 0.0), foot_yaw_deg=6.0)
+        ik.solve_leg("R", fr, pole_dir_world=(-0.12, -1.0, 0.0), foot_yaw_deg=-6.0)
+        _torso(pb, sp_x=3.0, ch_x=2.0 + 2.0 * g, ch_y=8.0 * s, hd_x=3.0 * g, hd_y=10.0 * s, hd_z=4.0 * c)
+        ik.solve_arm("L", (0.17 + 0.04 * s, -0.32 - 0.03 * g, 0.78 + 0.055 * g), pole_dir_world=(0.65, 0.55, -0.50))
+        ik.solve_arm("R", (-0.17 + 0.04 * s, -0.33 + 0.03 * g, 0.80 - 0.055 * g), pole_dir_world=(-0.65, 0.55, -0.50))
+
+    # 29. Casual Iced-Coffee Sip (60f = 2.0s, SEAMLESS LOOP) — smooth waist->mouth lift, sip pause, smooth lower!
+    def p_sip_drink(pb, u):
+        def ss(x: float) -> float:
+            k = max(0.0, min(1.0, x))
+            return k * k * (3.0 - 2.0 * k)
+
+        ph = 2.0 * math.pi * u
+        s = math.sin(ph)
+        if u < 0.30:
+            sip = ss(u / 0.30)
+        elif u < 0.62:
+            sip = 1.0
+        elif u < 0.92:
+            sip = 1.0 - ss((u - 0.62) / 0.30)
+        else:
+            sip = 0.0
+        sip_hold = math.sin(((u - 0.30) / 0.32) * math.pi) if (0.30 <= u <= 0.62) else 0.0
+
+        fl = (0.15, -0.03, ANKLE_GROUND_Z)
+        fr = (-0.15, 0.03, ANKLE_GROUND_Z)
+        ik.set_hips_world(
+            (0.022 * s, 0.0, -0.028 + 0.008 * sip),
+            pitch_fwd_deg=2.0 - 2.5 * sip,
+            roll_left_deg=1.8 * s,
+            yaw_ccw_deg=2.0 * s,
+            grounded_feet=[fl, fr],
+        )
+        ik.solve_leg("L", fl, pole_dir_world=(0.16, -1.0, 0.0), foot_yaw_deg=6.0)
+        ik.solve_leg("R", fr, pole_dir_world=(-0.16, -1.0, 0.0), foot_yaw_deg=-6.0)
+        _torso(pb, sp_x=-1.0 * sip, ch_x=-2.0 * sip, ch_y=-2.0 * s, hd_x=-7.5 * sip - 2.5 * sip_hold + 1.5 * s, hd_z=3.0 * sip)
+        ik.solve_arm("L", (0.24 + 0.015 * s, -0.08, 0.85 + 0.01 * s), pole_dir_world=(0.55, 0.70, -0.45))
+        r_wrist = (
+            -0.22 + 0.15 * sip,
+            -0.22 - 0.06 * sip,
+            0.96 + 0.36 * sip + 0.012 * sip_hold,
+        )
+        ik.solve_arm("R", r_wrist, pole_dir_world=(-0.70, 0.45, -0.55))
+
+    # 30. Upbeat Friendly Wave Hello (48f = 1.6s, SEAMLESS LOOP) — high right wave, left on hip, cheerful bounce!
+    def p_wave_hello(pb, u):
+        ph = 2.0 * math.pi * u
+        s = math.sin(ph)
+        b = abs(s)
+        wave = math.sin(2.0 * ph)
+        wc = math.cos(2.0 * ph)
+        fl = (0.16, -0.03, ANKLE_GROUND_Z)
+        fr = (-0.16, 0.03, ANKLE_GROUND_Z)
+        ik.set_hips_world(
+            (0.032 * s, 0.0, -0.048 + 0.026 * b),
+            pitch_fwd_deg=2.0,
+            roll_left_deg=3.5 * s,
+            yaw_ccw_deg=-5.0 + 4.0 * s,
+            grounded_feet=[fl, fr],
+        )
+        ik.solve_leg("L", fl, pole_dir_world=(0.18, -1.0, 0.0), foot_yaw_deg=8.0)
+        ik.solve_leg("R", fr, pole_dir_world=(-0.18, -1.0, 0.0), foot_yaw_deg=-8.0)
+        _torso(pb, sp_x=-1.5, ch_x=-2.0, ch_y=5.0 - 4.0 * s, ch_z=-3.5 * s, hd_x=-4.0 + 2.5 * b, hd_z=-5.0 * s)
+        ik.solve_arm("L", (0.22, -0.05, 0.88 + 0.02 * b), pole_dir_world=(0.85, 0.35, -0.35))
+        ik.solve_arm("R", (-0.31 + 0.11 * wave, -0.18, 1.44 + 0.035 * wc), pole_dir_world=(-0.75, 0.25, -0.60))
+
+    # 31. Energetic Crowd Clap & Cheer (36f = 1.2s, SEAMLESS LOOP) — rhythmic chest claps + joyful knee bounce!
+    def p_clap_cheer(pb, u):
+        ph = 2.0 * math.pi * u
+        sw = math.sin(ph)
+        open_k = 0.5 * (1.0 - math.cos(2.0 * ph))  # 0 = hands together clapping, 1 = open wide
+        fl = (0.165, -0.03, ANKLE_GROUND_Z)
+        fr = (-0.165, 0.03, ANKLE_GROUND_Z)
+        ik.set_hips_world(
+            (0.025 * sw, 0.0, -0.075 + 0.035 * open_k),
+            pitch_fwd_deg=4.0,
+            roll_left_deg=2.5 * sw,
+            yaw_ccw_deg=4.0 * sw,
+            grounded_feet=[fl, fr],
+        )
+        ik.solve_leg("L", fl, pole_dir_world=(0.20, -1.0, 0.0), foot_yaw_deg=9.0)
+        ik.solve_leg("R", fr, pole_dir_world=(-0.20, -1.0, 0.0), foot_yaw_deg=-9.0)
+        _torso(pb, sp_x=2.0, ch_x=3.0 - 2.0 * open_k, ch_y=-4.0 * sw, hd_x=-3.0 + 3.0 * (1.0 - open_k), hd_y=3.0 * sw)
+        ik.solve_arm(
+            "L",
+            (0.035 + 0.13 * open_k, -0.32 - 0.02 * (1.0 - open_k), 1.13 + 0.03 * open_k + 0.015 * sw),
+            pole_dir_world=(0.65, 0.50, -0.55),
+        )
+        ik.solve_arm(
+            "R",
+            (-0.035 - 0.13 * open_k, -0.32 - 0.02 * (1.0 - open_k), 1.13 + 0.03 * open_k - 0.015 * sw),
+            pole_dir_world=(-0.65, 0.50, -0.55),
+        )
+
+    # 32. Conspiratorial Gossip Whisper (60f = 2.0s, SEAMLESS LOOP) — sideways lean, hand cupped near mouth, glances!
+    def p_gossip_whisper(pb, u):
+        ph = 2.0 * math.pi * u
+        s = math.sin(ph)
+        nod = math.sin(2.0 * ph)
+        fl = (0.16, -0.04, ANKLE_GROUND_Z)
+        fr = (-0.16, 0.04, ANKLE_GROUND_Z)
+        ik.set_hips_world(
+            (0.045 + 0.012 * s, -0.02, -0.055 - 0.010 * abs(s)),
+            pitch_fwd_deg=7.0,
+            roll_left_deg=4.5,
+            yaw_ccw_deg=8.0,
+            grounded_feet=[fl, fr],
+        )
+        ik.solve_leg("L", fl, pole_dir_world=(0.20, -1.0, 0.0), foot_yaw_deg=10.0)
+        ik.solve_leg("R", fr, pole_dir_world=(-0.18, -1.0, 0.0), foot_yaw_deg=-8.0)
+        _torso(pb, sp_x=6.0, sp_z=-4.5, ch_x=6.0 + 1.5 * nod, ch_y=6.0, ch_z=-5.5, hd_x=4.0 + 2.0 * nod, hd_y=-4.0 + 11.0 * s)
+        # Left arm relaxed low; right hand cupped stealthily beside mouth!
+        ik.solve_arm("L", (0.25, -0.14, 0.86 + 0.015 * s), pole_dir_world=(0.65, 0.55, -0.50))
+        ik.solve_arm("R", (-0.01, -0.28, 1.31 + 0.012 * nod), pole_dir_world=(-0.65, 0.40, -0.65))
+
+    # 33. Peaceful Seated Desk Nap (60f = 2.0s, SEAMLESS LOOP) — act_sit_bench legs, head folded on crossed forearms!
+    def p_desk_nap(pb, u):
+        ph = 2.0 * math.pi * u
+        breath = 0.5 * (1.0 - math.cos(ph))
+        fl = (0.145, -0.34, ANKLE_GROUND_Z)
+        fr = (-0.145, -0.34, ANKLE_GROUND_Z)
+        ik.set_hips_world((0.0, 0.02, -0.345), pitch_fwd_deg=10.0, grounded_feet=[fl, fr])
+        ik.solve_leg("L", fl, pole_dir_world=(0.12, -1.0, 0.0), foot_yaw_deg=6.0)
+        ik.solve_leg("R", fr, pole_dir_world=(-0.12, -1.0, 0.0), foot_yaw_deg=-6.0)
+        _torso(
+            pb,
+            sp_x=26.0 - 2.2 * breath,
+            ch_x=28.0 - 2.5 * breath,
+            hd_x=18.0 - 1.5 * breath,
+            hd_y=26.0,
+            hd_z=-12.0,
+        )
+        # Forearms crossed flat on desk beneath resting head!
+        ik.solve_arm("L", (-0.08, -0.52, 0.695 + 0.008 * breath), pole_dir_world=(0.85, 0.15, -0.50))
+        ik.solve_arm("R", (0.08, -0.49, 0.680 + 0.006 * breath), pole_dir_world=(-0.85, 0.15, -0.50))
+
+    # 34. Comedic Look-Back Double-Take Gasp (36f = 1.2s, ONESHOT) — sharp ~65-deg spin + hands recoiling up!
+    def p_look_back_gasp(pb, u):
+        def ss(x: float) -> float:
+            k = max(0.0, min(1.0, x))
+            return k * k * (3.0 - 2.0 * k)
+
+        if u < 0.14:
+            snap = 0.0
+            gasp = 0.0
+            shiver = 0.0
+        elif u < 0.42:
+            snap = ss((u - 0.14) / 0.28)
+            gasp = snap
+            shiver = 0.0
+        elif u < 0.64:
+            snap = 1.0
+            gasp = 1.0
+            shiver = math.sin(((u - 0.42) / 0.22) * math.pi * 3.0) * 0.6
+        elif u < 0.84:
+            # Comedic double-take extra recoil pop!
+            k = ss((u - 0.64) / 0.20)
+            snap = 1.0 + 0.14 * k
+            gasp = 1.0 + 0.18 * math.sin(k * math.pi)
+            shiver = 0.0
+        else:
+            snap = 1.14
+            gasp = 1.0
+            shiver = 0.0
+
+        fl = (0.165, -0.05, ANKLE_GROUND_Z)
+        fr = (-0.165, 0.05, ANKLE_GROUND_Z)
+        hip_yaw = 12.0 * snap
+        ik.set_hips_world(
+            (-0.025 * snap, 0.035 * gasp, -0.032 - 0.055 * gasp),
+            pitch_fwd_deg=-5.0 * gasp,
+            roll_left_deg=-3.0 * snap,
+            yaw_ccw_deg=hip_yaw,
+            grounded_feet=[fl, fr],
+        )
+        ik.solve_leg("L", fl, pole_dir_world=(0.20, -1.0, 0.0), foot_yaw_deg=10.0)
+        ik.solve_leg("R", fr, pole_dir_world=(-0.20, -1.0, 0.0), foot_yaw_deg=-10.0)
+        # Upper torso + head spin sharply ~65-75 deg back with shock lean!
+        sp_y = 14.0 * snap
+        ch_y = 22.0 * snap
+        hd_y = 26.0 * snap
+        _torso(
+            pb,
+            sp_x=-3.0 * gasp,
+            sp_y=sp_y,
+            ch_x=-7.0 * gasp,
+            ch_y=ch_y,
+            ch_z=2.0 * shiver,
+            hd_x=-6.0 * gasp,
+            hd_y=hd_y,
+            hd_z=-4.0 * snap + 1.5 * shiver,
+        )
+        # Rotate relaxed->shocked wrists & arm poles cleanly by torso yaw so elbows never twist!
+        yaw_rad = math.radians(hip_yaw + sp_y + ch_y)
+        cy, sy = math.cos(yaw_rad), math.sin(yaw_rad)
+        lx = 0.23 - 0.03 * gasp
+        ly = -0.10 - 0.17 * gasp
+        lz = 0.88 + 0.42 * gasp + 0.015 * shiver
+        rx = -0.23 + 0.03 * gasp
+        ry = -0.10 - 0.17 * gasp
+        rz = 0.88 + 0.42 * gasp - 0.015 * shiver
+        l_wrist = (lx * cy - ly * sy, lx * sy + ly * cy, lz)
+        r_wrist = (rx * cy - ry * sy, rx * sy + ry * cy, rz)
+        l_pole = (0.65 * cy - 0.55 * sy, 0.65 * sy + 0.55 * cy, -0.52)
+        r_pole = (-0.65 * cy - 0.55 * sy, -0.65 * sy + 0.55 * cy, -0.52)
+        ik.solve_arm("L", l_wrist, pole_dir_world=l_pole)
+        ik.solve_arm("R", r_wrist, pole_dir_world=r_pole)
+
+    # 35. Carrying Stack of Textbooks Walk (30f = 1.0s, SEAMLESS + ANTI-MOONWALK!) — exact act_walk_natural legs!
+    def p_carry_books_walk(pb, u):
+        ph = 2.0 * math.pi * u
+        c = math.cos(ph)
+        s = math.sin(ph)
+        ly, lz, lp = _gait_foot_curve(u, stride=0.24, lift_h=0.10)
+        ry, rz, rp = _gait_foot_curve(u + 0.5, stride=0.24, lift_h=0.10)
+        fl = (0.125, ly, lz)
+        fr = (-0.125, ry, rz)
+        bob = abs(s)
+        ik.set_hips_world(
+            (0.024 * s, 0.0, -0.068 + 0.036 * bob),
+            pitch_fwd_deg=3.5,
+            roll_left_deg=-2.2 * s,
+            yaw_ccw_deg=6.5 * c,
+        )
+        ik.solve_leg("L", fl, foot_pitch_deg=lp, foot_yaw_deg=4.0)
+        ik.solve_leg("R", fr, foot_pitch_deg=rp, foot_yaw_deg=-4.0)
+        _torso(pb, sp_x=-1.5, ch_x=-2.0, ch_y=-5.5 * c, hd_x=2.0 * bob)
+        # Both arms steadily cradle an invisible stack of textbooks against the chest!
+        ik.solve_arm("L", (0.135 + 0.015 * s, -0.29, 0.99 + 0.028 * bob), pole_dir_world=(0.65, 0.55, -0.50))
+        ik.solve_arm("R", (-0.135 + 0.015 * s, -0.29, 0.99 + 0.028 * bob), pole_dir_world=(-0.65, 0.55, -0.50))
+
+    # 36. Relaxed Lean-on-Rail / Crossed-Arms Chill (60f = 2.0s, SEAMLESS LOOP) — folded forearms, chill head sway!
+    def p_lean_rail_chill(pb, u):
+        ph = 2.0 * math.pi * u
+        s = math.sin(ph)
+        c = math.cos(ph)
+        fl = (0.175, -0.06, ANKLE_GROUND_Z)
+        fr = (-0.155, 0.05, ANKLE_GROUND_Z)
+        ik.set_hips_world(
+            (-0.030 + 0.016 * s, 0.01, -0.052 + 0.008 * c),
+            pitch_fwd_deg=4.0,
+            roll_left_deg=3.5 + 1.2 * s,
+            yaw_ccw_deg=-6.0 + 2.0 * s,
+            grounded_feet=[fl, fr],
+        )
+        ik.solve_leg("L", fl, pole_dir_world=(0.20, -1.0, 0.0), foot_yaw_deg=11.0)
+        ik.solve_leg("R", fr, pole_dir_world=(-0.16, -1.0, 0.0), foot_yaw_deg=-8.0)
+        _torso(pb, sp_x=4.0, ch_x=4.0 + 1.2 * c, ch_y=5.0 - 2.0 * s, hd_x=-3.0 + 2.0 * c, hd_y=7.0 * s, hd_z=3.5 * c)
+        # Forearms folded comfortably at chest-waist height (cleanly layered front/back, zero clipping!)
+        ik.solve_arm("L", (-0.12 + 0.010 * s, -0.25, 0.99 + 0.008 * c), pole_dir_world=(0.75, 0.35, -0.55))
+        ik.solve_arm("R", (0.12 + 0.010 * s, -0.23, 0.955 + 0.008 * c), pole_dir_world=(-0.75, 0.35, -0.55))
+
+    print("  [IK VALIDATION] Verifying all 37 full-body R15 animations (6-point biomech + anti-moonwalk + anti-glitch):")
     add_clip("act_idle_breathe", 60, p_idle)
     add_clip("act_walk_natural", 30, p_walk, check_forward_gait=True)
     add_clip("act_sprint_urgent", 20, p_sprint, check_forward_gait=True)
@@ -1197,6 +1529,18 @@ def build_humanoid_actions_glb() -> dict[str, Any]:
     add_clip("act_facepalm_sigh", 60, p_facepalm_sigh)
     add_clip("act_pocket_cool_walk", 30, p_pocket_cool_walk, check_forward_gait=True)
     add_clip("act_hero_landing", 48, p_hero_landing, allow_airborne=True, is_oneshot=True)
+    add_clip("act_phone_scroll", 60, p_phone_scroll)
+    add_clip("act_phone_film", 60, p_phone_film)
+    add_clip("act_sit_study_write", 48, p_sit_study_write)
+    add_clip("act_sit_chat", 48, p_sit_chat)
+    add_clip("act_sip_drink", 60, p_sip_drink)
+    add_clip("act_wave_hello", 48, p_wave_hello)
+    add_clip("act_clap_cheer", 36, p_clap_cheer)
+    add_clip("act_gossip_whisper", 60, p_gossip_whisper)
+    add_clip("act_desk_nap", 60, p_desk_nap)
+    add_clip("act_look_back_gasp", 36, p_look_back_gasp, is_oneshot=True)
+    add_clip("act_carry_books_walk", 30, p_carry_books_walk, check_forward_gait=True)
+    add_clip("act_lean_rail_chill", 60, p_lean_rail_chill)
 
     for obj in list(bpy.data.objects):
         if obj.type == "MESH":

@@ -25,9 +25,34 @@ export interface HeldPropSpec {
   scale?: number;
 }
 
+export type CastPreset =
+  | "leo"
+  | "marcus"
+  | "maya"
+  | "mr_cole"
+  | "chef_sam"
+  | "milo"
+  | "sv_pe_male"
+  | "sv_pe_female"
+  | "sv_aodai"
+  | "sv_shirt_male"
+  | "sv_pastel_female"
+  | "sv_club_polo"
+  | "guard_bac"
+  | "lecturer_ms_lan"
+  | "canteen_co"
+  | "thth_student";
+
+export type CrowdPreset =
+  | "off"
+  | "quiet_evening"
+  | "busy_morning"
+  | "recess"
+  | "event_packed";
+
 export interface ActorSpec {
   id: string;
-  preset: "leo" | "marcus" | "maya" | "mr_cole" | "chef_sam" | "milo";
+  preset: CastPreset;
   pos_bl: Vec3;
   end_pos_bl?: Vec3;
   rot_z_deg: number;
@@ -183,6 +208,10 @@ export interface ShotEntry {
   /** Optional bold hook badge at top of frame (e.g., "MY AURA BROKE THE CURVE") */
   top_badge?: string;
   film_grain?: number;
+  /** Ambient campus crowd density preset (defaults to "busy_morning" on outdoor campus_full, "off" on lecture hall) */
+  crowdPreset?: CrowdPreset;
+  /** Render surrounding 500m Saigon/District 5 city context around HCMUE when city_context_500m.glb is present (defaults true on campus_full) */
+  showCityContext?: boolean;
 }
 
 export interface ThreeCue {
@@ -210,6 +239,8 @@ export interface RenderProfileSpec {
   aoRadius?: number;
   aoIntensity?: number;
   filmGrain?: number;
+  crowdPreset?: CrowdPreset;
+  showCityContext?: boolean;
 }
 
 export interface ThreeStudioTimeline {
@@ -217,6 +248,8 @@ export interface ThreeStudioTimeline {
   title: string;
   preset?: string;
   renderProfile?: RenderProfileSpec;
+  crowdPreset?: CrowdPreset;
+  showCityContext?: boolean;
   fps: number;
   duration_s: number;
   total_frames: number;

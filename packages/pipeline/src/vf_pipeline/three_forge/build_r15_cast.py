@@ -431,6 +431,165 @@ CAST_SPECS: dict[str, dict[str, Any]] = {
         "eye_palette": "gold",
         "preview_face": "chu_nam_warm.png",
     },
+    # -----------------------------------------------------------------------
+    # VF Studio V4.1 — 10 Authentic Vietnamese HCMUE Campus Cast Rigs (All R15_TPose_21Bones)
+    # -----------------------------------------------------------------------
+    "sv_pe_male": {
+        "name": "SvPeMale",
+        "skin": (0.75, 0.59, 0.48),
+        "hair": (0.09, 0.10, 0.13),
+        "top": (0.14, 0.34, 0.72),        # Iconic HCMUE royal-blue PE jersey
+        "top_accent": (0.76, 0.77, 0.78), # Crisp white chest stripe & collar trim
+        "sleeve": (0.16, 0.36, 0.74),
+        "bottom": (0.11, 0.15, 0.26),     # Dark navy track pants
+        "shoe": (0.74, 0.75, 0.76),       # Crisp white athletic sneakers
+        "style": "hcmue_pe",
+        "short_sleeves": True,
+        "glasses": "none",
+        "hair_style": "short_neat",
+        "eye_palette": "warm_brown",
+        "preview_face": "minh_happy.png",
+    },
+    "sv_pe_female": {
+        "name": "SvPeFemale",
+        "skin": (0.77, 0.62, 0.52),
+        "hair": (0.12, 0.10, 0.12),
+        "top": (0.15, 0.36, 0.74),        # Iconic HCMUE royal-blue PE jersey
+        "top_accent": (0.76, 0.77, 0.78), # Crisp white chest stripe & scrunchie
+        "sleeve": (0.17, 0.38, 0.76),
+        "bottom": (0.11, 0.15, 0.26),     # Dark navy track pants
+        "shoe": (0.75, 0.76, 0.77),       # Crisp white sneakers
+        "style": "hcmue_pe",
+        "short_sleeves": True,
+        "glasses": "none",
+        "hair_style": "high_ponytail",
+        "eye_palette": "warm_brown",
+        "preview_face": "linh_cheerful.png",
+    },
+    "sv_aodai": {
+        "name": "SvAoDai",
+        "skin": (0.78, 0.64, 0.54),
+        "hair": (0.08, 0.08, 0.10),       # Glossy jet-black long straight hair
+        "top": (0.77, 0.77, 0.76),        # Luminous white traditional Áo Dài
+        "top_accent": (0.60, 0.70, 0.78), # Delicate pale-sky Mandarin collar piping
+        "sleeve": (0.77, 0.77, 0.76),
+        "bottom": (0.13, 0.17, 0.30),     # Dark navy flowing wide trousers
+        "shoe": (0.16, 0.14, 0.16),       # Sleek dark flats
+        "style": "ao_dai",
+        "glasses": "none",
+        "hair_style": "long_straight",
+        "eye_palette": "warm_brown",
+        "preview_face": "linh_cheerful.png",
+    },
+    "sv_shirt_male": {
+        "name": "SvShirtMale",
+        "skin": (0.75, 0.60, 0.49),
+        "hair": (0.11, 0.10, 0.12),
+        "top": (0.76, 0.77, 0.78),        # Crisp white collared button-up shirt
+        "top_accent": (0.52, 0.60, 0.70), # Subtle slate collar/placket detail
+        "sleeve": (0.76, 0.77, 0.78),
+        "bottom": (0.14, 0.15, 0.19),     # Dark charcoal trousers
+        "shoe": (0.16, 0.22, 0.34),       # Clean navy sneakers
+        "style": "shirt_backpack",
+        "glasses": "rect_silver",
+        "hair_style": "clean_swept",
+        "eye_palette": "steel",
+        "preview_face": "minh_happy.png",
+    },
+    "sv_pastel_female": {
+        "name": "SvPastelFemale",
+        "skin": (0.77, 0.63, 0.53),
+        "hair": (0.24, 0.15, 0.11),       # Warm dark-brown bob
+        "top": (0.76, 0.56, 0.66),        # Soft pastel-pink/lavender cardigan
+        "top_accent": (0.77, 0.76, 0.74), # Ivory inner tee & pearl buttons
+        "sleeve": (0.76, 0.56, 0.66),
+        "bottom": (0.14, 0.18, 0.32),     # Pleated navy skirt
+        "shoe": (0.70, 0.50, 0.56),       # Soft rose-white loafers
+        "style": "cardigan_skirt_tote",
+        "glasses": "none",
+        "hair_style": "layered_bob",
+        "eye_palette": "warm_brown",
+        "preview_face": "linh_cheerful.png",
+    },
+    "sv_club_polo": {
+        "name": "SvClubPolo",
+        "skin": (0.74, 0.58, 0.46),
+        "hair": (0.14, 0.11, 0.10),       # Messy wavy dark hair
+        "top": (0.12, 0.20, 0.44),        # HCMUE navy-blue club polo
+        "top_accent": (0.78, 0.62, 0.18), # Gold collar tipping & club crest
+        "sleeve": (0.12, 0.20, 0.44),
+        "bottom": (0.62, 0.52, 0.36),     # Warm khaki pants
+        "shoe": (0.20, 0.26, 0.38),       # Cream-navy casual sneakers
+        "style": "club_polo",
+        "short_sleeves": True,
+        "glasses": "round_gold",
+        "hair_style": "wavy_tuft",
+        "eye_palette": "amber",
+        "preview_face": "khai_smirk.png",
+    },
+    "guard_bac": {
+        "name": "GuardBac",
+        "skin": (0.69, 0.53, 0.42),
+        "hair": (0.36, 0.37, 0.40),       # Salt-and-pepper neat hair
+        "top": (0.48, 0.66, 0.78),        # Classic light-blue security uniform shirt
+        "top_accent": (0.10, 0.14, 0.26), # Dark navy epaulets, tie & kepi cap
+        "sleeve": (0.48, 0.66, 0.78),
+        "bottom": (0.10, 0.14, 0.26),     # Dark navy uniform trousers
+        "shoe": (0.09, 0.09, 0.10),       # Polished black uniform shoes
+        "style": "security_guard",
+        "short_sleeves": True,
+        "glasses": "none",
+        "hair_style": "guard_kepi",
+        "eye_palette": "steel",
+        "preview_face": "chu_nam_warm.png",
+    },
+    "lecturer_ms_lan": {
+        "name": "LecturerMsLan",
+        "skin": (0.76, 0.61, 0.51),
+        "hair": (0.15, 0.10, 0.09),       # Refined dark brown chignon bun
+        "top": (0.12, 0.48, 0.46),        # Elegant teal/jade modern Áo Dài tunic
+        "top_accent": (0.76, 0.66, 0.38), # Gold-cream collar piping & brooch
+        "sleeve": (0.12, 0.48, 0.46),
+        "bottom": (0.13, 0.15, 0.22),     # Sleek dark charcoal trousers
+        "shoe": (0.12, 0.14, 0.16),       # Polished dark dress flats
+        "style": "lecturer_jade",
+        "glasses": "rect_silver",
+        "hair_style": "refined_bun",
+        "eye_palette": "warm_brown",
+        "preview_face": "linh_cheerful.png",
+    },
+    "canteen_co": {
+        "name": "CanteenCo",
+        "skin": (0.73, 0.57, 0.45),
+        "hair": (0.16, 0.12, 0.10),       # Practical tied-back bun
+        "top": (0.77, 0.71, 0.60),        # Warm cream patterned blouse
+        "top_accent": (0.62, 0.14, 0.18), # Iconic burgundy/red canteen apron
+        "sleeve": (0.77, 0.71, 0.60),
+        "bottom": (0.16, 0.16, 0.20),     # Practical dark trousers
+        "shoe": (0.15, 0.13, 0.12),       # Comfortable dark kitchen shoes
+        "style": "canteen_apron",
+        "short_sleeves": True,
+        "glasses": "none",
+        "hair_style": "refined_bun",
+        "eye_palette": "gold",
+        "preview_face": "chu_nam_warm.png",
+    },
+    "thth_student": {
+        "name": "ThthStudent",
+        "skin": (0.77, 0.62, 0.52),
+        "hair": (0.09, 0.09, 0.12),       # Tidy youthful jet-black bob
+        "top": (0.77, 0.77, 0.78),        # Crisp white THTH uniform shirt
+        "top_accent": (0.12, 0.20, 0.44), # Navy collar trim & neat ribbon tie
+        "sleeve": (0.77, 0.77, 0.78),
+        "bottom": (0.12, 0.16, 0.30),     # Dark pleated navy skirt
+        "shoe": (0.74, 0.75, 0.77),       # Crisp white-blue school sneakers
+        "style": "thth_uniform",
+        "short_sleeves": True,
+        "glasses": "none",
+        "hair_style": "short_bob_thth",
+        "eye_palette": "teal",
+        "preview_face": "linh_cheerful.png",
+    },
 }
 
 
@@ -539,19 +698,158 @@ def build_r15_character(key: str) -> dict[str, Any]:
         add(make_bevel_box(f"{nm}_ApronPocket", (0.168, 0.022, 0.084), m_acc, loc=(0.0, -0.140, 0.748), bevel=0.007), "Hips")
         add(make_bevel_box(f"{nm}_ApronPktTrim", (0.158, 0.011, 0.011), m_top, loc=(0.0, -0.152, 0.785), bevel=0.003), "Hips")
 
+    elif style == "hcmue_pe":
+        # Iconic HCMUE Royal-Blue & White PE Jersey: sporty crew collar, crisp white chest band & crest!
+        add(make_torus_part(f"{nm}_PeCollar", 0.098, 0.018, m_acc, loc=(0.0, 0.0, 1.258), rot_deg=(8, 0, 0)), "Chest")
+        add(make_bevel_box(f"{nm}_PeChestStripe", (0.346, 0.224, 0.048), m_acc, loc=(0.0, 0.0, 1.138), bevel=0.010), "Chest")
+        add(make_bevel_box(f"{nm}_PeSubStripe", (0.344, 0.222, 0.014), m_acc, loc=(0.0, 0.0, 1.096), bevel=0.004), "Chest")
+        m_crest = make_pbr_mat(f"{nm}_PeCrestGold", (0.80, 0.66, 0.20), rough=0.35)
+        add(make_bevel_box(f"{nm}_PeCrest", (0.042, 0.012, 0.046), m_crest, loc=(0.094, -0.114, 1.196), bevel=0.004), "Chest")
+        add(make_bevel_box(f"{nm}_PeHemBand", (0.330, 0.214, 0.024), m_acc, loc=(0.0, 0.0, 0.908), bevel=0.007), "Spine")
+
+    elif style == "ao_dai":
+        # Traditional Vietnamese White Áo Dài: Mandarin collar + clasp detail + flared split front/back panels cleared over thighs!
+        add(make_cyl_part(f"{nm}_MandarinCollar", 0.076, 0.074, 0.040, m_top, loc=(0.0, 0.0, 1.268), segs=22), "Chest")
+        add(make_torus_part(f"{nm}_CollarPipe", 0.077, 0.007, m_acc, loc=(0.0, 0.0, 1.286)), "Chest")
+        # Subtle side-fastening pearl clasps
+        for ci, (cx, cz) in enumerate(((0.032, 1.224), (0.068, 1.196), (0.098, 1.160))):
+            add(make_sphere_part(f"{nm}_Clasp_{ci}", (0.0085, 0.007, 0.0085), m_acc, loc=(cx, -0.114, cz)), "Chest")
+        # Seamless waist bridge matching white Áo Dài silk
+        add(make_bevel_box(f"{nm}_AoDaiWaist", (0.330, 0.214, 0.056), m_top, loc=(0.0, 0.0, 0.896), bevel=0.016), "Spine")
+        # Front & Back split panels angled cleanly outward (+3.5cm clearance over swinging legs during walks!)
+        add(make_bevel_box(f"{nm}_AoDaiFrontFlap", (0.286, 0.022, 0.340), m_top, loc=(0.0, -0.156, 0.692), rot_deg=(-20, 0, 0), bevel=0.009, taper_top_xy=(0.92, 1.0)), "Hips")
+        add(make_bevel_box(f"{nm}_AoDaiBackFlap", (0.286, 0.022, 0.340), m_top, loc=(0.0, 0.156, 0.692), rot_deg=(20, 0, 0), bevel=0.009, taper_top_xy=(0.92, 1.0)), "Hips")
+
+    elif style == "shirt_backpack":
+        # Crisp white collared button-up shirt + front placket + left breast pocket + navy campus backpack!
+        for sx in (-1, 1):
+            add(make_bevel_box(f"{nm}_ShirtCollar_{sx}", (0.096, 0.072, 0.022), m_top, loc=(sx * 0.054, -0.044, 1.262), rot_deg=(14, sx * -18, sx * 12), bevel=0.007), "Chest")
+        add(make_bevel_box(f"{nm}_Placket", (0.032, 0.014, 0.310), m_top, loc=(0.0, -0.112, 1.080), bevel=0.004), "Chest")
+        for bz in (0.98, 1.05, 1.12, 1.19):
+            add(make_sphere_part(f"{nm}_ShirtBtn_{bz}", (0.0085, 0.007, 0.0085), m_acc, loc=(0.0, -0.120, bz)), "Chest")
+        add(make_bevel_box(f"{nm}_ShirtPocket", (0.068, 0.012, 0.068), m_top, loc=(0.090, -0.112, 1.148), bevel=0.004), "Chest")
+        add(make_bevel_box(f"{nm}_BeltBuckle", (0.048, 0.018, 0.032), make_pbr_mat(f"{nm}_SilverRim", (0.76, 0.78, 0.82), rough=0.22, metal=0.86), loc=(0.0, -0.110, 0.902), bevel=0.005), "Spine")
+        # Clean navy campus backpack (exact proven zero-shoulder-clip clearance!)
+        m_pack = make_pbr_mat(f"{nm}_Backpack", (0.12, 0.18, 0.34), rough=0.52)
+        m_zip = make_pbr_mat(f"{nm}_Chrome", (0.78, 0.80, 0.82), rough=0.22, metal=0.86)
+        add(make_bevel_box(f"{nm}_PackMain", (0.268, 0.120, 0.324), m_pack, loc=(0.0, 0.172, 1.055), bevel=0.038), "Chest")
+        add(make_bevel_box(f"{nm}_PackPocket", (0.200, 0.044, 0.130), m_acc, loc=(0.0, 0.236, 0.988), bevel=0.015), "Chest")
+        add(make_bevel_box(f"{nm}_PackZipper", (0.182, 0.014, 0.010), m_zip, loc=(0.0, 0.260, 1.040), bevel=0.003), "Chest")
+        for sx in (-0.112, 0.112):
+            add(make_bevel_box(f"{nm}_PackStrap_{sx}", (0.030, 0.240, 0.020), m_pack, loc=(sx, 0.012, 1.260), rot_deg=(6, 0, 0), bevel=0.007), "Chest")
+            add(make_bevel_box(f"{nm}_PackStrapFront_{sx}", (0.030, 0.020, 0.210), m_pack, loc=(sx, -0.112, 1.148), bevel=0.007), "Chest")
+
+    elif style == "cardigan_skirt_tote":
+        # Open pastel cardigan V-front over ivory inner tee + flared pleated navy skirt + crossbody tote bag!
+        add(make_bevel_box(f"{nm}_InnerTee", (0.126, 0.020, 0.280), m_acc, loc=(0.0, -0.106, 1.100), bevel=0.006), "Chest")
+        for sx in (-1, 1):
+            add(make_bevel_box(f"{nm}_CardiTrim_{sx}", (0.028, 0.022, 0.310), m_top, loc=(sx * 0.068, -0.112, 1.080), rot_deg=(0, 0, sx * -4), bevel=0.008), "Chest")
+        for bz in (0.98, 1.06, 1.14):
+            add(make_sphere_part(f"{nm}_PearlBtn_{bz}", (0.010, 0.008, 0.010), m_acc, loc=(0.068, -0.124, bz)), "Chest")
+        # Maya-proven flared pleated A-line skirt (zero thigh clipping in walk/sit!)
+        add(make_cyl_part(f"{nm}_Skirt", 0.278, 0.178, 0.246, m_bot, loc=(0.0, 0.0, 0.735), segs=24), "Hips")
+        add(make_torus_part(f"{nm}_SkirtTrim", 0.270, 0.009, m_acc, loc=(0.0, 0.0, 0.620)), "Hips")
+        # Stylish cream canvas crossbody tote bag cleared cleanly outside hip & diagonal strap inset from shoulder caps!
+        m_tote = make_pbr_mat(f"{nm}_Tote_Accent", (0.77, 0.73, 0.64), rough=0.56)
+        add(make_bevel_box(f"{nm}_ToteBag", (0.088, 0.214, 0.236), m_tote, loc=(0.214, 0.028, 0.770), rot_deg=(0, -6, 0), bevel=0.022), "Hips")
+        add(make_bevel_box(f"{nm}_ToteStripe", (0.092, 0.218, 0.028), m_top, loc=(0.214, 0.028, 0.840), rot_deg=(0, -6, 0), bevel=0.006), "Hips")
+        # Diagonal crossbody strap across Chest (strictly clear of armpits!)
+        add(make_bevel_box(f"{nm}_ToteStrapFront", (0.026, 0.016, 0.370), m_tote, loc=(-0.010, -0.115, 1.080), rot_deg=(0, 32, 0), bevel=0.005), "Chest")
+        add(make_bevel_box(f"{nm}_ToteStrapBack", (0.026, 0.016, 0.370), m_tote, loc=(-0.010, 0.115, 1.080), rot_deg=(0, -32, 0), bevel=0.005), "Chest")
+
+    elif style == "club_polo":
+        # HCMUE Navy Club Polo: folded collar with gold tipping, 2-button placket & gold embroidered club crest!
+        for sx in (-1, 1):
+            add(make_bevel_box(f"{nm}_PoloCollar_{sx}", (0.102, 0.076, 0.022), m_top, loc=(sx * 0.056, -0.044, 1.262), rot_deg=(14, sx * -16, sx * 12), bevel=0.007), "Chest")
+            add(make_bevel_box(f"{nm}_PoloTip_{sx}", (0.104, 0.014, 0.009), m_acc, loc=(sx * 0.058, -0.078, 1.258), rot_deg=(14, sx * -16, sx * 12), bevel=0.003), "Chest")
+        add(make_bevel_box(f"{nm}_PoloPlacket", (0.036, 0.016, 0.140), m_top, loc=(0.0, -0.112, 1.186), bevel=0.005), "Chest")
+        for bz in (1.155, 1.205):
+            add(make_sphere_part(f"{nm}_PoloBtn_{bz}", (0.009, 0.0075, 0.009), m_acc, loc=(0.0, -0.122, bz)), "Chest")
+        # Gold embroidered HCMUE club crest on left chest (+X)
+        add(make_bevel_box(f"{nm}_ClubCrest", (0.048, 0.012, 0.048), m_acc, loc=(0.094, -0.114, 1.168), bevel=0.005), "Chest")
+
+    elif style == "security_guard":
+        # Gate 280 ADV Security Guard: collared light-blue shirt, navy shoulder epaulets, tie, twin pockets, badge & belt!
+        m_badge = make_pbr_mat(f"{nm}_BrassBadge", (0.84, 0.70, 0.22), rough=0.20, metal=0.88)
+        m_buckle = make_pbr_mat(f"{nm}_SilverBuckle", (0.78, 0.80, 0.84), rough=0.20, metal=0.88)
+        for sx in (-1, 1):
+            add(make_bevel_box(f"{nm}_GuardCollar_{sx}", (0.098, 0.074, 0.022), m_top, loc=(sx * 0.056, -0.044, 1.262), rot_deg=(14, sx * -16, sx * 12), bevel=0.007), "Chest")
+            # Navy uniform shoulder epaulets cleanly inset on Chest top (zero Shoulder cap clip!)
+            add(make_bevel_box(f"{nm}_Epaulet_{sx}", (0.082, 0.048, 0.016), m_acc, loc=(sx * 0.126, 0.0, 1.268), rot_deg=(0, sx * 6, 0), bevel=0.005), "Chest")
+            add(make_sphere_part(f"{nm}_EpauletBtn_{sx}", (0.008, 0.008, 0.006), m_badge, loc=(sx * 0.096, 0.0, 1.276)), "Chest")
+            # Twin buttoned chest flap pockets
+            add(make_bevel_box(f"{nm}_GuardPkt_{sx}", (0.076, 0.015, 0.072), m_top, loc=(sx * 0.088, -0.112, 1.148), bevel=0.005), "Chest")
+            add(make_bevel_box(f"{nm}_GuardPktFlap_{sx}", (0.080, 0.018, 0.022), m_top, loc=(sx * 0.088, -0.114, 1.178), bevel=0.004), "Chest")
+        # Official gold security shield badge on left chest
+        add(make_bevel_box(f"{nm}_GuardBadge", (0.036, 0.014, 0.044), m_badge, loc=(0.088, -0.124, 1.144), bevel=0.005), "Chest")
+        # Dark navy uniform tie
+        add(make_bevel_box(f"{nm}_GuardTieKnot", (0.042, 0.026, 0.036), m_acc, loc=(0.0, -0.118, 1.224), bevel=0.006), "Chest")
+        add(make_bevel_box(f"{nm}_GuardTieBlade", (0.038, 0.018, 0.214), m_acc, loc=(0.0, -0.116, 1.092), bevel=0.005, taper_top_xy=(0.76, 1.0)), "Chest")
+        # Utility belt buckle
+        add(make_bevel_box(f"{nm}_GuardBuckle", (0.056, 0.022, 0.038), m_buckle, loc=(0.0, -0.112, 0.902), bevel=0.005), "Spine")
+
+    elif style == "lecturer_jade":
+        # Elegant Vietnamese Lecturer: jade modern Áo Dài / formal tunic with Mandarin collar, gold piping & brooch!
+        add(make_cyl_part(f"{nm}_LectCollar", 0.076, 0.074, 0.038, m_top, loc=(0.0, 0.0, 1.266), segs=22), "Chest")
+        add(make_torus_part(f"{nm}_LectPipe", 0.077, 0.0075, m_acc, loc=(0.0, 0.0, 1.284)), "Chest")
+        m_pearl = make_pbr_mat(f"{nm}_PearlBrooch", (0.86, 0.80, 0.56), rough=0.22, metal=0.65)
+        add(make_sphere_part(f"{nm}_LectBrooch", (0.020, 0.011, 0.020), m_pearl, loc=(0.088, -0.116, 1.186)), "Chest")
+        # Neat modern peplum tunic hem flared cleanly over Pelvis (zero thigh clip during walking OR sitting!)
+        add(make_bevel_box(f"{nm}_LectWaist", (0.332, 0.216, 0.056), m_top, loc=(0.0, 0.0, 0.896), bevel=0.016), "Spine")
+        add(make_cyl_part(f"{nm}_LectPeplum", 0.218, 0.172, 0.142, m_top, loc=(0.0, 0.0, 0.804), segs=24), "Hips")
+        add(make_torus_part(f"{nm}_LectHemTrim", 0.214, 0.008, m_acc, loc=(0.0, 0.0, 0.736)), "Hips")
+
+    elif style == "canteen_apron":
+        # Block C Canteen Auntie: warm cream blouse + iconic burgundy full-bib apron with pocket!
+        add(make_torus_part(f"{nm}_BlouseCollar", 0.094, 0.016, m_top, loc=(0.0, 0.0, 1.258)), "Chest")
+        # Burgundy bib front + neck strap + waist band + thigh-safe apron front + cream-trimmed pocket
+        add(make_bevel_box(f"{nm}_BibFront", (0.210, 0.024, 0.236), m_acc, loc=(0.0, -0.114, 1.050), bevel=0.010), "Chest")
+        add(make_torus_part(f"{nm}_BibNeckLoop", 0.098, 0.011, m_acc, loc=(0.0, -0.014, 1.242), rot_deg=(36, 0, 0)), "Chest")
+        add(make_bevel_box(f"{nm}_ApronWaist", (0.348, 0.228, 0.048), m_acc, loc=(0.0, 0.0, 0.892), bevel=0.013), "Hips")
+        add(make_bevel_box(f"{nm}_ApronFront", (0.296, 0.032, 0.230), m_acc, loc=(0.0, -0.120, 0.768), bevel=0.012), "Hips")
+        add(make_bevel_box(f"{nm}_ApronPocket", (0.174, 0.022, 0.086), m_acc, loc=(0.0, -0.138, 0.748), bevel=0.007), "Hips")
+        add(make_bevel_box(f"{nm}_ApronPktTrim", (0.164, 0.011, 0.011), m_top, loc=(0.0, -0.150, 0.786), bevel=0.003), "Hips")
+
+    elif style == "thth_uniform":
+        # High School Practice (THTH) Student: white shirt with navy collar trim + ribbon tie + pleated navy skirt + bright blue backpack!
+        for sx in (-1, 1):
+            add(make_bevel_box(f"{nm}_ThthCollar_{sx}", (0.104, 0.080, 0.022), m_acc, loc=(sx * 0.056, -0.046, 1.260), rot_deg=(12, sx * -16, sx * 12), bevel=0.007), "Chest")
+            add(make_bevel_box(f"{nm}_ThthCollarStripe_{sx}", (0.094, 0.012, 0.008), m_top, loc=(sx * 0.058, -0.080, 1.258), rot_deg=(12, sx * -16, sx * 12), bevel=0.003), "Chest")
+        # Neat navy ribbon bow tie
+        add(make_bevel_box(f"{nm}_BowKnot", (0.032, 0.022, 0.026), m_acc, loc=(0.0, -0.118, 1.224), bevel=0.006), "Chest")
+        for sx in (-1, 1):
+            add(make_bevel_box(f"{nm}_BowWing_{sx}", (0.044, 0.016, 0.030), m_acc, loc=(sx * 0.034, -0.116, 1.222), rot_deg=(0, 0, sx * -14), bevel=0.005), "Chest")
+        # Flared pleated navy skirt (zero thigh clipping!)
+        add(make_cyl_part(f"{nm}_Skirt", 0.278, 0.178, 0.246, m_bot, loc=(0.0, 0.0, 0.735), segs=24), "Hips")
+        add(make_torus_part(f"{nm}_SkirtTrim", 0.270, 0.009, m_top, loc=(0.0, 0.0, 0.620)), "Hips")
+        # Bright royal-sky blue THTH school backpack (straps cleanly inset from shoulders!)
+        m_pack = make_pbr_mat(f"{nm}_Backpack", (0.16, 0.48, 0.80), rough=0.48)
+        m_pacc = make_pbr_mat(f"{nm}_PackAccent", (0.76, 0.77, 0.78), rough=0.46)
+        add(make_bevel_box(f"{nm}_PackMain", (0.264, 0.118, 0.318), m_pack, loc=(0.0, 0.172, 1.055), bevel=0.038), "Chest")
+        add(make_bevel_box(f"{nm}_PackPocket", (0.196, 0.044, 0.128), m_pacc, loc=(0.0, 0.234, 0.988), bevel=0.015), "Chest")
+        for sx in (-0.112, 0.112):
+            add(make_bevel_box(f"{nm}_PackStrap_{sx}", (0.030, 0.240, 0.020), m_pack, loc=(sx, 0.012, 1.260), rot_deg=(6, 0, 0), bevel=0.007), "Chest")
+            add(make_bevel_box(f"{nm}_PackStrapFront_{sx}", (0.030, 0.020, 0.210), m_pack, loc=(sx, -0.112, 1.148), bevel=0.007), "Chest")
+
     # -----------------------------------------------------------------------
     # 2. TRUE T-POSE ARTICULATED R15 ARMS (Sleek Pixar Clearance — Zero Torso Clipping!)
     # -----------------------------------------------------------------------
+    short_sleeves = bool(spec.get("short_sleeves", False))
+    m_forearm = m_skin if short_sleeves else m_slv
     for side, sx in (("L", 1.0), ("R", -1.0)):
         # Seamless matched shoulder ball-joint bridging ChestM to UpperArm (zero gap in T-pose & zero torso clip at hang!)
         add(make_sphere_part(f"{nm}_ShldCap_{side}", (0.068, 0.064, 0.066), m_slv, loc=(sx * 0.200, 0.0, 1.20)), f"Shoulder.{side}")
         # Sleeker beveled R15 UpperArm with +2.5 cm armpit clearance at full hang!
         add(make_bevel_box(f"{nm}_UArm_{side}", (0.224, 0.114, 0.116), m_slv, loc=(sx * 0.336, 0.0, 1.20), bevel=0.034), f"UpperArm.{side}")
+        if short_sleeves:
+            m_hem = m_acc if style in ("hcmue_pe", "club_polo", "thth_uniform") else m_slv
+            add(make_bevel_box(f"{nm}_ShortSlvHem_{side}", (0.028, 0.120, 0.122), m_hem, loc=(sx * 0.426, 0.0, 1.20), bevel=0.010), f"UpperArm.{side}")
         # Elbow ball joint matched cleanly to arm profile
-        add(make_sphere_part(f"{nm}_Elbow_{side}", (0.054, 0.054, 0.054), m_slv, loc=(sx * 0.450, 0.0, 1.20)), f"Forearm.{side}")
-        # Sleeker beveled R15 Forearm + ribbed cuff + recessed wrist ball!
-        add(make_bevel_box(f"{nm}_FArm_{side}", (0.196, 0.104, 0.106), m_slv, loc=(sx * 0.556, 0.0, 1.20), bevel=0.030), f"Forearm.{side}")
-        add(make_bevel_box(f"{nm}_Cuff_{side}", (0.036, 0.112, 0.114), m_acc if style in ("hoodie_backpack", "varsity_jacket") else m_slv, loc=(sx * 0.648, 0.0, 1.20), bevel=0.012), f"Forearm.{side}")
+        add(make_sphere_part(f"{nm}_Elbow_{side}", (0.054, 0.054, 0.054), m_forearm, loc=(sx * 0.450, 0.0, 1.20)), f"Forearm.{side}")
+        # Sleeker beveled R15 Forearm + ribbed cuff (long sleeves only) + recessed wrist ball!
+        add(make_bevel_box(f"{nm}_FArm_{side}", (0.196, 0.104, 0.106), m_forearm, loc=(sx * 0.556, 0.0, 1.20), bevel=0.030), f"Forearm.{side}")
+        if not short_sleeves:
+            add(make_bevel_box(f"{nm}_Cuff_{side}", (0.036, 0.112, 0.114), m_acc if style in ("hoodie_backpack", "varsity_jacket") else m_slv, loc=(sx * 0.648, 0.0, 1.20), bevel=0.012), f"Forearm.{side}")
         add(make_sphere_part(f"{nm}_Wrist_{side}", (0.044, 0.044, 0.042), m_skin, loc=(sx * 0.672, 0.0, 1.20)), f"Hand.{side}")
         # Stylized Vinyl-Toy Mitten Hand (solid rounded palm + seamlessly tucked thumb nub — ZERO 5-finger horror!)
         add(make_bevel_box(f"{nm}_Hand_{side}", (0.108, 0.086, 0.078), m_skin, loc=(sx * 0.726, 0.0, 1.20), bevel=0.032), f"Hand.{side}")
@@ -560,9 +858,11 @@ def build_r15_character(key: str) -> dict[str, Any]:
     # -----------------------------------------------------------------------
     # 3. ANATOMICAL BALL-JOINTED R15 LEGS & CHUNKY SNEAKERS (Zero Pelvis/Skirt Poke-Through!)
     # -----------------------------------------------------------------------
-    m_leg_skin = m_skin if style == "sweater_skirt" else m_bot
+    is_skirted = style in ("sweater_skirt", "cardigan_skirt_tote", "thth_uniform")
+    is_dress_shoe = style in ("principal_blazer", "security_guard", "lecturer_jade", "ao_dai", "canteen_apron")
+    m_leg_skin = m_skin if is_skirted else m_bot
     m_sock = make_pbr_mat(f"{nm}_Sock", (0.77, 0.75, 0.72), rough=0.55)
-    m_shin = m_sock if style == "sweater_skirt" else m_bot
+    m_shin = m_sock if is_skirted else m_bot
     for side, sx in (("L", 1.0), ("R", -1.0)):
         lx = sx * 0.115
         # Full-diameter overlapping Hip ball-joint cleanly enclosed inside Pelvis/Skirt!
@@ -571,18 +871,24 @@ def build_r15_character(key: str) -> dict[str, Any]:
         add(make_bevel_box(f"{nm}_Thigh_{side}", (0.132, 0.136, 0.350), m_leg_skin, loc=(lx, -0.006, 0.600), bevel=0.032, taper_top_xy=(1.06, 1.06)), f"Thigh.{side}")
         # Full-diameter overlapping Knee ball-joint (zero V-notch cracks even at 120 deg deep bend!)
         add(make_sphere_part(f"{nm}_Knee_{side}", (0.068, 0.070, 0.068), m_leg_skin, loc=(lx, -0.012, 0.420)), f"Shin.{side}")
-        # Tapered beveled R15 Shin (calf wider at top, sleeker at ankle)
-        add(make_bevel_box(f"{nm}_Shin_{side}", (0.120, 0.124, 0.326), m_shin, loc=(lx, -0.006, 0.256), bevel=0.028, taper_top_xy=(1.10, 1.10)), f"Shin.{side}")
+        # Tapered beveled R15 Shin (calf wider at top, sleeker at ankle; wide flowy hem for Áo Dài)
+        shin_taper = (0.94, 0.94) if style == "ao_dai" else (1.10, 1.10)
+        add(make_bevel_box(f"{nm}_Shin_{side}", (0.120, 0.124, 0.326), m_shin, loc=(lx, -0.006, 0.256), bevel=0.028, taper_top_xy=shin_taper), f"Shin.{side}")
+        if style == "hcmue_pe":
+            # Crisp sporty white side stripes down outer track pants
+            add(make_bevel_box(f"{nm}_PeThighStripe_{side}", (0.010, 0.026, 0.310), m_acc, loc=(lx + sx * 0.066, -0.006, 0.600), bevel=0.003), f"Thigh.{side}")
+            add(make_bevel_box(f"{nm}_PeShinStripe_{side}", (0.010, 0.024, 0.290), m_acc, loc=(lx + sx * 0.060, -0.006, 0.256), bevel=0.003), f"Shin.{side}")
         # Overlapping Ankle ball-joint (smooth sock/pant cuff meeting shoe collar!)
         add(make_sphere_part(f"{nm}_Ankle_{side}", (0.060, 0.062, 0.052), m_shin, loc=(lx, 0.0, 0.096)), f"Shin.{side}")
         # Sleek Chunky Sneaker / Shoe + Sculpted Lace Bars & Foxing Trim (centered cleanly under ankle at Z=0.000!)
-        add(make_bevel_box(f"{nm}_ShoeSole_{side}", (0.144, 0.238, 0.038), m_sole, loc=(lx, -0.042, 0.019), bevel=0.012), f"Foot.{side}")
+        m_shoe_sole = m_dark if is_dress_shoe else m_sole
+        add(make_bevel_box(f"{nm}_ShoeSole_{side}", (0.144, 0.238, 0.038), m_shoe_sole, loc=(lx, -0.042, 0.019), bevel=0.012), f"Foot.{side}")
         add(make_bevel_box(f"{nm}_ShoeUpper_{side}", (0.140, 0.222, 0.076), m_shoe, loc=(lx, -0.036, 0.072), bevel=0.024), f"Foot.{side}")
-        add(make_sphere_part(f"{nm}_ToeCap_{side}", (0.062, 0.050, 0.031), m_sole if style != "principal_blazer" else m_shoe, loc=(lx, -0.132, 0.052)), f"Foot.{side}")
-        if style != "principal_blazer":
+        add(make_sphere_part(f"{nm}_ToeCap_{side}", (0.062, 0.050, 0.031), m_shoe if is_dress_shoe else m_sole, loc=(lx, -0.132, 0.052)), f"Foot.{side}")
+        if not is_dress_shoe:
             for li, (ly_off, lz_off) in enumerate(((-0.105, 0.106), (-0.082, 0.111), (-0.058, 0.113))):
                 add(make_bevel_box(f"{nm}_ShoeLace_{side}_{li}", (0.066, 0.014, 0.010), m_sole, loc=(lx, ly_off, lz_off), bevel=0.003), f"Foot.{side}")
-            add(make_bevel_box(f"{nm}_ShoeHeelTab_{side}", (0.050, 0.017, 0.026), m_acc, loc=(lx, 0.070, 0.108), bevel=0.005), f"Foot.{side}")
+            add(make_bevel_box(f"{nm}_ShoeHeelTab_{side}", (0.050, 0.017, 0.026), m_top if style == "hcmue_pe" else m_acc, loc=(lx, 0.070, 0.108), bevel=0.005), f"Foot.{side}")
 
     # -----------------------------------------------------------------------
     # 4. STYLIZED VINYL-PIXAR HEAD, EARS, CLIP-FREE SCULPTED HAIR & ACCESSORIES
@@ -666,6 +972,79 @@ def build_r15_character(key: str) -> dict[str, Any]:
         add_hair_top(make_bevel_box(f"{nm}_CapVisor", (0.198, 0.128, 0.022), m_acc, loc=(0.0, -0.172, 1.592), rot_deg=(8, 0, 0), bevel=0.009))
         for sx in (-1, 1):
             add(make_sphere_part(f"{nm}_Stache_{sx}", (0.046, 0.020, 0.020), m_hair, loc=(sx * 0.036, -0.170, 1.445), rot_deg=(0, sx * -14, 0)), "Head")
+
+    elif hs == "short_neat":
+        # Clean sporty Vietnamese college crop (cleared strictly above ears & collar!)
+        add_hair_top(make_sphere_part(f"{nm}_HairCrown", (0.186, 0.178, 0.124), m_hair, loc=(0.0, 0.022, 1.586)))
+        for idx, (bx, by, bz) in enumerate(((-0.074, -0.118, 1.604), (0.0, -0.130, 1.610), (0.074, -0.118, 1.604))):
+            add_hair_top(make_sphere_part(f"{nm}_CropBang_{idx}", (0.056, 0.040, 0.032), m_hair, loc=(bx, by, bz)))
+        add(make_sphere_part(f"{nm}_HairBack", (0.178, 0.116, 0.112), m_hair, loc=(0.0, 0.082, 1.506)), "Head")
+        for sx in (-1, 1):
+            add(make_sphere_part(f"{nm}_Sideburn_{sx}", (0.034, 0.042, 0.034), m_hair, loc=(sx * 0.160, -0.020, 1.558)), "Head")
+
+    elif hs == "high_ponytail":
+        # Sporty high ponytail + crisp scrunchie behind crown (cleared cleanly above collar!)
+        add_hair_top(make_sphere_part(f"{nm}_HairCrown", (0.190, 0.182, 0.132), m_hair, loc=(0.0, 0.020, 1.584)))
+        add(make_sphere_part(f"{nm}_HairBack", (0.182, 0.118, 0.118), m_hair, loc=(0.0, 0.082, 1.504)), "Head")
+        add(make_torus_part(f"{nm}_Scrunchie", 0.044, 0.016, m_acc, loc=(0.0, 0.164, 1.564), rot_deg=(70, 0, 0)), "Head")
+        add(make_sphere_part(f"{nm}_PonyUpper", (0.068, 0.078, 0.088), m_hair, loc=(0.0, 0.214, 1.546), rot_deg=(-24, 0, 0)), "Head")
+        add(make_cyl_part(f"{nm}_PonyTail", 0.056, 0.026, 0.160, m_hair, loc=(0.0, 0.242, 1.448), rot_deg=(-14, 0, 0)), "Head")
+        for bx, by, bz in ((-0.076, -0.124, 1.590), (0.0, -0.134, 1.594), (0.076, -0.124, 1.590)):
+            add(make_sphere_part(f"{nm}_PonyBang_{bx}", (0.058, 0.040, 0.030), m_hair, loc=(bx, by, bz)), "Head")
+        for sx in (-1, 1):
+            add(make_sphere_part(f"{nm}_SideLock_{sx}", (0.036, 0.048, 0.042), m_hair, loc=(sx * 0.164, -0.022, 1.556)), "Head")
+
+    elif hs == "long_straight":
+        # Sleek Vietnamese straight long hair cascading behind head (pushed safely to Y=+0.11, Z>=1.35 to clear collar!)
+        add_hair_top(make_sphere_part(f"{nm}_HairCrown", (0.194, 0.186, 0.136), m_hair, loc=(0.0, 0.018, 1.584)))
+        add(make_sphere_part(f"{nm}_HairBackUpper", (0.192, 0.126, 0.132), m_hair, loc=(0.0, 0.088, 1.500)), "Head")
+        add(make_bevel_box(f"{nm}_HairCascade", (0.296, 0.082, 0.220), m_hair, loc=(0.0, 0.136, 1.430), rot_deg=(-10, 0, 0), bevel=0.034, taper_top_xy=(0.94, 1.0)), "Head")
+        for sx in (-1, 1):
+            # Soft straight face-framing side panels outside ears
+            add(make_bevel_box(f"{nm}_CurtainSide_{sx}", (0.058, 0.104, 0.172), m_hair, loc=(sx * 0.184, 0.014, 1.480), rot_deg=(0, sx * -8, 0), bevel=0.026), "Head")
+            add(make_sphere_part(f"{nm}_CurtainBang_{sx}", (0.078, 0.044, 0.034), m_hair, loc=(sx * 0.062, -0.128, 1.592), rot_deg=(0, 0, sx * -16)), "Head")
+
+    elif hs == "clean_swept":
+        # Neat side-swept college student hairstyle (zero glasses temple collision!)
+        add_hair_top(make_sphere_part(f"{nm}_HairCrown", (0.188, 0.180, 0.128), m_hair, loc=(0.0, 0.022, 1.586)))
+        add_hair_top(make_bevel_box(f"{nm}_SweptWave", (0.214, 0.114, 0.068), m_hair, loc=(0.022, -0.090, 1.634), rot_deg=(-12, 8, -10), bevel=0.032))
+        add(make_sphere_part(f"{nm}_HairBack", (0.180, 0.118, 0.116), m_hair, loc=(0.0, 0.084, 1.504)), "Head")
+        for sx in (-1, 1):
+            add(make_sphere_part(f"{nm}_Sideburn_{sx}", (0.036, 0.046, 0.034), m_hair, loc=(sx * 0.160, -0.022, 1.558)), "Head")
+
+    elif hs == "guard_kepi":
+        # Classic Gate 280 ADV Security Guard Navy Peaked Kepi Cap + salt-and-pepper back hair!
+        m_gold = make_pbr_mat(f"{nm}_KepiGold", (0.84, 0.68, 0.20), rough=0.22, metal=0.86)
+        m_visor = make_pbr_mat(f"{nm}_KepiVisor", (0.07, 0.08, 0.10), rough=0.18, coat=0.6)
+        add(make_sphere_part(f"{nm}_HairBack", (0.178, 0.116, 0.110), m_hair, loc=(0.0, 0.080, 1.500)), "Head")
+        for sx in (-1, 1):
+            add(make_sphere_part(f"{nm}_Sideburn_{sx}", (0.032, 0.040, 0.032), m_hair, loc=(sx * 0.160, -0.016, 1.548)), "Head")
+        # Stiff flat-top security kepi cap cleared strictly above ears & FaceCanvas brow
+        add_hair_top(make_cyl_part(f"{nm}_KepiBase", 0.188, 0.194, 0.064, m_acc, loc=(0.0, 0.008, 1.608), segs=26))
+        add_hair_top(make_cyl_part(f"{nm}_KepiCrown", 0.194, 0.214, 0.072, m_acc, loc=(0.0, 0.012, 1.666), rot_deg=(-4, 0, 0), segs=26))
+        add_hair_top(make_torus_part(f"{nm}_KepiBand", 0.190, 0.010, m_gold, loc=(0.0, 0.008, 1.588)))
+        add_hair_top(make_sphere_part(f"{nm}_KepiBadge", (0.026, 0.012, 0.028), m_gold, loc=(0.0, -0.196, 1.632)))
+        add_hair_top(make_bevel_box(f"{nm}_KepiVisor", (0.206, 0.132, 0.018), m_visor, loc=(0.0, -0.176, 1.584), rot_deg=(12, 0, 0), bevel=0.008))
+
+    elif hs == "refined_bun":
+        # Sleek swept crown + tidy low chignon bun at back of head (Lecturer Ms. Lan & Canteen Auntie!)
+        add_hair_top(make_sphere_part(f"{nm}_HairCrown", (0.190, 0.182, 0.130), m_hair, loc=(0.0, 0.020, 1.584)))
+        add(make_sphere_part(f"{nm}_HairBack", (0.184, 0.120, 0.118), m_hair, loc=(0.0, 0.084, 1.504)), "Head")
+        add(make_sphere_part(f"{nm}_HairBun", (0.084, 0.074, 0.078), m_hair, loc=(0.0, 0.192, 1.514)), "Head")
+        add(make_torus_part(f"{nm}_BunTie", 0.064, 0.012, m_acc, loc=(0.0, 0.158, 1.516), rot_deg=(86, 0, 0)), "Head")
+        for sx in (-1, 1):
+            add(make_sphere_part(f"{nm}_SweptBang_{sx}", (0.080, 0.044, 0.032), m_hair, loc=(sx * 0.062, -0.126, 1.594), rot_deg=(0, 0, sx * -14)), "Head")
+            add(make_sphere_part(f"{nm}_SideHair_{sx}", (0.034, 0.048, 0.036), m_hair, loc=(sx * 0.162, -0.018, 1.556)), "Head")
+
+    elif hs == "short_bob_thth":
+        # Youthful THTH student straight chin-bob with crisp front bangs + cute navy clip
+        add_hair_top(make_sphere_part(f"{nm}_HairCrown", (0.192, 0.184, 0.134), m_hair, loc=(0.0, 0.020, 1.582)))
+        add_hair_top(make_bevel_box(f"{nm}_ThthClip", (0.048, 0.015, 0.016), m_acc, loc=(-0.136, -0.114, 1.596), rot_deg=(0, -12, 26), bevel=0.005))
+        add(make_sphere_part(f"{nm}_HairBackBob", (0.190, 0.124, 0.130), m_hair, loc=(0.0, 0.086, 1.498)), "Head")
+        for sx in (-1, 1):
+            add(make_bevel_box(f"{nm}_BobSide_{sx}", (0.064, 0.106, 0.168), m_hair, loc=(sx * 0.182, 0.010, 1.480), rot_deg=(0, sx * -10, 0), bevel=0.030), "Head")
+        for bx, by, bz in ((-0.078, -0.126, 1.590), (0.0, -0.136, 1.594), (0.078, -0.126, 1.590)):
+            add(make_sphere_part(f"{nm}_StraightBang_{bx}", (0.060, 0.042, 0.032), m_hair, loc=(bx, by, bz)), "Head")
 
     # Glasses (3D metallic rims + sleek temple arms riding cleanly outside cheek straight to ears!)
     gl = spec["glasses"]
@@ -827,7 +1206,8 @@ def export_all_cast_and_lineup() -> dict[str, Any]:
     CAST_OUT.mkdir(parents=True, exist_ok=True)
     manifest: dict[str, Any] = {"skeleton": "R15_TPose_21Bones", "characters": {}}
 
-    for key in ("leo", "marcus", "maya", "mr_cole", "chef_sam"):
+    humanoid_keys = list(CAST_SPECS.keys())
+    for key in humanoid_keys:
         bpy.ops.wm.read_factory_settings(use_empty=True)
         res = build_r15_character(key)
         kb = _export_glb(CAST_OUT / f"{key}.glb")
@@ -849,41 +1229,51 @@ def export_all_cast_and_lineup() -> dict[str, Any]:
 
     (CAST_OUT / "cast_manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
 
-    # Render crisp Studio V3 6-Character Lineup QA Sheet (arms posed relaxed + Milo!)
+    # Render crisp Studio V4.1 16-Character 2-Row Lineup QA Sheet (arms posed relaxed + Milo!)
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
-    apply_filmic_eevee_settings(scene, width=1600, height=900, fps=24, samples=16, bloom=True)
-    apply_filmic_lighting(scene, focus_pt=(0.0, 0.0, 1.0), mood="filmic_daylight")
-    # Studio floor backdrop
+    apply_filmic_eevee_settings(scene, width=1920, height=1080, fps=24, samples=16, bloom=True)
+    apply_filmic_lighting(scene, focus_pt=(0.0, 0.5, 1.15), mood="filmic_daylight")
+    # Studio floor backdrop + subtle riser for back row
     floor_m = make_pbr_mat("StudioFloor", (0.24, 0.26, 0.32), rough=0.45)
-    make_bevel_box("Floor", (12.0, 8.0, 0.1), floor_m, loc=(0, 0, -0.05), bevel=0.0)
+    riser_m = make_pbr_mat("StudioRiser", (0.20, 0.22, 0.28), rough=0.48)
+    make_bevel_box("Floor", (18.0, 12.0, 0.1), floor_m, loc=(0, 1.0, -0.05), bevel=0.0)
+    make_bevel_box("BackRiser", (12.0, 2.2, 0.42), riser_m, loc=(0, 1.9, 0.21), bevel=0.02)
 
-    xs = [-2.3, -1.2, -0.1, 1.0, 2.1]
-    for x, key in zip(xs, ("leo", "marcus", "maya", "mr_cole", "chef_sam")):
-        c = build_r15_character(key)
-        c["rig"].location = Vector((x, 0.0, 0.0))
-        c["rig"].rotation_euler = (0.0, 0.0, math.radians(-10.0 if x > 0 else 10.0))
-        # Pose arms cleanly DOWN from T-Pose! (Print local axes once for Leo to verify exact T-pose math!)
-        if key == "leo":
+    front_keys = humanoid_keys[:7]
+    back_keys = humanoid_keys[7:]
+
+    def _pose_relaxed(c_dict: dict[str, Any], key_nm: str, loc: tuple[float, float, float], yaw_deg: float):
+        c_dict["rig"].location = Vector(loc)
+        c_dict["rig"].rotation_euler = (0.0, 0.0, math.radians(yaw_deg))
+        if key_nm == "leo":
             for bn in ("UpperArm.L", "UpperArm.R", "Forearm.L", "Thigh.L"):
-                b = c["rig"].data.bones[bn]
+                b = c_dict["rig"].data.bones[bn]
                 print(f"  [BONE AXES] {bn}: x={tuple(round(v,2) for v in b.x_axis)} y={tuple(round(v,2) for v in b.y_axis)} z={tuple(round(v,2) for v in b.z_axis)}", flush=True)
-        pb = c["rig"].pose.bones
+        pb = c_dict["rig"].pose.bones
         pb["UpperArm.L"].rotation_euler = (math.radians(-68.0), 0.0, 0.0)
         pb["Forearm.L"].rotation_euler = (0.0, 0.0, math.radians(-14.0))
         pb["UpperArm.R"].rotation_euler = (math.radians(-68.0), 0.0, 0.0)
         pb["Forearm.R"].rotation_euler = (0.0, 0.0, math.radians(14.0))
 
+    for i, key in enumerate(front_keys):
+        x = (i - (len(front_keys) - 1) * 0.5) * 1.05
+        _pose_relaxed(build_r15_character(key), key, (x, 0.0, 0.0), -8.0 if x > 0 else 8.0)
+
+    for i, key in enumerate(back_keys):
+        x = (i - (len(back_keys) - 1) * 0.5) * 1.05
+        _pose_relaxed(build_r15_character(key), key, (x, 1.75, 0.42), -6.0 if x > 0 else 6.0)
+
     mc = build_r15_milo()
-    mc["rig"].location = Vector((-1.75, -0.58, 0.0))
+    mc["rig"].location = Vector((-2.62, -0.62, 0.0))
     mc["rig"].rotation_euler = (0.0, 0.0, math.radians(16.0))
 
     cam_d = bpy.data.cameras.new("LineupCam")
     cam = bpy.data.objects.new("LineupCam", cam_d)
     scene.collection.objects.link(cam)
     scene.camera = cam
-    cam.location = Vector((-0.10, -7.4, 1.15))
-    cam.rotation_euler = (Vector((-0.10, 0.0, 0.92)) - cam.location).to_track_quat("-Z", "Y").to_euler()
+    cam.location = Vector((0.0, -9.6, 1.55))
+    cam.rotation_euler = (Vector((0.0, 0.7, 1.12)) - cam.location).to_track_quat("-Z", "Y").to_euler()
     cam_d.lens = 42.0
 
     scene.render.image_settings.file_format = "JPEG"
@@ -894,7 +1284,7 @@ def export_all_cast_and_lineup() -> dict[str, Any]:
     if ARTIFACT_DIR.exists():
         import shutil
         shutil.copy2(out_img, ARTIFACT_DIR / "studio_v3_r15_cast_lineup.jpg")
-    print(f"SAVED Studio V3 R15 Cast Lineup -> {out_img}", flush=True)
+    print(f"SAVED Studio V4.1 16-Character R15 Cast Lineup -> {out_img}", flush=True)
     return manifest
 
 

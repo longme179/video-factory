@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from "react";
+import React, { Component, Suspense, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { useThree } from "@react-three/fiber";
 import { Environment, Lightformer, useGLTF, useTexture } from "@react-three/drei";
@@ -37,9 +37,11 @@ import {
   applyV4PbrToActorOrProp,
   applyV4PbrToStage,
 } from "./pbrLibraryV4";
+import { CampusCrowd3D } from "./CampusCrowd3D";
 import type {
   ActorSpec,
   BalloonSpec,
+  CrowdPreset,
   FilmicMood,
   PropSpec,
   RenderProfileSpec,
@@ -66,6 +68,16 @@ const EYE_PALETTES: Record<string, string> = {
   maya: "warm_brown",
   mr_cole: "steel",
   chef_sam: "gold",
+  sv_pe_male: "warm_brown",
+  sv_pe_female: "warm_brown",
+  sv_aodai: "warm_brown",
+  sv_shirt_male: "steel",
+  sv_pastel_female: "warm_brown",
+  sv_club_polo: "amber",
+  guard_bac: "steel",
+  lecturer_ms_lan: "warm_brown",
+  canteen_co: "gold",
+  thth_student: "teal",
 };
 
 const SEED_OFFSETS: Record<string, number> = {
@@ -74,6 +86,16 @@ const SEED_OFFSETS: Record<string, number> = {
   marcus: 41,
   mr_cole: 59,
   chef_sam: 73,
+  sv_pe_male: 83,
+  sv_pe_female: 89,
+  sv_aodai: 97,
+  sv_shirt_male: 103,
+  sv_pastel_female: 109,
+  sv_club_polo: 127,
+  guard_bac: 131,
+  lecturer_ms_lan: 137,
+  canteen_co: 149,
+  thth_student: 157,
 };
 
 // ---------------------------------------------------------------------------
@@ -289,7 +311,8 @@ const AtmosphericSkyDome: React.FC<{
   centerThree: Vec3;
   t: number;
   enableMieClouds?: boolean;
-}> = ({ mood, centerThree, t, enableMieClouds = true }) => {
+  radius?: number;
+}> = ({ mood, centerThree, t, enableMieClouds = true, radius = 165 }) => {
   const cfg = MOOD_CONFIGS[mood];
   const sunDir = useMemo(() => {
     const v = new THREE.Vector3(cfg.keyOffset[0], Math.max(4.0, cfg.keyOffset[1] * 0.65), -Math.abs(cfg.keyOffset[2]));
@@ -406,7 +429,7 @@ const AtmosphericSkyDome: React.FC<{
 
   return (
     <mesh position={centerThree} material={mat}>
-      <sphereGeometry args={[165, 28, 18]} />
+      <sphereGeometry args={[radius, 28, 18]} />
     </mesh>
   );
 };
@@ -592,7 +615,8 @@ const FilmicLighting: React.FC<{
   worldDesaturate?: boolean;
   starColor?: string;
   shadowHalfOverride?: number;
-}> = ({ mood, focusBL, camPosThree, zoneGlb, t, fogDensityOverride, renderProfile, worldDesaturate = false, starColor, shadowHalfOverride }) => {
+  skyRadius?: number;
+}> = ({ mood, focusBL, camPosThree, zoneGlb, t, fogDensityOverride, renderProfile, worldDesaturate = false, starColor, shadowHalfOverride, skyRadius = 165 }) => {
   const { gl, scene } = useThree();
   const cfg = MOOD_CONFIGS[mood];
   const isColdMono = worldDesaturate && starColor !== "#ff2a48";
@@ -692,7 +716,7 @@ const FilmicLighting: React.FC<{
   return (
     <>
       <primitive object={sharedTarget} />
-      <AtmosphericSkyDome mood={mood} centerThree={f} t={t} enableMieClouds={enableMieClouds} />
+      <AtmosphericSkyDome mood={mood} centerThree={f} t={t} enableMieClouds={enableMieClouds} radius={skyRadius} />
       {enableGodRays && isOutdoorCampus && camToFocus.dist < 32.0 && (
         <VolumetricLightShafts3D mood={mood} focusThree={f} t={t} />
       )}
@@ -908,6 +932,84 @@ const ZoneStage: React.FC<{
   applyV4PbrToStage(gltf.scene, enablePBRTextures, pbrNormalStrength);
   applyMaterialDesaturate(gltf.scene, desaturate);
   return <primitive object={gltf.scene} />;
+};
+
+/**
+ * Graceful 500m Saigon / District 5 Surrounding City Context Loader.
+ * Wrapped in an isolated ErrorBoundary + Suspense so a missing `city_context_500m.glb`
+ * NEVER crashes rendering or blocks Frame 0!
+ */
+class CityContextErrorBoundary extends Component<
+  { children: React.ReactNode },
+  { hasError: boolean }
+> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false };
+  }
+  static getDerivedStateFromError(): { hasError: boolean } {
+    return { hasError: true };
+  }
+  render() {
+    if (this.state.hasError) return null;
+    return this.props.children;
+  }
+}
+
+const CityContext500mInner: React.FC<{
+  desaturate?: boolean;
+  enablePBRTextures?: boolean;
+  pbrNormalStrength?: number;
+}> = ({ desaturate = false, enablePBRTextures = false, pbrNormalStrength = 1.0 }) => {
+  const gltf = useGLTF(staticFile("three_studio/stages/city_context_500m.glb"), DRACO_PATH);
+  useMemo(() => {
+    if ((gltf.scene.userData as Record<string, unknown>).__cityPatched) return;
+    (gltf.scene.userData as Record<string, unknown>).__cityPatched = true;
+    gltf.scene.traverse((obj) => {
+      if (!(obj as THREE.Mesh).isMesh) return;
+      const mesh = obj as THREE.Mesh;
+      mesh.receiveShadow = true;
+      mesh.castShadow = false;
+      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      for (const mat of mats) {
+        if (mat && "roughness" in mat) {
+          const std = mat as THREE.MeshStandardMaterial;
+          if (!std.userData.__albedoPatched) {
+            std.userData.__albedoPatched = true;
+            const mnm = (std.name || "").toLowerCase();
+            if (mnm.includes("white") || mnm.includes("cream")) {
+              std.color.multiplyScalar(0.88);
+              std.roughness = Math.max(std.roughness, 0.76);
+            }
+          }
+        }
+      }
+    });
+  }, [gltf.scene]);
+
+  applyV4PbrToStage(gltf.scene, enablePBRTextures, pbrNormalStrength);
+  applyMaterialDesaturate(gltf.scene, desaturate);
+  return <primitive object={gltf.scene} />;
+};
+
+const CityContext500m: React.FC<{
+  enabled: boolean;
+  desaturate?: boolean;
+  enablePBRTextures?: boolean;
+  pbrNormalStrength?: number;
+}> = ({ enabled, desaturate = false, enablePBRTextures = false, pbrNormalStrength = 1.0 }) => {
+  if (!enabled) return null;
+  return (
+    <CityContextErrorBoundary>
+      <Suspense fallback={null}>
+        <CityContext500mInner
+          desaturate={desaturate}
+          enablePBRTextures={enablePBRTextures}
+          pbrNormalStrength={pbrNormalStrength}
+        />
+      </Suspense>
+    </CityContextErrorBoundary>
+  );
 };
 
 /**
@@ -2690,18 +2792,30 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
     return dMax <= 9.5 ? 9.0 : dMax <= 22.0 ? 18.0 : 38.0;
   }, [shot.id, shot.focus_bl, camSpec.mode, camSpec.loc_bl, camSpec.end_loc_bl]);
 
+  const effectiveCrowdPreset: CrowdPreset =
+    shot.crowdPreset ??
+    renderProfile?.crowdPreset ??
+    (shot.zone_glb === "campus_full" ? "busy_morning" : "off");
+  const effectiveShowCityContext =
+    shot.showCityContext ??
+    renderProfile?.showCityContext ??
+    shot.zone_glb === "campus_full";
+  const heroPositionsBL = useMemo(() => Object.values(actorPosMap), [actorPosMap]);
+
   // Apply deterministic camera transform & portrait FOV immediately (always sync world matrix!)
   const camPos3 = blVec(locBL);
   const camTgt3 = blVec(targetBL);
   const focusPos3 = blVec(focusBL);
+  const camNear = 0.25;
+  const camFar = effectiveShowCityContext ? 650 : 220;
   camera.position.copy(camPos3);
   camera.lookAt(camTgt3);
   if ((camera as THREE.PerspectiveCamera).isPerspectiveCamera) {
     const pcam = camera as THREE.PerspectiveCamera;
     pcam.fov = verticalFovFromLensMm(lensMm);
     // Higher near plane improves 24-bit depth buffer precision by >3x (zero Z-fighting!)
-    pcam.near = 0.25;
-    pcam.far = 220;
+    pcam.near = camNear;
+    pcam.far = camFar;
     pcam.updateProjectionMatrix();
   }
   camera.updateMatrixWorld(true);
@@ -2712,8 +2826,6 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
   const dofRef = useRef<any>(null);
   // Bias focus plane 0.25m toward camera so hands/hat/nose NEVER fall into near-field blur!
   const focusDistM = Math.max(0.6, camPos3.distanceTo(focusPos3) - 0.25);
-  const camNear = 0.25;
-  const camFar = 220;
   let bokehScale = 0;
   let worldFocusRange = 5.5;
   if (enableDOF && fstop <= 2.15) {
@@ -2766,12 +2878,31 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
         worldDesaturate={Boolean(shot.world_desaturate)}
         starColor={shot.star_color}
         shadowHalfOverride={shotShadowHalf}
+        skyRadius={effectiveShowCityContext ? 580 : 165}
       />
       <ZoneStage
         zoneGlb={shot.zone_glb}
         mood={shot.mood}
         desaturate={Boolean(shot.world_desaturate)}
         enableGroundSheen={renderProfile?.enableGroundSheen ?? true}
+        enablePBRTextures={renderProfile?.enablePBRTextures ?? false}
+        pbrNormalStrength={renderProfile?.pbrNormalStrength ?? 1.0}
+      />
+      <CityContext500m
+        enabled={effectiveShowCityContext}
+        desaturate={Boolean(shot.world_desaturate)}
+        enablePBRTextures={renderProfile?.enablePBRTextures ?? false}
+        pbrNormalStrength={renderProfile?.pbrNormalStrength ?? 1.0}
+      />
+      <CampusCrowd3D
+        zoneGlb={shot.zone_glb}
+        crowdPreset={effectiveCrowdPreset}
+        focusBL={shot.focus_bl}
+        camPosBL={locBL}
+        timeS={t}
+        frame={frame}
+        heroPositionsBL={heroPositionsBL}
+        worldDesaturate={Boolean(shot.world_desaturate)}
         enablePBRTextures={renderProfile?.enablePBRTextures ?? false}
         pbrNormalStrength={renderProfile?.pbrNormalStrength ?? 1.0}
       />

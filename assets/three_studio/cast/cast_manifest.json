@@ -3,28 +3,28 @@
   "characters": {
     "leo": {
       "file": "leo.glb",
-      "size_kb": 193.4,
+      "size_kb": 193.2,
       "eye_palette": "teal",
       "style": "hoodie_backpack",
       "bones": 20
     },
     "marcus": {
       "file": "marcus.glb",
-      "size_kb": 163.7,
+      "size_kb": 163.8,
       "eye_palette": "amber",
       "style": "varsity_jacket",
       "bones": 20
     },
     "maya": {
       "file": "maya.glb",
-      "size_kb": 169.1,
+      "size_kb": 169.2,
       "eye_palette": "warm_brown",
       "style": "sweater_skirt",
       "bones": 20
     },
     "mr_cole": {
       "file": "mr_cole.glb",
-      "size_kb": 158.6,
+      "size_kb": 157.1,
       "eye_palette": "steel",
       "style": "principal_blazer",
       "bones": 20
@@ -36,9 +36,79 @@
       "style": "chef_apron",
       "bones": 20
     },
+    "sv_pe_male": {
+      "file": "sv_pe_male.glb",
+      "size_kb": 164.3,
+      "eye_palette": "warm_brown",
+      "style": "hcmue_pe",
+      "bones": 20
+    },
+    "sv_pe_female": {
+      "file": "sv_pe_female.glb",
+      "size_kb": 171.9,
+      "eye_palette": "warm_brown",
+      "style": "hcmue_pe",
+      "bones": 20
+    },
+    "sv_aodai": {
+      "file": "sv_aodai.glb",
+      "size_kb": 157.3,
+      "eye_palette": "warm_brown",
+      "style": "ao_dai",
+      "bones": 20
+    },
+    "sv_shirt_male": {
+      "file": "sv_shirt_male.glb",
+      "size_kb": 180.1,
+      "eye_palette": "steel",
+      "style": "shirt_backpack",
+      "bones": 20
+    },
+    "sv_pastel_female": {
+      "file": "sv_pastel_female.glb",
+      "size_kb": 175.7,
+      "eye_palette": "warm_brown",
+      "style": "cardigan_skirt_tote",
+      "bones": 20
+    },
+    "sv_club_polo": {
+      "file": "sv_club_polo.glb",
+      "size_kb": 180.9,
+      "eye_palette": "amber",
+      "style": "club_polo",
+      "bones": 20
+    },
+    "guard_bac": {
+      "file": "guard_bac.glb",
+      "size_kb": 159.4,
+      "eye_palette": "steel",
+      "style": "security_guard",
+      "bones": 20
+    },
+    "lecturer_ms_lan": {
+      "file": "lecturer_ms_lan.glb",
+      "size_kb": 171.6,
+      "eye_palette": "warm_brown",
+      "style": "lecturer_jade",
+      "bones": 20
+    },
+    "canteen_co": {
+      "file": "canteen_co.glb",
+      "size_kb": 151.3,
+      "eye_palette": "gold",
+      "style": "canteen_apron",
+      "bones": 20
+    },
+    "thth_student": {
+      "file": "thth_student.glb",
+      "size_kb": 176.1,
+      "eye_palette": "teal",
+      "style": "thth_uniform",
+      "bones": 20
+    },
     "milo": {
       "file": "milo.glb",
-      "size_kb": 93.2,
+      "size_kb": 93.1,
       "bones": 11
     }
   }

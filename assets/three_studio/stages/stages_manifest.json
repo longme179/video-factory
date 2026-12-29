@@ -4,40 +4,40 @@
   "zones": {
     "zone1_block_a_gate": {
       "file": "zone1_block_a_gate.glb",
-      "objects": 896,
-      "size_mb": 1.5
+      "objects": 837,
+      "size_mb": 1.68
     },
     "zone2_lobbyb_canteen": {
       "file": "zone2_lobbyb_canteen.glb",
-      "objects": 693,
-      "size_mb": 1.12
+      "objects": 540,
+      "size_mb": 1.27
     },
     "zone3_gym": {
       "file": "zone3_gym.glb",
       "objects": 129,
-      "size_mb": 0.41
+      "size_mb": 0.56
     },
     "zone4_baobab_libg": {
       "file": "zone4_baobab_libg.glb",
       "objects": 207,
-      "size_mb": 0.79
+      "size_mb": 0.94
     },
     "zone5_sanm_court": {
       "file": "zone5_sanm_court.glb",
       "objects": 200,
-      "size_mb": 0.54
+      "size_mb": 0.63
     },
     "campus_aerial_lod": {
       "file": "campus_aerial_lod.glb",
       "objects": 1482,
-      "size_mb": 3.53
+      "size_mb": 3.52
     },
     "campus_full": {
       "file": "campus_full.glb",
-      "objects": 806,
-      "size_mb": 2.92,
-      "original_meshes": 2062,
-      "batched_draw_calls": 806
+      "objects": 654,
+      "size_mb": 3.08,
+      "original_meshes": 1909,
+      "batched_draw_calls": 654
     }
   }
 }
