@@ -1468,8 +1468,9 @@ const R15Actor: React.FC<R15ActorProps> = ({
   const isSpeakingNow = Boolean(activeViseme && activeViseme !== "closed");
 
   // 2. Anatomical Head/Neck/Eye Look-At Gaze (`Neck 35% + Head 65% + EyeLook`) + Speaking Micro-Nods!
+  const actorScale = spec.scale ?? 1.0;
   if (!isCat && spec.look_at_bl) {
-    const headWorldBL: Vec3 = [curPosBL[0], curPosBL[1], curPosBL[2] + 1.48];
+    const headWorldBL: Vec3 = [curPosBL[0], curPosBL[1], curPosBL[2] + 1.48 * actorScale];
     const dx = spec.look_at_bl[0] - headWorldBL[0];
     const dy = spec.look_at_bl[1] - headWorldBL[1];
     const dz = spec.look_at_bl[2] - headWorldBL[2];
@@ -1578,7 +1579,7 @@ const R15Actor: React.FC<R15ActorProps> = ({
   const contactTex = useMemo(() => getContactShadowTexture(), []);
 
   return (
-    <group position={posThree} rotation={[0, rotYRad, 0]}>
+    <group position={posThree} rotation={[0, rotYRad, 0]} scale={[actorScale, actorScale, actorScale]}>
       <primitive object={cloned} />
       {/* Soft grounded ambient contact shadow directly beneath feet */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.018, 0]}>
@@ -2835,6 +2836,9 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
   // Optional punch-zoom & damped cinema impact shake (decays smoothly within 0.28s & translates target with lens so ground/bg NEVER strobes!)
   if (camSpec.punch_lens_mm) {
     lensMm = lerp(camSpec.lens_mm, camSpec.punch_lens_mm, smoothstep(Math.min(1, u * 1.8)));
+  }
+  if (shot.whip_zoom_punch && shot.whip_zoom_punch > 0) {
+    lensMm = lensMm * (1.0 + shot.whip_zoom_punch * Math.exp(-shotTimeS * 14.5));
   }
   if (camSpec.shake_amp && camSpec.shake_amp > 0) {
     const decay = Math.exp(-shotTimeS * 8.5);

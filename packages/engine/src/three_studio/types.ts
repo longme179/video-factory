@@ -56,6 +56,8 @@ export interface ActorSpec {
   pos_bl: Vec3;
   end_pos_bl?: Vec3;
   rot_z_deg: number;
+  /** Optional uniform scale multiplier (default 1.0; e.g. 8.5 for towering rooftop boss) */
+  scale?: number;
   action: string;
   action_speed?: number;
   action_loop?: boolean;
@@ -207,6 +209,12 @@ export interface ShotEntry {
   star_color?: string;
   /** Optional bold hook badge at top of frame (e.g., "MY AURA BROKE THE CURVE") */
   top_badge?: string;
+  /** Optional subtle small bottom tag (e.g. "DANCING IS ILLEGAL") */
+  bottom_tag?: string;
+  /** Explosive decaying zoom-punch + whip-blur burst on the first ~0.20s of a beat-cut shot */
+  whip_zoom_punch?: number;
+  /** Hard cut to solid black frame (e.g. final outro cut) */
+  blackout?: boolean;
   film_grain?: number;
   /** Ambient campus crowd density preset (defaults to "busy_morning" on outdoor campus_full, "off" on lecture hall) */
   crowdPreset?: CrowdPreset;
@@ -218,7 +226,7 @@ export interface ThreeCue {
   id: string;
   role: "minh" | "khai" | "linh" | "hung" | "chu_nam" | "leo" | "kevin" | "linda" | "professor" | "student";
   speaker: string;
-  style: "hook" | "calm" | "whisper" | "authority" | "shout" | "taunt" | "hype" | "warm" | "punch";
+  style: "hook" | "calm" | "whisper" | "authority" | "shout" | "taunt" | "hype" | "warm" | "punch" | "noir_center" | "stamp";
   text: string;
   start: number;
   end: number;
@@ -239,6 +247,10 @@ export interface RenderProfileSpec {
   aoRadius?: number;
   aoIntensity?: number;
   filmGrain?: number;
+  /** High-contrast Noir Black & White cinema grade (e.g. viral Roblox Noir edit style) */
+  noir_bw?: boolean;
+  noir_contrast?: number;
+  caption_mode?: "default" | "noir_center_pop";
   crowdPreset?: CrowdPreset;
   showCityContext?: boolean;
 }

@@ -1,0 +1,2143 @@
+{
+  "episode_id": "school06_no_dancing",
+  "title": "IN THIS SCHOOL, DANCING IS ILLEGAL (HCMUE Noir Remake)",
+  "preset": "cinema_v4_tactile",
+  "renderProfile": {
+    "enableN8AO": true,
+    "enableDOF": true,
+    "enableGodRays": true,
+    "enableBlockAPracticals": true,
+    "enableGroundSheen": true,
+    "enableMieClouds": true,
+    "enableLightBending": true,
+    "enablePBRTextures": true,
+    "enableSetDressing": true,
+    "pbrNormalStrength": 1.0,
+    "shadowMapSize": 2048,
+    "aoRadius": 1.45,
+    "aoIntensity": 2.75,
+    "filmGrain": 0.08,
+    "noir_bw": true,
+    "noir_contrast": 1.44,
+    "caption_mode": "noir_center_pop",
+    "crowdPreset": "off",
+    "showCityContext": true
+  },
+  "fps": 30,
+  "duration_s": 17.133,
+  "total_frames": 514,
+  "width": 1080,
+  "height": 1920,
+  "audioSrc": "three_studio/ep06_original_soundtrack.wav",
+  "channelHandle": "@longme179",
+  "showWatermark": true,
+  "cues": [
+    {
+      "id": "c01_in_this_school",
+      "role": "leo",
+      "speaker": "Narrator",
+      "style": "noir_center",
+      "text": "IN THIS *SCHOOL*",
+      "start": 0.0,
+      "end": 0.72
+    },
+    {
+      "id": "c02_dancing_illegal",
+      "role": "leo",
+      "speaker": "Narrator",
+      "style": "noir_center",
+      "text": "DANCING IS ILLEGAL",
+      "start": 0.74,
+      "end": 1.78
+    },
+    {
+      "id": "c03_catches_you",
+      "role": "leo",
+      "speaker": "Narrator",
+      "style": "noir_center",
+      "text": "AND IF HE CATCHES YOU DANCING",
+      "start": 1.82,
+      "end": 3.34
+    },
+    {
+      "id": "c04_the_principal",
+      "role": "leo",
+      "speaker": "Narrator",
+      "style": "noir_center",
+      "text": "YOU GO TO *THE PRINCIPAL*",
+      "start": 3.38,
+      "end": 4.4
+    },
+    {
+      "id": "c05_yes_drop",
+      "role": "leo",
+      "speaker": "Narrator",
+      "style": "stamp",
+      "text": "YES!",
+      "start": 4.42,
+      "end": 4.86
+    }
+  ],
+  "shots": [
+    {
+      "id": "s01_in_this_school",
+      "start_s": 0.0,
+      "end_s": 0.733,
+      "zone_glb": "campus_full",
+      "mood": "filmic_daylight",
+      "focus_bl": [
+        76.5,
+        16.0,
+        7.5
+      ],
+      "crowdPreset": "busy_morning",
+      "whip_zoom_punch": 0.24,
+      "camera": {
+        "mode": "custom",
+        "loc_bl": [
+          76.5,
+          2.2,
+          6.8
+        ],
+        "end_loc_bl": [
+          76.5,
+          9.8,
+          5.2
+        ],
+        "target_bl": [
+          76.5,
+          20.5,
+          9.5
+        ],
+        "end_target_bl": [
+          76.5,
+          20.5,
+          10.2
+        ],
+        "lens_mm": 24,
+        "punch_lens_mm": 38,
+        "fstop": 4.0,
+        "shake_amp": 0.004
+      },
+      "actors": [
+        {
+          "id": "giant_principal",
+          "preset": "mr_cole",
+          "pos_bl": [
+            76.5,
+            21.8,
+            27.35
+          ],
+          "rot_z_deg": 0.0,
+          "action": "act_smug_lean",
+          "action_speed": 0.5,
+          "action_loop": true,
+          "phase_offset_s": 0.0,
+          "face": {
+            "brow": "angry",
+            "lid": "open",
+            "mouth": "frown"
+          },
+          "scale": 9.5,
+          "look_at_bl": [
+            76.5,
+            4.0,
+            2.0
+          ]
+        },
+        {
+          "id": "leo_intro",
+          "preset": "leo",
+          "pos_bl": [
+            74.2,
+            7.6,
+            0.03
+          ],
+          "rot_z_deg": 12.0,
+          "action": "act_idle_breathe",
+          "action_speed": 1.0,
+          "action_loop": true,
+          "phase_offset_s": 0.0,
+          "face": {
+            "brow": "worried",
+            "lid": "open",
+            "mouth": "closed"
+          }
+        },
+        {
+          "id": "maya_intro",
+          "preset": "maya",
+          "pos_bl": [
+            79.0,
+            7.8,
+            0.03
+          ],
+          "rot_z_deg": -15.0,
+          "action": "act_idle_breathe",
+          "action_speed": 1.0,
+          "action_loop": true,
+          "phase_offset_s": 0.0,
+          "face": {
+            "brow": "worried",
+            "lid": "open",
+            "mouth": "closed"
+          }
+        }
+      ],
+      "props": [
+        {
+          "id": "sign_nodance_01",
+          "glb": "no_dancing_sign",
+          "pos_bl": [
+            72.6,
+            6.2,
+            0.03
+          ],
+          "rot_deg": [
+            0,
+            0,
+            8
+          ],
+          "scale": 1.05
+        },
+        {
+          "id": "sign_principal_01",
+          "glb": "principal_sign",
+          "pos_bl": [
+            76.5,
+            17.6,
+            7.4
+          ],
+          "rot_deg": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1.35
+        }
+      ]
+    },
+    {
+      "id": "s02_no_dancing_sign",
+      "start_s": 0.733,
+      "end_s": 1.8,
+      "zone_glb": "campus_full",
+      "mood": "filmic_daylight",
+      "focus_bl": [
+        72.6,
+        6.2,
+        2.08
+      ],
+      "crowdPreset": "quiet_evening",
+      "whip_zoom_punch": 0.14,
+      "camera": {
+        "mode": "custom",
+        "loc_bl": [
+          72.4,
+          3.65,
+          1.98
+        ],
+        "end_loc_bl": [
+          72.55,
+          4.25,
+          2.06
+        ],
+        "target_bl": [
+          72.6,
+          6.15,
+          2.08
+        ],
+        "end_target_bl": [
+          72.6,
+          6.15,
+          2.1
+        ],
+        "lens_mm": 44,
+        "punch_lens_mm": 52,
+        "fstop": 2.0
+      },
+      "actors": [
+        {
+          "id": "giant_principal",
+          "preset": "mr_cole",
+          "pos_bl": [
+            76.5,
+            21.8,
+            27.35
+          ],
+          "rot_z_deg": 0.0,
+          "action": "act_smug_lean",
+          "action_speed": 0.5,
+          "action_loop": true,
+          "phase_offset_s": 0.0,
+          "face": {
+            "brow": "angry",
+            "lid": "open",
+            "mouth": "frown"
+          },
+          "scale": 9.5
+        }
+      ],
+      "props": [
+        {
+          "id": "sign_nodance_02",
+          "glb": "no_dancing_sign",
+          "pos_bl": [
+            72.6,
+            6.2,
+            0.03
+          ],
+          "rot_deg": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1.05
+        },
+        {
+          "id": "sign_curb_02",
+          "glb": "dancing_illegal_curb_sign",
+          "pos_bl": [
+            75.8,
+            6.6,
+            0.03
+          ],
+          "rot_deg": [
+            0,
+            0,
+            -10
+          ],
+          "scale": 1.0
+        }
+      ]
+    },
+    {
+      "id": "s03_giant_principal_rooftop",
+      "start_s": 1.8,
+      "end_s": 3.367,
+      "zone_glb": "campus_full",
+      "mood": "filmic_daylight",
+      "focus_bl": [
+        76.5,
+        21.8,
+        36.5
+      ],
+      "crowdPreset": "off",
+      "whip_zoom_punch": 0.16,
+      "camera": {
+        "mode": "custom",
+        "loc_bl": [
+          76.5,
+          2.2,
+          6.5
+        ],
+        "end_loc_bl": [
+          76.5,
+          6.2,
+          11.5
+        ],
+        "target_bl": [
+          76.5,
+          21.8,
+          35.5
+        ],
+        "end_target_bl": [
+          76.5,
+          21.8,
+          38.8
+        ],
+        "lens_mm": 22,
+        "punch_lens_mm": 34,
+        "fstop": 4.0,
+        "shake_amp": 0.005
+      },
+      "actors": [
+        {
+          "id": "giant_principal",
+          "preset": "mr_cole",
+          "pos_bl": [
+            76.5,
+            21.8,
+            27.35
+          ],
+          "rot_z_deg": 0.0,
+          "action": "act_lecture_strict",
+          "action_speed": 0.85,
+          "action_loop": true,
+          "phase_offset_s": 0.0,
+          "face": {
+            "brow": "angry",
+            "lid": "open",
+            "mouth": "frown"
+          },
+          "scale": 9.5,
+          "look_at_bl": [
+            76.5,
+            4.0,
+            6.0
+          ]
+        }
+      ],
+      "props": [
+        {
+          "id": "sign_principal_03",
+          "glb": "principal_sign",
+          "pos_bl": [
+            76.5,
+            17.6,
+            10.6
+          ],
+          "rot_deg": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1.35
+        }
+      ]
+    },
+    {
+      "id": "s04_the_principal_office",
+      "start_s": 3.367,
+      "end_s": 4.417,
+      "zone_glb": "campus_full",
+      "mood": "filmic_daylight",
+      "focus_bl": [
+        76.5,
+        17.6,
+        8.2
+      ],
+      "crowdPreset": "off",
+      "whip_zoom_punch": 0.18,
+      "camera": {
+        "mode": "custom",
+        "loc_bl": [
+          76.5,
+          3.6,
+          2.6
+        ],
+        "end_loc_bl": [
+          76.5,
+          7.2,
+          3.6
+        ],
+        "target_bl": [
+          76.5,
+          17.6,
+          7.0
+        ],
+        "end_target_bl": [
+          76.5,
+          17.6,
+          7.6
+        ],
+        "lens_mm": 24,
+        "punch_lens_mm": 34,
+        "fstop": 3.5,
+        "shake_amp": 0.006
+      },
+      "actors": [
+        {
+          "id": "guard_warn",
+          "preset": "guard_bac",
+          "pos_bl": [
+            73.4,
+            12.2,
+            1.58
+          ],
+          "rot_z_deg": -12.0,
+          "action": "act_point_accuse",
+          "action_speed": 1.0,
+          "action_loop": true,
+          "phase_offset_s": 0.0,
+          "face": {
+            "brow": "angry",
+            "lid": "open",
+            "mouth": "frown"
+          },
+          "look_at_bl": [
+            76.5,
+            6.0,
+            3.5
+          ]
+        },
+        {
+          "id": "guard_warn2",
+          "preset": "mr_cole",
+          "pos_bl": [
+            79.6,
+            12.2,
+            1.58
+          ],
+          "rot_z_deg": 12.0,
+          "action": "act_smug_lean",
+          "action_speed": 0.9,
+          "action_loop": true,
+          "phase_offset_s": 0.0,
+          "face": {
+            "brow": "angry",
+            "lid": "open",
+            "mouth": "frown"
+          },
+          "look_at_bl": [
+            76.5,
+            6.0,
+            3.5
+          ]
+        }
+      ],
+      "props": [
+        {
+          "id": "sign_principal_04",
+          "glb": "principal_sign",
+          "pos_bl": [
+            76.5,
+            17.6,
+            10.6
+          ],
+          "rot_deg": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1.35
+        }
+      ]
+    },
+    {
+      "id": "s05_drop_yes_giant_dance1a",
+      "start_s": 4.417,
+      "end_s": 5.0,
+      "zone_glb": "campus_full",
+      "mood": "filmic_daylight",
+      "focus_bl": [
+        76.5,
+        26.5,
+        35.5
+      ],
+      "crowdPreset": "off",
+      "whip_zoom_punch": 0.34,
+      "bottom_tag": "DANCING IS ILLEGAL",
+      "camera": {
+        "mode": "custom",
+        "loc_bl": [
+          66.0,
+          4.8,
+          22.0
+        ],
+        "end_loc_bl": [
+          69.5,
+          8.2,
+          26.5
+        ],
+        "target_bl": [
+          76.5,
+          26.5,
+          35.5
+        ],
+        "end_target_bl": [
+          76.5,
+          26.5,
+          35.8
+        ],
+        "lens_mm": 24,
+        "fstop": 4.0,
+        "shake_amp": 0.012
+      },
+      "actors": [
+        {
+          "id": "giant_principal",
+          "preset": "mr_cole",
+          "pos_bl": [
+            76.5,
+            21.8,
+            27.35
+          ],
+          "rot_z_deg": 0.0,
+          "action": "act_mocap_dance_01",
+          "action_speed": 1.72,
+          "action_loop": true,
+          "phase_offset_s": 0.0,
+          "face": {
+            "brow": "smug",
+            "lid": "open",
+            "mouth": "smile"
+          },
+          "scale": 9.5
+        }
+      ],
+      "vfx": [
+        {
+          "id": "drop_flash_05",
+          "kind": "impact_flash",
+          "start_s": 4.417,
+          "duration_s": 0.24,
+          "color": "#FFFFFF"
+        },
+        {
+          "id": "drop_speed_05",
+          "kind": "speedlines",
+          "start_s": 4.417,
+          "duration_s": 0.42
+        }
+      ]
+    },
+    {
+      "id": "s06_giant_dance1b",
+      "start_s": 5.0,
+      "end_s": 5.483,
+      "zone_glb": "campus_full",
+      "mood": "filmic_daylight",
+      "focus_bl": [
+        76.5,
+        26.5,
+        34.5
+      ],
+      "crowdPreset": "off",
+      "whip_zoom_punch": 0.26,
+      "bottom_tag": "DANCING IS ILLEGAL",
+      "camera": {
+        "mode": "custom",
+        "loc_bl": [
+          92.0,
+          3.2,
+          4.2
+        ],
+        "end_loc_bl": [
+          88.5,
+          5.0,
+          6.2
+        ],
+        "target_bl": [
+          76.5,
+          26.5,
+          34.5
+        ],
+        "end_target_bl": [
+          76.5,
+          26.5,
+          35.5
+        ],
+        "lens_mm": 22,
+        "fstop": 4.0,
+        "shake_amp": 0.01
+      },
+      "actors": [
+        {
+          "id": "giant_principal",
+          "preset": "mr_cole",
+          "pos_bl": [
+            76.5,
+            21.8,
+            27.35
+          ],
+          "rot_z_deg": 0.0,
+          "action": "act_mocap_dance_01",
+          "action_speed": 1.72,
+          "action_loop": true,
+          "phase_offset_s": 0.58,
+          "face": {
+            "brow": "smug",
+            "lid": "open",
+            "mouth": "smile"
+          },
+          "scale": 9.5
+        }
+      ],
+      "props": [
+        {
+          "id": "sign_curb_06",
+          "glb": "dancing_illegal_curb_sign",
+          "pos_bl": [
+            87.0,
+            7.6,
+            0.03
+          ],
+          "rot_deg": [
+            0,
+            0,
+            22
+          ],
+          "scale": 1.1
+        }
+      ]
+    },
+    {
+      "id": "s07_sanhb_leo_dance2a",
+      "start_s": 5.483,
+      "end_s": 6.183,
+      "zone_glb": "campus_full",
+      "mood": "filmic_daylight",
+      "focus_bl": [
+        77.2,
+        78.2,
+        1.15
+      ],
+      "crowdPreset": "off",
+      "whip_zoom_punch": 0.28,
+      "camera": {
+        "mode": "custom",
+        "loc_bl": [
+          79.5,
+          73.6,
+          1.48
+        ],
+        "end_loc_bl": [
+          78.8,
+          74.6,
+          1.42
+        ],
+        "target_bl": [
+          76.8,
+          78.8,
+          1.2
+        ],
+        "end_target_bl": [
+          77.0,
+          78.4,
+          1.18
+        ],
+        "lens_mm": 28,
+        "fstop": 3.2,
+        "shake_amp": 0.009
+      },
+      "actors": [
+        {
+          "id": "leo_sb1",
+          "preset": "leo",
+          "pos_bl": [
+            77.2,
+            78.2,
+            0.45
+          ],
+          "rot_z_deg": 16.0,
+          "action": "act_mocap_dance_02",
+          "action_speed": 1.88,
+          "action_loop": true,
+          "phase_offset_s": 0.0,
+          "face": {
+            "brow": "happy",
+            "lid": "open",
+            "mouth": "smile"
+          }
+        },
+        {
+          "id": "bg_sb1",
+          "preset": "sv_club_polo",
+          "pos_bl": [
+            73.4,
+            79.4,
+            0.45
+          ],
+          "rot_z_deg": -18.0,
+          "action": "act_mocap_dance_05",
+          "action_speed": 1.88,
+          "action_loop": true,
+          "phase_offset_s": 0.25,
+          "face": {
+            "brow": "happy",
+            "lid": "open",
+            "mouth": "smile"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s08_sanhb_leo_dance2b",
+      "start_s": 6.183,
+      "end_s": 6.733,
+      "zone_glb": "campus_full",
+      "mood": "filmic_daylight",
+      "focus_bl": [
+        77.2,
+        78.2,
+        1.18
+      ],
+      "crowdPreset": "off",
+      "whip_zoom_punch": 0.24,
+      "camera": {
+        "mode": "custom",
+        "loc_bl": [
+          78.4,
+          75.2,
+          1.28
+        ],
+        "end_loc_bl": [
+          77.9,
+          76.0,
+          1.32
+        ],
+        "target_bl": [
+          77.2,
+          78.2,
+          1.16
+        ],
+        "end_target_bl": [
+          77.2,
+          78.2,
+          1.22
+        ],
+        "lens_mm": 36,
+        "punch_lens_mm": 46,
+        "fstop": 2.8,
+        "shake_amp": 0.01
+      },
+      "actors": [
+        {
+          "id": "leo_sb2",
+          "preset": "leo",
+          "pos_bl": [
+            77.2,
+            78.2,
+            0.45
+          ],
+          "rot_z_deg": 16.0,
+          "action": "act_mocap_dance_02",
+          "action_speed": 1.88,
+          "action_loop": true,
+          "phase_offset_s": 0.7,
+          "face": {
+            "brow": "happy",
+            "lid": "open",
+            "mouth": "smile"
+          }
+        },
+        {
+          "id": "bg_sb2",
+          "preset": "sv_club_polo",
+          "pos_bl": [
+            73.4,
+            79.4,
+            0.45
+          ],
+          "rot_z_deg": -18.0,
+          "action": "act_mocap_dance_05",
+          "action_speed": 1.88,
+          "action_loop": true,
+          "phase_offset_s": 0.95,
+          "face": {
+            "brow": "happy",
+            "lid": "open",
+            "mouth": "smile"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s09_stairs_guard_dance3",
+      "start_s": 6.733,
+      "end_s": 7.5,
+      "zone_glb": "campus_full",
+      "mood": "filmic_daylight",
+      "focus_bl": [
+        76.5,
+        16.0,
+        4.0
+      ],
+      "crowdPreset": "off",
+      "whip_zoom_punch": 0.28,
+      "camera": {
+        "mode": "custom",
+        "loc_bl": [
+          76.5,
+          11.4,
+          2.45
+        ],
+        "end_loc_bl": [
+          76.5,
+          10.2,
+          2.25
+        ],
+        "target_bl": [
+          76.5,
+          16.0,
+          4.1
+        ],
+        "end_target_bl": [
+          76.5,
+          16.0,
+          4.18
+        ],
+        "lens_mm": 26,
+        "fstop": 3.5,
+        "shake_amp": 0.011
+      },
+      "actors": [
+        {
+          "id": "guard_d3",
+          "preset": "guard_bac",
+          "pos_bl": [
+            76.5,
+            16.0,
+            3.06
+          ],
+          "rot_z_deg": 0.0,
+          "action": "act_mocap_dance_03",
+          "action_speed": 2.05,
+          "action_loop": true,
+          "phase_offset_s": 0.0,
+          "face": {
+            "brow": "smug",
+            "lid": "open",
+            "mouth": "smirk"
+          }
+        }
+      ],
+      "props": [
+        {
+          "id": "sign_principal_09",
+          "glb": "principal_sign",
+          "pos_bl": [
+            76.5,
+            17.6,
+            7.4
+          ],
+          "rot_deg": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1.35
+        }
+      ]
+    },
+    {
+      "id": "s10_rooftop_a_maya_dance4a",
+      "start_s": 7.5,
+      "end_s": 8.167,
+      "zone_glb": "campus_full",
+      "mood": "filmic_daylight",
+      "focus_bl": [
+        76.2,
+        24.8,
+        28.4
+      ],
+      "crowdPreset": "off",
+      "whip_zoom_punch": 0.28,
+      "camera": {
+        "mode": "custom",
+        "loc_bl": [
+          74.0,
+          20.6,
+          28.25
+        ],
+        "end_loc_bl": [
+          74.8,
+          21.4,
+          28.4
+        ],
+        "target_bl": [
+          76.2,
+          24.8,
+          28.45
+        ],
+        "end_target_bl": [
+          76.2,
+          24.8,
+          28.45
+        ],
+        "lens_mm": 22,
+        "fstop": 4.0,
+        "shake_amp": 0.009
+      },
+      "actors": [
+        {
+          "id": "maya_r1",
+          "preset": "maya",
+          "pos_bl": [
+            75.0,
+            24.8,
+            27.33
+          ],
+          "rot_z_deg": -18.0,
+          "action": "act_mocap_dance_04",
+          "action_speed": 1.88,
+          "action_loop": true,
+          "phase_offset_s": 0.0,
+          "face": {
+            "brow": "happy",
+            "lid": "open",
+            "mouth": "smile"
+          }
+        },
+        {
+          "id": "chef_r1",
+          "preset": "chef_sam",
+          "pos_bl": [
+            77.2,
+            24.4,
+            27.33
+          ],
+          "rot_z_deg": -26.0,
+          "action": "act_mocap_dance_04",
+          "action_speed": 1.88,
+          "action_loop": true,
+          "phase_offset_s": 0.35,
+          "face": {
+            "brow": "happy",
+            "lid": "open",
+            "mouth": "smile"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s11_rooftop_a_maya_dance4b",
+      "start_s": 8.167,
+      "end_s": 8.617,
+      "zone_glb": "campus_full",
+      "mood": "filmic_daylight",
+      "focus_bl": [
+        76.2,
+        25.2,
+        28.4
+      ],
+      "crowdPreset": "off",
+      "whip_zoom_punch": 0.26,
+      "camera": {
+        "mode": "custom",
+        "loc_bl": [
+          79.4,
+          22.4,
+          28.9
+        ],
+        "end_loc_bl": [
+          78.6,
+          23.0,
+          28.75
+        ],
+        "target_bl": [
+          76.0,
+          25.2,
+          28.4
+        ],
+        "end_target_bl": [
+          76.0,
+          25.2,
+          28.4
+        ],
+        "lens_mm": 26,
+        "fstop": 4.0,
+        "shake_amp": 0.01
+      },
+      "actors": [
+        {
+          "id": "maya_r2",
+          "preset": "maya",
+          "pos_bl": [
+            75.8,
+            25.0,
+            27.33
+          ],
+          "rot_z_deg": 25.0,
+          "action": "act_mocap_dance_04",
+          "action_speed": 1.88,
+          "action_loop": true,
+          "phase_offset_s": 0.67,
+          "face": {
+            "brow": "happy",
+            "lid": "open",
+            "mouth": "smile"
+          }
+        },
+        {
+          "id": "chef_r2",
+          "preset": "chef_sam",
+          "pos_bl": [
+            77.8,
+            26.0,
+            27.33
+          ],
+          "rot_z_deg": 18.0,
+          "action": "act_mocap_dance_04",
+          "action_speed": 1.88,
+          "action_loop": true,
+          "phase_offset_s": 1.02,
+          "face": {
+            "brow": "happy",
+            "lid": "open",
+            "mouth": "smile"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s12_rooftop_c_marcus_dance5",
+      "start_s": 8.617,
+      "end_s": 9.867,
+      "zone_glb": "campus_full",
+      "mood": "filmic_daylight",
+      "focus_bl": [
+        130.2,
+        54.0,
+        40.5
+      ],
+      "crowdPreset": "off",
+      "whip_zoom_punch": 0.28,
+      "camera": {
+        "mode": "custom",
+        "loc_bl": [
+          130.2,
+          49.0,
+          40.25
+        ],
+        "end_loc_bl": [
+          130.2,
+          50.4,
+          40.65
+        ],
+        "target_bl": [
+          130.2,
+          54.0,
+          40.55
+        ],
+        "end_target_bl": [
+          130.2,
+          54.0,
+          40.55
+        ],
+        "lens_mm": 26,
+        "fstop": 4.0,
+        "shake_amp": 0.01
+      },
+      "actors": [
+        {
+          "id": "marcus_rc",
+          "preset": "marcus",
+          "pos_bl": [
+            129.1,
+            54.0,
+            39.5
+          ],
+          "rot_z_deg": -8.0,
+          "action": "act_mocap_dance_05",
+          "action_speed": 1.88,
+          "action_loop": true,
+          "phase_offset_s": 0.0,
+          "face": {
+            "brow": "smug",
+            "lid": "open",
+            "mouth": "smile"
+          }
+        },
+        {
+          "id": "leo_rc",
+          "preset": "leo",
+          "pos_bl": [
+            131.3,
+            54.0,
+            39.5
+          ],
+          "rot_z_deg": 8.0,
+          "action": "act_mocap_dance_05",
+          "action_speed": 1.88,
+          "action_loop": true,
+          "phase_offset_s": 0.22,
+          "face": {
+            "brow": "happy",
+            "lid": "open",
+            "mouth": "smile"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s13_ilovehcmue_jump_dance6",
+      "start_s": 9.867,
+      "end_s": 10.633,
+      "zone_glb": "campus_full",
+      "mood": "filmic_daylight",
+      "focus_bl": [
+        100.0,
+        5.4,
+        1.4
+      ],
+      "crowdPreset": "off",
+      "whip_zoom_punch": 0.3,
+      "camera": {
+        "mode": "custom",
+        "loc_bl": [
+          100.0,
+          2.25,
+          1.05
+        ],
+        "end_loc_bl": [
+          100.0,
+          2.55,
+          1.2
+        ],
+        "target_bl": [
+          100.0,
+          6.2,
+          1.65
+        ],
+        "end_target_bl": [
+          100.0,
+          6.2,
+          1.75
+        ],
+        "lens_mm": 18,
+        "fstop": 4.0,
+        "shake_amp": 0.012
+      },
+      "actors": [
+        {
+          "id": "pe_m_13",
+          "preset": "sv_pe_male",
+          "pos_bl": [
+            98.7,
+            5.4,
+            0.02
+          ],
+          "rot_z_deg": -8.0,
+          "action": "act_mocap_dance_06",
+          "action_speed": 2.05,
+          "action_loop": true,
+          "phase_offset_s": 0.0,
+          "face": {
+            "brow": "happy",
+            "lid": "open",
+            "mouth": "smile"
+          }
+        },
+        {
+          "id": "pe_f_13",
+          "preset": "sv_pe_female",
+          "pos_bl": [
+            100.0,
+            5.5,
+            0.02
+          ],
+          "rot_z_deg": 0.0,
+          "action": "act_mocap_dance_06",
+          "action_speed": 2.05,
+          "action_loop": true,
+          "phase_offset_s": 0.14,
+          "face": {
+            "brow": "happy",
+            "lid": "open",
+            "mouth": "smile"
+          }
+        },
+        {
+          "id": "thth_13",
+          "preset": "thth_student",
+          "pos_bl": [
+            101.3,
+            5.4,
+            0.02
+          ],
+          "rot_z_deg": 8.0,
+          "action": "act_mocap_dance_06",
+          "action_speed": 2.05,
+          "action_loop": true,
+          "phase_offset_s": 0.28,
+          "face": {
+            "brow": "happy",
+            "lid": "open",
+            "mouth": "smile"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s14_c2_giant_dance1a",
+      "start_s": 10.633,
+      "end_s": 11.283,
+      "zone_glb": "campus_full",
+      "mood": "filmic_daylight",
+      "focus_bl": [
+        76.5,
+        26.5,
+        35.5
+      ],
+      "crowdPreset": "off",
+      "whip_zoom_punch": 0.34,
+      "camera": {
+        "mode": "custom",
+        "loc_bl": [
+          95.0,
+          5.2,
+          6.2
+        ],
+        "end_loc_bl": [
+          90.5,
+          8.8,
+          10.5
+        ],
+        "target_bl": [
+          76.5,
+          26.5,
+          35.0
+        ],
+        "end_target_bl": [
+          76.5,
+          26.5,
+          36.0
+        ],
+        "lens_mm": 24,
+        "fstop": 4.0,
+        "shake_amp": 0.012
+      },
+      "actors": [
+        {
+          "id": "giant_principal",
+          "preset": "mr_cole",
+          "pos_bl": [
+            76.5,
+            21.8,
+            27.35
+          ],
+          "rot_z_deg": 0.0,
+          "action": "act_mocap_dance_01",
+          "action_speed": 1.72,
+          "action_loop": true,
+          "phase_offset_s": 0.15,
+          "face": {
+            "brow": "smug",
+            "lid": "open",
+            "mouth": "smile"
+          },
+          "scale": 9.5
+        }
+      ],
+      "vfx": [
+        {
+          "id": "c2_flash_14",
+          "kind": "impact_flash",
+          "start_s": 10.633,
+          "duration_s": 0.18,
+          "color": "#FFFFFF"
+        }
+      ]
+    },
+    {
+      "id": "s15_c2_giant_dance1b",
+      "start_s": 11.283,
+      "end_s": 11.75,
+      "zone_glb": "campus_full",
+      "mood": "filmic_daylight",
+      "focus_bl": [
+        76.5,
+        26.5,
+        37.5
+      ],
+      "crowdPreset": "off",
+      "whip_zoom_punch": 0.28,
+      "camera": {
+        "mode": "custom",
+        "loc_bl": [
+          76.5,
+          9.8,
+          32.5
+        ],
+        "end_loc_bl": [
+          76.5,
+          11.5,
+          34.0
+        ],
+        "target_bl": [
+          76.5,
+          26.5,
+          37.5
+        ],
+        "end_target_bl": [
+          76.5,
+          26.5,
+          37.8
+        ],
+        "lens_mm": 30,
+        "fstop": 4.0,
+        "shake_amp": 0.012
+      },
+      "actors": [
+        {
+          "id": "giant_principal",
+          "preset": "mr_cole",
+          "pos_bl": [
+            76.5,
+            21.8,
+            27.35
+          ],
+          "rot_z_deg": 0.0,
+          "action": "act_mocap_dance_01",
+          "action_speed": 1.72,
+          "action_loop": true,
+          "phase_offset_s": 0.8,
+          "face": {
+            "brow": "smug",
+            "lid": "open",
+            "mouth": "smile"
+          },
+          "scale": 9.5
+        }
+      ],
+      "vfx": [
+        {
+          "id": "c2_speed_15",
+          "kind": "speedlines",
+          "start_s": 11.283,
+          "duration_s": 0.45
+        }
+      ]
+    },
+    {
+      "id": "s16_c2_sanhb_trio_a",
+      "start_s": 11.75,
+      "end_s": 12.233,
+      "zone_glb": "campus_full",
+      "mood": "filmic_daylight",
+      "focus_bl": [
+        76.2,
+        78.4,
+        1.15
+      ],
+      "crowdPreset": "off",
+      "whip_zoom_punch": 0.28,
+      "camera": {
+        "mode": "custom",
+        "loc_bl": [
+          79.8,
+          72.8,
+          1.45
+        ],
+        "end_loc_bl": [
+          79.0,
+          73.8,
+          1.4
+        ],
+        "target_bl": [
+          76.0,
+          78.8,
+          1.2
+        ],
+        "end_target_bl": [
+          76.2,
+          78.6,
+          1.2
+        ],
+        "lens_mm": 24,
+        "fstop": 3.5,
+        "shake_amp": 0.01
+      },
+      "actors": [
+        {
+          "id": "leo_16",
+          "preset": "leo",
+          "pos_bl": [
+            76.6,
+            78.2,
+            0.45
+          ],
+          "rot_z_deg": 18.0,
+          "action": "act_mocap_dance_02",
+          "action_speed": 1.88,
+          "action_loop": true,
+          "phase_offset_s": 0.0,
+          "face": {
+            "brow": "happy",
+            "lid": "open",
+            "mouth": "smile"
+          }
+        },
+        {
+          "id": "maya_16",
+          "preset": "maya",
+          "pos_bl": [
+            74.6,
+            78.8,
+            0.45
+          ],
+          "rot_z_deg": 8.0,
+          "action": "act_mocap_dance_02",
+          "action_speed": 1.88,
+          "action_loop": true,
+          "phase_offset_s": 0.22,
+          "face": {
+            "brow": "happy",
+            "lid": "open",
+            "mouth": "smile"
+          }
+        },
+        {
+          "id": "marcus_16",
+          "preset": "marcus",
+          "pos_bl": [
+            78.4,
+            79.0,
+            0.45
+          ],
+          "rot_z_deg": 26.0,
+          "action": "act_mocap_dance_02",
+          "action_speed": 1.88,
+          "action_loop": true,
+          "phase_offset_s": 0.44,
+          "face": {
+            "brow": "smug",
+            "lid": "open",
+            "mouth": "smile"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s17_c2_sanhb_trio_b",
+      "start_s": 12.233,
+      "end_s": 13.0,
+      "zone_glb": "campus_full",
+      "mood": "filmic_daylight",
+      "focus_bl": [
+        76.6,
+        78.2,
+        1.2
+      ],
+      "crowdPreset": "off",
+      "whip_zoom_punch": 0.24,
+      "camera": {
+        "mode": "custom",
+        "loc_bl": [
+          77.8,
+          74.8,
+          1.25
+        ],
+        "end_loc_bl": [
+          77.1,
+          75.8,
+          1.3
+        ],
+        "target_bl": [
+          76.5,
+          78.4,
+          1.18
+        ],
+        "end_target_bl": [
+          76.5,
+          78.4,
+          1.22
+        ],
+        "lens_mm": 32,
+        "punch_lens_mm": 44,
+        "fstop": 3.2,
+        "shake_amp": 0.01
+      },
+      "actors": [
+        {
+          "id": "leo_17",
+          "preset": "leo",
+          "pos_bl": [
+            76.6,
+            78.2,
+            0.45
+          ],
+          "rot_z_deg": 18.0,
+          "action": "act_mocap_dance_02",
+          "action_speed": 1.88,
+          "action_loop": true,
+          "phase_offset_s": 0.48,
+          "face": {
+            "brow": "happy",
+            "lid": "open",
+            "mouth": "smile"
+          }
+        },
+        {
+          "id": "maya_17",
+          "preset": "maya",
+          "pos_bl": [
+            74.6,
+            78.8,
+            0.45
+          ],
+          "rot_z_deg": 8.0,
+          "action": "act_mocap_dance_02",
+          "action_speed": 1.88,
+          "action_loop": true,
+          "phase_offset_s": 0.7,
+          "face": {
+            "brow": "happy",
+            "lid": "open",
+            "mouth": "smile"
+          }
+        },
+        {
+          "id": "marcus_17",
+          "preset": "marcus",
+          "pos_bl": [
+            78.4,
+            79.0,
+            0.45
+          ],
+          "rot_z_deg": 26.0,
+          "action": "act_mocap_dance_02",
+          "action_speed": 1.88,
+          "action_loop": true,
+          "phase_offset_s": 0.92,
+          "face": {
+            "brow": "smug",
+            "lid": "open",
+            "mouth": "smile"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s18_c2_stairs_staff_dance3",
+      "start_s": 13.0,
+      "end_s": 13.767,
+      "zone_glb": "campus_full",
+      "mood": "filmic_daylight",
+      "focus_bl": [
+        76.5,
+        16.0,
+        4.0
+      ],
+      "crowdPreset": "off",
+      "whip_zoom_punch": 0.28,
+      "camera": {
+        "mode": "custom",
+        "loc_bl": [
+          76.5,
+          10.6,
+          2.3
+        ],
+        "end_loc_bl": [
+          76.5,
+          9.4,
+          2.15
+        ],
+        "target_bl": [
+          76.5,
+          16.0,
+          4.1
+        ],
+        "end_target_bl": [
+          76.5,
+          16.0,
+          4.2
+        ],
+        "lens_mm": 24,
+        "fstop": 3.5,
+        "shake_amp": 0.011
+      },
+      "actors": [
+        {
+          "id": "guard_18",
+          "preset": "guard_bac",
+          "pos_bl": [
+            76.5,
+            16.0,
+            3.06
+          ],
+          "rot_z_deg": 0.0,
+          "action": "act_mocap_dance_03",
+          "action_speed": 2.05,
+          "action_loop": true,
+          "phase_offset_s": 0.0,
+          "face": {
+            "brow": "smug",
+            "lid": "open",
+            "mouth": "smirk"
+          }
+        },
+        {
+          "id": "lan_18",
+          "preset": "lecturer_ms_lan",
+          "pos_bl": [
+            74.4,
+            16.0,
+            3.06
+          ],
+          "rot_z_deg": -10.0,
+          "action": "act_mocap_dance_03",
+          "action_speed": 2.05,
+          "action_loop": true,
+          "phase_offset_s": 0.22,
+          "face": {
+            "brow": "happy",
+            "lid": "open",
+            "mouth": "smile"
+          }
+        },
+        {
+          "id": "co_18",
+          "preset": "canteen_co",
+          "pos_bl": [
+            78.6,
+            16.0,
+            3.06
+          ],
+          "rot_z_deg": 10.0,
+          "action": "act_mocap_dance_03",
+          "action_speed": 2.05,
+          "action_loop": true,
+          "phase_offset_s": 0.44,
+          "face": {
+            "brow": "happy",
+            "lid": "open",
+            "mouth": "smile"
+          }
+        }
+      ],
+      "props": [
+        {
+          "id": "sign_principal_18",
+          "glb": "principal_sign",
+          "pos_bl": [
+            76.5,
+            17.6,
+            7.4
+          ],
+          "rot_deg": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1.35
+        }
+      ]
+    },
+    {
+      "id": "s19_c2_baobab_dance4",
+      "start_s": 13.767,
+      "end_s": 14.883,
+      "zone_glb": "campus_full",
+      "mood": "filmic_daylight",
+      "focus_bl": [
+        50.0,
+        114.2,
+        1.35
+      ],
+      "crowdPreset": "off",
+      "whip_zoom_punch": 0.28,
+      "camera": {
+        "mode": "custom",
+        "loc_bl": [
+          50.0,
+          108.8,
+          1.3
+        ],
+        "end_loc_bl": [
+          50.0,
+          110.2,
+          1.48
+        ],
+        "target_bl": [
+          50.0,
+          115.0,
+          1.75
+        ],
+        "end_target_bl": [
+          50.0,
+          115.0,
+          1.95
+        ],
+        "lens_mm": 24,
+        "fstop": 4.0,
+        "shake_amp": 0.01
+      },
+      "actors": [
+        {
+          "id": "maya_19",
+          "preset": "maya",
+          "pos_bl": [
+            50.0,
+            114.2,
+            0.02
+          ],
+          "rot_z_deg": 0.0,
+          "action": "act_mocap_dance_04",
+          "action_speed": 1.88,
+          "action_loop": true,
+          "phase_offset_s": 0.0,
+          "face": {
+            "brow": "happy",
+            "lid": "open",
+            "mouth": "smile"
+          }
+        },
+        {
+          "id": "sv1_19",
+          "preset": "sv_pastel_female",
+          "pos_bl": [
+            48.1,
+            114.8,
+            0.02
+          ],
+          "rot_z_deg": -12.0,
+          "action": "act_mocap_dance_04",
+          "action_speed": 1.88,
+          "action_loop": true,
+          "phase_offset_s": 0.25,
+          "face": {
+            "brow": "happy",
+            "lid": "open",
+            "mouth": "smile"
+          }
+        },
+        {
+          "id": "sv2_19",
+          "preset": "sv_shirt_male",
+          "pos_bl": [
+            51.9,
+            114.8,
+            0.02
+          ],
+          "rot_z_deg": 12.0,
+          "action": "act_mocap_dance_04",
+          "action_speed": 1.88,
+          "action_loop": true,
+          "phase_offset_s": 0.5,
+          "face": {
+            "brow": "happy",
+            "lid": "open",
+            "mouth": "smile"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s20_c2_sanm_squad_dance5",
+      "start_s": 14.883,
+      "end_s": 16.133,
+      "zone_glb": "campus_full",
+      "mood": "filmic_daylight",
+      "focus_bl": [
+        25.5,
+        206.0,
+        1.15
+      ],
+      "crowdPreset": "off",
+      "whip_zoom_punch": 0.28,
+      "camera": {
+        "mode": "custom",
+        "loc_bl": [
+          24.2,
+          200.4,
+          1.35
+        ],
+        "end_loc_bl": [
+          26.8,
+          201.6,
+          1.5
+        ],
+        "target_bl": [
+          25.5,
+          206.0,
+          1.15
+        ],
+        "end_target_bl": [
+          25.5,
+          206.0,
+          1.18
+        ],
+        "lens_mm": 26,
+        "fstop": 4.0,
+        "shake_amp": 0.01
+      },
+      "actors": [
+        {
+          "id": "marcus_20",
+          "preset": "marcus",
+          "pos_bl": [
+            25.5,
+            205.6,
+            0.025
+          ],
+          "rot_z_deg": 0.0,
+          "action": "act_mocap_dance_05",
+          "action_speed": 1.88,
+          "action_loop": true,
+          "phase_offset_s": 0.0,
+          "face": {
+            "brow": "smug",
+            "lid": "open",
+            "mouth": "smile"
+          }
+        },
+        {
+          "id": "leo_20",
+          "preset": "leo",
+          "pos_bl": [
+            23.6,
+            206.2,
+            0.025
+          ],
+          "rot_z_deg": -10.0,
+          "action": "act_mocap_dance_05",
+          "action_speed": 1.88,
+          "action_loop": true,
+          "phase_offset_s": 0.2,
+          "face": {
+            "brow": "happy",
+            "lid": "open",
+            "mouth": "smile"
+          }
+        },
+        {
+          "id": "chef_20",
+          "preset": "chef_sam",
+          "pos_bl": [
+            27.4,
+            206.2,
+            0.025
+          ],
+          "rot_z_deg": 10.0,
+          "action": "act_mocap_dance_05",
+          "action_speed": 1.88,
+          "action_loop": true,
+          "phase_offset_s": 0.4,
+          "face": {
+            "brow": "happy",
+            "lid": "open",
+            "mouth": "smile"
+          }
+        },
+        {
+          "id": "maya_20",
+          "preset": "maya",
+          "pos_bl": [
+            25.5,
+            207.8,
+            0.025
+          ],
+          "rot_z_deg": 0.0,
+          "action": "act_mocap_dance_05",
+          "action_speed": 1.88,
+          "action_loop": true,
+          "phase_offset_s": 0.6,
+          "face": {
+            "brow": "happy",
+            "lid": "open",
+            "mouth": "smile"
+          }
+        }
+      ]
+    },
+    {
+      "id": "s21_c2_grand_finale_dance6",
+      "start_s": 16.133,
+      "end_s": 16.917,
+      "zone_glb": "campus_full",
+      "mood": "filmic_daylight",
+      "focus_bl": [
+        76.5,
+        14.0,
+        10.5
+      ],
+      "crowdPreset": "off",
+      "whip_zoom_punch": 0.3,
+      "camera": {
+        "mode": "custom",
+        "loc_bl": [
+          76.5,
+          2.0,
+          2.4
+        ],
+        "end_loc_bl": [
+          76.5,
+          3.2,
+          3.4
+        ],
+        "target_bl": [
+          76.5,
+          16.5,
+          11.2
+        ],
+        "end_target_bl": [
+          76.5,
+          16.5,
+          12.6
+        ],
+        "lens_mm": 17,
+        "fstop": 4.0,
+        "shake_amp": 0.012
+      },
+      "actors": [
+        {
+          "id": "giant_principal",
+          "preset": "mr_cole",
+          "pos_bl": [
+            76.5,
+            21.8,
+            27.35
+          ],
+          "rot_z_deg": 0.0,
+          "action": "act_mocap_dance_06",
+          "action_speed": 2.05,
+          "action_loop": true,
+          "phase_offset_s": 0.0,
+          "face": {
+            "brow": "happy",
+            "lid": "open",
+            "mouth": "smile"
+          },
+          "scale": 9.5
+        },
+        {
+          "id": "leo_21",
+          "preset": "leo",
+          "pos_bl": [
+            76.5,
+            12.2,
+            1.58
+          ],
+          "rot_z_deg": 0.0,
+          "action": "act_mocap_dance_06",
+          "action_speed": 2.05,
+          "action_loop": true,
+          "phase_offset_s": 0.0,
+          "face": {
+            "brow": "happy",
+            "lid": "open",
+            "mouth": "smile"
+          }
+        },
+        {
+          "id": "maya_21",
+          "preset": "maya",
+          "pos_bl": [
+            74.6,
+            12.2,
+            1.58
+          ],
+          "rot_z_deg": -8.0,
+          "action": "act_mocap_dance_06",
+          "action_speed": 2.05,
+          "action_loop": true,
+          "phase_offset_s": 0.12,
+          "face": {
+            "brow": "happy",
+            "lid": "open",
+            "mouth": "smile"
+          }
+        },
+        {
+          "id": "marcus_21",
+          "preset": "marcus",
+          "pos_bl": [
+            78.4,
+            12.2,
+            1.58
+          ],
+          "rot_z_deg": 8.0,
+          "action": "act_mocap_dance_06",
+          "action_speed": 2.05,
+          "action_loop": true,
+          "phase_offset_s": 0.24,
+          "face": {
+            "brow": "smug",
+            "lid": "open",
+            "mouth": "smile"
+          }
+        },
+        {
+          "id": "guard_21",
+          "preset": "guard_bac",
+          "pos_bl": [
+            72.8,
+            12.2,
+            1.58
+          ],
+          "rot_z_deg": -14.0,
+          "action": "act_mocap_dance_06",
+          "action_speed": 2.05,
+          "action_loop": true,
+          "phase_offset_s": 0.36,
+          "face": {
+            "brow": "happy",
+            "lid": "open",
+            "mouth": "smile"
+          }
+        },
+        {
+          "id": "pe_21",
+          "preset": "sv_pe_male",
+          "pos_bl": [
+            80.2,
+            12.2,
+            1.58
+          ],
+          "rot_z_deg": 14.0,
+          "action": "act_mocap_dance_06",
+          "action_speed": 2.05,
+          "action_loop": true,
+          "phase_offset_s": 0.48,
+          "face": {
+            "brow": "happy",
+            "lid": "open",
+            "mouth": "smile"
+          }
+        }
+      ],
+      "props": [
+        {
+          "id": "sign_nodance_21",
+          "glb": "no_dancing_sign",
+          "pos_bl": [
+            71.4,
+            7.2,
+            0.03
+          ],
+          "rot_deg": [
+            0,
+            0,
+            14
+          ],
+          "scale": 1.05
+        },
+        {
+          "id": "sign_principal_21",
+          "glb": "principal_sign",
+          "pos_bl": [
+            76.5,
+            17.6,
+            10.6
+          ],
+          "rot_deg": [
+            0,
+            0,
+            0
+          ],
+          "scale": 1.35
+        }
+      ],
+      "vfx": [
+        {
+          "id": "fin_speed_21",
+          "kind": "speedlines",
+          "start_s": 16.133,
+          "duration_s": 0.78
+        }
+      ]
+    },
+    {
+      "id": "s22_blackout_outro",
+      "start_s": 16.917,
+      "end_s": 17.133,
+      "zone_glb": "campus_full",
+      "mood": "filmic_eclipse",
+      "focus_bl": [
+        76.5,
+        16.0,
+        8.0
+      ],
+      "crowdPreset": "off",
+      "blackout": true,
+      "camera": {
+        "mode": "custom",
+        "loc_bl": [
+          76.5,
+          3.0,
+          2.0
+        ],
+        "target_bl": [
+          76.5,
+          16.0,
+          8.0
+        ],
+        "lens_mm": 24
+      },
+      "actors": []
+    }
+  ]
+}

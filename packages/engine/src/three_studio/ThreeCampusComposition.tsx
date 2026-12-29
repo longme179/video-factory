@@ -280,24 +280,40 @@ export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }>
     (v) => v.kind === "speedlines" && nowSec >= v.start_s && nowSec <= v.start_s + v.duration_s
   );
 
+  const isNoirBW = Boolean(timeline.renderProfile?.noir_bw);
+  const noirContrast = timeline.renderProfile?.noir_contrast ?? 1.44;
+  const isNoirCenter =
+    activeCue?.style === "noir_center" || timeline.renderProfile?.caption_mode === "noir_center_pop";
+  const isStamp = activeCue?.style === "stamp";
   const isHook = activeCue?.style === "hook";
   const isWhisper = activeCue?.style === "whisper";
   const isShout = activeCue?.style === "shout";
   const isIntense = isShout || activeCue?.style === "taunt" || activeCue?.style === "hype";
-  const scale = isShout ? 0.92 + 0.14 * cuePop : isIntense ? 0.94 + 0.09 * cuePop : 0.96 + 0.05 * cuePop;
+  const scale = isStamp
+    ? 1.42 - 0.42 * cuePop
+    : isNoirCenter
+      ? 0.90 + 0.12 * cuePop
+      : isShout
+        ? 0.92 + 0.14 * cuePop
+        : isIntense
+          ? 0.94 + 0.09 * cuePop
+          : 0.96 + 0.05 * cuePop;
 
-  const textColor =
-    isShout
-      ? "#FFE45E"
-      : activeCue?.role === "khai" || activeCue?.role === "kevin"
-        ? "#FF9EB0"
-        : (activeCue?.role === "hung" || activeCue?.role === "professor") && activeCue?.style === "authority"
-          ? "#FFE066"
-          : activeCue?.role === "linh" || activeCue?.role === "linda"
-            ? "#FFE57F"
-            : activeCue?.style === "punch"
-              ? "#FFEE75"
-              : "#FFFFFF";
+  const textColor = isStamp
+    ? "#F0545C"
+    : isNoirCenter
+      ? "#FFFFFF"
+      : isShout
+        ? "#FFE45E"
+        : activeCue?.role === "khai" || activeCue?.role === "kevin"
+          ? "#FF9EB0"
+          : (activeCue?.role === "hung" || activeCue?.role === "professor") && activeCue?.style === "authority"
+            ? "#FFE066"
+            : activeCue?.role === "linh" || activeCue?.role === "linda"
+              ? "#FFE57F"
+              : activeCue?.style === "punch"
+                ? "#FFEE75"
+                : "#FFFFFF";
 
   // Render pre-parsed word tokens so multi-word `*KEYWORD*` spans stay gold across chunk splits without stray `*`!
   const renderedPhrase = useMemo(() => {
@@ -305,13 +321,26 @@ export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }>
     return visibleTokens.map((tok, idx) => (
       <React.Fragment key={idx}>
         {idx > 0 ? " " : ""}
-        {tok.highlight ? <span style={{ color: "#FFE047" }}>{tok.word}</span> : tok.word}
+        {tok.highlight ? (
+          <span style={{ color: isNoirBW ? "#F2555E" : "#FFE047" }}>{tok.word}</span>
+        ) : (
+          tok.word
+        )}
       </React.Fragment>
     ));
-  }, [visibleTokens]);
+  }, [visibleTokens, isNoirBW]);
 
-  const moodGradeFilter =
-    activeShot?.mood === "filmic_eclipse"
+  const shotElapsedS = activeShot ? Math.max(0, nowSec - activeShot.start_s) : 99;
+  const whipBurst =
+    activeShot?.whip_zoom_punch && shotElapsedS < 0.18
+      ? Math.exp(-shotElapsedS * 18.0) * activeShot.whip_zoom_punch
+      : 0;
+  const whipBlurPx = whipBurst > 0.025 ? Math.min(4.2, whipBurst * 16.0) : 0;
+  const whipScale = 1.0 + Math.min(0.085, whipBurst * 0.34);
+
+  const moodGradeFilter = isNoirBW
+    ? `grayscale(100%) contrast(${noirContrast.toFixed(2)}) brightness(1.06)${whipBlurPx > 0.15 ? ` blur(${whipBlurPx.toFixed(1)}px)` : ""}`
+    : activeShot?.mood === "filmic_eclipse"
       ? "contrast(1.20) saturate(1.24) brightness(0.98)"
       : activeShot?.mood === "filmic_dusk" || activeShot?.mood === "filmic_dark_academia"
         ? "contrast(1.16) saturate(1.18) brightness(0.99)"
@@ -323,14 +352,19 @@ export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }>
     ? "contrast(680%) saturate(0%) brightness(1.38)"
     : moodGradeFilter;
 
-  const isCrimsonEclipse = activeShot?.mood === "filmic_eclipse" && activeShot?.star_color === "#ff2a48";
+  const isCrimsonEclipse = !isNoirBW && activeShot?.mood === "filmic_eclipse" && activeShot?.star_color === "#ff2a48";
 
   return (
-    <AbsoluteFill style={{ backgroundColor: "#060810", overflow: "hidden" }}>
+    <AbsoluteFill style={{ backgroundColor: "#000000", overflow: "hidden" }}>
       {timeline.audioSrc && <Audio src={staticFile(timeline.audioSrc)} />}
 
-      {activeShot && (
-        <AbsoluteFill style={{ filter: canvasFilter }}>
+      {activeShot && !activeShot.blackout && (
+        <AbsoluteFill
+          style={{
+            filter: canvasFilter,
+            transform: whipScale > 1.001 ? `scale(${whipScale.toFixed(4)})` : undefined,
+          }}
+        >
           <ThreeCanvas
             width={width}
             height={height}
@@ -373,18 +407,22 @@ export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }>
         />
       )}
 
-      {/* Cinema Split-Tone Color Grade Polish (Teal-Orange Daylight / Crimson-Obsidian Eclipse Vignette!) */}
-      <AbsoluteFill
-        style={{
-          pointerEvents: "none",
-          background: isCrimsonEclipse
-            ? "radial-gradient(ellipse at 50% 48%, rgba(255,30,60,0.03) 34%, rgba(45,4,14,0.34) 76%, rgba(8,1,5,0.68) 100%)"
-            : activeShot?.mood === "filmic_daylight"
-              ? "linear-gradient(180deg, rgba(255,198,130,0.09) 0%, rgba(20,42,78,0.04) 55%, rgba(10,18,36,0.22) 100%)"
-              : "radial-gradient(ellipse at 50% 45%, rgba(255,180,110,0.04) 38%, rgba(8,12,28,0.34) 100%)",
-          mixBlendMode: "multiply",
-        }}
-      />
+      {/* Cinema Split-Tone Color Grade Polish (Noir B&W Vignette / Teal-Orange Daylight / Crimson-Obsidian Eclipse!) */}
+      {!activeShot?.blackout && (
+        <AbsoluteFill
+          style={{
+            pointerEvents: "none",
+            background: isNoirBW
+              ? "radial-gradient(ellipse at 50% 48%, rgba(255,255,255,0.02) 38%, rgba(0,0,0,0.44) 82%, rgba(0,0,0,0.78) 100%)"
+              : isCrimsonEclipse
+                ? "radial-gradient(ellipse at 50% 48%, rgba(255,30,60,0.03) 34%, rgba(45,4,14,0.34) 76%, rgba(8,1,5,0.68) 100%)"
+                : activeShot?.mood === "filmic_daylight"
+                  ? "linear-gradient(180deg, rgba(255,198,130,0.09) 0%, rgba(20,42,78,0.04) 55%, rgba(10,18,36,0.22) 100%)"
+                  : "radial-gradient(ellipse at 50% 45%, rgba(255,180,110,0.04) 38%, rgba(8,12,28,0.34) 100%)",
+            mixBlendMode: "multiply",
+          }}
+        />
+      )}
       {isCrimsonEclipse && (
         <AbsoluteFill
           style={{
@@ -538,14 +576,52 @@ export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }>
         </div>
       )}
 
-      {/* Dual-Hierarchy Cinema Captions: Quiet Serif Whisper vs Bold Montserrat-900 vs Screaming Gold Shout */}
-      {activeCue && visibleTokens.length > 0 && (
+      {/* Optional Compact Bottom Tag (e.g. "DANCING IS ILLEGAL" on viral beat-drop cut!) */}
+      {activeShot?.bottom_tag && !activeShot.blackout && (
         <div
           style={{
             position: "absolute",
+            bottom: 310,
             left: 56,
             right: 56,
-            ...(isHook && !activeShot?.top_badge ? { top: 268 } : { bottom: 448 }),
+            display: "flex",
+            justifyContent: "center",
+            pointerEvents: "none",
+          }}
+        >
+          <div
+            style={{
+              backgroundColor: "rgba(6, 6, 8, 0.78)",
+              border: "2px solid rgba(255, 255, 255, 0.82)",
+              padding: "8px 22px",
+              fontFamily: "'Montserrat', sans-serif",
+              fontWeight: 900,
+              fontSize: 30,
+              letterSpacing: 3.0,
+              color: "#FFFFFF",
+              textTransform: "uppercase",
+              textShadow: "0 3px 10px rgba(0,0,0,0.95)",
+            }}
+          >
+            {activeShot.bottom_tag}
+          </div>
+        </div>
+      )}
+
+      {/* Dual-Hierarchy Cinema Captions: Noir Center-Pop / Stamp ("YES!") / Standard Narrative Subtitles */}
+      {activeCue && visibleTokens.length > 0 && !activeShot?.blackout && (
+        <div
+          style={{
+            position: "absolute",
+            left: 44,
+            right: 44,
+            ...(isStamp
+              ? { top: 0, bottom: 0, alignItems: "center" }
+              : isNoirCenter
+                ? { top: 0, bottom: 0, alignItems: "center" }
+                : isHook && !activeShot?.top_badge
+                  ? { top: 268 }
+                  : { bottom: 448 }),
             display: "flex",
             justifyContent: "center",
             pointerEvents: "none",
@@ -554,27 +630,42 @@ export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }>
           <div
             style={{
               transform: `scale(${scale.toFixed(3)})`,
-              backgroundColor: isWhisper || isShout ? "transparent" : "rgba(10, 12, 20, 0.64)",
-              padding: isWhisper || isShout ? "6px 14px" : "14px 28px",
+              backgroundColor:
+                isStamp || isNoirCenter || isWhisper || isShout ? "transparent" : "rgba(10, 12, 20, 0.64)",
+              padding: isStamp || isNoirCenter || isWhisper || isShout ? "6px 14px" : "14px 28px",
               borderRadius: 22,
-              border: isWhisper || isShout ? "none" : "2px solid rgba(255, 255, 255, 0.14)",
-              boxShadow: isWhisper || isShout ? "none" : "0 10px 28px rgba(0, 0, 0, 0.55)",
-              maxWidth: 940,
+              border:
+                isStamp || isNoirCenter || isWhisper || isShout ? "none" : "2px solid rgba(255, 255, 255, 0.14)",
+              boxShadow:
+                isStamp || isNoirCenter || isWhisper || isShout ? "none" : "0 10px 28px rgba(0, 0, 0, 0.55)",
+              maxWidth: 960,
               textAlign: "center",
               fontFamily: "'Montserrat', sans-serif",
               fontStyle: isWhisper ? "italic" : "normal",
               fontWeight: isWhisper ? 700 : 900,
-              fontSize: isShout ? 58 : isWhisper ? 46 : isIntense ? 48 : 44,
-              lineHeight: 1.18,
-              letterSpacing: isShout ? 1.2 : 0.4,
-              textTransform: isShout ? ("uppercase" as const) : ("none" as const),
+              fontSize: isStamp ? 148 : isNoirCenter ? 84 : isShout ? 58 : isWhisper ? 46 : isIntense ? 48 : 44,
+              lineHeight: isNoirCenter ? 1.06 : 1.18,
+              letterSpacing: isStamp ? 6.0 : isNoirCenter ? 2.4 : isShout ? 1.2 : 0.4,
+              textTransform: isStamp || isNoirCenter || isShout ? ("uppercase" as const) : ("none" as const),
               textWrap: "balance" as const,
               color: textColor,
-              WebkitTextStroke: isShout ? "3.4px #090B12" : isWhisper ? "1.6px #090B12" : "2.4px #090B12",
+              WebkitTextStroke: isStamp
+                ? "7.5px #08080A"
+                : isNoirCenter
+                  ? "5.2px #08080A"
+                  : isShout
+                    ? "3.4px #090B12"
+                    : isWhisper
+                      ? "1.6px #090B12"
+                      : "2.4px #090B12",
               paintOrder: "stroke fill",
-              textShadow: isShout
-                ? "0 6px 20px rgba(0,0,0,0.98), 0 0 28px rgba(255,212,64,0.45)"
-                : "0 4px 12px rgba(0,0,0,0.95)",
+              textShadow: isStamp
+                ? "0 12px 34px rgba(0,0,0,0.98), 0 0 36px rgba(240,60,72,0.55)"
+                : isNoirCenter
+                  ? "0 8px 24px rgba(0,0,0,0.98), 0 2px 6px rgba(0,0,0,1)"
+                  : isShout
+                    ? "0 6px 20px rgba(0,0,0,0.98), 0 0 28px rgba(255,212,64,0.45)"
+                    : "0 4px 12px rgba(0,0,0,0.95)",
             }}
           >
             {renderedPhrase}
