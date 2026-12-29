@@ -1,6 +1,6 @@
 {
   "episode_id": "school06_no_dancing",
-  "title": "IN THIS SCHOOL, DANCING IS ILLEGAL (HCMUE Noir v5 — 10 Handcrafted Roblox R15 Native Dances + Pure Beat Time-Jump)",
+  "title": "IN THIS SCHOOL, DANCING IS ILLEGAL (HCMUE Noir v6 — 10 Handcrafted Roblox R15 Dances, Fast Continuous Flow)",
   "preset": "cinema_v4_tactile",
   "renderProfile": {
     "enableN8AO": true,
@@ -545,8 +545,6 @@
         36.5
       ],
       "crowdPreset": "off",
-      "beat_chop": true,
-      "beat_chop_jump_s": 0.18,
       "bottom_tag": "DANCING IS ILLEGAL",
       "camera": {
         "mode": "custom",
@@ -584,7 +582,7 @@
           ],
           "rot_z_deg": 0.0,
           "action": "act_r15_01_boss_stomp",
-          "action_speed": 1.32,
+          "action_speed": 2.0,
           "action_loop": true,
           "phase_offset_s": 0.1,
           "face": {
@@ -623,8 +621,6 @@
         35.5
       ],
       "crowdPreset": "off",
-      "beat_chop": true,
-      "beat_chop_jump_s": 0.18,
       "bottom_tag": "DANCING IS ILLEGAL",
       "camera": {
         "mode": "custom",
@@ -662,7 +658,7 @@
           ],
           "rot_z_deg": 0.0,
           "action": "act_r15_09_robot_pop",
-          "action_speed": 1.3,
+          "action_speed": 1.95,
           "action_loop": true,
           "phase_offset_s": 0.0,
           "face": {
@@ -703,8 +699,6 @@
         1.15
       ],
       "crowdPreset": "off",
-      "beat_chop": true,
-      "beat_chop_jump_s": 0.18,
       "camera": {
         "mode": "custom",
         "loc_bl": [
@@ -741,7 +735,7 @@
           ],
           "rot_z_deg": 18.0,
           "action": "act_r15_04_clinic_groove",
-          "action_speed": 1.32,
+          "action_speed": 2.25,
           "action_loop": true,
           "phase_offset_s": 0.1,
           "face": {
@@ -760,7 +754,7 @@
           ],
           "rot_z_deg": -18.0,
           "action": "act_r15_04_clinic_groove",
-          "action_speed": 1.32,
+          "action_speed": 2.25,
           "action_loop": true,
           "phase_offset_s": 1.1,
           "face": {
@@ -783,8 +777,6 @@
         1.18
       ],
       "crowdPreset": "off",
-      "beat_chop": true,
-      "beat_chop_jump_s": 0.16,
       "camera": {
         "mode": "custom",
         "loc_bl": [
@@ -821,7 +813,7 @@
           ],
           "rot_z_deg": 22.0,
           "action": "act_r15_08_griddy_glide",
-          "action_speed": 1.32,
+          "action_speed": 2.35,
           "action_loop": true,
           "phase_offset_s": 0.0,
           "face": {
@@ -840,7 +832,7 @@
           ],
           "rot_z_deg": -18.0,
           "action": "act_r15_08_griddy_glide",
-          "action_speed": 1.32,
+          "action_speed": 2.35,
           "action_loop": true,
           "phase_offset_s": 0.5,
           "face": {
@@ -863,8 +855,6 @@
         1.4
       ],
       "crowdPreset": "off",
-      "beat_chop": true,
-      "beat_chop_jump_s": 0.18,
       "camera": {
         "mode": "custom",
         "loc_bl": [
@@ -901,7 +891,7 @@
           ],
           "rot_z_deg": -62.0,
           "action": "act_r15_02_drill_zdrop",
-          "action_speed": 1.35,
+          "action_speed": 2.4,
           "action_loop": true,
           "phase_offset_s": 0.0,
           "face": {
@@ -920,7 +910,7 @@
           ],
           "rot_z_deg": -68.0,
           "action": "act_r15_02_drill_zdrop",
-          "action_speed": 1.35,
+          "action_speed": 2.4,
           "action_loop": true,
           "phase_offset_s": 0.5,
           "face": {
@@ -943,8 +933,6 @@
         28.4
       ],
       "crowdPreset": "off",
-      "beat_chop": true,
-      "beat_chop_jump_s": 0.18,
       "camera": {
         "mode": "custom",
         "loc_bl": [
@@ -981,7 +969,7 @@
           ],
           "rot_z_deg": -18.0,
           "action": "act_r15_06_rooftop_bounce",
-          "action_speed": 1.32,
+          "action_speed": 2.25,
           "action_loop": true,
           "phase_offset_s": 0.0,
           "face": {
@@ -1000,7 +988,7 @@
           ],
           "rot_z_deg": -26.0,
           "action": "act_r15_06_rooftop_bounce",
-          "action_speed": 1.32,
+          "action_speed": 2.25,
           "action_loop": true,
           "phase_offset_s": 1.0,
           "face": {
@@ -1023,8 +1011,6 @@
         28.4
       ],
       "crowdPreset": "off",
-      "beat_chop": true,
-      "beat_chop_jump_s": 0.18,
       "camera": {
         "mode": "custom",
         "loc_bl": [
@@ -1061,7 +1047,7 @@
           ],
           "rot_z_deg": 22.0,
           "action": "act_r15_10_celebration_hop",
-          "action_speed": 1.32,
+          "action_speed": 2.2,
           "action_loop": true,
           "phase_offset_s": 0.25,
           "face": {
@@ -1080,7 +1066,7 @@
           ],
           "rot_z_deg": 14.0,
           "action": "act_r15_10_celebration_hop",
-          "action_speed": 1.32,
+          "action_speed": 2.2,
           "action_loop": true,
           "phase_offset_s": 2.25,
           "face": {
@@ -1103,8 +1089,6 @@
         40.5
       ],
       "crowdPreset": "off",
-      "beat_chop": true,
-      "beat_chop_jump_s": 0.2,
       "camera": {
         "mode": "custom",
         "loc_bl": [
@@ -1141,7 +1125,7 @@
           ],
           "rot_z_deg": -10.0,
           "action": "act_r15_07_hoodie_drop",
-          "action_speed": 1.32,
+          "action_speed": 2.3,
           "action_loop": true,
           "phase_offset_s": 0.0,
           "face": {
@@ -1160,7 +1144,7 @@
           ],
           "rot_z_deg": 10.0,
           "action": "act_r15_07_hoodie_drop",
-          "action_speed": 1.32,
+          "action_speed": 2.3,
           "action_loop": true,
           "phase_offset_s": 1.0,
           "face": {
@@ -1183,8 +1167,6 @@
         1.4
       ],
       "crowdPreset": "off",
-      "beat_chop": true,
-      "beat_chop_jump_s": 0.18,
       "camera": {
         "mode": "custom",
         "loc_bl": [
@@ -1221,7 +1203,7 @@
           ],
           "rot_z_deg": -8.0,
           "action": "act_r15_03_smooth_shuffle",
-          "action_speed": 1.3,
+          "action_speed": 2.25,
           "action_loop": true,
           "phase_offset_s": 0.0,
           "face": {
@@ -1240,7 +1222,7 @@
           ],
           "rot_z_deg": 0.0,
           "action": "act_r15_03_smooth_shuffle",
-          "action_speed": 1.3,
+          "action_speed": 2.25,
           "action_loop": true,
           "phase_offset_s": 1.0,
           "face": {
@@ -1259,7 +1241,7 @@
           ],
           "rot_z_deg": 8.0,
           "action": "act_r15_03_smooth_shuffle",
-          "action_speed": 1.3,
+          "action_speed": 2.25,
           "action_loop": true,
           "phase_offset_s": 2.0,
           "face": {
@@ -1282,8 +1264,6 @@
         36.0
       ],
       "crowdPreset": "off",
-      "beat_chop": true,
-      "beat_chop_jump_s": 0.18,
       "camera": {
         "mode": "custom",
         "loc_bl": [
@@ -1320,7 +1300,7 @@
           ],
           "rot_z_deg": 0.0,
           "action": "act_r15_01_boss_stomp",
-          "action_speed": 1.32,
+          "action_speed": 2.0,
           "action_loop": true,
           "phase_offset_s": 2.0,
           "face": {
@@ -1353,8 +1333,6 @@
         38.0
       ],
       "crowdPreset": "off",
-      "beat_chop": true,
-      "beat_chop_jump_s": 0.16,
       "camera": {
         "mode": "custom",
         "loc_bl": [
@@ -1391,7 +1369,7 @@
           ],
           "rot_z_deg": 0.0,
           "action": "act_r15_05_elevator_swagger",
-          "action_speed": 1.3,
+          "action_speed": 1.95,
           "action_loop": true,
           "phase_offset_s": 1.0,
           "face": {
@@ -1415,8 +1393,6 @@
         1.15
       ],
       "crowdPreset": "off",
-      "beat_chop": true,
-      "beat_chop_jump_s": 0.16,
       "camera": {
         "mode": "custom",
         "loc_bl": [
@@ -1453,7 +1429,7 @@
           ],
           "rot_z_deg": 28.0,
           "action": "act_r15_02_drill_zdrop",
-          "action_speed": 1.35,
+          "action_speed": 2.4,
           "action_loop": true,
           "phase_offset_s": 2.0,
           "face": {
@@ -1472,7 +1448,7 @@
           ],
           "rot_z_deg": 16.0,
           "action": "act_r15_02_drill_zdrop",
-          "action_speed": 1.35,
+          "action_speed": 2.4,
           "action_loop": true,
           "phase_offset_s": 0.0,
           "face": {
@@ -1491,7 +1467,7 @@
           ],
           "rot_z_deg": 34.0,
           "action": "act_r15_02_drill_zdrop",
-          "action_speed": 1.35,
+          "action_speed": 2.4,
           "action_loop": true,
           "phase_offset_s": 1.0,
           "face": {
@@ -1514,8 +1490,6 @@
         1.2
       ],
       "crowdPreset": "off",
-      "beat_chop": true,
-      "beat_chop_jump_s": 0.18,
       "camera": {
         "mode": "custom",
         "loc_bl": [
@@ -1552,7 +1526,7 @@
           ],
           "rot_z_deg": 18.0,
           "action": "act_r15_04_clinic_groove",
-          "action_speed": 1.32,
+          "action_speed": 2.25,
           "action_loop": true,
           "phase_offset_s": 2.0,
           "face": {
@@ -1571,7 +1545,7 @@
           ],
           "rot_z_deg": 8.0,
           "action": "act_r15_04_clinic_groove",
-          "action_speed": 1.32,
+          "action_speed": 2.25,
           "action_loop": true,
           "phase_offset_s": 2.5,
           "face": {
@@ -1590,7 +1564,7 @@
           ],
           "rot_z_deg": 26.0,
           "action": "act_r15_04_clinic_groove",
-          "action_speed": 1.32,
+          "action_speed": 2.25,
           "action_loop": true,
           "phase_offset_s": 3.0,
           "face": {
@@ -1613,8 +1587,6 @@
         4.0
       ],
       "crowdPreset": "off",
-      "beat_chop": true,
-      "beat_chop_jump_s": 0.18,
       "camera": {
         "mode": "custom",
         "loc_bl": [
@@ -1651,7 +1623,7 @@
           ],
           "rot_z_deg": 0.0,
           "action": "act_r15_05_elevator_swagger",
-          "action_speed": 1.32,
+          "action_speed": 2.25,
           "action_loop": true,
           "phase_offset_s": 0.0,
           "face": {
@@ -1670,7 +1642,7 @@
           ],
           "rot_z_deg": -10.0,
           "action": "act_r15_05_elevator_swagger",
-          "action_speed": 1.32,
+          "action_speed": 2.25,
           "action_loop": true,
           "phase_offset_s": 1.0,
           "face": {
@@ -1689,7 +1661,7 @@
           ],
           "rot_z_deg": 10.0,
           "action": "act_r15_05_elevator_swagger",
-          "action_speed": 1.32,
+          "action_speed": 2.25,
           "action_loop": true,
           "phase_offset_s": 2.0,
           "face": {
@@ -1729,8 +1701,6 @@
         1.35
       ],
       "crowdPreset": "off",
-      "beat_chop": true,
-      "beat_chop_jump_s": 0.18,
       "camera": {
         "mode": "custom",
         "loc_bl": [
@@ -1767,7 +1737,7 @@
           ],
           "rot_z_deg": 0.0,
           "action": "act_r15_06_rooftop_bounce",
-          "action_speed": 1.32,
+          "action_speed": 2.25,
           "action_loop": true,
           "phase_offset_s": 2.0,
           "face": {
@@ -1786,7 +1756,7 @@
           ],
           "rot_z_deg": -12.0,
           "action": "act_r15_06_rooftop_bounce",
-          "action_speed": 1.32,
+          "action_speed": 2.25,
           "action_loop": true,
           "phase_offset_s": 2.5,
           "face": {
@@ -1805,7 +1775,7 @@
           ],
           "rot_z_deg": 12.0,
           "action": "act_r15_06_rooftop_bounce",
-          "action_speed": 1.32,
+          "action_speed": 2.25,
           "action_loop": true,
           "phase_offset_s": 3.0,
           "face": {
@@ -1828,8 +1798,6 @@
         1.15
       ],
       "crowdPreset": "off",
-      "beat_chop": true,
-      "beat_chop_jump_s": 0.2,
       "camera": {
         "mode": "custom",
         "loc_bl": [
@@ -1866,7 +1834,7 @@
           ],
           "rot_z_deg": 0.0,
           "action": "act_r15_08_griddy_glide",
-          "action_speed": 1.35,
+          "action_speed": 2.35,
           "action_loop": true,
           "phase_offset_s": 0.0,
           "face": {
@@ -1885,7 +1853,7 @@
           ],
           "rot_z_deg": -10.0,
           "action": "act_r15_07_hoodie_drop",
-          "action_speed": 1.35,
+          "action_speed": 2.3,
           "action_loop": true,
           "phase_offset_s": 1.0,
           "face": {
@@ -1904,7 +1872,7 @@
           ],
           "rot_z_deg": 10.0,
           "action": "act_r15_09_robot_pop",
-          "action_speed": 1.35,
+          "action_speed": 2.25,
           "action_loop": true,
           "phase_offset_s": 2.0,
           "face": {
@@ -1923,7 +1891,7 @@
           ],
           "rot_z_deg": 0.0,
           "action": "act_r15_10_celebration_hop",
-          "action_speed": 1.35,
+          "action_speed": 2.2,
           "action_loop": true,
           "phase_offset_s": 0.25,
           "face": {
@@ -1946,8 +1914,6 @@
         10.5
       ],
       "crowdPreset": "off",
-      "beat_chop": true,
-      "beat_chop_jump_s": 0.18,
       "camera": {
         "mode": "custom",
         "loc_bl": [
@@ -1984,7 +1950,7 @@
           ],
           "rot_z_deg": 0.0,
           "action": "act_r15_01_boss_stomp",
-          "action_speed": 1.35,
+          "action_speed": 2.05,
           "action_loop": true,
           "phase_offset_s": 2.2,
           "face": {
@@ -2004,7 +1970,7 @@
           ],
           "rot_z_deg": -32.0,
           "action": "act_r15_02_drill_zdrop",
-          "action_speed": 1.35,
+          "action_speed": 2.4,
           "action_loop": true,
           "phase_offset_s": 0.0,
           "face": {
@@ -2023,7 +1989,7 @@
           ],
           "rot_z_deg": -8.0,
           "action": "act_r15_10_celebration_hop",
-          "action_speed": 1.35,
+          "action_speed": 2.25,
           "action_loop": true,
           "phase_offset_s": 0.25,
           "face": {
@@ -2042,7 +2008,7 @@
           ],
           "rot_z_deg": 8.0,
           "action": "act_r15_09_robot_pop",
-          "action_speed": 1.35,
+          "action_speed": 2.3,
           "action_loop": true,
           "phase_offset_s": 0.0,
           "face": {
@@ -2061,7 +2027,7 @@
           ],
           "rot_z_deg": -14.0,
           "action": "act_r15_03_smooth_shuffle",
-          "action_speed": 1.35,
+          "action_speed": 2.3,
           "action_loop": true,
           "phase_offset_s": 0.5,
           "face": {
@@ -2080,7 +2046,7 @@
           ],
           "rot_z_deg": 14.0,
           "action": "act_r15_08_griddy_glide",
-          "action_speed": 1.35,
+          "action_speed": 2.35,
           "action_loop": true,
           "phase_offset_s": 0.5,
           "face": {
