@@ -335,8 +335,8 @@ export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }>
     activeShot?.whip_zoom_punch && shotElapsedS < 0.18
       ? Math.exp(-shotElapsedS * 18.0) * activeShot.whip_zoom_punch
       : 0;
-  const whipBlurPx = whipBurst > 0.025 ? Math.min(3.8, whipBurst * 13.5) : 0;
-  const whipScale = 1.0 + Math.min(0.085, whipBurst * 0.30);
+  const whipBlurPx = whipBurst > 0.025 ? Math.min(4.6, whipBurst * 16.5) : 0;
+  const whipScale = 1.0 + Math.min(0.105, whipBurst * 0.36);
 
   const moodGradeFilter = isNoirBW
     ? `grayscale(100%) contrast(${noirContrast.toFixed(2)}) brightness(1.06)${whipBlurPx > 0.15 ? ` blur(${whipBlurPx.toFixed(1)}px)` : ""}`
