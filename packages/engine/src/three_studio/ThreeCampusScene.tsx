@@ -635,7 +635,8 @@ const FilmicLighting: React.FC<{
   const fillRef = useRef<THREE.DirectionalLight>(null);
   const spotRef = useRef<THREE.SpotLight>(null);
   const sharedTarget = useMemo(() => new THREE.Object3D(), []);
-  const spotDim = noirSpotlight ? 0.18 : 1.0;
+  const spotTarget = useMemo(() => new THREE.Object3D(), []);
+  const spotDim = noirSpotlight ? 0.24 : 1.0;
 
   // Compute Camera-Relative Rim Light position so EVERY camera angle gets a razor-crisp Pixar rim edge!
   const camToFocus = useMemo(() => {
@@ -715,13 +716,16 @@ const FilmicLighting: React.FC<{
   }
   if (rimRef.current) rimRef.current.target = sharedTarget;
   if (fillRef.current) fillRef.current.target = sharedTarget;
-  if (spotRef.current) spotRef.current.target = sharedTarget;
+  spotTarget.position.set(f[0], f[1] - 0.70, f[2]);
+  spotTarget.updateMatrixWorld();
+  if (spotRef.current) spotRef.current.target = spotTarget;
 
   return (
     <>
       <primitive object={sharedTarget} />
+      <primitive object={spotTarget} />
       <AtmosphericSkyDome mood={mood} centerThree={f} t={t} enableMieClouds={enableMieClouds} radius={skyRadius} />
-      {enableGodRays && isOutdoorCampus && camToFocus.dist < 32.0 && (
+      {enableGodRays && isOutdoorCampus && !noirSpotlight && !showBlockBPracticals && camToFocus.dist < 32.0 && (
         <VolumetricLightShafts3D mood={mood} focusThree={f} t={t} />
       )}
       {/* 100% Offline, High-Res Studio Cinema IBL with Sky + Key + Rim + Warm Ground Bounce */}
@@ -760,12 +764,13 @@ const FilmicLighting: React.FC<{
         />
       </Environment>
       <hemisphereLight args={[cfg.hemiSky, cfg.hemiGround, cfg.hemiInt * spotDim]} />
+      {noirSpotlight && <ambientLight color="#c4ccd8" intensity={0.22} />}
       <directionalLight
         ref={keyRef}
         position={[f[0] + cfg.keyOffset[0], f[1] + cfg.keyOffset[1], f[2] + cfg.keyOffset[2]]}
         color={cfg.keyColor}
-        intensity={cfg.keyInt * spotDim}
-        castShadow
+        intensity={noirSpotlight ? 0.0 : cfg.keyInt}
+        castShadow={!noirSpotlight}
         shadow-mapSize={[shadowRes, shadowRes]}
         shadow-radius={3.2}
         shadow-bias={-0.00025}
@@ -782,26 +787,26 @@ const FilmicLighting: React.FC<{
         ref={rimRef}
         position={rimPos}
         color={effectiveRimColor}
-        intensity={cfg.rimInt * (noirSpotlight ? 1.15 : 1.0)}
+        intensity={cfg.rimInt * (noirSpotlight ? 0.85 : 1.0)}
       />
       {/* Soft Cool/Ambient Shadow Fill (locked onto focusBL — never flattens contrast!) */}
       <directionalLight
         ref={fillRef}
         position={fillPos}
         color={cfg.fillColor}
-        intensity={cfg.fillInt * spotDim}
+        intensity={cfg.fillInt * (noirSpotlight ? 0.16 : 1.0)}
       />
-      {/* Theatrical Noir-Plus Overhead Spotlight Cone (blasts crisp glowing circle pool onto solo dancer & floor!) */}
+      {/* Theatrical Noir-Plus Vertical Overhead Spotlight Cone (straight down onto solo hero & floor — ZERO wall grazing artifacts!) */}
       {noirSpotlight && (
         <spotLight
           ref={spotRef}
-          position={[f[0] + 0.12, f[1] + 2.65, f[2] + 0.35]}
+          position={[f[0], f[1] + 2.45, f[2]]}
           color="#ffffff"
-          intensity={58.0}
-          angle={0.48}
-          penumbra={0.38}
-          distance={12.0}
-          decay={1.45}
+          intensity={62.0}
+          angle={0.42}
+          penumbra={0.72}
+          distance={5.6}
+          decay={1.9}
         />
       )}
       {/* Hero Eye/Glasses Catchlight & Warm Ground-Bounce Uplight (calibrated to preserve deep mood shadows!) */}

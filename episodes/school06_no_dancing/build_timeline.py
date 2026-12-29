@@ -28,6 +28,26 @@ FPS = 60
 DURATION_S = 17.133
 TOTAL_FRAMES = int(round(DURATION_S * FPS))  # 1028 frames @ 60fps!
 
+# Exact 154.3 BPM double-time sync:
+# Each `act_r15_*` clip has 8 keyframes spaced 0.500s apart (4.000s total).
+# At speed = 2.572x (exact 2 * 154.3 / 120), every 2nd keyframe lands on the exact kick/snare beat (0.3888s)!
+BPM = 154.3
+BEAT_DROP_S = 4.410
+BPM_DOUBLE_SPEED = round(2.0 * (BPM / 120.0), 4)  # 2.5717x -> exact musical lock!
+
+
+def _beat_phase(shot_start_s: float, phrase_idx: int = 0, speed: float = BPM_DOUBLE_SPEED) -> float:
+    """
+    Compute exact `phase_offset_s` so the 4.000s (0.500s/keyframe) dance lands RIGHT ON
+    the 154.3 BPM kick/snare grid (`BEAT_DROP_S + k * 60/BPM`)!
+    `phrase_idx` shifts by whole keyframe steps (0..7 -> 0.0..3.5s) for Phrase 1/2 variety.
+    """
+    # Note: R15Actor evaluates `evalT = ((shotTimeS + phaseOff) * speed) % 4.0`.
+    # We want `(shot_start_s - BEAT_DROP_S)` elapsed music time to match `phase_offset_s`!
+    elapsed_since_drop = max(0.0, shot_start_s - BEAT_DROP_S)
+    phrase_s = (phrase_idx * 0.500) / max(0.1, speed)
+    return round((elapsed_since_drop + phrase_s) % (4.0 / speed), 4)
+
 EXACT_BEAT_TIMES_S = [
     4.41, 4.78, 5.17, 5.56, 5.91, 6.23, 6.65, 7.00, 7.38, 7.78,
     8.10, 8.40, 8.94, 9.26, 9.56, 9.89, 10.19, 10.47, 10.91, 11.33,
@@ -246,7 +266,7 @@ def build_timeline() -> dict[str, Any]:
                 "handheld_energy": 0.022,
             },
             "actors": [
-                giant_cole("act_r15_01_boss_stomp", speed=2.00, phase=0.1, brow="smug", mouth="smile"),
+                giant_cole("act_r15_01_boss_stomp", speed=BPM_DOUBLE_SPEED, phase=_beat_phase(4.417, 0), brow="smug", mouth="smile"),
             ],
             "vfx": [
                 {"id": "drop_flash_05", "kind": "impact_flash", "start_s": 4.417, "duration_s": 0.24, "color": "#FFFFFF"},
@@ -277,7 +297,7 @@ def build_timeline() -> dict[str, Any]:
                 "handheld_energy": 0.018,
             },
             "actors": [
-                giant_cole("act_r15_09_robot_pop", speed=1.95, phase=0.0, brow="smug", mouth="smile"),
+                giant_cole("act_r15_09_robot_pop", speed=BPM_DOUBLE_SPEED, phase=_beat_phase(5.000, 0), brow="smug", mouth="smile"),
             ],
             "props": [
                 {"id": "sign_curb_06", "glb": "dancing_illegal_curb_sign", "pos_bl": [87.0, 7.6, 0.03], "rot_deg": [0, 0, 22], "scale": 1.1},
@@ -307,7 +327,7 @@ def build_timeline() -> dict[str, Any]:
                 "handheld_energy": 0.015,
             },
             "actors": [
-                _actor("leo_sb1", "leo", [77.2, 78.2, 0.45], 16.0, "act_r15_04_clinic_groove", speed=2.25, phase=0.1, brow="happy", mouth="smile"),
+                _actor("leo_sb1", "leo", [77.2, 78.2, 0.45], 16.0, "act_r15_04_clinic_groove", speed=BPM_DOUBLE_SPEED, phase=_beat_phase(5.483, 0), brow="happy", mouth="smile"),
             ],
         },
         # #08 (6.183 - 6.733s): SOLO LEO — JUMP-CUT TIGHT PUSH-IN UNDER SẢNH B SPOTLIGHT!
@@ -334,7 +354,7 @@ def build_timeline() -> dict[str, Any]:
                 "handheld_energy": 0.016,
             },
             "actors": [
-                _actor("leo_sb2", "leo", [77.2, 78.2, 0.45], 20.0, "act_r15_08_griddy_glide", speed=2.35, phase=0.0, brow="smug", mouth="smile"),
+                _actor("leo_sb2", "leo", [77.2, 78.2, 0.45], 20.0, "act_r15_08_griddy_glide", speed=BPM_DOUBLE_SPEED, phase=_beat_phase(6.183, 0), brow="smug", mouth="smile"),
             ],
         },
         # #09 (6.733 - 7.500s — 0:07!!): SOLO GUARD BÁC DRILL IN COURTYARD + NEW REALISTIC TREES + 10-STORY BLOCK C!
@@ -360,7 +380,7 @@ def build_timeline() -> dict[str, Any]:
                 "handheld_energy": 0.018,
             },
             "actors": [
-                _actor("guard_07_drill", "guard_bac", [86.4, 55.0, 0.02], -65.0, "act_r15_02_drill_zdrop", speed=2.40, phase=0.0, brow="smug", mouth="smirk"),
+                _actor("guard_07_drill", "guard_bac", [86.4, 55.0, 0.02], -65.0, "act_r15_02_drill_zdrop", speed=BPM_DOUBLE_SPEED, phase=_beat_phase(6.733, 0), brow="smug", mouth="smirk"),
             ],
         },
         # #10 (7.500 - 8.167s): SOLO MAYA — ROOFTOP BOUNCE ON ĐỈNH NÓC TÒA A!
@@ -386,7 +406,7 @@ def build_timeline() -> dict[str, Any]:
                 "handheld_energy": 0.016,
             },
             "actors": [
-                _actor("maya_r1", "maya", [76.2, 24.8, 27.33], -18.0, "act_r15_06_rooftop_bounce", speed=2.25, phase=0.0, brow="happy", mouth="smile"),
+                _actor("maya_r1", "maya", [76.2, 24.8, 27.33], -18.0, "act_r15_06_rooftop_bounce", speed=BPM_DOUBLE_SPEED, phase=_beat_phase(7.500, 0), brow="happy", mouth="smile"),
             ],
         },
         # #11 (8.167 - 8.617s): SOLO CHEF SAM — AIRBORNE STAR-JUMP REVERSE ANGLE ĐỈNH NÓC TÒA A!
@@ -412,7 +432,7 @@ def build_timeline() -> dict[str, Any]:
                 "handheld_energy": 0.018,
             },
             "actors": [
-                _actor("chef_r2", "chef_sam", [76.2, 24.8, 27.33], 22.0, "act_r15_10_celebration_hop", speed=2.20, phase=0.25, brow="happy", mouth="smile"),
+                _actor("chef_r2", "chef_sam", [76.2, 24.8, 27.33], 22.0, "act_r15_10_celebration_hop", speed=BPM_DOUBLE_SPEED, phase=_beat_phase(8.167, 1), brow="happy", mouth="smile"),
             ],
         },
         # #12 (8.617 - 9.867s): SOLO MARCUS — HOODIE DROP ON ĐỈNH THÁP KÍNH TÒA C (1.25s Kinetic Pan!)
@@ -438,7 +458,7 @@ def build_timeline() -> dict[str, Any]:
                 "handheld_energy": 0.018,
             },
             "actors": [
-                _actor("marcus_rc", "marcus", [130.2, 54.0, 39.5], 0.0, "act_r15_07_hoodie_drop", speed=2.30, phase=0.0, brow="smug", mouth="smile"),
+                _actor("marcus_rc", "marcus", [130.2, 54.0, 39.5], 0.0, "act_r15_07_hoodie_drop", speed=BPM_DOUBLE_SPEED, phase=_beat_phase(8.617, 0), brow="smug", mouth="smile"),
             ],
         },
         # #13 (9.867 - 10.633s): SOLO PE STUDENT — SMOOTH SHUFFLE AT "I ❤️ HCMUE" + NEW ROYAL PALMS!
@@ -464,7 +484,7 @@ def build_timeline() -> dict[str, Any]:
                 "handheld_energy": 0.018,
             },
             "actors": [
-                _actor("pe_m_13", "sv_pe_male", [100.0, 5.4, 0.02], 0.0, "act_r15_03_smooth_shuffle", speed=2.25, phase=0.0, brow="happy", mouth="smile"),
+                _actor("pe_m_13", "sv_pe_male", [100.0, 5.4, 0.02], 0.0, "act_r15_03_smooth_shuffle", speed=BPM_DOUBLE_SPEED, phase=_beat_phase(9.867, 0), brow="happy", mouth="smile"),
             ],
         },
 
@@ -494,7 +514,7 @@ def build_timeline() -> dict[str, Any]:
                 "handheld_energy": 0.022,
             },
             "actors": [
-                giant_cole("act_r15_01_boss_stomp", speed=2.00, phase=2.0, brow="smug", mouth="smile"),
+                giant_cole("act_r15_01_boss_stomp", speed=BPM_DOUBLE_SPEED, phase=_beat_phase(10.633, 4), brow="smug", mouth="smile"),
             ],
             "vfx": [
                 {"id": "c2_flash_14", "kind": "impact_flash", "start_s": 10.633, "duration_s": 0.20, "color": "#FFFFFF"},
@@ -523,7 +543,7 @@ def build_timeline() -> dict[str, Any]:
                 "handheld_energy": 0.020,
             },
             "actors": [
-                giant_cole("act_r15_05_elevator_swagger", speed=1.95, phase=1.0, brow="smug", mouth="smile"),
+                giant_cole("act_r15_05_elevator_swagger", speed=BPM_DOUBLE_SPEED, phase=_beat_phase(11.283, 2), brow="smug", mouth="smile"),
             ],
             "vfx": [
                 {"id": "c2_speed_15", "kind": "speedlines", "start_s": 11.283, "duration_s": 0.45},
@@ -553,7 +573,7 @@ def build_timeline() -> dict[str, Any]:
                 "handheld_energy": 0.016,
             },
             "actors": [
-                _actor("maya_16", "maya", [76.6, 78.2, 0.45], 24.0, "act_r15_02_drill_zdrop", speed=2.40, phase=2.0, brow="happy", mouth="smile"),
+                _actor("maya_16", "maya", [76.6, 78.2, 0.45], 24.0, "act_r15_02_drill_zdrop", speed=BPM_DOUBLE_SPEED, phase=_beat_phase(11.750, 4), brow="happy", mouth="smile"),
             ],
         },
         # #17 (12.233 - 13.000s): SOLO LEO — TIGHT JUMP-CUT PUSH-IN UNDER SẢNH B SPOTLIGHT!
@@ -580,7 +600,7 @@ def build_timeline() -> dict[str, Any]:
                 "handheld_energy": 0.016,
             },
             "actors": [
-                _actor("leo_17", "leo", [76.6, 78.2, 0.45], 16.0, "act_r15_04_clinic_groove", speed=2.25, phase=2.0, brow="happy", mouth="smile"),
+                _actor("leo_17", "leo", [76.6, 78.2, 0.45], 16.0, "act_r15_04_clinic_groove", speed=BPM_DOUBLE_SPEED, phase=_beat_phase(12.233, 4), brow="happy", mouth="smile"),
             ],
         },
         # #18 (13.000 - 13.767s): SOLO LECTURER MS. LAN — COOL SWAGGER ON BLOCK A RED GRAND STAIRS!
@@ -606,7 +626,7 @@ def build_timeline() -> dict[str, Any]:
                 "handheld_energy": 0.016,
             },
             "actors": [
-                _actor("lan_18", "lecturer_ms_lan", [76.5, 16.0, 3.06], 0.0, "act_r15_05_elevator_swagger", speed=2.25, phase=0.0, brow="smug", mouth="smile"),
+                _actor("lan_18", "lecturer_ms_lan", [76.5, 16.0, 3.06], 0.0, "act_r15_05_elevator_swagger", speed=BPM_DOUBLE_SPEED, phase=_beat_phase(13.000, 0), brow="smug", mouth="smile"),
             ],
             "props": [
                 {"id": "sign_principal_18", "glb": "principal_sign", "pos_bl": [76.5, 17.6, 10.6], "rot_deg": [0, 0, 0], "scale": 1.35},
@@ -635,7 +655,7 @@ def build_timeline() -> dict[str, Any]:
                 "handheld_energy": 0.016,
             },
             "actors": [
-                _actor("maya_19", "maya", [50.0, 114.2, 0.02], 0.0, "act_r15_06_rooftop_bounce", speed=2.25, phase=2.0, brow="happy", mouth="smile"),
+                _actor("maya_19", "maya", [50.0, 114.2, 0.02], 0.0, "act_r15_06_rooftop_bounce", speed=BPM_DOUBLE_SPEED, phase=_beat_phase(13.767, 4), brow="happy", mouth="smile"),
             ],
         },
         # #20 (14.883 - 16.133s): SOLO MARCUS — GRIDDY GLIDE WITH DYNAMIC TRUCKING ARC ON SÂN M!
@@ -661,7 +681,7 @@ def build_timeline() -> dict[str, Any]:
                 "handheld_energy": 0.018,
             },
             "actors": [
-                _actor("marcus_20", "marcus", [25.5, 205.6, 0.025], 0.0, "act_r15_08_griddy_glide", speed=2.35, phase=0.0, brow="smug", mouth="smile"),
+                _actor("marcus_20", "marcus", [25.5, 205.6, 0.025], 0.0, "act_r15_08_griddy_glide", speed=BPM_DOUBLE_SPEED, phase=_beat_phase(14.883, 0), brow="smug", mouth="smile"),
             ],
         },
         # #21 (16.133 - 16.917s): GRAND FINALE — THE ONLY FULL-SQUAD SCENE! GIANT PRINCIPAL + 5 HERO DANCERS!
@@ -687,12 +707,12 @@ def build_timeline() -> dict[str, Any]:
                 "handheld_energy": 0.022,
             },
             "actors": [
-                giant_cole("act_r15_01_boss_stomp", speed=2.05, phase=2.2, brow="happy", mouth="smile"),
-                _actor("leo_21", "leo", [76.5, 12.2, 1.58], -32.0, "act_r15_02_drill_zdrop", speed=2.40, phase=0.0, brow="happy", mouth="smile"),
-                _actor("maya_21", "maya", [74.6, 12.2, 1.58], -8.0, "act_r15_10_celebration_hop", speed=2.25, phase=0.25, brow="happy", mouth="smile"),
-                _actor("marcus_21", "marcus", [78.4, 12.2, 1.58], 8.0, "act_r15_09_robot_pop", speed=2.30, phase=0.0, brow="smug", mouth="smile"),
-                _actor("guard_21", "guard_bac", [72.8, 12.2, 1.58], -14.0, "act_r15_03_smooth_shuffle", speed=2.30, phase=0.5, brow="happy", mouth="smile"),
-                _actor("pe_21", "sv_pe_male", [80.2, 12.2, 1.58], 14.0, "act_r15_08_griddy_glide", speed=2.35, phase=0.5, brow="happy", mouth="smile"),
+                giant_cole("act_r15_01_boss_stomp", speed=BPM_DOUBLE_SPEED, phase=_beat_phase(16.133, 4), brow="happy", mouth="smile"),
+                _actor("leo_21", "leo", [76.5, 12.2, 1.58], -32.0, "act_r15_02_drill_zdrop", speed=BPM_DOUBLE_SPEED, phase=_beat_phase(16.133, 0), brow="happy", mouth="smile"),
+                _actor("maya_21", "maya", [74.6, 12.2, 1.58], -8.0, "act_r15_10_celebration_hop", speed=BPM_DOUBLE_SPEED, phase=_beat_phase(16.133, 1), brow="happy", mouth="smile"),
+                _actor("marcus_21", "marcus", [78.4, 12.2, 1.58], 8.0, "act_r15_09_robot_pop", speed=BPM_DOUBLE_SPEED, phase=_beat_phase(16.133, 0), brow="smug", mouth="smile"),
+                _actor("guard_21", "guard_bac", [72.8, 12.2, 1.58], -14.0, "act_r15_03_smooth_shuffle", speed=BPM_DOUBLE_SPEED, phase=_beat_phase(16.133, 2), brow="happy", mouth="smile"),
+                _actor("pe_21", "sv_pe_male", [80.2, 12.2, 1.58], 14.0, "act_r15_08_griddy_glide", speed=BPM_DOUBLE_SPEED, phase=_beat_phase(16.133, 2), brow="happy", mouth="smile"),
             ],
             "props": [
                 {"id": "sign_nodance_21", "glb": "no_dancing_sign", "pos_bl": [71.4, 7.2, 0.03], "rot_deg": [0, 0, 14], "scale": 1.05},
