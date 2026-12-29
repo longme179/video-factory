@@ -820,11 +820,13 @@ def build_r15_character(key: str) -> dict[str, Any]:
             v.co = Vector((p.x * sf, p.y * sf, (p.z - zmin) * sf))
         o.data.update()
 
-    # Rotate Left & Right arms up by -70 deg (lands 100% FLUSH against torso on act_idle_breathe!)
-    piv_l = Vector((0.318, 0.0, 1.155))
-    piv_r = Vector((-0.318, 0.0, 1.155))
-    rot_l = Matrix.Translation(piv_l) @ Matrix.Rotation(math.radians(-70.0), 4, "Y") @ Matrix.Translation(-piv_l)
-    rot_r = Matrix.Translation(piv_r) @ Matrix.Rotation(math.radians(+70.0), 4, "Y") @ Matrix.Translation(-piv_r)
+    # Rotate Left & Right arms cleanly around EXACT ARM CENTERLINE SHOULDER SOCKETS (±0.476, 0.0, 1.112)
+    # by exact -90/+90 deg into TRUE horizontal T-Pose so arm centerline stays 100% co-linear with
+    # UpperArm/Forearm/Hand bones (ZERO upward shift into face/glasses, ZERO off-axis forearm swing!).
+    piv_l = Vector((0.476, 0.0, 1.112))
+    piv_r = Vector((-0.476, 0.0, 1.112))
+    rot_l = Matrix.Translation(piv_l) @ Matrix.Rotation(math.radians(-90.0), 4, "Y") @ Matrix.Translation(-piv_l)
+    rot_r = Matrix.Translation(piv_r) @ Matrix.Rotation(math.radians(+90.0), 4, "Y") @ Matrix.Translation(-piv_r)
     for gnm in ("LeftUpperArm_Geo", "LeftLowerArm_Geo", "LeftHand_Geo"):
         for v in geos[gnm].data.vertices:
             v.co = rot_l @ v.co
@@ -876,15 +878,17 @@ def build_r15_character(key: str) -> dict[str, Any]:
     _b("Neck", (0, 0, 1.220), (0, 0, 1.270), "Chest")
     _b("Head", (0, 0, 1.270), (0, 0, 1.620), "Neck")
 
-    _b("Shoulder.L", (0.14, 0, 1.155), (0.318, 0, 1.155), "Chest")
-    _b("UpperArm.L", (0.318, 0, 1.155), (0.550, 0, 1.155), "Shoulder.L")
-    _b("Forearm.L", (0.550, 0, 1.155), (0.760, 0, 1.155), "UpperArm.L")
-    _b("Hand.L", (0.760, 0, 1.155), (0.880, 0, 1.155), "Forearm.L")
+    # Exact arm joint centers after -90/+90 deg rotation around (±0.476, 0, 1.112):
+    # Shoulder socket = ±0.476, Elbow = ±(0.476 + (1.112 - 0.964)) = ±0.624, Wrist = ±(0.476 + (1.112 - 0.722)) = ±0.866!
+    _b("Shoulder.L", (0.200, 0, 1.112), (0.476, 0, 1.112), "Chest")
+    _b("UpperArm.L", (0.476, 0, 1.112), (0.624, 0, 1.112), "Shoulder.L")
+    _b("Forearm.L", (0.624, 0, 1.112), (0.866, 0, 1.112), "UpperArm.L")
+    _b("Hand.L", (0.866, 0, 1.112), (0.960, 0, 1.112), "Forearm.L")
 
-    _b("Shoulder.R", (-0.14, 0, 1.155), (-0.318, 0, 1.155), "Chest")
-    _b("UpperArm.R", (-0.318, 0, 1.155), (-0.550, 0, 1.155), "Shoulder.R")
-    _b("Forearm.R", (-0.550, 0, 1.155), (-0.760, 0, 1.155), "UpperArm.R")
-    _b("Hand.R", (-0.760, 0, 1.155), (-0.880, 0, 1.155), "Forearm.R")
+    _b("Shoulder.R", (-0.200, 0, 1.112), (-0.476, 0, 1.112), "Chest")
+    _b("UpperArm.R", (-0.476, 0, 1.112), (-0.624, 0, 1.112), "Shoulder.R")
+    _b("Forearm.R", (-0.624, 0, 1.112), (-0.866, 0, 1.112), "UpperArm.R")
+    _b("Hand.R", (-0.866, 0, 1.112), (-0.960, 0, 1.112), "Forearm.R")
 
     _b("Thigh.L", (0.159, 0, 0.635), (0.159, -0.01, 0.374), "Hips", roll=0.0)
     _b("Shin.L", (0.159, -0.01, 0.374), (0.159, 0, 0.080), "Thigh.L", roll=0.0)
