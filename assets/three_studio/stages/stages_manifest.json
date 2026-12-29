@@ -4,13 +4,13 @@
   "zones": {
     "zone1_block_a_gate": {
       "file": "zone1_block_a_gate.glb",
-      "objects": 742,
-      "size_mb": 1.19
+      "objects": 884,
+      "size_mb": 1.5
     },
     "zone2_lobbyb_canteen": {
       "file": "zone2_lobbyb_canteen.glb",
-      "objects": 648,
-      "size_mb": 0.94
+      "objects": 669,
+      "size_mb": 1.08
     },
     "zone3_gym": {
       "file": "zone3_gym.glb",
@@ -29,8 +29,15 @@
     },
     "campus_aerial_lod": {
       "file": "campus_aerial_lod.glb",
-      "objects": 1271,
-      "size_mb": 3.02
+      "objects": 1446,
+      "size_mb": 3.49
+    },
+    "campus_full": {
+      "file": "campus_full.glb",
+      "objects": 803,
+      "size_mb": 2.91,
+      "original_meshes": 2026,
+      "batched_draw_calls": 803
     }
   }
 }
