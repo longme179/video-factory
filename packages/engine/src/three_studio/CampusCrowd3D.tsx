@@ -1091,10 +1091,16 @@ const CrowdActorInstance: React.FC<CrowdActorProps> = ({
     const hb = cloned.getObjectByName("Hips");
     return hb ? hb.position.y : 0.78;
   }, [cloned]);
-  const clip = useMemo(
-    () => resolveCrowdClip(animGltf.animations || [], def.action),
-    [animGltf.animations, def.action]
-  );
+  const clip = useMemo(() => {
+    const raw = resolveCrowdClip(animGltf.animations || [], def.action);
+    if (!raw) return null;
+    const filtered = raw.tracks.filter((tr) => {
+      const isPosOrScale = tr.name.endsWith(".position") || tr.name.endsWith(".scale");
+      if (!isPosOrScale) return true;
+      return tr.name === "Hips.position" || tr.name === "Root.position";
+    });
+    return new THREE.AnimationClip(raw.name, raw.duration, filtered);
+  }, [animGltf.animations, def.action]);
 
   // Deterministic, out-of-sync animation evaluation (with exact anti-moonwalk speed lock for walkers!)
   if (clip) {

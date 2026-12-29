@@ -1363,15 +1363,23 @@ const R15Actor: React.FC<R15ActorProps> = ({
   const rotYRad = blRotZToThreeYRad(spec.rot_z_deg);
 
   // 1. Deterministic AnimationClip Evaluation (`0.000ms` drift across any frame!)
+  // Strip baked child-bone `.position`/`.scale` tracks (keep ONLY `Hips.position` / `Root.position` + all `.quaternion`)
+  // so 1:1 Roblox `R15_Block` shoulders (±0.476m), elbows, & hips NEVER get pulled inward into the torso!
   const clip = useMemo(() => {
     const clips = animGltf.animations || [];
-    return (
+    const raw =
       clips.find((c) => c.name === spec.action) ||
       clips.find((c) => c.name.includes(spec.action)) ||
       clips[0] ||
-      null
-    );
-  }, [animGltf.animations, spec.action]);
+      null;
+    if (!raw || isCat) return raw;
+    const filtered = raw.tracks.filter((tr) => {
+      const isPosOrScale = tr.name.endsWith(".position") || tr.name.endsWith(".scale");
+      if (!isPosOrScale) return true;
+      return tr.name === "Hips.position" || tr.name === "Root.position";
+    });
+    return new THREE.AnimationClip(raw.name, raw.duration, filtered);
+  }, [animGltf.animations, spec.action, isCat]);
 
   let lookX = 0;
   let lookY = 0;
