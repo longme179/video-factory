@@ -1,0 +1,334 @@
+{
+  "schema_version": "1.0",
+  "description": "Curated, geometrically verified 3D camera presets for HCMUE's corrected Library Tower G + neighboring District 5 campuses (SGU 273 ADV, HCMUS 227 NVC, THPT Chuyen Le Hong Phong 235 NVC) in VF Studio V4.0 (Blender Z-up meters, campus_full + city_context_500m).",
+  "coordinate_frame": {
+    "origin_lat_lon": [10.7606554, 106.6816503],
+    "rotation_ccw_deg": 22.32,
+    "axes": "+X Campus East (along 280 ADV), +Y Campus North (toward San M & LHP), +Z Up (meters)"
+  },
+  "landmarks_verified_bl": {
+    "hcmue_library_g_true": {
+      "bbox_xy": [[16.6, 48.2], [158.2, 178.2]],
+      "center": [32.4, 168.2, 20.1],
+      "height_m": 40.2,
+      "baobab_1993_xy": [11.6, 179.4]
+    },
+    "sgu_273_adv": {
+      "gate_xy": [28.0, -28.8],
+      "clock_tower_toa_c_xy": [24.0, -90.0],
+      "flagpole_xy": [28.0, -68.0]
+    },
+    "hcmus_227_nvc": {
+      "gate_xy": [176.9, 186.5],
+      "tower_i_11f_xy": [146.2, 168.8],
+      "day_a_colonial_xy": [99.2, 202.8]
+    },
+    "lhp_235_nvc": {
+      "gate_xy": [179.0, 323.5],
+      "clock_tower_xy": [162.7, 323.5],
+      "overpass_nvc_xy": [192.5, 290.5]
+    }
+  },
+  "presets": {
+    "hcmue_lib_g_south_hero": {
+      "school": "HCMUE",
+      "label": "HCMUE — Thư viện G (Mặt Nam, vị trí thật 11 tầng)",
+      "zone_glb": "campus_full",
+      "showCityContext": true,
+      "mood": "filmic_daylight",
+      "fog_density": 0.00055,
+      "camera": {
+        "mode": "custom",
+        "loc_bl": [44.0, 118.0, 15.5],
+        "end_loc_bl": [38.0, 124.0, 17.5],
+        "target_bl": [32.4, 168.2, 18.5],
+        "end_target_bl": [32.4, 168.2, 20.5],
+        "lens_mm": 24,
+        "fstop": 5.6
+      },
+      "focus_bl": [32.4, 168.2, 18.5],
+      "actor_anchors_bl": [[34.0, 153.5, 0.0], [30.0, 153.5, 0.0]],
+      "notes": "Low-angle South establishing reveal of the corrected 11F Library Tower G (centered orange breeze-block frame, white side piers, dark horizontal louvers) rising cleanly above the 3F annex & Nuclear Lab."
+    },
+    "hcmue_lib_g_north_baobab": {
+      "school": "HCMUE",
+      "label": "HCMUE — Thư viện G Mặt Bắc, Ram Inox & Cây Bao Báp 1993",
+      "zone_glb": "campus_full",
+      "showCityContext": true,
+      "mood": "filmic_daylight",
+      "fog_density": 0.00060,
+      "camera": {
+        "mode": "custom",
+        "loc_bl": [16.5, 207.5, 4.0],
+        "end_loc_bl": [19.0, 198.5, 3.6],
+        "target_bl": [24.5, 175.0, 14.5],
+        "end_target_bl": [26.5, 175.5, 14.0],
+        "lens_mm": 17,
+        "fstop": 4.5
+      },
+      "focus_bl": [24.0, 178.5, 6.0],
+      "actor_anchors_bl": [[16.5, 181.5, 0.0], [21.0, 181.5, 0.0]],
+      "notes": "Walk-up from San M past the relocated 1993 Baobab Tree (11.6, 179.4) toward Library G's glass lobby, white book decals, stainless wheelchair ramp, and THƯ VIỆN sign."
+    },
+    "hcmue_campus_to_lib_g_aerial": {
+      "school": "HCMUE",
+      "label": "HCMUE — Flycam Nhà A/B/C → Thư viện G & Hồ Bơi Lam Sơn",
+      "zone_glb": "campus_full",
+      "showCityContext": true,
+      "mood": "filmic_daylight",
+      "fog_density": 0.00035,
+      "camera": {
+        "mode": "custom",
+        "loc_bl": [118.0, -48.0, 64.0],
+        "end_loc_bl": [98.0, -22.0, 56.0],
+        "target_bl": [46.0, 125.0, 16.0],
+        "end_target_bl": [38.0, 148.0, 17.0],
+        "lens_mm": 21,
+        "fstop": 8.0
+      },
+      "focus_bl": [50.0, 120.0, 14.0],
+      "actor_anchors_bl": [[76.5, 6.0, 0.0]],
+      "notes": "Sweeping drone shot linking HCMUE Block A/B/C directly to the true 11F Library G tower standing beside Ho Boi Lam Son and San M."
+    },
+    "sgu_gate_273_street_reveal": {
+      "school": "SGU",
+      "label": "SGU — Cổng Chính 273 An Dương Vương (Từ lòng đường)",
+      "zone_glb": "campus_full",
+      "showCityContext": true,
+      "mood": "filmic_daylight",
+      "fog_density": 0.00055,
+      "camera": {
+        "mode": "custom",
+        "loc_bl": [28.0, -10.5, 3.6],
+        "end_loc_bl": [28.0, -17.5, 4.2],
+        "target_bl": [28.0, -56.0, 7.2],
+        "end_target_bl": [28.0, -72.0, 8.8],
+        "lens_mm": 17,
+        "fstop": 5.6
+      },
+      "focus_bl": [28.0, -32.0, 5.0],
+      "actor_anchors_bl": [[26.5, -24.8, 0.06], [29.5, -24.8, 0.06]],
+      "notes": "Unobstructed street-level push across An Duong Vuong framing SGU's royal-blue Main Gate 273, Toa D blue tower on right, and Toa C Clock Tower through the gate."
+    },
+    "sgu_clock_tower_hero": {
+      "school": "SGU",
+      "label": "SGU — Chính Diện Tòa C Cổ Điển & Tháp Đồng Hồ Xanh",
+      "zone_glb": "campus_full",
+      "showCityContext": true,
+      "mood": "filmic_daylight",
+      "fog_density": 0.00055,
+      "camera": {
+        "mode": "custom",
+        "loc_bl": [22.0, -45.0, 3.8],
+        "end_loc_bl": [23.0, -53.0, 4.4],
+        "target_bl": [24.5, -90.0, 10.0],
+        "end_target_bl": [24.5, -90.0, 10.8],
+        "lens_mm": 19,
+        "fstop": 5.0
+      },
+      "focus_bl": [24.5, -86.0, 7.5],
+      "actor_anchors_bl": [[21.0, -60.0, 0.0], [24.0, -61.5, 0.0]],
+      "notes": "Hero courtyard establishing shot of SGU Toa C (pointed red-tile pediment, blue SGU medallion, 4 sage-green shutters, green-dial clock cupola), framed cleanly off-axis from the flagpole."
+    },
+    "sgu_colonial_arcade_low": {
+      "school": "SGU",
+      "label": "SGU — Góc Thấp Hành Lang Vòm Vàng Tòa C",
+      "zone_glb": "campus_full",
+      "showCityContext": true,
+      "mood": "filmic_daylight",
+      "fog_density": 0.00060,
+      "camera": {
+        "mode": "custom",
+        "loc_bl": [37.5, -66.0, 2.5],
+        "end_loc_bl": [33.5, -72.0, 2.8],
+        "target_bl": [17.0, -89.0, 8.0],
+        "end_target_bl": [20.0, -89.0, 8.6],
+        "lens_mm": 19,
+        "fstop": 4.0
+      },
+      "focus_bl": [24.0, -86.0, 6.0],
+      "actor_anchors_bl": [[27.0, -76.0, 0.0], [30.5, -77.5, 0.0]],
+      "notes": "Dramatic low-angle diagonal walk-and-talk angle showcasing SGU's golden-yellow Romanesque ground arches and balustraded 2F French shutters from the open East courtyard."
+    },
+    "rivalry_hcmue_vs_sgu_cross_adv": {
+      "school": "HCMUE_vs_SGU",
+      "label": "Đối Đầu HCMUE ↔ SGU — Flycam Chéo Trục An Dương Vương",
+      "zone_glb": "campus_full",
+      "showCityContext": true,
+      "mood": "filmic_daylight",
+      "fog_density": 0.00042,
+      "camera": {
+        "mode": "custom",
+        "loc_bl": [-24.0, -14.0, 27.0],
+        "end_loc_bl": [-8.0, -14.0, 23.0],
+        "target_bl": [48.0, -15.0, 9.5],
+        "end_target_bl": [54.0, -14.0, 10.5],
+        "lens_mm": 20,
+        "fstop": 8.0
+      },
+      "focus_bl": [42.0, -14.0, 10.0],
+      "actor_anchors_bl": [[28.0, -14.0, 0.0]],
+      "notes": "Signature rivalry establishing shot looking straight down An Duong Vuong boulevard: HCMUE Block A neoclassical frontage on left, SGU Gate 273 & Clock Tower directly across on right."
+    },
+    "hcmus_gate_227_tower_i_hero": {
+      "school": "HCMUS",
+      "label": "HCMUS — Cổng 227 Nguyễn Văn Cừ & Tòa I 11 Tầng",
+      "zone_glb": "campus_full",
+      "showCityContext": true,
+      "mood": "filmic_daylight",
+      "fog_density": 0.00050,
+      "camera": {
+        "mode": "custom",
+        "loc_bl": [196.0, 189.0, 4.6],
+        "end_loc_bl": [188.0, 187.0, 5.2],
+        "target_bl": [148.0, 170.5, 15.0],
+        "end_target_bl": [146.0, 170.0, 16.0],
+        "lens_mm": 18,
+        "fstop": 5.6
+      },
+      "focus_bl": [160.0, 172.0, 11.0],
+      "actor_anchors_bl": [[179.5, 184.0, 0.06], [179.5, 189.0, 0.06]],
+      "notes": "Hero low-angle from Nguyen Van Cu framing HCMUS Gate 227, royal-blue monument sign, and 11F Tower I's monumental 4-column terracotta portico + white X-lattice balcony."
+    },
+    "hcmus_courtyard_day_a_heritage": {
+      "school": "HCMUS",
+      "label": "HCMUS — Sân Trong Dãy A Cổ Điển, Cây Cổ Thụ & Cột Cờ",
+      "zone_glb": "campus_full",
+      "showCityContext": true,
+      "mood": "filmic_daylight",
+      "fog_density": 0.00055,
+      "camera": {
+        "mode": "custom",
+        "loc_bl": [98.0, 185.5, 3.0],
+        "end_loc_bl": [101.0, 186.5, 3.2],
+        "target_bl": [103.5, 202.0, 6.2],
+        "end_target_bl": [102.5, 202.0, 6.8],
+        "lens_mm": 17,
+        "fstop": 4.5
+      },
+      "focus_bl": [102.0, 198.0, 6.0],
+      "actor_anchors_bl": [[97.0, 191.0, 0.0], [100.5, 191.5, 0.0]],
+      "notes": "Classic HCMUS inner courtyard shot framing butter-yellow French-colonial Day A (red clay-tile 1F veranda), the Vietnamese flag, and the giant octagonal courtyard tree on the right."
+    },
+    "rivalry_hcmue_hcmus_border_wall": {
+      "school": "HCMUE_vs_HCMUS",
+      "label": "Giáp Ranh HCMUE ↔ HCMUS (Từ Nhà B/Giảng đường D sang Tự Nhiên)",
+      "zone_glb": "campus_full",
+      "showCityContext": true,
+      "mood": "filmic_daylight",
+      "fog_density": 0.00045,
+      "camera": {
+        "mode": "custom",
+        "loc_bl": [96.0, 102.0, 26.0],
+        "end_loc_bl": [86.0, 108.0, 23.0],
+        "target_bl": [122.0, 176.0, 13.0],
+        "end_target_bl": [118.0, 180.0, 13.5],
+        "lens_mm": 20,
+        "fstop": 8.0
+      },
+      "focus_bl": [120.0, 165.0, 12.0],
+      "actor_anchors_bl": [[99.0, 110.0, 0.03]],
+      "notes": "Elevated shot over HCMUE's Y=108m internal road & terracotta-roofed Hall D showing the shared campus wall directly into HCMUS Tower I and Day B/C/A."
+    },
+    "lhp_gate_235_axial_push": {
+      "school": "LHP",
+      "label": "Lê Hồng Phong — Cổng Art Deco 235 NVC Đẩy Thẳng Tháp Đồng Hồ",
+      "zone_glb": "campus_full",
+      "showCityContext": true,
+      "mood": "filmic_daylight",
+      "fog_density": 0.00050,
+      "camera": {
+        "mode": "custom",
+        "loc_bl": [200.5, 323.5, 5.2],
+        "end_loc_bl": [191.0, 323.5, 4.6],
+        "target_bl": [160.0, 323.5, 10.2],
+        "end_target_bl": [160.0, 323.5, 11.0],
+        "lens_mm": 18,
+        "fstop": 5.6
+      },
+      "focus_bl": [174.0, 323.5, 7.5],
+      "actor_anchors_bl": [[181.0, 321.5, 0.06], [181.0, 325.5, 0.06]],
+      "notes": "Symmetrical axial push-in from the 235 Nguyen Van Cu zebra crosswalk straight through LHP's mustard-yellow Art Deco main gate toward Ernest Hebrard's 1928 Clock Tower."
+    },
+    "lhp_forecourt_clock_tower_hero": {
+      "school": "LHP",
+      "label": "Lê Hồng Phong — Sân Tiền Sảnh, Hành Lang 6 Vòm & Tháp Đồng Hồ",
+      "zone_glb": "campus_full",
+      "showCityContext": true,
+      "mood": "filmic_daylight",
+      "fog_density": 0.00055,
+      "camera": {
+        "mode": "custom",
+        "loc_bl": [177.2, 312.0, 3.2],
+        "end_loc_bl": [176.0, 316.5, 3.5],
+        "target_bl": [162.5, 326.5, 9.5],
+        "end_target_bl": [162.5, 325.0, 10.2],
+        "lens_mm": 16,
+        "fstop": 4.5
+      },
+      "focus_bl": [163.0, 323.5, 8.5],
+      "actor_anchors_bl": [[171.0, 319.0, 0.0], [171.0, 327.0, 0.0]],
+      "notes": "Hero low-angle inside LHP's formal forecourt framing the manicured lawns, 6-arch Romanesque 1F wing, antique round clock dial, and 2-tier flared Indochine terracotta roof."
+    },
+    "lhp_double_courtyard_indochine": {
+      "school": "LHP",
+      "label": "Lê Hồng Phong — Toàn Cảnh Sân Đôi Khu A & Khu D",
+      "zone_glb": "campus_full",
+      "showCityContext": true,
+      "mood": "filmic_daylight",
+      "fog_density": 0.00042,
+      "camera": {
+        "mode": "custom",
+        "loc_bl": [194.0, 286.0, 34.0],
+        "end_loc_bl": [186.0, 296.0, 30.0],
+        "target_bl": [124.0, 324.0, 8.0],
+        "end_target_bl": [118.0, 326.0, 8.0],
+        "lens_mm": 26,
+        "fstop": 8.0
+      },
+      "focus_bl": [135.0, 324.0, 9.0],
+      "actor_anchors_bl": [[169.0, 323.5, 0.0]],
+      "notes": "Elevated 3/4 architectural showcase revealing LHP's iconic double inner green courtyards divided by the central arched bridge spine, NE/SE 2F pavilions, and 6F mustard Khu D."
+    },
+    "nvc_avenue_overpass_hcmus_lhp": {
+      "school": "HCMUS_to_LHP",
+      "label": "Đại Lộ Nguyễn Văn Cừ — Cầu Vượt Bộ Hành, HCMUS → Lê Hồng Phong",
+      "zone_glb": "campus_full",
+      "showCityContext": true,
+      "mood": "filmic_daylight",
+      "fog_density": 0.00038,
+      "camera": {
+        "mode": "custom",
+        "loc_bl": [196.0, 232.0, 15.0],
+        "end_loc_bl": [196.0, 256.0, 13.0],
+        "target_bl": [192.0, 315.0, 10.5],
+        "end_target_bl": [188.0, 324.0, 10.5],
+        "lens_mm": 22,
+        "fstop": 8.0
+      },
+      "focus_bl": [188.0, 292.0, 9.0],
+      "actor_anchors_bl": [[181.0, 286.0, 0.06]],
+      "notes": "Dynamic fly-through down Nguyen Van Cu boulevard toward the blue pedestrian overpass skybridge, Nowzone Fashion Mall on the right, and Le Hong Phong's red clay roofs ahead-left."
+    },
+    "district5_4school_golden_triangle_aerial": {
+      "school": "ALL_4_SCHOOLS",
+      "label": "Flycam Tứ Đại Danh Trường Q.5 (SGU + HCMUE + HCMUS + Lê Hồng Phong)",
+      "zone_glb": "campus_full",
+      "showCityContext": true,
+      "mood": "filmic_daylight",
+      "fog_density": 0.00028,
+      "camera": {
+        "mode": "custom",
+        "loc_bl": [248.0, -135.0, 158.0],
+        "end_loc_bl": [220.0, -100.0, 135.0],
+        "target_bl": [82.0, 128.0, 10.0],
+        "end_target_bl": [82.0, 148.0, 10.0],
+        "lens_mm": 21,
+        "fstop": 8.0
+      },
+      "focus_bl": [85.0, 140.0, 12.0],
+      "actor_anchors_bl": [[76.5, 6.0, 0.0]],
+      "notes": "Epic panoramic District 5 aerial framing all 4 iconic neighboring campuses in one continuous sweep: SGU (south), HCMUE with fixed Library G (center-left), HCMUS (center-right), and Le Hong Phong (north)."
+    }
+  }
+}

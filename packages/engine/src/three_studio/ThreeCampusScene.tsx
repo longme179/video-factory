@@ -428,7 +428,7 @@ const AtmosphericSkyDome: React.FC<{
   mat.uniforms.uTime.value = t;
 
   return (
-    <mesh position={centerThree} material={mat}>
+    <mesh position={centerThree} material={mat} frustumCulled={false}>
       <sphereGeometry args={[radius, 28, 18]} />
     </mesh>
   );
@@ -724,7 +724,7 @@ const FilmicLighting: React.FC<{
     <>
       <primitive object={sharedTarget} />
       <primitive object={spotTarget} />
-      <AtmosphericSkyDome mood={mood} centerThree={f} t={t} enableMieClouds={enableMieClouds} radius={skyRadius} />
+      <AtmosphericSkyDome mood={mood} centerThree={camPosThree} t={t} enableMieClouds={enableMieClouds} radius={skyRadius} />
       {enableGodRays && isOutdoorCampus && !noirSpotlight && !showBlockBPracticals && camToFocus.dist < 32.0 && (
         <VolumetricLightShafts3D mood={mood} focusThree={f} t={t} />
       )}
@@ -990,8 +990,17 @@ const CityContext500mInner: React.FC<{
     gltf.scene.traverse((obj) => {
       if (!(obj as THREE.Mesh).isMesh) return;
       const mesh = obj as THREE.Mesh;
+      const onm = (mesh.name || "").toLowerCase();
+      const isGroundLike =
+        onm.includes("apron") ||
+        onm.includes("asphalt") ||
+        onm.includes("road") ||
+        onm.includes("yard") ||
+        onm.includes("sidewalk") ||
+        onm.includes("grass") ||
+        onm.includes("pool");
       mesh.receiveShadow = true;
-      mesh.castShadow = false;
+      mesh.castShadow = !isGroundLike;
       const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
       for (const mat of mats) {
         if (mat && "roughness" in mat) {
@@ -1085,7 +1094,7 @@ const CampusSetDressing3D: React.FC<{
 }> = ({ zoneGlb, focusBL, desaturate = false, enablePBR = true, pbrNormalStrength = 1.0 }) => {
   if (zoneGlb !== "campus_full") return null;
   const nearBlockB = focusBL[1] >= 62.0 && focusBL[1] <= 102.0;
-  const nearBaobab = focusBL[0] >= 32.0 && focusBL[0] <= 66.0 && focusBL[1] >= 102.0 && focusBL[1] <= 136.0;
+  const nearBaobab = focusBL[0] >= 0.0 && focusBL[0] <= 36.0 && focusBL[1] >= 158.0 && focusBL[1] <= 198.0;
   const nearFrontYard = focusBL[1] <= 24.0;
 
   return (
@@ -1106,7 +1115,7 @@ const CampusSetDressing3D: React.FC<{
         </>
       )}
       {nearBaobab && (
-        <SetDressingInstance glb="sd_baobab_fallen_leaves" posBL={[47.0, 118.0, 0.0]} enablePBR={enablePBR} pbrNormalStrength={pbrNormalStrength} desaturate={desaturate} />
+        <SetDressingInstance glb="sd_baobab_fallen_leaves" posBL={[11.6, 179.4, 0.0]} enablePBR={enablePBR} pbrNormalStrength={pbrNormalStrength} desaturate={desaturate} />
       )}
       {nearFrontYard && (
         <>
@@ -2930,7 +2939,7 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
     const d0 = camSpec.loc_bl ? blVec(camSpec.loc_bl).distanceTo(fPt) : 6.0;
     const d1 = camSpec.end_loc_bl ? blVec(camSpec.end_loc_bl).distanceTo(fPt) : d0;
     const dMax = Math.max(d0, d1);
-    return dMax <= 9.5 ? 9.0 : dMax <= 22.0 ? 18.0 : 38.0;
+    return dMax <= 9.5 ? 9.0 : dMax <= 22.0 ? 18.0 : dMax <= 55.0 ? 38.0 : 68.0;
   }, [shot.id, shot.focus_bl, camSpec.mode, camSpec.loc_bl, camSpec.end_loc_bl]);
 
   const effectiveCrowdPreset: CrowdPreset =
@@ -2948,7 +2957,7 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
   const camTgt3 = blVec(targetBL);
   const focusPos3 = blVec(focusBL);
   const camNear = 0.25;
-  const camFar = effectiveShowCityContext ? 650 : 220;
+  const camFar = effectiveShowCityContext ? 1450 : 260;
   camera.position.copy(camPos3);
   camera.lookAt(camTgt3);
   if ((camera as THREE.PerspectiveCamera).isPerspectiveCamera) {
@@ -3019,7 +3028,7 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
         worldDesaturate={Boolean(shot.world_desaturate)}
         starColor={shot.star_color}
         shadowHalfOverride={shotShadowHalf}
-        skyRadius={effectiveShowCityContext ? 580 : 165}
+        skyRadius={effectiveShowCityContext ? 850 : 165}
         noirSpotlight={Boolean(shot.noir_spotlight)}
       />
       <ZoneStage
