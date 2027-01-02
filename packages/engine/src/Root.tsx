@@ -17,6 +17,19 @@ import { CampusStoryComposition } from "./campus/CampusStoryComposition";
 import type { CampusStoryTimeline } from "./campus/CampusStoryComposition";
 import { ThreeCampusComposition } from "./three_studio/ThreeCampusComposition";
 import type { ThreeStudioTimeline } from "./three_studio/types";
+import { TikTokLiminalComposition } from "./liminal/TikTokLiminalComposition";
+import type { LiminalStudioTimeline } from "./liminal/types";
+import { HcmueTrailerComposition } from "./hcmue_trailer/HcmueTrailerComposition";
+import { SaigonPrismEdit } from "./prism_edit/SaigonPrismEdit";
+import { PRISM_FPS, PRISM_HEIGHT, PRISM_TOTAL_FRAMES, PRISM_WIDTH } from "./prism_edit/prismTimeline";
+import {
+  TRAILER_COLDOPEN_TOTAL_FRAMES,
+  TRAILER_FPS,
+  TRAILER_HEIGHT,
+  TRAILER_HOOKB_TOTAL_FRAMES,
+  TRAILER_TOTAL_FRAMES,
+  TRAILER_WIDTH,
+} from "./hcmue_trailer/directorTimeline";
 import { EpisodeComposition } from "./EpisodeComposition";
 import { LabSimComposition } from "./lab/LabSimComposition";
 import type { LabTimeline } from "./lab/types";
@@ -29,6 +42,7 @@ import activeBlocky3DTimeline from "./active-blocky3d-timeline.json";
 import activeCloudTimeline from "./active-cloud-timeline.json";
 import activeCampusTimeline from "./active-campus-timeline.json";
 import activeThreeTimeline from "./active-three-timeline.json";
+import activeLiminalTimeline from "./active-liminal-timeline.json";
 
 const timelineData = activeTimeline as unknown as ResolvedTimeline;
 const labTimelineData = activeLabTimeline as unknown as LabTimeline;
@@ -37,6 +51,7 @@ const blocky3DTimelineData = activeBlocky3DTimeline as unknown as Blocky3DTimeli
 const cloudTimelineData = activeCloudTimeline as unknown as CloudAcademyTimeline;
 const campusTimelineData = activeCampusTimeline as unknown as CampusStoryTimeline;
 const threeTimelineData = activeThreeTimeline as unknown as ThreeStudioTimeline;
+const liminalTimelineData = activeLiminalTimeline as unknown as LiminalStudioTimeline;
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -117,6 +132,52 @@ export const RemotionRoot: React.FC = () => {
         defaultProps={{
           timeline: threeTimelineData,
         }}
+      />
+      <Composition
+        id="TikTokLiminalStudio"
+        component={TikTokLiminalComposition as unknown as React.ComponentType<Record<string, unknown>>}
+        durationInFrames={Math.max(30, liminalTimelineData.total_frames || 120)}
+        fps={liminalTimelineData.fps || 30}
+        width={liminalTimelineData.width || 1080}
+        height={liminalTimelineData.height || 1920}
+        defaultProps={{
+          timeline: liminalTimelineData,
+        }}
+      />
+      <Composition
+        id="HcmueIncursionTrailer"
+        component={HcmueTrailerComposition}
+        durationInFrames={TRAILER_TOTAL_FRAMES}
+        fps={TRAILER_FPS}
+        width={TRAILER_WIDTH}
+        height={TRAILER_HEIGHT}
+        defaultProps={{ variant: "original" as const }}
+      />
+      <Composition
+        id="HcmueIncursionTrailerHookB"
+        component={HcmueTrailerComposition}
+        durationInFrames={TRAILER_HOOKB_TOTAL_FRAMES}
+        fps={TRAILER_FPS}
+        width={TRAILER_WIDTH}
+        height={TRAILER_HEIGHT}
+        defaultProps={{ variant: "hookB" as const }}
+      />
+      <Composition
+        id="HcmueIncursionTrailerColdOpen"
+        component={HcmueTrailerComposition}
+        durationInFrames={TRAILER_COLDOPEN_TOTAL_FRAMES}
+        fps={TRAILER_FPS}
+        width={TRAILER_WIDTH}
+        height={TRAILER_HEIGHT}
+        defaultProps={{ variant: "coldOpen" as const }}
+      />
+      <Composition
+        id="SaigonPrismEdit"
+        component={SaigonPrismEdit}
+        durationInFrames={PRISM_TOTAL_FRAMES}
+        fps={PRISM_FPS}
+        width={PRISM_WIDTH}
+        height={PRISM_HEIGHT}
       />
       <Still id="PfpObsidianEmblem" component={PfpObsidianEmblem} width={1080} height={1080} />
       <Still id="PfpMidnightMascot" component={PfpMidnightMascot} width={1080} height={1080} />

@@ -1,0 +1,137 @@
+#!/usr/bin/env python3
+"""VF Studio Cycles OptiX Hybrid CLI (`tools/bin/render-cycles-hybrid`).
+
+Renders photorealistic Cycles OptiX footage (720x1280 @ 24fps + natural raytracing grain
+compositor + automatic zone culling), upscales crisply via Lanczos to 1080x1920 @ 24fps,
+burns subtle `@longme179` watermark, and muxes 100% real downloaded CC0 community Foley SFX.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+VF_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(VF_ROOT / "packages" / "pipeline" / "src"))
+
+from vf_pipeline.cycles_hybrid.soundscape_cc0 import build_sanhb_poolrooms_cc0_mix
+
+DEFAULT_BLEND = Path(
+    os.environ.get("VF_CAMPUS_BLEND", str(VF_ROOT / "assets" / "three_studio" / "stages" / "hcmue_campus_3d.blend"))
+)
+BLENDER_BIN = VF_ROOT / "tools" / "blender" / "blender"
+RENDERER_PY = VF_ROOT / "packages" / "pipeline" / "src" / "vf_pipeline" / "cycles_hybrid" / "renderer.py"
+
+
+def _find_watermark_font() -> str:
+    candidates = [
+        "/usr/share/fonts/google-noto/NotoSans-SemiBold.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/dejavu-sans-fonts/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/liberation-sans/LiberationSans-Bold.ttf",
+        str(VF_ROOT / "packages/engine/node_modules/@fontsource/montserrat/files/montserrat-latin-700-normal.woff"),
+    ]
+    for c in candidates:
+        if Path(c).exists():
+            return c
+    return ""
+
+
+def main() -> None:
+    p = argparse.ArgumentParser(description="VF Studio Cycles OptiX Hybrid Video/Still Renderer")
+    p.add_argument("--blend", default=str(DEFAULT_BLEND))
+    p.add_argument("--work-dir", required=True, help="Working directory for PNG frames & temp audio")
+    p.add_argument("--out", default="", help="Output 1080x1920 24fps MP4 path (omit for --stills mode)")
+    p.add_argument("--fps", type=int, default=24)
+    p.add_argument("--duration", type=float, default=42.0)
+    p.add_argument("--width", type=int, default=1080)
+    p.add_argument("--height", type=int, default=1920)
+    p.add_argument("--samples", type=int, default=12)
+    p.add_argument("--raw-grain-mix", type=float, default=0.0)
+    p.add_argument("--exposure", type=float, default=-0.20)
+    p.add_argument("--start-frame", type=int, default=1)
+    p.add_argument("--end-frame", type=int, default=1008)
+    p.add_argument("--film-grain", type=float, default=5.0, help="Subtle organic temporal sensor grain (0=off)")
+    p.add_argument("--stills", type=str, default="", help="Comma-separated frame numbers for fast QA stills")
+    p.add_argument("--watermark", type=str, default="@longme179")
+    p.add_argument("--save-blend", type=str, default="")
+    p.add_argument("--skip-render", action="store_true", help="Skip Blender and only re-encode existing PNG frames + audio")
+    args = p.parse_args()
+
+    work_dir = Path(args.work_dir)
+    frames_dir = work_dir / "frames"
+    frames_dir.mkdir(parents=True, exist_ok=True)
+
+    if not args.skip_render:
+        cmd = [
+            str(BLENDER_BIN), "-b", "-P", str(RENDERER_PY), "--",
+            "--blend", args.blend,
+            "--out-dir", str(frames_dir),
+            "--fps", str(args.fps),
+            "--duration", str(args.duration),
+            "--width", str(args.width),
+            "--height", str(args.height),
+            "--samples", str(args.samples),
+            "--raw-grain-mix", str(args.raw_grain_mix),
+            "--exposure", str(args.exposure),
+            "--start-frame", str(args.start_frame),
+            "--end-frame", str(args.end_frame),
+        ]
+        if args.stills:
+            cmd += ["--stills", args.stills]
+        if args.save_blend:
+            cmd += ["--save-blend", args.save_blend]
+        subprocess.run(cmd, check=True)
+
+    if args.stills or not args.out:
+        print(f"STILLS_READY: {frames_dir}")
+        return
+
+    out_mp4 = Path(args.out)
+    out_mp4.parent.mkdir(parents=True, exist_ok=True)
+    start_s = (args.start_frame - 1) / float(args.fps)
+    end_s = args.end_frame / float(args.fps)
+
+    # 1. Build 100% real CC0 community SFX audio mix (sliced accurately to [start_s, end_s])
+    mix_wav = work_dir / "soundscape_cc0.wav"
+    build_sanhb_poolrooms_cc0_mix(mix_wav, duration_s=args.duration, start_s=start_s, end_s=end_s)
+
+    # 2. Direct single-pass PNG sequence -> native 1080x1920 @ 24fps MP4 (ZERO upscale if already 1080x1920, ZERO second re-encode!)
+    vf_parts = []
+    if args.width != 1080 or args.height != 1920:
+        vf_parts.append("scale=1080:1920:flags=lanczos+accurate_rnd+full_chroma_int")
+    if args.film_grain > 0:
+        vf_parts.append(f"noise=c0s={args.film_grain:.1f}:c0f=t+u")
+    if args.watermark:
+        font_path = _find_watermark_font()
+        font_opt = f":fontfile='{font_path}'" if font_path else ""
+        wm_esc = args.watermark.replace(":", r"\:")
+        vf_parts.append(
+            f"drawtext=text='{wm_esc}'{font_opt}:fontsize=28:fontcolor=white@0.56"
+            ":x=w-tw-38:y=h-th-54:shadowcolor=black@0.68:shadowx=2:shadowy=2"
+        )
+    vf_chain = ",".join(vf_parts) if vf_parts else "null"
+
+    ff_cmd = [
+        "ffmpeg", "-y", "-v", "error",
+        "-framerate", str(args.fps),
+        "-start_number", str(args.start_frame),
+        "-i", str(frames_dir / "frame_%04d.png"),
+        "-i", str(mix_wav),
+        "-vf", vf_chain,
+        "-c:v", "libx264", "-preset", "fast", "-crf", "18",
+        "-pix_fmt", "yuv420p", "-movflags", "+faststart",
+        "-c:a", "aac", "-b:a", "192k",
+        "-shortest",
+        str(out_mp4),
+    ]
+    subprocess.run(ff_cmd, check=True)
+    sz_mb = out_mp4.stat().st_size / (1024 * 1024)
+    print(f"ENCODED_OK: {out_mp4} ({sz_mb:.2f} MB, {args.end_frame - args.start_frame + 1} frames @ {args.fps}fps)")
+
+
+if __name__ == "__main__":
+    main()

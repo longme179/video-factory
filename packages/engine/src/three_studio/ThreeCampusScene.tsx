@@ -241,6 +241,98 @@ const MOOD_CONFIGS: Record<FilmicMood, MoodConfig> = {
     fillInt: 0.24,
     envInt: 0.28,
   },
+  backrooms_fluorescent: {
+    bg: "#7d7946",
+    fog: "#8e884f",
+    fogDensity: 0.038,
+    skyZenith: "#5a5632",
+    skyMid: "#7d7845",
+    skyHorizon: "#b4ac64",
+    showStars: false,
+    moteColor: "#f0e898",
+    exposure: 0.96,
+    hemiSky: "#e4dc8c",
+    hemiGround: "#3b351c",
+    hemiInt: 0.56,
+    keyColor: "#ece49a",
+    keyInt: 2.45,
+    keyOffset: [4, 18, 4],
+    rimColor: "#c8d078",
+    rimInt: 1.15,
+    rimOffset: [-6, 9, -6],
+    fillColor: "#b8b068",
+    fillInt: 0.52,
+    envInt: 0.34,
+  },
+  poolrooms_cyan: {
+    bg: "#cbe8ec",
+    fog: "#d8f0f3",
+    fogDensity: 0.014,
+    skyZenith: "#8fd4e6",
+    skyMid: "#bfe7f0",
+    skyHorizon: "#f2fbfc",
+    showStars: false,
+    moteColor: "#ffffff",
+    exposure: 1.06,
+    hemiSky: "#e6fbff",
+    hemiGround: "#5caab8",
+    hemiInt: 0.62,
+    keyColor: "#f4fcff",
+    keyInt: 3.45,
+    keyOffset: [10, 22, 8],
+    rimColor: "#7ce6f4",
+    rimInt: 1.85,
+    rimOffset: [-10, 12, -10],
+    fillColor: "#a8e0ea",
+    fillInt: 0.58,
+    envInt: 0.48,
+  },
+  dreamcore_bliss: {
+    bg: "#2b86e6",
+    fog: "#8bc9f8",
+    fogDensity: 0.0042,
+    skyZenith: "#1164d4",
+    skyMid: "#3995f0",
+    skyHorizon: "#e4f4ff",
+    showStars: false,
+    moteColor: "#fffbe0",
+    exposure: 1.10,
+    hemiSky: "#b8e4ff",
+    hemiGround: "#4f8c36",
+    hemiInt: 0.52,
+    keyColor: "#fff2cc",
+    keyInt: 4.15,
+    keyOffset: [18, 22, 12],
+    rimColor: "#a6e0ff",
+    rimInt: 2.35,
+    rimOffset: [-12, 11, -12],
+    fillColor: "#8ed0ff",
+    fillInt: 0.46,
+    envInt: 0.44,
+  },
+  analog_crt_night: {
+    bg: "#040407",
+    fog: "#050508",
+    fogDensity: 0.036,
+    skyZenith: "#020204",
+    skyMid: "#050509",
+    skyHorizon: "#0b0b10",
+    showStars: false,
+    moteColor: "#68728a",
+    exposure: 0.84,
+    hemiSky: "#121622",
+    hemiGround: "#030305",
+    hemiInt: 0.025,
+    keyColor: "#6e7f9e",
+    keyInt: 0.09,
+    keyOffset: [8, 12, 8],
+    rimColor: "#384c70",
+    rimInt: 0.14,
+    rimOffset: [-8, 6, -8],
+    fillColor: "#101420",
+    fillInt: 0.02,
+    envInt: 0.025,
+  },
 };
 
 function applyMaterialDesaturate(root: THREE.Object3D, desaturate: boolean): void {
@@ -682,14 +774,17 @@ const FilmicLighting: React.FC<{
   const pLobbyC = useMemo(() => blToThree([76.5, 11.4, 3.6]), []);
   const pLobbyL = useMemo(() => blToThree([71.2, 10.6, 3.1]), []);
   const pLobbyR = useMemo(() => blToThree([81.8, 10.6, 3.1]), []);
-  // Sảnh B Ground-Floor Self-Study Ceiling Lamps (Z=3.55m under the Z=4.2m slab!)
-  const pStudyTable = useMemo(() => blToThree([82.5, 80.8, 3.45]), []);
-  const pStudyElev = useMemo(() => blToThree([73.0, 80.2, 3.35]), []);
-  const pStudyPepsi = useMemo(() => blToThree([77.4, 81.8, 2.85]), []);
-  const pStudyFront = useMemo(() => blToThree([81.5, 74.8, 3.45]), []);
+  // Sảnh B Ground-Floor Self-Study Ceiling Lamps (V4.4 exact L-step user floorplan: 10.2m lobby, protruding stairs X=96.8..101.8, East wall X=101.8, Timix!)
+  const pStudyTable = useMemo(() => blToThree([82.5, 80.8, 3.40]), []);
+  const pStudyWest = useMemo(() => blToThree([58.0, 80.8, 3.40]), []);
+  const pStudyElev = useMemo(() => blToThree([98.8, 84.8, 3.40]), []);
+  const pStudyPepsi = useMemo(() => blToThree([96.2, 90.0, 3.25]), []);
+  const pStudyStair = useMemo(() => blToThree([99.4, 93.8, 3.40]), []);
+  const pStudyNorthExit = useMemo(() => blToThree([94.0, 99.6, 3.10]), []);
+  const pStudyFront = useMemo(() => blToThree([119.5, 78.6, 3.35]), []);
   const pIHeartL = useMemo(() => blToThree([98.2, 7.6, 2.35]), []);
   const pIHeartR = useMemo(() => blToThree([101.8, 7.6, 2.35]), []);
-  const practicalScale = mood === "filmic_eclipse" ? 0.55 : 1.0;
+  const practicalScale = mood === "analog_crt_night" ? 0.025 : mood === "filmic_eclipse" ? 0.55 : 1.0;
 
   useEffect(() => {
     gl.toneMapping = THREE.AgXToneMapping;
@@ -700,6 +795,10 @@ const FilmicLighting: React.FC<{
   }, [gl, scene, cfg, fogDensityOverride]);
 
   // Synchronously lock ALL 3 directional targets & adaptive shadow frustum on every single frame!
+  const flFlicker =
+    mood === "backrooms_fluorescent"
+      ? 0.94 + 0.06 * Math.sin(t * 37.0) * (Math.sin(t * 7.3) > 0.88 ? 0.55 : 1.0)
+      : 1.0;
   sharedTarget.position.set(f[0], f[1], f[2]);
   sharedTarget.updateMatrixWorld();
   if (keyRef.current) {
@@ -724,7 +823,7 @@ const FilmicLighting: React.FC<{
     <>
       <primitive object={sharedTarget} />
       <primitive object={spotTarget} />
-      <AtmosphericSkyDome mood={mood} centerThree={camPosThree} t={t} enableMieClouds={enableMieClouds} radius={skyRadius} />
+      <AtmosphericSkyDome mood={mood} centerThree={[camPosThree.x, camPosThree.y, camPosThree.z]} t={t} enableMieClouds={enableMieClouds} radius={skyRadius} />
       {enableGodRays && isOutdoorCampus && !noirSpotlight && !showBlockBPracticals && camToFocus.dist < 32.0 && (
         <VolumetricLightShafts3D mood={mood} focusThree={f} t={t} />
       )}
@@ -756,8 +855,8 @@ const FilmicLighting: React.FC<{
         />
         <Lightformer
           form="rect"
-          intensity={0.9}
-          color="#c88d58"
+          intensity={showBlockBPracticals ? 0.72 : 0.9}
+          color={showBlockBPracticals ? "#e4e0d8" : "#c88d58"}
           scale={[26, 26, 1]}
           position={[0, -6, 0]}
           rotation={[-Math.PI / 2, 0, 0]}
@@ -769,7 +868,7 @@ const FilmicLighting: React.FC<{
         ref={keyRef}
         position={[f[0] + cfg.keyOffset[0], f[1] + cfg.keyOffset[1], f[2] + cfg.keyOffset[2]]}
         color={cfg.keyColor}
-        intensity={noirSpotlight ? 0.0 : cfg.keyInt}
+        intensity={noirSpotlight ? 0.0 : cfg.keyInt * flFlicker}
         castShadow={!noirSpotlight}
         shadow-mapSize={[shadowRes, shadowRes]}
         shadow-radius={3.2}
@@ -809,18 +908,18 @@ const FilmicLighting: React.FC<{
           decay={1.9}
         />
       )}
-      {/* Hero Eye/Glasses Catchlight & Warm Ground-Bounce Uplight (calibrated to preserve deep mood shadows!) */}
+      {/* Hero Eye/Glasses Catchlight & Warm Ground-Bounce Uplight (dimmed in analog_crt_night so flashlight rules the contrast!) */}
       <pointLight
         position={catchlightPos}
         color={isColdMono ? "#c8e0ff" : cfg.keyColor}
-        intensity={mood === "filmic_daylight" ? 0.80 : 1.25}
+        intensity={mood === "analog_crt_night" ? 0.08 : mood === "filmic_daylight" ? 0.80 : 1.25}
         distance={7.2}
         decay={2}
       />
       <pointLight
         position={bouncePos}
         color={effectiveBounceColor}
-        intensity={mood === "filmic_daylight" ? 0.42 : 0.58}
+        intensity={mood === "analog_crt_night" ? 0.05 : mood === "filmic_daylight" ? 0.42 : 0.58}
         distance={5.0}
         decay={2}
       />
@@ -835,10 +934,13 @@ const FilmicLighting: React.FC<{
       {/* Practical Architectural Overhead Lamps inside HCMUE Block B Ground-Floor Self-Study Hall (Sảnh B) */}
       {showBlockBPracticals && !noirSpotlight && (
         <>
-          <pointLight position={pStudyTable} color={isColdMono ? "#b2d0ff" : "#ffe2b8"} intensity={isColdMono ? 5.5 : 8.5} distance={18} decay={1.6} />
-          <pointLight position={pStudyElev} color={isColdMono ? "#9ec0ff" : "#ffe8c8"} intensity={isColdMono ? 5.0 : 8.0} distance={18} decay={1.6} />
-          <pointLight position={pStudyPepsi} color={isColdMono ? "#a8ccff" : "#fff2dc"} intensity={isColdMono ? 3.5 : 5.5} distance={13} decay={1.7} />
-          <pointLight position={pStudyFront} color={isColdMono ? "#a0c4ff" : "#ffd8a4"} intensity={isColdMono ? 4.5 : 7.0} distance={17} decay={1.6} />
+          <pointLight position={pStudyTable} color={isColdMono ? "#b2d0ff" : mood === "backrooms_fluorescent" ? "#eef6c8" : "#fff4e2"} intensity={(isColdMono ? 5.5 : 9.5) * practicalScale} distance={20} decay={1.5} />
+          <pointLight position={pStudyWest} color={isColdMono ? "#b2d0ff" : mood === "backrooms_fluorescent" ? "#eef6c8" : "#fff4e2"} intensity={(isColdMono ? 5.0 : 8.5) * practicalScale} distance={20} decay={1.5} />
+          <pointLight position={pStudyElev} color={isColdMono ? "#9ec0ff" : mood === "backrooms_fluorescent" ? "#edf4c4" : "#fff6ea"} intensity={(isColdMono ? 5.0 : 8.5) * practicalScale} distance={20} decay={1.5} />
+          <pointLight position={pStudyPepsi} color={isColdMono ? "#a8ccff" : "#f2f8ff"} intensity={(isColdMono ? 3.5 : 6.2) * practicalScale} distance={15} decay={1.5} />
+          <pointLight position={pStudyStair} color={isColdMono ? "#b4d2ff" : "#fff8ee"} intensity={(isColdMono ? 4.0 : 8.2) * practicalScale} distance={16} decay={1.4} />
+          <pointLight position={pStudyNorthExit} color="#e6f2ff" intensity={(mood === "filmic_daylight" ? 11.5 : 2.5) * practicalScale} distance={18} decay={1.4} />
+          <pointLight position={pStudyFront} color={isColdMono ? "#a0c4ff" : "#fff0dc"} intensity={(isColdMono ? 4.5 : 9.2) * practicalScale} distance={19} decay={1.4} />
         </>
       )}
       {/* Practical Accent Uplights on the iconic FrontYard "I ❤️ HCMUE" Monument */}
@@ -910,13 +1012,20 @@ const ZoneStage: React.FC<{
             // Apply albedo grounding ONCE per unique shared material (never compound multiplyScalar^N into pitch-black walls!)
             if (!std.userData.__albedoPatched) {
               std.userData.__albedoPatched = true;
-              if (mnm.includes("white") || mnm.includes("cream") || mnm.includes("marble")) {
+              if (mnm.includes("sanhb_floor") || mnm.includes("sanhb_tile")) {
+                std.roughness = Math.max(std.roughness, 0.38);
+              } else if (mnm.includes("sanhb_ceiling")) {
+                std.roughness = Math.max(std.roughness, 0.88);
+              } else if (mnm.includes("white") || mnm.includes("cream") || mnm.includes("marble")) {
                 std.color.multiplyScalar(0.88);
                 std.roughness = Math.max(std.roughness, 0.72);
               }
             }
             if (std.userData.__origRoughness === undefined) {
               std.userData.__origRoughness = std.roughness;
+            }
+            if (std.userData.__origEmissiveInt === undefined) {
+              std.userData.__origEmissiveInt = std.emissiveIntensity;
             }
             if (mnm.includes("court_line") || nm.includes("line") || nm.includes("hoop")) {
               std.polygonOffset = true;
@@ -929,27 +1038,54 @@ const ZoneStage: React.FC<{
     });
   }, [gltf.scene]);
 
-  // Lighting V3.5: Subtle evening specular sheen on outdoor plaza pavement (toggleable via renderProfile!)
+  // Lighting V3.5/V4.1: Evening pavement sheen + analog_crt_night blackout dimming of Sảnh B overhead troffers!
   const isEveningMood = enableGroundSheen && mood !== "filmic_daylight";
+  const isNightBlackout = mood === "analog_crt_night";
   useMemo(() => {
     gltf.scene.traverse((obj) => {
-      if (!(obj as THREE.Mesh).isMesh || !obj.userData.__isFlatGround) return;
+      if (!(obj as THREE.Mesh).isMesh) return;
       const mesh = obj as THREE.Mesh;
       const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
       for (const mat of mats) {
         if (!mat || !("roughness" in mat)) continue;
         const std = mat as THREE.MeshStandardMaterial;
+        const mnm = (std.name || "").toLowerCase();
+        const origEm = (std.userData.__origEmissiveInt as number) ?? 1.0;
+        if (mnm.includes("troffer_led") || mnm.includes("lamp_globe") || mnm.includes("stair_window_day")) {
+          std.emissiveIntensity = isNightBlackout ? 0.04 : origEm;
+        } else if (
+          mnm.includes("tv_sanhb") ||
+          mnm.includes("grab_kiosk") ||
+          mnm.includes("blue_kiosk") ||
+          mnm.includes("sanhb_ad_") ||
+          mnm.includes("elev_lcd_blue") ||
+          mnm.includes("indomie_vending") ||
+          mnm.includes("timix_counter") ||
+          mnm.includes("cocacola_fridge")
+        ) {
+          std.emissiveIntensity = isNightBlackout ? 0.14 : origEm;
+        } else if (mnm.includes("pepsi_green") || mnm.includes("exit_green")) {
+          std.emissiveIntensity = isNightBlackout ? 0.55 : origEm;
+        }
+        if (mnm.includes("chrome") || mnm.includes("inox")) {
+          const origR = (std.userData.__origRoughness as number) ?? 0.20;
+          std.roughness = isNightBlackout ? Math.max(origR, 0.38) : origR;
+        }
+        if (!obj.userData.__isFlatGround) continue;
         const origR = (std.userData.__origRoughness as number) ?? 0.8;
-        if (isEveningMood) {
+        if (mnm.includes("sanhb_floor") || mnm.includes("sanhb_tile")) {
+          std.roughness = isNightBlackout ? 0.36 : 0.40;
+          std.envMapIntensity = isNightBlackout ? 0.35 : 0.72;
+        } else if (isEveningMood) {
           std.roughness = Math.min(origR, 0.36);
-          std.envMapIntensity = 1.55;
+          std.envMapIntensity = isNightBlackout ? 0.45 : 1.55;
         } else {
           std.roughness = origR;
           std.envMapIntensity = 1.0;
         }
       }
     });
-  }, [gltf.scene, isEveningMood]);
+  }, [gltf.scene, isEveningMood, isNightBlackout]);
 
   applyV4PbrToStage(gltf.scene, enablePBRTextures, pbrNormalStrength);
   applyMaterialDesaturate(gltf.scene, desaturate);
@@ -1101,17 +1237,9 @@ const CampusSetDressing3D: React.FC<{
     <group>
       {nearBlockB && (
         <>
-          {/* Recessed LED Ceiling Fixtures flush under Block B Sảnh B slab (Z=4.19m) */}
-          <SetDressingInstance glb="sd_sanhb_ceiling_lamps" posBL={[73.0, 80.2, 4.19]} enablePBR={enablePBR} pbrNormalStrength={pbrNormalStrength} desaturate={desaturate} />
-          <SetDressingInstance glb="sd_sanhb_ceiling_lamps" posBL={[78.5, 80.2, 4.19]} enablePBR={enablePBR} pbrNormalStrength={pbrNormalStrength} desaturate={desaturate} />
-          <SetDressingInstance glb="sd_sanhb_ceiling_lamps" posBL={[82.5, 80.8, 4.19]} enablePBR={enablePBR} pbrNormalStrength={pbrNormalStrength} desaturate={desaturate} />
-          <SetDressingInstance glb="sd_sanhb_ceiling_lamps" posBL={[82.5, 75.0, 4.19]} enablePBR={enablePBR} pbrNormalStrength={pbrNormalStrength} desaturate={desaturate} />
-          <SetDressingInstance glb="sd_sanhb_ceiling_lamps" posBL={[75.5, 75.0, 4.19]} enablePBR={enablePBR} pbrNormalStrength={pbrNormalStrength} desaturate={desaturate} />
-          {/* Lived-In Student Study Clutter (open notebook, cà phê sữa đá, thermos, floor backpack) on BlockB_StudyTable_13 & 12 */}
-          <SetDressingInstance glb="sd_study_clutter_pack" posBL={[82.5, 80.8, 1.175]} rotZDeg={6} enablePBR={enablePBR} pbrNormalStrength={pbrNormalStrength} desaturate={desaturate} />
-          <SetDressingInstance glb="sd_study_clutter_pack" posBL={[82.5, 74.2, 1.175]} rotZDeg={172} enablePBR={enablePBR} pbrNormalStrength={pbrNormalStrength} desaturate={desaturate} />
-          {/* HCMUE Club & Event Noticeboard mounted cleanly on Sảnh B Elevator Core East Wall beside Pepsi machine */}
-          <SetDressingInstance glb="sd_hcmue_bulletin_board" posBL={[76.26, 85.4, 2.05]} rotZDeg={90} enablePBR={enablePBR} pbrNormalStrength={pbrNormalStrength} desaturate={desaturate} />
+          {/* Lived-In Student Study Clutter (open notebook, cà phê sữa đá, thermos, floor backpack) on BlockB_StudyTable_13 & 12 (v4.5 full-size tabletop Z=1.21m) */}
+          <SetDressingInstance glb="sd_study_clutter_pack" posBL={[82.5, 80.8, 1.21]} rotZDeg={6} enablePBR={enablePBR} pbrNormalStrength={pbrNormalStrength} desaturate={desaturate} />
+          <SetDressingInstance glb="sd_study_clutter_pack" posBL={[82.5, 74.2, 1.21]} rotZDeg={172} enablePBR={enablePBR} pbrNormalStrength={pbrNormalStrength} desaturate={desaturate} />
         </>
       )}
       {nearBaobab && (
@@ -3015,8 +3143,49 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
     [hasImpactHit]
   );
 
+  const flashTarget = useMemo(() => new THREE.Object3D(), []);
+  const flashRef = useRef<THREE.SpotLight>(null);
+  const flashCfg =
+    shot.flashlight === true
+      ? { intensity: 138.0, color: "#fff6e0", angle: 0.30, distance: 32.0 }
+      : typeof shot.flashlight === "object" && shot.flashlight
+        ? {
+            intensity: shot.flashlight.intensity ?? 138.0,
+            color: shot.flashlight.color ?? "#fff6e0",
+            angle: shot.flashlight.angle ?? 0.30,
+            distance: shot.flashlight.distance ?? 32.0,
+          }
+        : null;
+  if (flashCfg) {
+    const jitterX = Math.sin(t * 3.1) * 0.14;
+    const jitterY = Math.cos(t * 2.4) * 0.11;
+    flashTarget.position.set(camTgt3.x + jitterX, camTgt3.y + jitterY, camTgt3.z);
+    flashTarget.updateMatrixWorld();
+    if (flashRef.current) {
+      flashRef.current.target = flashTarget;
+    }
+  }
+
   return (
     <>
+      {flashCfg && (
+        <>
+          <primitive object={flashTarget} />
+          <spotLight
+            ref={flashRef}
+            position={[camPos3.x, camPos3.y - 0.16, camPos3.z]}
+            color={flashCfg.color}
+            intensity={flashCfg.intensity}
+            angle={flashCfg.angle}
+            penumbra={0.44}
+            distance={flashCfg.distance}
+            decay={1.55}
+            castShadow
+            shadow-mapSize={[1024, 1024]}
+            shadow-bias={-0.0004}
+          />
+        </>
+      )}
       <FilmicLighting
         mood={shot.mood}
         focusBL={shot.focus_bl}
@@ -3173,7 +3342,15 @@ export const ThreeCampusScene: React.FC<ThreeCampusSceneProps> = ({
         ) : (
           <></>
         )}
-        <Bloom mipmapBlur luminanceThreshold={1.18} luminanceSmoothing={0.30} intensity={0.44} />
+        <Bloom
+          mipmapBlur
+          luminanceThreshold={shot.mood === "dreamcore_bliss" ? 0.96 : 1.18}
+          luminanceSmoothing={0.30}
+          intensity={
+            renderProfile?.dream_bloom_intensity ??
+            (shot.mood === "dreamcore_bliss" || shot.mood === "poolrooms_cyan" ? 0.68 : 0.44)
+          }
+        />
         {bokehScale > 0 ? (
           <DepthOfField
             ref={dofRef}

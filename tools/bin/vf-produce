@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# VF Studio V4.1 — Autonomous Idea-to-MP4 Producer (`vf-produce`)
+# Turns a single declarative JSON spec into a voiced, SFX-mixed, RTX-rendered,
+# optionally VHS-graded, guardrail-verified TikTok/Shorts MP4 in ONE command!
+#
+# Usage:
+#   tools/bin/vf-produce <spec.json> <output.mp4> [--preset <name>] [--vhs <vhs_preset|none>] [--qa] [--still <frame>]
+# ==============================================================================
+set -euo pipefail
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+exec "$REPO_ROOT/packages/pipeline/.venv/bin/python" "$REPO_ROOT/packages/pipeline/src/vf_pipeline/produce_autonomous.py" "$@"

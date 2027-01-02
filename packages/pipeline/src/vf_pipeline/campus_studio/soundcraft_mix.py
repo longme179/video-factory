@@ -89,6 +89,33 @@ ROOM_PRESETS: dict[str, dict[str, Any]] = {
         "low_cut": 140.0,
         "fallback_aecho": "aecho=0.85:0.83:38|76:0.22|0.12",
     },
+    "poolrooms_natatorium": {
+        "mix": 52.0,
+        "decay": 3.20,
+        "size": 95.0,
+        "pre_delay": 24.0,
+        "damping": 5400.0,
+        "low_cut": 120.0,
+        "fallback_aecho": "aecho=0.82:0.86:55|115|210|340:0.38|0.28|0.18|0.11",
+    },
+    "backrooms_corridor": {
+        "mix": 32.0,
+        "decay": 1.85,
+        "size": 76.0,
+        "pre_delay": 16.0,
+        "damping": 3800.0,
+        "low_cut": 130.0,
+        "fallback_aecho": "aecho=0.84:0.82:42|88|145:0.28|0.18|0.10",
+    },
+    "vhs_tv_speaker": {
+        "mix": 10.0,
+        "decay": 0.45,
+        "size": 24.0,
+        "pre_delay": 6.0,
+        "damping": 2800.0,
+        "low_cut": 280.0,
+        "fallback_aecho": "highpass=f=280,lowpass=f=2800,aecho=0.88:0.82:22:0.12",
+    },
 }
 
 

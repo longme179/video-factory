@@ -95,7 +95,6 @@ video-factory/
 │   └── pipeline/src/vf_pipeline/           # Python CLI (`vf`), guardrails, three_forge (PBR/set-dressing/IK/GLB/visemes), voice
 ├── tools/
 │   ├── bin/                                # render-three-studio, vf-guard, vi-speak, vs-speak, rea-video, blender-mcp-gui, blender-rtx, soundcraft-cli
-│   ├── blender_mcp/addon.py                # Official ahujasid/blender-mcp Blender 5.2 addon
 │   └── itt_voice_training/                 # GPT-SoVITS v2 training & batch GPU inference scripts
 ├── templates/                              # Clean starter specs for cat1..cat6 (including cat6_studio_v3)
 └── scripts/bootstrap.sh                    # One-command fresh-machine + Antigravity restorer
@@ -112,9 +111,9 @@ video-factory/
    cd video-factory
    ./scripts/bootstrap.sh --gptsovits
    ```
-   This installs Node/Python packages, Kokoro ONNX, portable **Blender 5.2.6 LTS**, auto-enables **BlenderMCP** in Blender 5.2 & registers `"blender"` (`uvx mcp-for-blender`) in `~/.gemini/config/mcp_config.json`, downloads **SoundCraft CLI**, clones **HCMUE-in-3D**, hardlinks `packages/engine/public/three_studio/`, downloads **Leo's fine-tuned GPT-SoVITS v2 weights** from GitHub Release `v3.3-models`, and links `.agents/skills/`.
+   This installs Node/Python packages, Kokoro ONNX, portable **Blender 5.2.6 LTS**, checks the official **Blender Lab MCP** extension (`https://www.blender.org/lab/mcp-server/`) & Antigravity `blender` plugin, downloads **SoundCraft CLI**, clones **HCMUE-in-3D**, hardlinks `packages/engine/public/three_studio/`, downloads **Leo's fine-tuned GPT-SoVITS v2 weights** from GitHub Release `v3.3-models`, and links `.agents/skills/`.
 3. **Open in Antigravity & Verify Render (V4.0):**
    ```bash
    tools/bin/render-three-studio packages/engine/src/active-three-timeline.json /tmp/test_v4.mp4 --preset cinema_v4_tactile --qa
    ```
-   *(Optional live 3D sculpting: run `tools/bin/blender-mcp-gui`, press `N` → **BlenderMCP** → **Connect**.)*
+   *(Optional live 3D sculpting: run `tools/bin/blender-mcp-gui` — the official Blender Lab MCP add-on auto-starts on `127.0.0.1:9876` — and enable the official `blender` plugin in Antigravity.)*

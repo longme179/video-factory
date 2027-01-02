@@ -124,6 +124,130 @@
         "targetLufs": -11.5,
         "truePeakDbfs": -1.0
       }
+    },
+    "tiktok_poolrooms_clean": {
+      "description": "TikTok 60s Zero-Text Poolrooms / Liminal Walkthrough (95.6M/27.1M/11.7M benchmark: crisp 9:16, ZERO VHS, soft cyan bloom, calm -20 LUFS ambient/ASMR window).",
+      "render": {
+        "concurrency": 4,
+        "crf": 18
+      },
+      "renderProfile": {
+        "enableN8AO": true,
+        "enableDOF": false,
+        "enableGodRays": false,
+        "enableBlockAPracticals": false,
+        "enableGroundSheen": true,
+        "enableMieClouds": true,
+        "enableLightBending": false,
+        "enablePBRTextures": true,
+        "enableSetDressing": false,
+        "shadowMapSize": 2048,
+        "aoRadius": 1.35,
+        "aoIntensity": 2.1,
+        "filmGrain": 0.015,
+        "dream_bloom_intensity": 0.62,
+        "crowdPreset": "off"
+      },
+      "vhsPreset": null,
+      "disabledGuardrails": ["voice_priority", "voice_contract", "lipsync_visemes_present"],
+      "audio": {
+        "targetLufs": -20.0,
+        "lufsRange": [-25.5, -13.0],
+        "truePeakDbfs": -1.2
+      }
+    },
+    "tiktok_dreamcore_bliss": {
+      "description": "TikTok 14s Megalophobia / Bliss Dreamcore (40.8M/9.3M benchmark: hyper-vivid sky/grass, dreamy halation bloom, ZERO VHS, gentle -20 LUFS cathedral ambient).",
+      "render": {
+        "concurrency": 4,
+        "crf": 18
+      },
+      "renderProfile": {
+        "enableN8AO": true,
+        "enableDOF": false,
+        "enableGodRays": true,
+        "enableBlockAPracticals": false,
+        "enableGroundSheen": false,
+        "enableMieClouds": true,
+        "enableLightBending": false,
+        "enablePBRTextures": true,
+        "enableSetDressing": false,
+        "shadowMapSize": 2048,
+        "aoRadius": 1.25,
+        "aoIntensity": 1.9,
+        "filmGrain": 0.01,
+        "dream_bloom_intensity": 0.76,
+        "crowdPreset": "off"
+      },
+      "vhsPreset": null,
+      "disabledGuardrails": ["voice_priority", "voice_contract", "lipsync_visemes_present"],
+      "audio": {
+        "targetLufs": -20.5,
+        "lufsRange": [-26.0, -12.0],
+        "truePeakDbfs": -1.2
+      }
+    },
+    "tiktok_analog_vhs": {
+      "description": "TikTok Analog Horror / Backrooms VHS / Seamless-Loop Uncanny (Kane Pixels / Local 58 / @its_hellson benchmark: lifted CRT black #242229, ntsc-rs VHS pass, allows intentional blackouts & wide LRA).",
+      "render": {
+        "concurrency": 4,
+        "crf": 18
+      },
+      "renderProfile": {
+        "enableN8AO": true,
+        "enableDOF": false,
+        "enableGodRays": false,
+        "enableBlockAPracticals": true,
+        "enableGroundSheen": false,
+        "enableMieClouds": false,
+        "enableLightBending": false,
+        "enablePBRTextures": true,
+        "enableSetDressing": true,
+        "shadowMapSize": 2048,
+        "aoRadius": 1.55,
+        "aoIntensity": 2.7,
+        "filmGrain": 0.075,
+        "crt_black_lift": true,
+        "crowdPreset": "off"
+      },
+      "vhsPreset": "vhs_1989_kane",
+      "disabledGuardrails": ["zero_black_frames", "voice_contract", "voice_priority"],
+      "audio": {
+        "targetLufs": -13.5,
+        "lufsRange": [-28.0, -8.5],
+        "truePeakDbfs": -0.8
+      }
+    },
+    "tiktok_pov_rules": {
+      "description": "TikTok 65-85s POV Rules Horror at Night Campus (@dontskiprule1 1.1M benchmark: analog_crt_night + POV flashlight + held smartphone HUD + iOS Rule Banners + crisp -12 LUFS multi-voice mix).",
+      "render": {
+        "concurrency": 4,
+        "crf": 18
+      },
+      "renderProfile": {
+        "enableN8AO": true,
+        "enableDOF": false,
+        "enableGodRays": false,
+        "enableBlockAPracticals": true,
+        "enableGroundSheen": true,
+        "enableMieClouds": false,
+        "enableLightBending": false,
+        "enablePBRTextures": true,
+        "enableSetDressing": true,
+        "shadowMapSize": 2048,
+        "aoRadius": 1.55,
+        "aoIntensity": 2.8,
+        "filmGrain": 0.055,
+        "crt_black_lift": true,
+        "crowdPreset": "off"
+      },
+      "vhsPreset": null,
+      "disabledGuardrails": ["zero_black_frames", "voice_contract"],
+      "audio": {
+        "targetLufs": -12.0,
+        "lufsRange": [-15.5, -9.5],
+        "truePeakDbfs": -1.0
+      }
     }
   }
 }

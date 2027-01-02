@@ -99,8 +99,20 @@ Thumbs.db
 *.log
 *.tmp
 
-# Studio V2/V3.5 heavy local tools, training datasets & demo outputs (code & docs stay tracked!)
+# Studio V2/V3.5/V4.1 heavy local tools, training datasets, CC0 audio packs & demo outputs (code & docs stay tracked!)
 demo_outputs/
+output/
+outputs/
+assets/audio/community_cc0/
+episodes/*/first_frames/
+episodes/*/refs/
+episodes/*/ref/
+episodes/*/test/
+episodes/*/blender_work/
+packages/engine/public/hcmue_trailer/
+packages/engine/public/school08_motion_edit/
+tools/ntsc-rs/
+tools/bin/ntsc-rs-cli
 tools/GPT-SoVITS/
 tools/VieNeu-TTS/
 tools/soundcraft/

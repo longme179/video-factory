@@ -1,20 +1,20 @@
 # Studio V3 — Blender MCP Asset Forge + Three.js Remotion Engine (30fps)
 
 Studio V3 replaces slow Blender EEVEE frame-by-frame rendering (~45 min / 80s episode) with a **hybrid production pipeline**:
-- **Asset Forge (`ahujasid/blender-mcp` + Headless Python scripts):** Author, sculpt, rig, and Draco-compress 3D campus zones, R15 Vinyl-Pixar characters, props, and 30fps skeletal animations in Blender 5.2.6 LTS.
+- **Asset Forge (Official Blender Lab MCP + Headless Python scripts):** Author, sculpt, rig, and Draco-compress 3D campus zones, R15 Vinyl-Pixar characters, props, and 30fps skeletal animations in Blender 5.2.6 LTS.
 - **Real-Time Scene & Render Engine (`@remotion/three` + Three.js + RTX 4050 `--gl=angle-egl`):** Assemble declarative JSON timelines with `THREE.AgXToneMapping`, offline procedural Studio IBL (`<Lightformer>`), 2048px `PCFSoftShadowMap`, selective `Bloom`, real `DepthOfField`, 4-layer `CanvasTexture` dynamic faces + Look-At Gaze, 180° OTS/CU cinematography, comic VFX, and bold `Montserrat-900` captions at **~26.5 FPS** (~33× faster than Blender EEVEE — 384 frames `1080×1920 @ 30fps` in `14.5s` render / `20.3s` wall!).
 
 ---
 
-## 1. Blender MCP Setup (`mcp-for-blender`)
+## 1. Blender MCP Setup (Official Blender Lab MCP)
 
-- **Addon installed & enabled in Blender 5.2 userprefs:** `tools/blender_mcp/addon.py` (`~/.config/blender/5.2/scripts/addons/blender_mcp.py`)
-- **MCP Server registered in Antigravity:** `/home/kimhoanglong/.gemini/config/mcp_config.json` (`"blender": { "command": "uvx", "args": ["mcp-for-blender"] }`)
+- **Blender 5.2 Extension:** Official Blender Lab MCP (`https://www.blender.org/lab/mcp-server/`, installed under `~/.config/blender/5.2/extensions/user_default/mcp/`, Auto Start enabled on `127.0.0.1:9876`)
+- **Antigravity Plugin:** Official Marketplace `blender` plugin (`antigravity-plugins-official/plugin/blender` -> `blender_blender`, enable on-demand in Customizations)
 - **Launch Blender GUI with MCP on RTX 4050:**
   ```bash
   tools/bin/blender-mcp-gui
   ```
-  Then press `N` → **BlenderMCP** tab → click **Connect to Claude / MCP** (localhost port `9876`). After restarting Antigravity, the agent can sculpt/edit props, materials, and scenes directly inside live Blender!
+  The official MCP bridge auto-starts on port `9876` (verify under `Edit → Preferences → Add-ons → MCP` with **Allow Online Access** enabled). Headless CLI mode is also supported via `blender --background <file.blend> --online-mode --command blender_mcp`.
 
 ---
 

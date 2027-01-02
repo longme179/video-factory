@@ -151,3 +151,19 @@ Upgrades the entire HCMUE world, Lecture Hall, R15 cast, and props from smooth f
    - **Zero Blind Hand-Prop Offsets:** Every dribbling basketball, thrown projectile, or bone-tracked prop MUST bind `PropSpec.sync` (`mode: "dribble" | "throw_release" | "follow_bone"`, `actor_id`, `hand`, `floor_z`, `ball_radius`, `release_s`). `ThreeCampusScene.tsx` evaluates the actor's live `HandR`/`HandL` world transform synchronously per frame so the ball kisses the palm and court floor to the single millimeter. Enforced automatically by `prop_hand_sync` in `config/guardrails.json`.
 5. **Toggleable Preset (`config/presets/vf_presets.json`):**
    - Use `--preset cinema_v4_tactile` (`enablePBRTextures: true`, `enableSetDressing: true`, `pbrNormalStrength: 1.0`, `N8AO`, `4K shadows`, `God-Rays`), while keeping `aura_cinema_v35` intact for side-by-side comparison.
+
+---
+
+## 11. VF Studio V4.1 — Autonomous Idea-to-MP4 TikTok Liminal, Dreamcore, Analog Horror & POV Rules (`tools/bin/vf-produce`)
+
+Designed so any Antigravity Agent can go from **1 user prompt → 1 declarative `spec.json` → 1 command (`tools/bin/vf-produce`) → final QA-verified TikTok MP4**:
+
+1. **Dual-Engine Support:**
+   - `ThreeCampusStudio` (`engine: "three_campus"`): Adds 4 dedicated moods (`backrooms_fluorescent` with 60Hz micro-flicker, `poolrooms_cyan`, `dreamcore_bliss`, `analog_crt_night`), camera-mounted POV `flashlight`, lifted CRT blacks (`#242229`), and TikTok safe-zone overlays (`IosRuleBanner`, `HeldPhoneHud`, `VhsCamcorderHud`, `WeirdcoreTextLayer`, `BlackCensorBox`, `caption_above_phone`).
+   - `TikTokLiminalStudio` (`engine: "tiktok_liminal"`): Fast 10–15s render engine for 2D/code-render `eas_broadcast` (Local 58), `scream_loop` (9s `loop_sim >= 0.93` bookends), `win95_analog`, `cutout_puppet` (Doctor Nowhere 4-frame motion echo + 4th-wall top glass cracks), `dreamcore_montage`, and `blackout_card`.
+2. **Offline Liminal Audio Engine (`packages/pipeline/src/vf_pipeline/liminal_audio.py`):**
+   - Zero-cost local voice synthesis (`vi_lora`, `vi_builtin`, `en_kokoro`, `sam_robot`), acoustic FX (`phone_call`, `radio_vhs`, `hazmat_mask`, `reversed_whisper`, `pitch_down`, `paulstretch_pad`), 10 procedural liminal SFX/beds (`fluorescent_hum_60hz`, `sub_dread_drone`, `eas_same_alert`, `ios_ping`, `phone_ring_vibrate`, `water_drip_cavern`, `wet_footsteps_pool`, `glitch_scream_burst`, `dreamcore_pad`, `glass_thud_crack`), 3 room reverbs (`poolrooms_natatorium`, `backrooms_corridor`, `vhs_tv_speaker`), and genre-calibrated EBU R128 mastering (`-20 LUFS` Dreamcore/Poolrooms; `-12 LUFS` Analog/Rules).
+3. **Physical VHS/CRT CLI (`tools/bin/vhs-grade` + `tools/bin/ntsc-rs-cli` v0.9.7):**
+   - Runs lossless `ffv1` through `ntsc-rs v0.9.7` using 4 verified presets in `config/presets/vhs/` (`vhs_1989_kane`, `crt_broadcast_local58`, `digicam_2006_dreamcore`, `glitch_red_analog`) while preserving original audio untouched (auto-fallback to FFmpeg analog filtergraph).
+4. **Preset-Aware Guardrails & Loop Verification (`vf-guard`):**
+   - 4 TikTok presets (`tiktok_poolrooms_clean`, `tiktok_dreamcore_bliss`, `tiktok_analog_vhs`, `tiktok_pov_rules`) configure custom `audio.lufsRange`, `disabledGuardrails` (allowing intentional Analog blackouts), and automatic `seamless_loop_check` when `expect_seamless_loop: true`. Starter templates live in `config/templates/tiktok_autonomous_templates.json`.

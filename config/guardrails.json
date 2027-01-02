@@ -79,6 +79,15 @@
       "enabled": false,
       "severity": "warn",
       "description": "Automatically generate a multi-shot QA contact sheet PNG/JPG next to the rendered MP4 after every render."
+    },
+    "seamless_loop_check": {
+      "stage": "post",
+      "enabled": false,
+      "severity": "warn",
+      "description": "Measure visual similarity between first and last frames for short TikTok seamless-loop videos (auto-activated when timeline.expect_seamless_loop is true).",
+      "params": {
+        "min_similarity": 0.80
+      }
     }
   }
 }

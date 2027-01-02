@@ -83,15 +83,15 @@ interface CrowdAgentDef {
  */
 const CAMPUS_CROWD_ROSTER: CrowdAgentDef[] = [
   // =========================================================================
-  // 1. SẢNH B SELF-STUDY HALL (Z = 0.45m) — 10 Seated Students (ZERO overlap with StudyTable_13!)
+  // 1. SẢNH B SELF-STUDY HALL (Z = 0.45m) — 10 Seated Students seated cleanly on v4 2-bench tables (Y = ty ± 0.78m, 0° North / 180° South, ZERO clipping!)
   // =========================================================================
   {
     id: "crowd_sanhb_01",
     preset: "sv_shirt_male",
     minPreset: "quiet_evening",
     zone: "sanh_b",
-    pos_bl: [82.1, 75.0, 0.45], // StudyTable_12 north stool
-    rot_z_deg: 12,
+    pos_bl: [82.1, 75.00, 0.45], // StudyTable_12 north detached bench
+    rot_z_deg: 8,
     action: "act_sit_study_write",
     animSpeed: 0.94,
     phaseOffset: 0.37,
@@ -104,8 +104,8 @@ const CAMPUS_CROWD_ROSTER: CrowdAgentDef[] = [
     preset: "sv_pastel_female",
     minPreset: "quiet_evening",
     zone: "sanh_b",
-    pos_bl: [82.9, 73.4, 0.45], // StudyTable_12 south stool
-    rot_z_deg: 170,
+    pos_bl: [82.9, 73.40, 0.45], // StudyTable_12 south detached bench
+    rot_z_deg: 172,
     action: "act_sit_chat",
     animSpeed: 1.04,
     phaseOffset: 1.13,
@@ -118,8 +118,8 @@ const CAMPUS_CROWD_ROSTER: CrowdAgentDef[] = [
     preset: "sv_club_polo",
     minPreset: "quiet_evening",
     zone: "sanh_b",
-    pos_bl: [89.1, 81.6, 0.45], // StudyTable_16 north stool
-    rot_z_deg: -16,
+    pos_bl: [88.1, 81.60, 0.45], // StudyTable_16 (88.5, 80.8) north detached bench
+    rot_z_deg: -10,
     action: "act_desk_nap",
     animSpeed: 0.88,
     phaseOffset: 2.09,
@@ -132,8 +132,8 @@ const CAMPUS_CROWD_ROSTER: CrowdAgentDef[] = [
     preset: "sv_pe_female",
     minPreset: "busy_morning",
     zone: "sanh_b",
-    pos_bl: [89.9, 80.0, 0.45], // StudyTable_16 south stool
-    rot_z_deg: 166,
+    pos_bl: [88.9, 80.00, 0.45], // StudyTable_16 (88.5, 80.8) south detached bench
+    rot_z_deg: 172,
     action: "act_sit_study_write",
     animSpeed: 1.08,
     phaseOffset: 0.82,
@@ -146,8 +146,8 @@ const CAMPUS_CROWD_ROSTER: CrowdAgentDef[] = [
     preset: "sv_pe_male",
     minPreset: "busy_morning",
     zone: "sanh_b",
-    pos_bl: [82.1, 86.8, 0.45], // StudyTable_14 south stool
-    rot_z_deg: 188,
+    pos_bl: [82.1, 86.80, 0.45], // StudyTable_14 (82.5, 87.6) south detached bench
+    rot_z_deg: 184,
     action: "act_sit_study_write",
     animSpeed: 0.96,
     phaseOffset: 1.54,
@@ -160,8 +160,8 @@ const CAMPUS_CROWD_ROSTER: CrowdAgentDef[] = [
     preset: "maya",
     minPreset: "busy_morning",
     zone: "sanh_b",
-    pos_bl: [89.1, 75.0, 0.45], // StudyTable_15 north stool
-    rot_z_deg: 14,
+    pos_bl: [88.1, 75.00, 0.45], // StudyTable_15 (88.5, 74.2) north detached bench
+    rot_z_deg: 10,
     action: "act_sit_chat",
     animSpeed: 1.02,
     phaseOffset: 2.61,
@@ -174,8 +174,8 @@ const CAMPUS_CROWD_ROSTER: CrowdAgentDef[] = [
     preset: "marcus",
     minPreset: "busy_morning",
     zone: "sanh_b",
-    pos_bl: [62.9, 81.6, 0.45], // StudyTable_10 north stool
-    rot_z_deg: -18,
+    pos_bl: [64.4, 81.60, 0.45], // StudyTable_10 (64.0, 80.8) north detached bench
+    rot_z_deg: -12,
     action: "act_desk_nap",
     animSpeed: 0.91,
     phaseOffset: 0.49,
@@ -188,8 +188,8 @@ const CAMPUS_CROWD_ROSTER: CrowdAgentDef[] = [
     preset: "thth_student",
     minPreset: "busy_morning",
     zone: "sanh_b",
-    pos_bl: [62.1, 75.0, 0.45], // StudyTable_09 north stool
-    rot_z_deg: 10,
+    pos_bl: [63.6, 75.00, 0.45], // StudyTable_09 (64.0, 74.2) north detached bench
+    rot_z_deg: 8,
     action: "act_sit_study_write",
     animSpeed: 1.06,
     phaseOffset: 1.88,
@@ -202,7 +202,7 @@ const CAMPUS_CROWD_ROSTER: CrowdAgentDef[] = [
     preset: "sv_shirt_male",
     minPreset: "recess",
     zone: "sanh_b",
-    pos_bl: [89.5, 86.8, 0.45], // StudyTable_17 south stool
+    pos_bl: [88.5, 86.80, 0.45], // StudyTable_17 (88.5, 87.6) south detached bench
     rot_z_deg: 176,
     action: "act_sit_chat",
     animSpeed: 0.98,
@@ -216,8 +216,8 @@ const CAMPUS_CROWD_ROSTER: CrowdAgentDef[] = [
     preset: "sv_pastel_female",
     minPreset: "event_packed",
     zone: "sanh_b",
-    pos_bl: [56.0, 81.6, 0.45], // StudyTable_07 north stool
-    rot_z_deg: 8,
+    pos_bl: [56.8, 81.60, 0.45], // StudyTable_07 (56.8, 80.8) north detached bench
+    rot_z_deg: 6,
     action: "act_sit_study_write",
     animSpeed: 1.03,
     phaseOffset: 2.33,

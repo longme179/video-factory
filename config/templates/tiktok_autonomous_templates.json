@@ -1,0 +1,163 @@
+{
+  "schema_version": "4.1",
+  "usage": "Copy any template below into episodes/<ep_id>/spec.json, customize idea/dialogue/camera, preview with `tools/bin/vf-produce spec.json preview.png --still 30`, then render with `tools/bin/vf-produce spec.json final.mp4 --qa`.",
+  "templates": {
+    "pov_rules_horror_3d_75s": {
+      "engine": "three_campus",
+      "episode_id": "ep_rules_template",
+      "title": "POV Rules Horror at HCMUE Night Campus",
+      "preset": "tiktok_pov_rules",
+      "fps": 30,
+      "channelHandle": "@longme179",
+      "showWatermark": true,
+      "audio_plan": {
+        "intro_lead_s": 0.4,
+        "outro_tail_s": 1.2,
+        "target_lufs": -12.0,
+        "target_lra": 9.5,
+        "room_reverb": "backrooms_corridor",
+        "beds": [
+          { "kind": "sub_dread_drone", "gain_db": -16.0 },
+          { "kind": "fluorescent_hum_60hz", "gain_db": -22.0 }
+        ],
+        "voice_lines": [
+          { "id": "c01", "role": "leo", "speaker": "Narrator", "engine": "vi_lora", "text": "21 giờ 47 phút ở Sảnh B. Điện thoại mình bỗng nhận tin nhắn từ số lạ.", "style": "punch", "pause_after_s": 0.35 },
+          { "id": "c02", "role": "leo", "speaker": "Narrator", "engine": "vi_lora", "text": "LUẬT SỐ 1: *ĐỪNG BẤM* nút gọi thang máy nếu đèn sảnh đang nhấp nháy.", "style": "punch", "pause_after_s": 0.45 }
+        ],
+        "sfx": [
+          { "kind": "ios_ping", "at_cue_start": "c02", "offset_s": -0.15, "gain_db": -3.0 }
+        ]
+      },
+      "shots": [
+        {
+          "id": "sh01_hook",
+          "start_s": 0.0,
+          "end_after_cue": "c02",
+          "end_offset_s": 0.6,
+          "zone_glb": "campus_full",
+          "mood": "analog_crt_night",
+          "crowdPreset": "off",
+          "showCityContext": false,
+          "flashlight": true,
+          "caption_above_phone": true,
+          "focus_bl": [74.0, 80.5, 1.5],
+          "camera": {
+            "mode": "custom",
+            "loc_bl": [80.0, 74.0, 1.55],
+            "end_loc_bl": [78.0, 76.5, 1.55],
+            "target_bl": [73.0, 82.0, 1.6],
+            "end_target_bl": [73.0, 82.0, 1.6],
+            "lens_mm": 22,
+            "fstop": 4.0,
+            "handheld_energy": 0.6
+          },
+          "actors": [],
+          "overlays": {
+            "ios_rule_banner": {
+              "app_label": "SỐ KHÔNG XÁC ĐỊNH",
+              "title": "LUẬT SỐ 1: Thang máy Dãy B",
+              "subtitle": "Đừng bấm nút gọi nếu đèn hành lang đang nhấp nháy.",
+              "variant": "rule",
+              "start_s": 0.2,
+              "duration_s": 5.5
+            },
+            "held_phone": {
+              "clock": "21:47",
+              "battery_pct": 14,
+              "signal_bars": 0,
+              "sender": "Số Lạ",
+              "messages": [
+                { "text": "Bạn vẫn còn trong trường đúng không?", "at_s": 0.0 },
+                { "text": "LUẬT 1: Đừng bấm thang máy Dãy B.", "at_s": 2.5, "highlight": true }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "poolrooms_zero_text_60s": {
+      "engine": "three_campus",
+      "episode_id": "ep_poolrooms_template",
+      "title": "60s Zero-Text Liminal Poolrooms Walkthrough",
+      "preset": "tiktok_poolrooms_clean",
+      "fps": 30,
+      "showWatermark": false,
+      "audio_plan": {
+        "duration_s": 60.5,
+        "target_lufs": -20.0,
+        "target_lra": 12.0,
+        "room_reverb": "poolrooms_natatorium",
+        "beds": [
+          { "kind": "water_drip_cavern", "gain_db": -10.0 },
+          { "kind": "wet_footsteps_pool", "start_s": 6.0, "duration_s": 46.0, "gain_db": -12.0 }
+        ],
+        "sfx": [
+          { "kind": "sub_dread_drone", "start_s": 28.0, "duration_s": 10.0, "gain_db": -14.0 }
+        ]
+      },
+      "shots": [
+        {
+          "id": "sh01_walk",
+          "start_s": 0.0,
+          "end_s": 60.5,
+          "zone_glb": "campus_full",
+          "mood": "poolrooms_cyan",
+          "crowdPreset": "off",
+          "showCityContext": true,
+          "focus_bl": [76.5, 45.0, 2.0],
+          "camera": {
+            "mode": "custom",
+            "loc_bl": [76.5, 18.0, 1.65],
+            "end_loc_bl": [76.5, 78.0, 1.65],
+            "target_bl": [76.5, 85.0, 2.2],
+            "end_target_bl": [76.5, 110.0, 2.2],
+            "lens_mm": 18,
+            "fstop": 5.6,
+            "handheld_energy": 0.45
+          },
+          "actors": []
+        }
+      ]
+    },
+    "analog_eas_or_scream_loop_9s": {
+      "engine": "tiktok_liminal",
+      "episode_id": "ep_analog_loop_template",
+      "title": "9s Seamless-Loop Analog Horror",
+      "preset": "tiktok_analog_vhs",
+      "vhs_preset": "glitch_red_analog",
+      "expect_seamless_loop": true,
+      "fps": 30,
+      "duration_s": 9.0,
+      "audio_plan": {
+        "duration_s": 9.0,
+        "target_lufs": -11.5,
+        "target_lra": 4.0,
+        "loop_seamless": true,
+        "vhs_master_lowpass_hz": 3400,
+        "beds": [{ "kind": "fluorescent_hum_60hz", "gain_db": -18.0 }],
+        "voice_lines": [
+          { "id": "v1", "text": "Oops, looks like you stayed past closing time. Don't worry, if you open the door I can—", "engine": "en_kokoro", "voice": "bm_george", "speed": 1.08, "start_s": 0.7, "filter_fx": "radio_vhs", "style": "yellow_analog", "position": "below_box" }
+        ],
+        "sfx": [
+          { "kind": "glitch_scream_burst", "start_s": 0.0, "duration_s": 0.45, "gain_db": -1.5 },
+          { "kind": "glitch_scream_burst", "start_s": 8.4, "duration_s": 0.60, "gain_db": -1.5 }
+        ]
+      },
+      "scenes": [
+        {
+          "id": "sc01_loop",
+          "kind": "scream_loop",
+          "start_s": 0.0,
+          "end_s": 9.0,
+          "frame_box": "square_1_1",
+          "bg_color": "#C80000",
+          "scream_head_s": 0.45,
+          "scream_tail_s": 0.60,
+          "blink_times_s": [3.2, 6.4],
+          "scanlines": true,
+          "film_grain": 0.09
+        }
+      ]
+    }
+  }
+}

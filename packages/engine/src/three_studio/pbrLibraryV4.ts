@@ -161,7 +161,7 @@ function classifyStageMaterial(matName: string, meshName: string): MaterialRuleM
   const m = matName.toLowerCase();
   const o = meshName.toLowerCase();
 
-  // Never override glass, metal chrome, emissive lights, signs, or windows
+  // Never override glass, metal chrome, emissive lights, signs, windows, or calibrated Sảnh B interior PBR materials
   if (
     m.includes("glass") ||
     m.includes("chrome") ||
@@ -170,7 +170,9 @@ function classifyStageMaterial(matName: string, meshName: string): MaterialRuleM
     m.includes("sign") ||
     m.includes("pepsi") ||
     m.includes("compass") ||
-    m.includes("led")
+    m.includes("led") ||
+    m.includes("sanhb_") ||
+    m.includes("tv_sanhb")
   ) {
     return null;
   }

@@ -1,0 +1,76 @@
+#!/usr/bin/env bash
+# ==============================================================================
+# VF Studio V4.1 — Authentic Physical VHS / NTSC Signal Degradation CLI
+# Uses `tools/bin/ntsc-rs-cli` (v0.9.7, lossless FFV1 intermediate + original
+# audio passthrough via FFmpeg) with zero-dependency FFmpeg analog fallback.
+#
+# Usage:
+#   tools/bin/vhs-grade <input.mp4> <output.mp4> [preset_name_or_json_path]
+#
+# Built-in presets in config/presets/vhs/:
+#   vhs_1989_kane | crt_broadcast_local58 | digicam_2006_dreamcore | glitch_red_analog
+# ==============================================================================
+set -euo pipefail
+
+REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+NTSC_CLI="$REPO_ROOT/tools/bin/ntsc-rs-cli"
+
+IN_MP4="$(realpath -m "${1:?Usage: vhs-grade <in.mp4> <out.mp4> [preset]}")"
+OUT_MP4="$(realpath -m "${2:?Usage: vhs-grade <in.mp4> <out.mp4> [preset]}")"
+PRESET_ARG="${3:-vhs_1989_kane}"
+
+if [[ ! -f "$IN_MP4" ]]; then
+  echo "[vhs-grade] ERROR: input file not found: $IN_MP4" >&2
+  exit 1
+fi
+
+PRESET_JSON=""
+if [[ -f "$PRESET_ARG" ]]; then
+  PRESET_JSON="$(realpath "$PRESET_ARG")"
+elif [[ -f "$REPO_ROOT/config/presets/vhs/${PRESET_ARG}.json" ]]; then
+  PRESET_JSON="$REPO_ROOT/config/presets/vhs/${PRESET_ARG}.json"
+elif [[ -f "$REPO_ROOT/config/presets/vhs/${PRESET_ARG}" ]]; then
+  PRESET_JSON="$REPO_ROOT/config/presets/vhs/${PRESET_ARG}"
+fi
+
+mkdir -p "$(dirname "$OUT_MP4")"
+
+# Probe original height/width so vertical 1080x1920 stays vertical after NTSC 480-line processing!
+read -r ORIG_W ORIG_H <<< "$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of default=nw=1:nk=1 "$IN_MP4" | tr '\n' ' ')"
+ORIG_W="${ORIG_W:-1080}"
+ORIG_H="${ORIG_H:-1920}"
+
+if [[ -x "$NTSC_CLI" ]]; then
+  TMP_MKV="$(mktemp --suffix=.mkv)"
+  trap 'rm -f "$TMP_MKV"' EXIT
+
+  NTSC_ARGS=(-c ffv1 -i "$IN_MP4" -o "$TMP_MKV" -y --scale 480)
+  if [[ -n "$PRESET_JSON" ]]; then
+    NTSC_ARGS+=(-p "$PRESET_JSON")
+  fi
+
+  echo "[vhs-grade] Running ntsc-rs v0.9.7 (preset=${PRESET_ARG}, scale=480 -> ${ORIG_W}x${ORIG_H})..."
+  if "$NTSC_CLI" "${NTSC_ARGS[@]}"; then
+    ffmpeg -hide_banner -loglevel error -y \
+      -i "$TMP_MKV" -i "$IN_MP4" \
+      -map 0:v:0 -map 1:a? \
+      -vf "scale=${ORIG_W}:${ORIG_H}:flags=bilinear,setsar=1" \
+      -c:v libx264 -preset fast -crf 18 -pix_fmt yuv420p \
+      -c:a copy \
+      -movflags +faststart \
+      "$OUT_MP4"
+    echo "[vhs-grade] Done -> $OUT_MP4"
+    exit 0
+  else
+    echo "[vhs-grade] WARN: ntsc-rs failed on preset '${PRESET_ARG}', falling back to FFmpeg analog filtergraph..." >&2
+  fi
+fi
+
+# Zero-dependency FFmpeg analog fallback
+echo "[vhs-grade] Applying FFmpeg analog VHS fallback -> $OUT_MP4"
+ffmpeg -hide_banner -loglevel error -y -i "$IN_MP4" \
+  -vf "scale=-2:480:flags=bilinear,eq=brightness=0.03:contrast=1.08:saturation=0.88,chromashift=cbh=-3:crh=3,rgbashift=rh=-2:bh=2,noise=alls=14:allf=t+u,vignette=PI/4.5,scale=${ORIG_W}:${ORIG_H}:flags=bilinear,setsar=1" \
+  -c:v libx264 -preset fast -crf 18 -pix_fmt yuv420p \
+  -c:a copy -movflags +faststart \
+  "$OUT_MP4"
+echo "[vhs-grade] Done (FFmpeg fallback) -> $OUT_MP4"

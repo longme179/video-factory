@@ -61,6 +61,9 @@ def apply_preset_to_timeline(
     merged_profile.update(timeline.get("renderProfile") or {})
     out["renderProfile"] = merged_profile
 
+    if "vhs_preset" not in out and preset.get("vhsPreset"):
+        out["vhs_preset"] = preset.get("vhsPreset")
+
     # Sync legacy top-level enableN8AO / enableDOF flags for full compatibility.
     if "enableN8AO" in merged_profile:
         out["enableN8AO"] = bool(merged_profile["enableN8AO"])
@@ -419,6 +422,33 @@ def generate_auto_qa_sheet(mp4_path: Path, tl_path: Path | None) -> Path:
     return out_sheet
 
 
+def check_seamless_loop(mp4_path: Path, params: dict[str, Any]) -> tuple[list[str], str]:
+    """Compare first and last rendered frames to verify TikTok seamless loop continuity."""
+    min_sim = float(params.get("min_similarity", 0.80))
+    probe = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", str(mp4_path)],
+        capture_output=True, text=True, check=True,
+    )
+    dur = max(0.2, float(probe.stdout.strip()))
+    def _grab(ts: float) -> bytes:
+        return subprocess.run(
+            ["ffmpeg", "-hide_banner", "-loglevel", "error", "-ss", f"{max(0.0, ts):.3f}", "-i", str(mp4_path),
+             "-frames:v", "1", "-vf", "scale=90:160:flags=bilinear", "-f", "rawvideo", "-pix_fmt", "gray", "-"],
+            capture_output=True, check=True,
+        ).stdout
+    b0 = _grab(0.05)
+    b1 = _grab(max(0.05, dur - 0.08))
+    if not b0 or len(b0) != len(b1):
+        return ["Could not extract first/last frames for loop check"], "extract failed"
+    diffs = [abs(a - b) / 255.0 for a, b in zip(b0, b1)]
+    mean_diff = sum(diffs) / max(1, len(diffs))
+    sim = max(0.0, 1.0 - mean_diff * 3.0)
+    detail = f"loop_sim={sim:.2f} (target >= {min_sim:.2f})"
+    if sim < min_sim:
+        return [f"First/last frame seam mismatch: {detail}"], detail
+    return [], detail
+
+
 def run_postrender(
     mp4_path: Path,
     tl_path: Path | None,
@@ -430,12 +460,29 @@ def run_postrender(
         print(f"[vf-guard POST] ERROR: MP4 not found: {mp4_path}", file=sys.stderr)
         return 1
     gcfg = load_json(GUARDRAILS_PATH).get("rules", {})
+    eff_disabled = set(disabled)
+    eff_enabled = set(enabled_override)
+    preset_audio_cfg: dict[str, Any] = {}
+    if tl_path and tl_path.exists():
+        try:
+            tl = load_json(tl_path)
+            if tl.get("expect_seamless_loop"):
+                eff_enabled.add("seamless_loop_check")
+            p_name = tl.get("preset")
+            if p_name:
+                _, p_cfg = resolve_preset(p_name)
+                for r_dis in p_cfg.get("disabledGuardrails", []):
+                    if r_dis not in enabled_override:
+                        eff_disabled.add(r_dis)
+                preset_audio_cfg = p_cfg.get("audio", {})
+        except Exception:
+            pass
     errors = 0
     warns = 0
     print(f"[vf-guard POST] Inspecting {mp4_path.name}")
 
     # 1. Zero Black Frames
-    active, sev, params = _rule_active("zero_black_frames", gcfg, disabled, enabled_override)
+    active, sev, params = _rule_active("zero_black_frames", gcfg, eff_disabled, eff_enabled)
     if active:
         issues, detail = check_zero_black_frames(mp4_path, params)
         if not issues:
@@ -452,10 +499,17 @@ def run_postrender(
     else:
         print("  [SKIP] zero_black_frames")
 
-    # 2. Audio Loudness LUFS
-    active, sev, params = _rule_active("audio_loudness_lufs", gcfg, disabled, enabled_override)
+    # 2. Audio Loudness LUFS (preset-aware window for Dreamcore -20 LUFS vs Analog/Rules -12 LUFS!)
+    active, sev, params = _rule_active("audio_loudness_lufs", gcfg, eff_disabled, eff_enabled)
     if active:
-        issues, detail = check_audio_loudness_lufs(mp4_path, params)
+        lufs_params = dict(params)
+        lr = preset_audio_cfg.get("lufsRange")
+        if isinstance(lr, list) and len(lr) == 2:
+            lufs_params["min_lufs"] = float(lr[0])
+            lufs_params["max_lufs"] = float(lr[1])
+        if "truePeakDbfs" in preset_audio_cfg:
+            lufs_params["max_true_peak_dbfs"] = float(preset_audio_cfg["truePeakDbfs"]) + 0.3
+        issues, detail = check_audio_loudness_lufs(mp4_path, lufs_params)
         if not issues:
             print(f"  [PASS] audio_loudness_lufs ({detail})")
         else:
@@ -470,8 +524,24 @@ def run_postrender(
     else:
         print("  [SKIP] audio_loudness_lufs")
 
-    # 3. Auto QA Contact Sheet
-    active, _, _ = _rule_active("auto_qa_sheet", gcfg, disabled, enabled_override)
+    # 3. Seamless Loop Check (auto-enabled when timeline.expect_seamless_loop is true)
+    active, sev, params = _rule_active("seamless_loop_check", gcfg, eff_disabled, eff_enabled)
+    if active:
+        issues, detail = check_seamless_loop(mp4_path, params)
+        if not issues:
+            print(f"  [PASS] seamless_loop_check ({detail})")
+        else:
+            tag = "FAIL" if sev == "error" else "WARN"
+            if sev == "error":
+                errors += len(issues)
+            else:
+                warns += len(issues)
+            print(f"  [{tag}] seamless_loop_check ({detail}):")
+            for m in issues:
+                print(f"         - {m}")
+
+    # 4. Auto QA Contact Sheet
+    active, _, _ = _rule_active("auto_qa_sheet", gcfg, eff_disabled, eff_enabled)
     if active or force_qa:
         sheet = generate_auto_qa_sheet(mp4_path, tl_path)
         print(f"  [QA]   auto_qa_sheet -> {sheet}")

@@ -7,8 +7,8 @@
 #   2. Python 3.11 venv (packages/pipeline/.venv) + audio/Whisper/DSP deps
 #   3. Kokoro-82M ONNX offline TTS models (~338 MB) + ~/.cache/kokoro symlinks
 #   4. Official Portable Blender 5.2.6 LTS (native AgX + RTX CUDA/OptiX)
-#   5. BlenderMCP (`ahujasid/blender-mcp`) addon auto-enabled in Blender 5.2
-#      + Antigravity MCP config snippet (`uvx mcp-for-blender`)
+#   5. Official Blender Lab MCP extension check (`https://www.blender.org/lab/mcp-server/`)
+#      + Antigravity official `blender` plugin (`blender_blender`)
 #   6. `storytold/soundcraft` CLI (real WAV mixing engine) + `longme179/HCMUE-in-3D`
 #   7. Remotion public/ hardlink staging for `assets/three_studio/` + Draco WASM
 #   8. Verified Roblox Blender rigs + 4 Linux-native Roblox story engines + `.agents/skills/`
@@ -20,7 +20,7 @@
 #   ./scripts/bootstrap.sh               # Full Studio V3.3 setup
 #   ./scripts/bootstrap.sh --gptsovits   # Also install GPT-SoVITS v2 + Leo ITT voice weights
 #   ./scripts/bootstrap.sh --voices      # Import bundled .voice profiles into VoiceStudio only
-#   ./scripts/bootstrap.sh --mcp         # Configure BlenderMCP addon & Antigravity mcp_config.json only
+#   ./scripts/bootstrap.sh --mcp         # Check official Blender Lab MCP extension & Antigravity plugin only
 # ==============================================================================
 set -euo pipefail
 
@@ -48,36 +48,18 @@ clone_if_missing() {
 }
 
 setup_blender_mcp() {
-  echo "==> Configuring BlenderMCP (addon in Blender 5.2 + Antigravity mcp_config.json)..."
-  local addon_dir="$HOME/.config/blender/5.2/scripts/addons"
-  mkdir -p "$addon_dir"
-  if [ -f "$REPO_ROOT/tools/blender_mcp/addon.py" ]; then
-    cp -f "$REPO_ROOT/tools/blender_mcp/addon.py" "$addon_dir/blender_mcp.py"
+  echo "==> Checking official Blender Lab MCP (https://www.blender.org/lab/mcp-server/)..."
+  local ext_dir="$HOME/.config/blender/5.2/extensions/user_default/mcp"
+  if [ -d "$ext_dir" ]; then
+    echo "    [OK] Official Blender Lab MCP extension found at $ext_dir"
+  else
+    echo "    [TODO] Install the official Blender Lab MCP extension in Blender 5.2 from https://www.blender.org/lab/mcp-server/ (and enable 'Allow Online Access' + Auto Start)."
   fi
-  if [ -x "$REPO_ROOT/tools/blender/blender" ]; then
-    "$REPO_ROOT/tools/bin/blender-rtx" -b --python-expr "
-import bpy
-bpy.ops.preferences.addon_enable(module='blender_mcp')
-bpy.ops.wm.save_userpref()
-print('BlenderMCP enabled in Blender 5.2 userprefs!')
-" || echo "    [WARN] Could not auto-enable blender_mcp in userprefs"
+  if [ -d "$HOME/.gemini/config/plugins/blender" ]; then
+    echo "    [OK] Official Antigravity 'blender' plugin installed (enable on-demand when sculpting)."
+  else
+    echo "    [TODO] Install the official 'Blender' plugin from Antigravity Marketplace (antigravity-plugins-official/plugin/blender)."
   fi
-
-  local agy_mcp="$HOME/.gemini/config/mcp_config.json"
-  mkdir -p "$(dirname "$agy_mcp")"
-  python3 - "$agy_mcp" <<'PYEOF'
-import json, sys
-from pathlib import Path
-p = Path(sys.argv[1])
-data = json.loads(p.read_text()) if p.exists() else {"mcpServers": {}}
-servers = data.setdefault("mcpServers", {})
-if "blender" not in servers:
-    servers["blender"] = {"command": "uvx", "args": ["mcp-for-blender"]}
-    p.write_text(json.dumps(data, indent=2) + "\n")
-    print(f"Registered 'blender' MCP server in {p}")
-else:
-    print(f"'blender' MCP server already registered in {p}")
-PYEOF
 }
 
 setup_gptsovits_leo() {
@@ -195,6 +177,20 @@ if [ ! -x "$REPO_ROOT/tools/soundcraft/soundcraft-cli" ]; then
     chmod +x "$REPO_ROOT/tools/soundcraft/soundcraft-cli" 2>/dev/null || true
   else
     echo "    [WARN] Download SoundCraft Linux binary from https://github.com/storytold/soundcraft/releases into tools/soundcraft/"
+  fi
+fi
+
+# VF Studio V4.1: ntsc-rs v0.9.7 Linux CLI for authentic physical VHS/CRT analog horror grading
+if [ ! -x "$REPO_ROOT/tools/ntsc-rs/ntsc-rs-linux-standalone/ntsc-rs-cli" ]; then
+  echo "    Fetching ntsc-rs v0.9.7 Linux standalone CLI..."
+  mkdir -p "$REPO_ROOT/tools/ntsc-rs"
+  if curl -fL -o /tmp/ntsc-rs-v0.9.7.zip "https://github.com/ntsc-rs/ntsc-rs/releases/download/v0.9.7/ntsc-rs-linux-standalone.zip"; then
+    unzip -o /tmp/ntsc-rs-v0.9.7.zip -d "$REPO_ROOT/tools/ntsc-rs" >/dev/null
+    rm -f /tmp/ntsc-rs-v0.9.7.zip
+    chmod +x "$REPO_ROOT/tools/ntsc-rs/ntsc-rs-linux-standalone/ntsc-rs-cli" "$REPO_ROOT/tools/ntsc-rs/ntsc-rs-linux-standalone/ntsc-rs-standalone"
+    ln -sfn "../ntsc-rs/ntsc-rs-linux-standalone/ntsc-rs-cli" "$REPO_ROOT/tools/bin/ntsc-rs-cli"
+  else
+    echo "    [WARN] Could not download ntsc-rs v0.9.7 (vhs-grade will fall back to FFmpeg analog filtergraph)."
   fi
 fi
 

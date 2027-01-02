@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-echo "Launching Blender 5.2.6 LTS (RTX 4050) with BlenderMCP addon enabled..."
-echo "Tip: Press N in Blender -> 'BlenderMCP' tab -> click 'Connect to Claude/MCP'."
+echo "Launching Blender 5.2.6 LTS (RTX 4050) with official Blender Lab MCP extension..."
+echo "Tip: Edit -> Preferences -> Add-ons -> MCP (Auto Start is on; ensure 'Allow Online Access' is enabled)."
+echo "Headless CLI mode: blender --background <file.blend> --online-mode --command blender_mcp"
 exec "$ROOT/tools/bin/blender-rtx" "$@"

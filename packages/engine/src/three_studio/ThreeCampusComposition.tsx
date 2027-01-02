@@ -16,6 +16,7 @@ import {
 import { preloadAllFaceSprites } from "./faceRig4Layer";
 import { getV4SetDressingGlbUrls, preloadAllV4PbrTextures } from "./pbrLibraryV4";
 import { ThreeCampusScene } from "./ThreeCampusScene";
+import { TikTokLiminalHudLayer } from "../liminal/TikTokLiminalOverlays";
 import type { ThreeStudioTimeline } from "./types";
 
 const DRACO_PATH = staticFile("draco/");
@@ -341,13 +342,21 @@ export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }>
 
   const moodGradeFilter = isNoirBW
     ? `${isNoirPlus ? "grayscale(82%) sepia(6%)" : "grayscale(100%)"} contrast(${noirContrast.toFixed(2)}) brightness(${isNoirPlus ? "1.03" : "1.06"})${whipBlurPx > 0.15 ? ` blur(${whipBlurPx.toFixed(1)}px)` : ""}`
-    : activeShot?.mood === "filmic_eclipse"
-      ? "contrast(1.20) saturate(1.24) brightness(0.98)"
-      : activeShot?.mood === "filmic_dusk" || activeShot?.mood === "filmic_dark_academia"
-        ? "contrast(1.16) saturate(1.18) brightness(0.99)"
-        : activeShot?.mood === "filmic_twilight"
-          ? "contrast(1.15) saturate(1.16)"
-          : "contrast(1.14) saturate(1.16) sepia(0.05)";
+    : activeShot?.mood === "dreamcore_bliss"
+      ? "contrast(1.08) saturate(1.28) brightness(1.03)"
+      : activeShot?.mood === "poolrooms_cyan"
+        ? "contrast(1.05) saturate(1.06) brightness(1.02)"
+        : activeShot?.mood === "backrooms_fluorescent"
+          ? "contrast(1.10) saturate(0.96) sepia(0.10)"
+          : activeShot?.mood === "analog_crt_night"
+            ? "contrast(1.14) saturate(0.84) brightness(0.98)"
+            : activeShot?.mood === "filmic_eclipse"
+              ? "contrast(1.20) saturate(1.24) brightness(0.98)"
+              : activeShot?.mood === "filmic_dusk" || activeShot?.mood === "filmic_dark_academia"
+                ? "contrast(1.16) saturate(1.18) brightness(0.99)"
+                : activeShot?.mood === "filmic_twilight"
+                  ? "contrast(1.15) saturate(1.16)"
+                  : "contrast(1.14) saturate(1.16) sepia(0.05)";
 
   const canvasFilter = activeImpactSil
     ? "contrast(680%) saturate(0%) brightness(1.38)"
@@ -558,12 +567,28 @@ export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }>
         </div>
       )}
 
-      {/* Channel Watermark (@longme179) */}
+      {/* Optional CRT Black-Level Lift (#242229 phosphor glow — Mandela / Analog Horror!) */}
+      {(timeline.renderProfile?.crt_black_lift || activeShot?.mood === "analog_crt_night") && !activeShot?.blackout && (
+        <AbsoluteFill
+          style={{
+            pointerEvents: "none",
+            backgroundColor: "rgba(36, 34, 41, 0.13)",
+            mixBlendMode: "lighten",
+          }}
+        />
+      )}
+
+      {/* Optional TikTok Liminal/Analog HUD Layer (iOS Rule Banner, Held Phone, VHS HUD, Weirdcore Text, Censor Box) */}
+      {activeShot?.overlays && !activeShot.blackout && (
+        <TikTokLiminalHudLayer bundle={activeShot.overlays} nowSec={nowSec} />
+      )}
+
+      {/* Channel Watermark (@longme179) — sits cleanly below TikTok top bar & 2-line iOS Rule Banner */}
       {timeline.showWatermark && (
         <div
           style={{
             position: "absolute",
-            top: 236,
+            top: activeShot?.overlays?.ios_rule_banner ? 396 : 236,
             right: 44,
             fontFamily: "'JetBrains Mono', monospace",
             fontWeight: 700,
@@ -623,7 +648,9 @@ export const ThreeCampusComposition: React.FC<{ timeline: ThreeStudioTimeline }>
                 ? { top: 0, bottom: 0, alignItems: "center" }
                 : isHook && !activeShot?.top_badge
                   ? { top: 268 }
-                  : { bottom: 448 }),
+                  : activeShot?.caption_above_phone || activeShot?.overlays?.held_phone
+                    ? { bottom: 720 }
+                    : { bottom: 448 }),
             display: "flex",
             justifyContent: "center",
             pointerEvents: "none",

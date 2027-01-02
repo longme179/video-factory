@@ -19,6 +19,7 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 VF_GUARD="$REPO_ROOT/tools/bin/vf-guard"
 
 PRESET=""
+VHS_PRESET=""
 SKIP_GUARDRAILS=0
 FORCE_QA=0
 NO_RULE_ARGS=()
@@ -28,6 +29,10 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --preset)
       PRESET="${2:-}"
+      shift 2
+      ;;
+    --vhs)
+      VHS_PRESET="${2:-}"
       shift 2
       ;;
     --qa)
@@ -106,11 +111,23 @@ echo "[render-three-studio] Rendering $OUT_MP4 (preset=$RESOLVED_PRESET, RTX 405
       --log=info
 )
 
-# 4. Post-Render Toggleable Guardrails (0 black frames + loudness LUFS + optional QA sheet!)
+# 4. Optional ntsc-rs v0.9.7 VHS/CRT Signal Degradation Pass (--vhs <preset> or timeline.vhs_preset)
+if [[ -z "$VHS_PRESET" ]]; then
+  VHS_PRESET="$(python3 -c "import json; d=json.load(open('$ACTIVE_TL')); print(d.get('vhs_preset') or '')" 2>/dev/null || true)"
+fi
+if [[ -n "$VHS_PRESET" && "$VHS_PRESET" != "none" ]]; then
+  echo "[render-three-studio] Applying VHS/CRT pass (preset=$VHS_PRESET) via tools/bin/vhs-grade..."
+  RAW_TMP="${OUT_MP4%.mp4}_clean_pre_vhs.mp4"
+  mv -f "$OUT_MP4" "$RAW_TMP"
+  "$REPO_ROOT/tools/bin/vhs-grade" "$RAW_TMP" "$OUT_MP4" "$VHS_PRESET"
+  rm -f "$RAW_TMP"
+fi
+
+# 5. Post-Render Toggleable Guardrails (0 black frames + loudness LUFS + loop + optional QA sheet!)
 if [[ "$SKIP_GUARDRAILS" -eq 0 ]]; then
   POST_FLAGS=("${NO_RULE_ARGS[@]}")
   if [[ "$FORCE_QA" -eq 1 ]]; then
     POST_FLAGS+=("--qa")
   fi
-  "$VF_GUARD" check-post "$OUT_MP4" "$TIMELINE_SRC" "${POST_FLAGS[@]}"
+  "$VF_GUARD" check-post "$OUT_MP4" "$ACTIVE_TL" "${POST_FLAGS[@]}"
 fi

@@ -100,10 +100,31 @@ See **`docs/GOLDEN_STANDARD_STUDIO_V2.md`** and **`docs/MOTION_CAMERA_VFX_BIBLE.
 
 ### Category 6 — HCMUE-in-3D Studio V3 (Blender MCP Asset Forge + Three.js Remotion 30fps — FAST DEFAULT!)
 See **`docs/STUDIO_V3_THREEJS_BLENDERMCP.md`** (~24× faster than Blender EEVEE, ~2 min per 80s episode on RTX 4050):
-- **Blender MCP (`tools/bin/blender-mcp-gui`):** Official `ahujasid/blender-mcp` (`uvx mcp-for-blender`) enabled in Blender 5.2 userprefs for interactive 3D prop/character/stage sculpting & Draco GLB export into `assets/three_studio/`.
+- **Blender MCP (`tools/bin/blender-mcp-gui`):** Official Blender Lab MCP extension (`https://www.blender.org/lab/mcp-server/`, v1.0.3, `blender` Antigravity plugin -> `blender_blender`) enabled in Blender 5.2 with Auto Start for interactive 3D prop/character/stage sculpting & Draco GLB export into `assets/three_studio/`.
 - **100% Uncut Complete Campus GLB (`campus_full.glb`, `2.7 MB`) + 6 Redesigned R15 Vinyl-Pixar T-Pose Cast + 18 Full-Body 30fps Actions + 30fps WAV Lip-Sync (`audio_visemes.py`):** `assets/three_studio/{stages/campus_full.glb,cast,props,actions_humanoid_v3.glb,actions_cat_v3.glb}` — ALWAYS use `"zone_glb": "campus_full"` (ALL 8 collections `00..07`, 1,852 meshes batched by material -> ZERO missing background buildings/trees from any angle!).
 - **Declarative Three.js Engine (`packages/engine/src/three_studio/`):** `<Composition id="ThreeCampusStudio" />` renders `THREE.AgXToneMapping` + offline `<Lightformer>` Studio IBL + 2048px PCF shadows + selective `Bloom` + `DepthOfField` + 4-Layer `CanvasTexture` Face Rig + Look-At Gaze + 180° OTS/CU directing + comic VFX + `Montserrat-900` captions at **30fps**.
 - **Render Command:**
 ```bash
 tools/bin/render-three-studio episodes/<ep_id>/build/three_timeline.json episodes/<ep_id>/<ep_id>_FINAL_1080x1920_30fps.mp4 4 18
+```
+
+### Category 7 — VF Studio V4.1 Autonomous Idea-to-MP4 TikTok Liminal / Dreamcore / Analog / POV Rules (`tools/bin/vf-produce`)
+Turn any user idea into a finished, voiced, sound-designed, optionally VHS-graded, guardrail-verified **1080×1920 TikTok MP4** from **one declarative `spec.json`** without writing throwaway build scripts:
+1. **Pick 1 of 5 Proven TikTok Formats** (templates in `config/templates/tiktok_autonomous_templates.json`):
+   - **60s Zero-Text Poolrooms/Liminal 1-Take** (`engine: "three_campus"`, `preset: "tiktok_poolrooms_clean"`, `mood: "poolrooms_cyan"`, 0 VHS, 0 text, ASMR footsteps/drips or ambient pad `-20 LUFS`).
+   - **14s Megalophobia / Bliss Dreamcore** (`engine: "three_campus"` or `"tiktok_liminal"`, `preset: "tiktok_dreamcore_bliss"`, `mood: "dreamcore_bliss"`, 4×3.5s angles or 8×1.8s plates, 0 VHS, `-20 LUFS`).
+   - **9–15s Seamless-Loop Analog / Uncanny 2D** (`engine: "tiktok_liminal"`, `preset: "tiktok_analog_vhs"`, `expect_seamless_loop: true`, `scream_loop` / `win95_analog` / `cutout_puppet` / `eas_broadcast`, `vhs_preset: "crt_broadcast_local58"` or `"glitch_red_analog"`).
+   - **65–85s POV Rules Horror at Night Campus** (`engine: "three_campus"`, `preset: "tiktok_pov_rules"`, `mood: "analog_crt_night"`, `flashlight: true`, `caption_above_phone: true`, `overlays.ios_rule_banner` + `overlays.held_phone`, `ios_ping` every 12–15s, `-12 LUFS`).
+   - **VN 3D Backrooms/Poolrooms Lore Explainer** (`engine: "three_campus"`, `RoToiChoi_VN` `vi_lora` + `karaoke_vn` captions + real 3D walkthrough).
+2. **Preview Key Frames First (`--still`):**
+```bash
+tools/bin/vf-produce episodes/<ep_id>/spec.json episodes/<ep_id>/preview_f30.png --still 30
+```
+3. **One-Command Autonomous Build + Render + VHS + QA:**
+```bash
+tools/bin/vf-produce episodes/<ep_id>/spec.json episodes/<ep_id>/<ep_id>_FINAL_1080x1920.mp4 --qa
+```
+4. **Standalone Physical VHS Pass (`ntsc-rs v0.9.7`):**
+```bash
+tools/bin/vhs-grade in.mp4 out_vhs.mp4 vhs_1989_kane   # or crt_broadcast_local58 | digicam_2006_dreamcore | glitch_red_analog
 ```

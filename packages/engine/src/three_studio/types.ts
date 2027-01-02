@@ -1,3 +1,5 @@
+import type { LiminalOverlayBundle } from "../liminal/types";
+
 export type Vec3 = [number, number, number];
 
 export type FilmicMood =
@@ -5,7 +7,11 @@ export type FilmicMood =
   | "filmic_twilight"
   | "filmic_dusk"
   | "filmic_dark_academia"
-  | "filmic_eclipse";
+  | "filmic_eclipse"
+  | "backrooms_fluorescent"
+  | "poolrooms_cyan"
+  | "dreamcore_bliss"
+  | "analog_crt_night";
 
 export interface FaceStateSpec {
   brow?: "neutral" | "happy" | "worried" | "angry" | "smug" | "shock" | "sad" | "deadpan";
@@ -228,6 +234,12 @@ export interface ShotEntry {
   crowdPreset?: CrowdPreset;
   /** Render surrounding 500m Saigon/District 5 city context around HCMUE when city_context_500m.glb is present (defaults true on campus_full) */
   showCityContext?: boolean;
+  /** Attach a handheld POV flashlight spotlight mounted to camera looking toward target (Analog / Backrooms / POV Rules) */
+  flashlight?: boolean | { intensity?: number; color?: string; angle?: number; distance?: number };
+  /** TikTok Liminal/Analog HUD overlays (iOS Rule Banner, Held Smartphone, VHS Camcorder OSD, Weirdcore Text, Mandela Censor Box) */
+  overlays?: LiminalOverlayBundle;
+  /** Shift main subtitles cleanly above the held smartphone HUD (`bottom: 615`) to preserve TikTok 9:16 safe-zones */
+  caption_above_phone?: boolean;
 }
 
 export interface ThreeCue {
@@ -263,12 +275,20 @@ export interface RenderProfileSpec {
   caption_mode?: "default" | "noir_center_pop";
   crowdPreset?: CrowdPreset;
   showCityContext?: boolean;
+  /** Lift pure blacks toward #242229 for authentic CRT phosphor glow (Mandela / Local 58 style) */
+  crt_black_lift?: boolean;
+  /** Custom bloom intensity override (e.g. 0.72 for Dreamcore Bliss halation) */
+  dream_bloom_intensity?: number;
 }
 
 export interface ThreeStudioTimeline {
   episode_id: string;
   title: string;
   preset?: string;
+  /** Optional ntsc-rs VHS preset name applied automatically after render (e.g. "vhs_1989_kane") */
+  vhs_preset?: string | null;
+  /** Enable post-render frame-0 vs frame-N seamless loop verification in vf-guard */
+  expect_seamless_loop?: boolean;
   renderProfile?: RenderProfileSpec;
   crowdPreset?: CrowdPreset;
   showCityContext?: boolean;

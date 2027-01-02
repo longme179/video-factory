@@ -1,0 +1,31 @@
+{
+  "episode_id": "liminal_default_demo",
+  "title": "VF Studio V4.1 — TikTok Liminal Studio Default",
+  "preset": "tiktok_analog_vhs",
+  "fps": 30,
+  "duration_s": 4.0,
+  "total_frames": 120,
+  "width": 1080,
+  "height": 1920,
+  "channelHandle": "@longme179",
+  "showWatermark": true,
+  "scenes": [
+    {
+      "id": "s01_eas",
+      "kind": "eas_broadcast",
+      "start_s": 0.0,
+      "end_s": 4.0,
+      "eas_header": "EMERGENCY ALERT SYSTEM",
+      "eas_title": "HCMUE NIGHT SHIFT ADVISORY",
+      "eas_lines": [
+        "DO NOT ENTER BLOCK B ELEVATOR AFTER 21:00.",
+        "IF THE FLOOR DISPLAY READS 12, DO NOT LOOK UP."
+      ],
+      "eas_theme": "crimson",
+      "scanlines": true,
+      "crt_black_lift": true,
+      "film_grain": 0.08
+    }
+  ],
+  "cues": []
+}
